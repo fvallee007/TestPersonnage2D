@@ -1,0 +1,75 @@
+#pragma once
+#include <SFML/Graphics.hpp>
+#include <vector>
+#include <string>
+#include "Animation.h"
+#include "GestionnaireAudio.h"
+#include "GestionnaireManette.h"
+#include "EcransMatch.h"
+
+enum class IssueSortieMatch {
+    AucunResultat,
+    VictoireHero,
+    VictoireAdversaire
+};
+
+class EcranSortie {
+public:
+    EcranSortie();
+
+    // Charge les animations Idle et Death des combattants et prépare les textes
+    bool initialiser(const sf::Font& police);
+
+    // Déclenche l'écran de sortie selon l'adversaire actif et le résultat du match
+    void demarrer(IssueSortieMatch issue, TypeAdversaire adversaireActif, float volumeMusiqueInitial);
+
+    // Permet au joueur de passer immédiatement le fondu avec Entrée, Espace, Échap ou Croix PS4
+    bool traiterEvenement(const sf::Event& evenement, const GestionnaireManette& manette);
+
+    // Met à jour les animations des personnages, la barre de progression et le fade-out musical.
+    bool mettreAJour(float dt, GestionnaireAudio& audio);
+
+    // Dessine le voile progressif, le panneau de clôture et les sprites des deux combattants
+    void dessiner(sf::RenderWindow& fenetre) const;
+
+private:
+    void calculerPivotsPieds(const std::string& cheminFichier, int nbPlans, std::vector<float>& outPivotsX, std::vector<float>& outBasPiedsY);
+    void mettreAJourSprites();
+
+private:
+    bool m_actif;
+    IssueSortieMatch m_issue;
+    TypeAdversaire m_adversaire;
+    float m_tempsEcoule;
+    float m_dureeTotale;
+    float m_volumeMusiqueInitial;
+
+    Animation m_animHeroIdle;
+    Animation m_animHeroDeath;
+    Animation m_animWormIdle;
+    Animation m_animWormDeath;
+    Animation m_animWizardIdle;
+    Animation m_animWizardDeath;
+    Animation m_animSorciereIdle;
+    Animation m_animSorciereDeath;
+    Animation m_animWizard2Idle;
+    Animation m_animWizard2Death;
+
+    std::vector<float> m_pivotsWizard2IdleX;
+    std::vector<float> m_basWizard2IdleY;
+    std::vector<float> m_pivotsWizard2DeathX;
+    std::vector<float> m_basWizard2DeathY;
+
+    sf::Sprite m_spriteHero;
+    sf::Sprite m_spriteAdversaire;
+
+    sf::RectangleShape m_voileFond;
+    sf::RectangleShape m_panneauCentral;
+    sf::RectangleShape m_fondBarreProgression;
+    sf::RectangleShape m_barreProgression;
+
+    sf::Text m_titreSortie;
+    sf::Text m_sousTitreBilan;
+    sf::Text m_texteSauvegarde;
+    sf::Text m_textePasser;
+};

@@ -1,0 +1,7 @@
+Package: zlib
+Version: 1.3.1
+Depends: vcpkg-cmake
+Architecture: x64-windows
+Multi-Arch: same
+Abi: f53ae84d2d8d6c38862186b6f37fc35860915323f3652ae38065e8a6fe5a7601
+Description: A compression library

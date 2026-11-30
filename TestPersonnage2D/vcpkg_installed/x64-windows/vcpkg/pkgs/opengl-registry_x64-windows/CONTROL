@@ -1,0 +1,8 @@
+Package: opengl-registry
+Version: 2024-02-10
+Port-Version: 1
+Depends: egl-registry
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 14d4fb8296aa9ee2e0202542e8511f82cd1d016f00261361479c929a0eac4c37
+Description: OpenGL, OpenGL ES, and OpenGL ES-SC API and Extension Registry

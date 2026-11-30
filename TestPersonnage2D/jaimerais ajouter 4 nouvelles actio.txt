@@ -1,0 +1,19 @@
+jaimerais ajouter 4 nouvelles actions.  jaimerais du coup avoir un affichage des touches dans le hud.  
+
+voici les 4 actions et leur nomenclatures:
+
+Block
+
+dans assets/Block.  5 plans qui commence par HeroKnight_Block_0
+
+BlockIdle
+
+dans assets/BlockIdle. 8 plans qui commence par HeroKnight_Block Idle_0
+
+Attack1
+
+dans assetes/Attack1. 6 plans qui commence par HeroKnight_Attack1_0
+
+Attack2
+
+dans assets/Attack2. 6 plans qui commence par HeroKnight_Attack2_0

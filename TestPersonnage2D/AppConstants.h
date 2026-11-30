@@ -1,0 +1,443 @@
+#pragma once
+#include <string>
+
+namespace AppConstants {
+    // Fenêtre et Rendu
+    constexpr unsigned int LARGEUR_FENETRE = 1280;
+    constexpr unsigned int HAUTEUR_FENETRE = 720;
+    const std::string TITRE_FENETRE = "Test Personnage 2D - Hero Knight vs Arene";
+    constexpr unsigned int FPS_LIMITE = 60;
+
+    // Fichier de configuration persistante (Audio, Égaliseur, Manette PS4, Trophées)
+    const std::string CHEMIN_FICHIER_CONFIG = "config.cfg";
+
+    // Règles du Match (Best of 3 : premier à 2 manches gagnées)
+    constexpr int MANCHES_POUR_VICTOIRE = 2;
+
+    // Transitions et Écrans de fin
+    constexpr float DUREE_DELAI_PANNEAU_FIN_MANCHE = 0.90f;
+    constexpr float DUREE_FONDU_FIN_MATCH = 1.15f;
+    constexpr float DUREE_ECRAN_SORTIE = 2.40f;
+
+    // Physique et Monde
+    constexpr float GRAVITE = 1800.0f;          // Pixels / seconde²
+    constexpr float POSITION_SOL_Y = 580.0f;    // Hauteur du sol virtuel
+    constexpr float FORCE_SAUT = -750.0f;       // Impulsion vers le haut (négatif en Y)
+
+    // Décor de l'Arène et Plateforme de Repli
+    const std::string CHEMIN_TILE_0 = "assets/EnvironmentTiles/Tile_0.png";
+    const std::string CHEMIN_TILE_1 = "assets/EnvironmentTiles/Tile_1.png";
+    const std::string CHEMIN_TILE_2 = "assets/EnvironmentTiles/Tile_2.png";
+    const std::string CHEMIN_TILE_3 = "assets/EnvironmentTiles/Tile_3.png";
+    constexpr float ECHELLE_TUILES_DECOR = 2.0f;
+    constexpr float PLATEFORME_REPLI_X = 120.0f;
+    constexpr float PLATEFORME_REPLI_Y = 435.0f;
+    constexpr float PLATEFORME_REPLI_LARGEUR = 256.0f;
+    constexpr float PLATEFORME_REPLI_HAUTEUR = 28.0f;
+
+    // Déplacements et Roulade du Chevalier
+    constexpr float POSITION_DEPART_HERO_X = 380.0f;
+    constexpr float VITESSE_MARCHE = 220.0f;    // Pixels / seconde
+    constexpr float VITESSE_COURSE = 450.0f;    // Pixels / seconde
+    constexpr float VITESSE_ROULADE = 580.0f;   // Impulsion horizontale de l'esquive
+    constexpr float COOLDOWN_ROULADE = 0.65f;   // Temps de recharge entre deux roulades
+    constexpr float ECHELLE_SPRITE = 2.5f;      // Agrandissement du chevalier à l'écran
+
+    // Points de Vie, Endurance et Dégâts
+    constexpr int PV_MAX_HERO = 100;
+    constexpr int PV_MAX_WORM = 100;
+    constexpr int PV_MAX_WIZARD = 100;
+    constexpr int PV_MAX_SORCIERE = 95;
+    constexpr int PV_MAX_WIZARD2 = 105;
+    constexpr int PV_MAX_CHAUVE_SOURIS = 35;
+    constexpr float DELAI_REGEN_PV_HERO = 2.50f;    // Répit sans attaquer ni subir de coup avant régénération
+    constexpr float VITESSE_REGEN_PV_HERO = 3.5f;   // PV régénérés par seconde au calme
+
+    constexpr float ENDURANCE_MAX_HERO = 100.0f;
+    constexpr float COUT_ENDURANCE_COURSE_SEC = 26.0f;
+    constexpr float SEUIL_ENDURANCE_REPRISE_COURSE = 14.0f;
+    constexpr float COUT_ENDURANCE_ROULADE = 32.0f;
+    constexpr float COUT_ENDURANCE_ATTAQUE1 = 12.0f;
+    constexpr float COUT_ENDURANCE_ATTAQUE2 = 18.0f;
+    constexpr float COUT_ENDURANCE_ATTAQUE3 = 26.0f;
+    constexpr float DELAI_REGEN_ENDURANCE = 0.55f;
+    constexpr float VITESSE_REGEN_ENDURANCE = 24.0f;
+
+    constexpr int DEGATS_ATTAQUE1 = 15;
+    constexpr int DEGATS_ATTAQUE2 = 20;
+    constexpr int DEGATS_ATTAQUE3 = 30;
+    constexpr int DEGATS_FIREBALL = 20;
+    constexpr int DEGATS_AURA_PSYCHIQUE = 5;
+    constexpr int DEGATS_FLAMME_WIZARD = 18;
+    constexpr int DEGATS_ATTRACTION_WIZARD = 4;
+    constexpr int DEGATS_ORBE_SORCIERE = 16;
+    constexpr int DEGATS_ZONE_FOUDRE_SORCIERE = 22;
+    constexpr int DEGATS_SPECTRE_WIZARD2 = 18;
+    constexpr int DEGATS_FAUCHEUSE_WIZARD2 = 24;
+    constexpr int DEGATS_MORSURE_CHAUVE_SOURIS = 12;
+
+    // Barres de vie / d'endurance flottantes et retours visuels de dégâts
+    constexpr float BARRE_VIE_LARGEUR = 92.0f;
+    constexpr float BARRE_VIE_HAUTEUR = 9.0f;
+    constexpr float BARRE_VIE_CHAUVE_SOURIS_LARGEUR = 54.0f;
+    constexpr float BARRE_VIE_CHAUVE_SOURIS_HAUTEUR = 6.0f;
+    constexpr float BARRE_ENDURANCE_HAUTEUR = 5.0f;
+    constexpr float ESPACEMENT_BARRES_HERO_Y = 3.0f;
+    constexpr float OFFSET_BARRE_VIE_HERO_Y = 122.0f; // Au-dessus du casque du chevalier
+    constexpr float OFFSET_BARRE_VIE_WORM_Y = 172.0f; // Au-dessus de la flamme du Worm (compensant l'offset sol)
+    constexpr float OFFSET_BARRE_VIE_WIZARD_Y = 154.0f; // Juste au-dessus de la tête de l'Evil Wizard
+    constexpr float OFFSET_BARRE_VIE_SORCIERE_Y = 136.0f; // Au-dessus du sceptre de la Sorcière
+    constexpr float OFFSET_BARRE_VIE_WIZARD2_Y = 148.0f; // Au-dessus de la flamme d'ombre du Sorcier d'Ombre
+    constexpr float OFFSET_BARRE_VIE_CHAUVE_SOURIS_Y = 44.0f; // Juste au-dessus de la Chauve-souris
+    constexpr float DELAI_PAUSE_TRAINEE_DEGAT = 0.35f; // Temps avant que la zone rouge ne commence à fondre
+    constexpr float VITESSE_FONTE_TRAINEE_DEGAT = 75.0f; // PV / seconde pour la résorption de la zone rouge
+    constexpr float DELAI_PAUSE_TRAINEE_ENDURANCE = 0.25f;
+    constexpr float VITESSE_FONTE_TRAINEE_ENDURANCE = 85.0f;
+    constexpr float DUREE_AFFICHAGE_DEGAT_FLOTTANT = 0.85f;
+    constexpr float VITESSE_MONTEE_DEGAT_FLOTTANT = 38.0f;
+    constexpr float DUREE_AFFICHAGE_NOM_ATTAQUE = 0.95f;
+    constexpr float VITESSE_MONTEE_NOM_ATTAQUE = 30.0f;
+
+    // Particules d'impact
+    constexpr float GRAVITE_PARTICULES = 420.0f;
+    constexpr float DUREE_VIE_PARTICULE_MIN = 0.24f;
+    constexpr float DUREE_VIE_PARTICULE_MAX = 0.45f;
+    constexpr float TAILLE_PARTICULE_MIN = 5.0f;
+    constexpr float TAILLE_PARTICULE_MAX = 10.5f;
+
+    // Collisions et Combat du Chevalier
+    constexpr float HURTBOX_HERO_LARGEUR = 44.0f;
+    constexpr float HURTBOX_HERO_HAUTEUR = 96.0f;
+    constexpr float HITBOX_EPEE_LARGEUR = 75.0f;
+    constexpr float HITBOX_EPEE_HAUTEUR = 75.0f;
+    constexpr float HITBOX_EPEE_DECALAGE_X = 48.0f;
+    constexpr float RECUL_IMPACT_HERO = 45.0f;
+    constexpr float RECUL_PARADE_HERO = 20.0f;
+    constexpr float RECUL_PSYCHIQUE_HERO = 135.0f;
+    constexpr float RECUL_PSYCHIQUE_BLOQUE_HERO = 75.0f;
+    constexpr float DUREE_STUN_PSYCHIQUE = 2.0f;
+    constexpr float DUREE_STUN_ROULADE_SUR_WORM = 1.10f;
+    constexpr float DUREE_IMMUNITE_STUN_WORM = 3.50f;
+
+    // Chemins et Paramètres des Animations du Chevalier
+    const std::string CHEMIN_IDLE = "assets/Hero/Idle/HeroKnight_Idle_";
+    constexpr int NB_PLANS_IDLE = 8;
+    constexpr float DUREE_PLAN_IDLE = 0.10f;
+
+    const std::string CHEMIN_RUN = "assets/Hero/Run/HeroKnight_Run_";
+    constexpr int NB_PLANS_RUN = 10;
+    constexpr float DUREE_PLAN_MARCHE = 0.09f;  // Cadence plus lente pour la marche
+    constexpr float DUREE_PLAN_COURSE = 0.06f;  // Cadence rapide pour la course
+
+    const std::string CHEMIN_JUMP = "assets/Hero/Jump/HeroKnight_Jump_";
+    constexpr int NB_PLANS_JUMP = 3;
+    constexpr float DUREE_PLAN_JUMP = 0.12f;
+
+    const std::string CHEMIN_ROLL = "assets/Hero/Roll/HeroKnight_Roll_";
+    constexpr int NB_PLANS_ROLL = 8;
+    constexpr float DUREE_PLAN_ROLL = 0.045f;
+
+    const std::string CHEMIN_ATTACK1 = "assets/Hero/Attack1/HeroKnight_Attack1_";
+    constexpr int NB_PLANS_ATTACK1 = 6;
+    constexpr float DUREE_PLAN_ATTACK1 = 0.05f;
+
+    const std::string CHEMIN_ATTACK2 = "assets/Hero/Attack2/HeroKnight_Attack2_";
+    constexpr int NB_PLANS_ATTACK2 = 6;
+    constexpr float DUREE_PLAN_ATTACK2 = 0.05f;
+
+    const std::string CHEMIN_ATTACK3 = "assets/Hero/Attack3/HeroKnight_Attack3_";
+    constexpr int NB_PLANS_ATTACK3 = 8;
+    constexpr float DUREE_PLAN_ATTACK3 = 0.05f;
+
+    const std::string CHEMIN_BLOCK = "assets/Hero/Block/HeroKnight_Block_";
+    constexpr int NB_PLANS_BLOCK = 5;
+    constexpr float DUREE_PLAN_BLOCK = 0.05f;
+
+    const std::string CHEMIN_BLOCK_IDLE = "assets/Hero/BlockIdle/HeroKnight_Block Idle_";
+    constexpr int NB_PLANS_BLOCK_IDLE = 8;
+    constexpr float DUREE_PLAN_BLOCK_IDLE = 0.10f;
+
+    const std::string CHEMIN_HURT = "assets/Hero/Hurt/HeroKnight_Hurt_";
+    constexpr int NB_PLANS_HURT = 3;
+    constexpr float DUREE_PLAN_HURT = 0.08f;
+
+    const std::string CHEMIN_DEATH = "assets/Hero/Death/HeroKnight_Death_";
+    constexpr int NB_PLANS_DEATH = 10;
+    constexpr float DUREE_PLAN_DEATH = 0.15f;
+
+    // Paramètres et Planches de Sprites du Worm
+    constexpr float POSITION_DEPART_WORM_X = 900.0f;
+    constexpr float OFFSET_SOL_WORM_Y = 75.0f;  // Compense la marge transparente sous le Worm
+    constexpr float VITESSE_WORM = 160.0f;
+    constexpr float ECHELLE_WORM = 2.5f;
+    constexpr float DELAI_RETOURNEMENT_WORM = 0.85f; // Temps de réaction avant de faire face au héros
+
+    // Intelligence Artificielle et Attaque Psychique du Worm
+    constexpr float DISTANCE_IA_WORM_MIN = 210.0f;   // En dessous : le Worm tente de reculer
+    constexpr float DISTANCE_IA_WORM_MAX = 430.0f;   // Au-dessus : le Worm avance vers le héros
+    constexpr float COOLDOWN_TIR_IA_WORM_MIN = 1.50f;
+    constexpr float COOLDOWN_TIR_IA_WORM_MAX = 2.20f;
+    constexpr float MARGE_BORD_RECUL_IA_WORM = 135.0f;
+    constexpr int SEUIL_PV_RAGE_WORM = 35;
+    constexpr float DELAI_RETOURNEMENT_WORM_RAGE = 0.50f;
+    constexpr float ANGLE_MAX_TIR_DIAGONAL_DEG = 44.0f;
+
+    constexpr float DISTANCE_DECLENCHEMENT_PSYCHIQUE = 155.0f;
+    constexpr float RAYON_ONDE_PSYCHIQUE = 190.0f;
+    constexpr float DUREE_CHARGE_PSYCHIQUE = 0.48f;
+    constexpr float DUREE_TOTALE_PSYCHIQUE = 0.85f;
+    constexpr float COOLDOWN_PSYCHIQUE_WORM = 5.50f;
+
+    // Double Hurtbox du Worm (Corps dressé à l'avant + Queue basse à l'arrière)
+    constexpr float HURTBOX_WORM_CORPS_LARGEUR = 54.0f;
+    constexpr float HURTBOX_WORM_CORPS_HAUTEUR = 72.0f;
+    constexpr float HURTBOX_WORM_CORPS_DECALAGE_X = 14.0f;
+    constexpr float HURTBOX_WORM_QUEUE_LARGEUR = 68.0f;
+    constexpr float HURTBOX_WORM_QUEUE_HAUTEUR = 28.0f;
+    constexpr float HURTBOX_WORM_QUEUE_DECALAGE_X = -46.0f;
+
+    const std::string CHEMIN_WORM_IDLE = "assets/worm/Idle.png";
+    constexpr int NB_PLANS_WORM_IDLE = 9;
+    constexpr float DUREE_PLAN_WORM_IDLE = 0.10f;
+
+    const std::string CHEMIN_WORM_WALK = "assets/worm/Walk.png";
+    constexpr int NB_PLANS_WORM_WALK = 9;
+    constexpr float DUREE_PLAN_WORM_WALK = 0.09f;
+
+    const std::string CHEMIN_WORM_ATTACK = "assets/worm/Attack.png";
+    constexpr int NB_PLANS_WORM_ATTACK = 16;
+    constexpr float DUREE_PLAN_WORM_ATTACK = 0.06f;
+    constexpr std::size_t PLAN_TIR_WORM = 11;    // Plan exact où la boule de feu sort de la gueule
+    constexpr float DECALAGE_TIR_WORM_X = 55.0f;
+    constexpr float DECALAGE_TIR_WORM_Y = -48.0f;
+
+    const std::string CHEMIN_WORM_GET_HIT = "assets/worm/Get Hit.png";
+    constexpr int NB_PLANS_WORM_GET_HIT = 3;
+    constexpr float DUREE_PLAN_WORM_GET_HIT = 0.09f;
+
+    const std::string CHEMIN_WORM_DEATH = "assets/worm/Death.png";
+    constexpr int NB_PLANS_WORM_DEATH = 8;
+    constexpr float DUREE_PLAN_WORM_DEATH = 0.10f;
+
+    // Paramètres et Planches de Sprites de l'Evil Wizard (Combattant rapproché + Lévitation + Champ Magnétique)
+    constexpr float POSITION_DEPART_WIZARD_X = 880.0f;
+    constexpr float OFFSET_SOL_WIZARD_Y = 98.0f; // Lévitation équilibrée juste au-dessus du plancher
+    constexpr float VITESSE_WIZARD_X = 215.0f;
+    constexpr float VITESSE_WIZARD_LEVITATION_Y = 185.0f;
+    constexpr float ECHELLE_WIZARD = 2.4f;
+    constexpr float DISTANCE_ATTAQUE_WIZARD = 175.0f;
+    constexpr float PORTEE_HITBOX_FLAMME_WIZARD = 165.0f;
+    constexpr float HAUTEUR_HITBOX_FLAMME_WIZARD = 74.0f;
+    constexpr float HURTBOX_WIZARD_LARGEUR = 46.0f;
+    constexpr float HURTBOX_WIZARD_HAUTEUR = 96.0f;
+    constexpr float COOLDOWN_ATTAQUE_WIZARD = 1.25f;
+    constexpr float RAYON_CHAMP_MAGNETIQUE_WIZARD = 360.0f;
+    constexpr float FORCE_ATTRACTION_MAGNETIQUE_WIZARD = 330.0f;
+    constexpr float DUREE_CHAMP_MAGNETIQUE_WIZARD = 1.15f;
+    constexpr float COOLDOWN_MAGNETIQUE_WIZARD = 5.20f;
+
+    const std::string CHEMIN_WIZARD_IDLE = "assets/Evil Wizard/Idle.png";
+    constexpr int NB_PLANS_WIZARD_IDLE = 8;
+    constexpr float DUREE_PLAN_WIZARD_IDLE = 0.10f;
+
+    const std::string CHEMIN_WIZARD_MOVE = "assets/Evil Wizard/Move.png";
+    constexpr int NB_PLANS_WIZARD_MOVE = 8;
+    constexpr float DUREE_PLAN_WIZARD_MOVE = 0.09f;
+
+    const std::string CHEMIN_WIZARD_ATTACK = "assets/Evil Wizard/Attack.png";
+    constexpr int NB_PLANS_WIZARD_ATTACK = 8;
+    constexpr float DUREE_PLAN_WIZARD_ATTACK = 0.065f;
+
+    const std::string CHEMIN_WIZARD_TAKE_HIT = "assets/Evil Wizard/Take Hit.png";
+    constexpr int NB_PLANS_WIZARD_TAKE_HIT = 4;
+    constexpr float DUREE_PLAN_WIZARD_TAKE_HIT = 0.075f;
+
+    const std::string CHEMIN_WIZARD_DEATH = "assets/Evil Wizard/Death.png";
+    constexpr int NB_PLANS_WIZARD_DEATH = 5;
+    constexpr float DUREE_PLAN_WIZARD_DEATH = 0.12f;
+
+    // Paramètres et Planches de Sprites de la Sorcière (Evil Wizard 3 : Distance + Contrôle de Zone)
+    constexpr float POSITION_DEPART_SORCIERE_X = 910.0f;
+    constexpr float VITESSE_MARCHE_SORCIERE = 185.0f;
+    constexpr float VITESSE_COURSE_SORCIERE = 340.0f;
+    constexpr float FORCE_SAUT_SORCIERE = -730.0f;
+    constexpr float ECHELLE_SORCIERE = 2.45f;
+    constexpr float HURTBOX_SORCIERE_LARGEUR = 42.0f;
+    constexpr float HURTBOX_SORCIERE_HAUTEUR = 96.0f;
+    constexpr float DISTANCE_FUITE_SORCIERE = 260.0f;
+    constexpr float DISTANCE_OPTIMALE_SORCIERE = 470.0f;
+    constexpr float COOLDOWN_TIR_SORCIERE = 1.65f;
+    constexpr float COOLDOWN_ZONE_FOUDRE_SORCIERE = 4.60f;
+    constexpr float DUREE_PREAVIS_ZONE_FOUDRE = 0.65f;
+    constexpr float RAYON_ZONE_FOUDRE_SORCIERE = 82.0f;
+    constexpr float DECALAGE_TIR_SORCIERE_X = 96.0f;
+    constexpr float DECALAGE_TIR_SORCIERE_Y = -95.0f;
+
+    const std::string CHEMIN_SORCIERE_IDLE = "assets/Evil Wizard 3/Sprites/Idle.png";
+    constexpr int NB_PLANS_SORCIERE_IDLE = 10;
+    constexpr float DUREE_PLAN_SORCIERE_IDLE = 0.10f;
+
+    const std::string CHEMIN_SORCIERE_WALK = "assets/Evil Wizard 3/Sprites/Walk.png";
+    constexpr int NB_PLANS_SORCIERE_WALK = 8;
+    constexpr float DUREE_PLAN_SORCIERE_WALK = 0.09f;
+
+    const std::string CHEMIN_SORCIERE_RUN = "assets/Evil Wizard 3/Sprites/Run.png";
+    constexpr int NB_PLANS_SORCIERE_RUN = 8;
+    constexpr float DUREE_PLAN_SORCIERE_RUN = 0.065f;
+
+    const std::string CHEMIN_SORCIERE_JUMP = "assets/Evil Wizard 3/Sprites/Jump.png";
+    constexpr int NB_PLANS_SORCIERE_JUMP = 3;
+    constexpr float DUREE_PLAN_SORCIERE_JUMP = 0.11f;
+
+    const std::string CHEMIN_SORCIERE_ATTACK = "assets/Evil Wizard 3/Sprites/Attack.png";
+    constexpr int NB_PLANS_SORCIERE_ATTACK = 13;
+    constexpr float DUREE_PLAN_SORCIERE_ATTACK = 0.055f;
+    constexpr std::size_t PLAN_TIR_SORCIERE = 8;
+
+    const std::string CHEMIN_SORCIERE_GET_HIT = "assets/Evil Wizard 3/Sprites/Get hit.png";
+    constexpr int NB_PLANS_SORCIERE_GET_HIT = 3;
+    constexpr float DUREE_PLAN_SORCIERE_GET_HIT = 0.085f;
+
+    const std::string CHEMIN_SORCIERE_DEATH = "assets/Evil Wizard 3/Sprites/Death.png";
+    constexpr int NB_PLANS_SORCIERE_DEATH = 18;
+    constexpr float DUREE_PLAN_SORCIERE_DEATH = 0.08f;
+
+    // Paramètres et Planches de Sprites du Sorcier d'Ombre (Evil Wizard 2 : Harceleur mobile + Spectre + Faucheuse)
+    constexpr float POSITION_DEPART_WIZARD2_X = 895.0f;
+    constexpr float VITESSE_COURSE_WIZARD2 = 310.0f;
+    constexpr float FORCE_SAUT_WIZARD2 = -740.0f;
+    constexpr float ECHELLE_WIZARD2 = 2.40f;
+    constexpr float HURTBOX_WIZARD2_LARGEUR = 44.0f;
+    constexpr float HURTBOX_WIZARD2_HAUTEUR = 96.0f;
+    constexpr float DISTANCE_FAUCHEUSE_WIZARD2 = 205.0f;
+    constexpr float DISTANCE_SPECTRE_WIZARD2 = 325.0f;
+    constexpr float PORTEE_HITBOX_SPECTRE_WIZARD2 = 235.0f;
+    constexpr float HAUTEUR_HITBOX_SPECTRE_WIZARD2 = 96.0f;
+    constexpr float PORTEE_HITBOX_FAUCHEUSE_WIZARD2 = 215.0f;
+    constexpr float HAUTEUR_HITBOX_FAUCHEUSE_WIZARD2 = 152.0f;
+    constexpr float COOLDOWN_ATTAQUE_WIZARD2 = 1.15f;
+
+    const std::string CHEMIN_WIZARD2_IDLE = "assets/Evil Wizard 2/Sprites/Idle.png";
+    constexpr int NB_PLANS_WIZARD2_IDLE = 8;
+    constexpr float DUREE_PLAN_WIZARD2_IDLE = 0.095f;
+
+    const std::string CHEMIN_WIZARD2_RUN = "assets/Evil Wizard 2/Sprites/Run.png";
+    constexpr int NB_PLANS_WIZARD2_RUN = 8;
+    constexpr float DUREE_PLAN_WIZARD2_RUN = 0.065f;
+
+    const std::string CHEMIN_WIZARD2_JUMP = "assets/Evil Wizard 2/Sprites/Jump.png";
+    constexpr int NB_PLANS_WIZARD2_JUMP = 2;
+    constexpr float DUREE_PLAN_WIZARD2_JUMP = 0.11f;
+
+    const std::string CHEMIN_WIZARD2_FALL = "assets/Evil Wizard 2/Sprites/Fall.png";
+    constexpr int NB_PLANS_WIZARD2_FALL = 2;
+    constexpr float DUREE_PLAN_WIZARD2_FALL = 0.11f;
+
+    const std::string CHEMIN_WIZARD2_ATTACK1 = "assets/Evil Wizard 2/Sprites/Attack1.png";
+    constexpr int NB_PLANS_WIZARD2_ATTACK1 = 8;
+    constexpr float DUREE_PLAN_WIZARD2_ATTACK1 = 0.06f;
+
+    const std::string CHEMIN_WIZARD2_ATTACK2 = "assets/Evil Wizard 2/Sprites/Attack2.png";
+    constexpr int NB_PLANS_WIZARD2_ATTACK2 = 8;
+    constexpr float DUREE_PLAN_WIZARD2_ATTACK2 = 0.06f;
+
+    const std::string CHEMIN_WIZARD2_TAKE_HIT = "assets/Evil Wizard 2/Sprites/Take hit.png";
+    constexpr int NB_PLANS_WIZARD2_TAKE_HIT = 3;
+    constexpr float DUREE_PLAN_WIZARD2_TAKE_HIT = 0.08f;
+
+    const std::string CHEMIN_WIZARD2_DEATH = "assets/Evil Wizard 2/Sprites/Death.png";
+    constexpr int NB_PLANS_WIZARD2_DEATH = 7;
+    constexpr float DUREE_PLAN_WIZARD2_DEATH = 0.10f;
+
+    // Paramètres et Planches de Sprites de la Chauve-souris (Alliée volante du Fire Worm + Trophées)
+    constexpr float POSITION_DEPART_CHAUVE_SOURIS_X = 820.0f;
+    constexpr float ALTITUDE_PATROUILLE_CHAUVE_SOURIS_Y = 295.0f;
+    constexpr float ALTITUDE_PATROUILLE_PLATEFORME_CHAUVE_SOURIS_Y = 150.0f;
+    constexpr float VITESSE_VOL_CHAUVE_SOURIS = 250.0f;
+    constexpr float VITESSE_PIQUE_CHAUVE_SOURIS = 560.0f;
+    constexpr float ECHELLE_CHAUVE_SOURIS = 2.15f;
+    constexpr float HURTBOX_CHAUVE_SOURIS_LARGEUR = 46.0f;
+    constexpr float HURTBOX_CHAUVE_SOURIS_HAUTEUR = 38.0f;
+    constexpr float HITBOX_MORSURE_CHAUVE_SOURIS_LARGEUR = 58.0f;
+    constexpr float HITBOX_MORSURE_CHAUVE_SOURIS_HAUTEUR = 50.0f;
+    constexpr float COOLDOWN_PIQUE_CHAUVE_SOURIS = 3.80f;
+    constexpr float COOLDOWN_RESPAWN_CHAUVE_SOURIS = 9.00f;
+    constexpr float DUREE_CADAVRE_CHAUVE_SOURIS = 1.45f;
+
+    // Paliers des Trophées Chauves-souris (Bronze, Argent, Or, Platine)
+    constexpr int PALIER_TROPHEE_BRONZE = 10;
+    constexpr int PALIER_TROPHEE_ARGENT = 25;
+    constexpr int PALIER_TROPHEE_OR = 50;
+    constexpr int PALIER_TROPHEE_PLATINE = 100;
+
+    const std::string CHEMIN_BAT_FLY = "assets/Monsters/Bat/fly.png";
+    constexpr int NB_PLANS_BAT_FLY = 11;
+    constexpr float DUREE_PLAN_BAT_FLY = 0.065f;
+
+    const std::string CHEMIN_BAT_FLY_TO_FALL = "assets/Monsters/Bat/fly-to-fall.png";
+    constexpr int NB_PLANS_BAT_FLY_TO_FALL = 3;
+    constexpr float DUREE_PLAN_BAT_FLY_TO_FALL = 0.065f;
+
+    const std::string CHEMIN_BAT_FALL = "assets/Monsters/Bat/fall.png";
+    constexpr int NB_PLANS_BAT_FALL = 5;
+    constexpr float DUREE_PLAN_BAT_FALL = 0.06f;
+
+    const std::string CHEMIN_BAT_ATTACK = "assets/Monsters/Bat/attack.png";
+    constexpr int NB_PLANS_BAT_ATTACK = 11;
+    constexpr float DUREE_PLAN_BAT_ATTACK = 0.05f;
+
+    const std::string CHEMIN_BAT_HURT = "assets/Monsters/Bat/hurt.png";
+    constexpr int NB_PLANS_BAT_HURT = 3;
+    constexpr float DUREE_PLAN_BAT_HURT = 0.08f;
+
+    const std::string CHEMIN_BAT_DEATH = "assets/Monsters/Bat/death.png";
+    constexpr int NB_PLANS_BAT_DEATH = 4;
+    constexpr float DUREE_PLAN_BAT_DEATH = 0.09f;
+
+    // Paramètres et Planches des Projectiles (Boule de Feu du Worm & Orbe Arcanique de la Sorcière)
+    constexpr float VITESSE_FIREBALL = 520.0f;
+    constexpr float ECHELLE_FIREBALL = 2.5f;
+
+    const std::string CHEMIN_FIREBALL_MOVE = "assets/worm/Fire Ball/Move.png";
+    constexpr int NB_PLANS_FIREBALL_MOVE = 6;
+    constexpr float DUREE_PLAN_FIREBALL_MOVE = 0.06f;
+
+    const std::string CHEMIN_FIREBALL_EXPLOSION = "assets/worm/Fire Ball/Explosion.png";
+    constexpr int NB_PLANS_FIREBALL_EXPLOSION = 7;
+    constexpr float DUREE_PLAN_FIREBALL_EXPLOSION = 0.05f;
+
+    constexpr float VITESSE_ORBE_SORCIERE = 590.0f;
+    constexpr float ECHELLE_ORBE_SORCIERE = 2.4f;
+
+    const std::string CHEMIN_ORBE_SORCIERE_MOVE = "assets/Evil Wizard 3/Sprites/Projectile/Moving.png";
+    constexpr int NB_PLANS_ORBE_SORCIERE_MOVE = 4;
+    constexpr float DUREE_PLAN_ORBE_SORCIERE_MOVE = 0.06f;
+
+    const std::string CHEMIN_ORBE_SORCIERE_EXPLOSION = "assets/Evil Wizard 3/Sprites/Projectile/Explode.png";
+    constexpr int NB_PLANS_ORBE_SORCIERE_EXPLOSION = 8;
+    constexpr float DUREE_PLAN_ORBE_SORCIERE_EXPLOSION = 0.045f;
+
+    // Audio, Mixage et Égaliseur de Sons
+    const std::string DOSSIER_AUDIO = "assets/audio/";
+    constexpr float VOLUME_MUSIQUE_DEFAUT = 35.0f;
+    constexpr float VOLUME_SFX_GLOBAL_DEFAUT = 80.0f;
+    constexpr unsigned int FREQUENCE_ECHANTILLONNAGE_AUDIO = 44100;
+
+    // Manette PS4 (DualShock 4)
+    constexpr float MANETTE_DEADZONE_STICK = 22.0f;
+    constexpr float MANETTE_SEUIL_GACHETTE = 35.0f;
+    constexpr unsigned int PS4_BOUTON_CARRE = 0;
+    constexpr unsigned int PS4_BOUTON_CROIX = 1;
+    constexpr unsigned int PS4_BOUTON_ROND = 2;
+    constexpr unsigned int PS4_BOUTON_TRIANGLE = 3;
+    constexpr unsigned int PS4_BOUTON_L1 = 4;
+    constexpr unsigned int PS4_BOUTON_R1 = 5;
+    constexpr unsigned int PS4_BOUTON_L2 = 6;
+    constexpr unsigned int PS4_BOUTON_R2 = 7;
+    constexpr unsigned int PS4_BOUTON_SHARE = 8;
+    constexpr unsigned int PS4_BOUTON_OPTIONS = 9;
+
+    // Interface HUD
+    const std::string POLICE_WINDOWS_PRINCIPALE = "C:/Windows/Fonts/consola.ttf";
+    const std::string POLICE_WINDOWS_SECOURS = "C:/Windows/Fonts/arial.ttf";
+}

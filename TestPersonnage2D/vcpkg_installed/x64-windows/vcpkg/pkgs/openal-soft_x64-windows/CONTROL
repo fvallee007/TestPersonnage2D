@@ -1,0 +1,8 @@
+Package: openal-soft
+Version: 1.24.3
+Port-Version: 1
+Depends: fmt, vcpkg-cmake, vcpkg-cmake-config
+Architecture: x64-windows
+Multi-Arch: same
+Abi: 74a7f784da61c94a16ceb4a55d4c931d68b7239ce7b379c8ade317b4c711dca7
+Description: OpenAL Soft is an LGPL-licensed, cross-platform, software implementation of the OpenAL 3D audio API.
