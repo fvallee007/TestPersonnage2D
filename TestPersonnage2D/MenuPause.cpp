@@ -1,6 +1,5 @@
 #include "MenuPause.h"
 #include "AppConstants.h"
-#include "ChauveSouris.h"
 #include <algorithm>
 #include <cmath>
 #include <sstream>
@@ -82,8 +81,11 @@ void MenuPause::changerPage(PageMenu nouvellePage) {
 std::size_t MenuPause::getNombreOptionsPage() const {
     switch (m_pageActuelle) {
     case PageMenu::Principal:
-        // Reprendre, Recommencer match, Reglages Audio, Reglages Manette, Ecran Titre, Quitter
-        return 6;
+        // Reprendre, Recommencer match, Trophees & Succes, Reglages Audio, Reglages Manette, Ecran Titre, Quitter
+        return 7;
+    case PageMenu::Trophees:
+        // Retour au menu Pause
+        return 1;
     case PageMenu::ReglagesAudio:
         // Volume Musique, Volume SFX Global, Selection Son Equalizer, Balance Son, Retour
         return 5;
@@ -117,16 +119,13 @@ void MenuPause::ajusterValeurHorizontale(int direction, GestionnaireAudio& audio
     constexpr std::size_t nbSons = static_cast<std::size_t>(IdSon::NombreSons);
 
     if (m_indexSelection == 0) {
-        // Volume Musique (0 à 100 %)
         audio.setVolumeMusique(audio.getVolumeMusique() + direction * pasVolume);
     }
     else if (m_indexSelection == 1) {
-        // Volume SFX Global (0 à 100 %) + aperçu sonore
         audio.setVolumeSfxGlobal(audio.getVolumeSfxGlobal() + direction * pasVolume);
         audio.jouerSon(static_cast<IdSon>(m_indexSonEqualizer));
     }
     else if (m_indexSelection == 2) {
-        // Choix de l'effet sonore dans l'égaliseur
         int idx = (static_cast<int>(m_indexSonEqualizer) + direction) % static_cast<int>(nbSons);
         if (idx < 0) {
             idx += static_cast<int>(nbSons);
@@ -135,7 +134,6 @@ void MenuPause::ajusterValeurHorizontale(int direction, GestionnaireAudio& audio
         audio.jouerSon(static_cast<IdSon>(m_indexSonEqualizer));
     }
     else if (m_indexSelection == 3) {
-        // Balance individuelle du son sélectionné (0 % à 150 %) + aperçu sonore immédiat
         IdSon idSon = static_cast<IdSon>(m_indexSonEqualizer);
         float nouvelleBalance = audio.getBalanceSon(idSon) + direction * pasBalance;
         audio.setBalanceSon(idSon, nouvelleBalance);
@@ -153,23 +151,29 @@ ResultatMenuPause MenuPause::validerSelection(GestionnaireAudio& audio, Gestionn
             fermer();
             return ResultatMenuPause::RecommencerDuel;
         case 2:
-            changerPage(PageMenu::ReglagesAudio);
+            changerPage(PageMenu::Trophees);
             return ResultatMenuPause::Rien;
         case 3:
-            changerPage(PageMenu::ReglagesManette);
+            changerPage(PageMenu::ReglagesAudio);
             return ResultatMenuPause::Rien;
         case 4:
+            changerPage(PageMenu::ReglagesManette);
+            return ResultatMenuPause::Rien;
+        case 5:
             fermer();
             return ResultatMenuPause::RetourEcranTitre;
-        case 5:
+        case 6:
             return ResultatMenuPause::QuitterJeu;
         default:
             return ResultatMenuPause::Rien;
         }
     }
+    else if (m_pageActuelle == PageMenu::Trophees) {
+        changerPage(PageMenu::Principal);
+        return ResultatMenuPause::Rien;
+    }
     else if (m_pageActuelle == PageMenu::ReglagesAudio) {
         if (m_indexSelection == 2 || m_indexSelection == 3) {
-            // Joue le bruitage sélectionné pour tester son niveau
             audio.jouerSon(static_cast<IdSon>(m_indexSonEqualizer));
         }
         else if (m_indexSelection == 4) {
@@ -180,7 +184,6 @@ ResultatMenuPause MenuPause::validerSelection(GestionnaireAudio& audio, Gestionn
     else if (m_pageActuelle == PageMenu::ReglagesManette) {
         std::size_t nbActions = m_actionsRemappables.size();
         if (m_indexSelection < nbActions) {
-            // Active l'écoute du prochain bouton pressé sur la manette PS4
             m_enAttenteRemappage = true;
         }
         else if (m_indexSelection == nbActions) {
@@ -201,7 +204,6 @@ ResultatMenuPause MenuPause::traiterEvenement(const sf::Event& evenement, Gestio
         return ResultatMenuPause::Rien;
     }
 
-    // Mode écoute pour le remappage d'un bouton PS4
     if (m_enAttenteRemappage) {
         if (evenement.type == sf::Event::JoystickButtonPressed) {
             unsigned int boutonPresse = evenement.joystickButton.button;
@@ -214,14 +216,12 @@ ResultatMenuPause MenuPause::traiterEvenement(const sf::Event& evenement, Gestio
             return ResultatMenuPause::Rien;
         }
         else if (evenement.type == sf::Event::KeyPressed && evenement.key.code == sf::Keyboard::Escape) {
-            // Annule l'attente de remappage sans fermer le menu
             m_enAttenteRemappage = false;
             return ResultatMenuPause::Rien;
         }
         return ResultatMenuPause::Rien;
     }
 
-    // Navigation et validation au Clavier
     if (evenement.type == sf::Event::KeyPressed) {
         if (evenement.key.code == sf::Keyboard::Escape || evenement.key.code == sf::Keyboard::P) {
             if (m_pageActuelle == PageMenu::Principal) {
@@ -249,7 +249,6 @@ ResultatMenuPause MenuPause::traiterEvenement(const sf::Event& evenement, Gestio
             return validerSelection(audio, manette);
         }
     }
-    // Navigation et validation à la Manette PS4
     else if (evenement.type == sf::Event::JoystickButtonPressed) {
         unsigned int bouton = evenement.joystickButton.button;
         if (bouton == manette.getBoutonPourAction(ActionManette::Pause)) {
@@ -270,7 +269,6 @@ ResultatMenuPause MenuPause::traiterEvenement(const sf::Event& evenement, Gestio
             }
         }
     }
-    // Clic souris direct sur les lignes du menu
     else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
         ResultatMenuPause res = ResultatMenuPause::Rien;
         gererClicSouris(
@@ -290,7 +288,6 @@ void MenuPause::gererClicSouris(const sf::Vector2f& posSouris, GestionnaireAudio
         if (m_zonesClicOptions[i].contains(posSouris)) {
             m_indexSelection = i;
             if (m_pageActuelle == PageMenu::ReglagesAudio && (i == 0 || i == 1 || i == 3)) {
-                // Clic sur la moitié gauche diminue, moitié droite augmente
                 float milieuX = m_zonesClicOptions[i].left + m_zonesClicOptions[i].width * 0.65f;
                 ajusterValeurHorizontale(posSouris.x < milieuX ? -1 : 1, audio);
             }
@@ -345,7 +342,7 @@ std::string MenuPause::construireBarreVisuelle(float ratio, int largeurSegments)
     return barre;
 }
 
-void MenuPause::dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& audio, const GestionnaireManette& manette, int chauvesSourisAbattues) const {
+void MenuPause::dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& audio, const GestionnaireManette& manette, const GestionnaireTrophees& trophees) const {
     if (!m_ouvert) {
         return;
     }
@@ -357,23 +354,31 @@ void MenuPause::dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& aud
     float gaucheContenu = boundsPanneau.left + 48.0f;
     float largeurContenu = boundsPanneau.width - 96.0f;
 
-    // Titre et sous-titre selon la page active
     sf::Text titre = m_titreMenu;
     sf::Text sousTitre = m_sousTitreMenu;
 
     if (m_pageActuelle == PageMenu::Principal) {
         titre.setString("JEU EN PAUSE");
-        int palierActuel = ChauveSouris::getPalierActuel(chauvesSourisAbattues);
-        int prochainPalier = ChauveSouris::getProchainPalier(chauvesSourisAbattues);
-        std::string infoTrophee = "Chasse aux Chauves-souris : " + std::to_string(chauvesSourisAbattues);
-        if (prochainPalier > 0) {
-            infoTrophee += " / " + std::to_string(prochainPalier);
+        const Trophee* tGlobal = trophees.getTrophee(CategorieTrophee::MinionsGlobal);
+        if (tGlobal != nullptr) {
+            int prochain = tGlobal->getProchainPalier();
+            std::string resume = "Minions elimines (Global) : " + std::to_string(tGlobal->getCompteur());
+            if (prochain > 0) {
+                resume += " / " + std::to_string(prochain);
+            }
+            resume += "  [Rang : " + tGlobal->getNomNiveauActuel() + "]";
+            sousTitre.setString(resume);
+            if (tGlobal->getPalierActuel() > 0) {
+                sousTitre.setFillColor(tGlobal->getCouleurNiveauActuel());
+            }
         }
-        infoTrophee += "  [Trophee : " + ChauveSouris::getNomPalier(palierActuel) + "]";
-        sousTitre.setString(infoTrophee);
-        if (palierActuel > 0) {
-            sousTitre.setFillColor(ChauveSouris::getCouleurPalier(palierActuel));
+        else {
+            sousTitre.setString("Consultez vos trophees ou ajustez vos reglages");
         }
+    }
+    else if (m_pageActuelle == PageMenu::Trophees) {
+        titre.setString("TROPHEES & REUSSITES");
+        sousTitre.setString("Progression par espece de minion, trophee global et exploits d'arene");
     }
     else if (m_pageActuelle == PageMenu::ReglagesAudio) {
         titre.setString("REGLAGES AUDIO & EGALISEUR");
@@ -390,12 +395,76 @@ void MenuPause::dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& aud
     fenetre.draw(titre);
     fenetre.draw(sousTitre);
 
-    // Construction des lignes d'options
+    // Page dédiée aux Trophées (cartes par trophée + bouton Retour)
+    if (m_pageActuelle == PageMenu::Trophees) {
+        m_zonesClicOptions.clear();
+        float posY = boundsPanneau.top + 102.0f;
+        const auto& listeTrophees = trophees.getTrophees();
+
+        for (const auto& t : listeTrophees) {
+            sf::RectangleShape carte(sf::Vector2f(largeurContenu, 74.0f));
+            carte.setPosition(gaucheContenu, posY);
+            carte.setFillColor(sf::Color(26, 30, 44, 195));
+            carte.setOutlineThickness(1.2f);
+            carte.setOutlineColor(t.getPalierActuel() > 0 ? t.getCouleurNiveauActuel() : sf::Color(75, 82, 105));
+            fenetre.draw(carte);
+
+            int compteur = t.getCompteur();
+            int prochain = t.getProchainPalier();
+            std::string progStr = std::to_string(compteur) + (prochain > 0 ? (" / " + std::to_string(prochain)) : " (MAX)");
+
+            sf::Text txtTitre;
+            txtTitre.setFont(m_police);
+            txtTitre.setCharacterSize(17);
+            txtTitre.setStyle(sf::Text::Bold);
+            txtTitre.setFillColor(t.getCouleurNiveauActuel());
+            txtTitre.setString(t.getTitre() + "  [" + t.getNomNiveauActuel() + "]");
+            txtTitre.setPosition(gaucheContenu + 14.0f, posY + 10.0f);
+            fenetre.draw(txtTitre);
+
+            sf::Text txtDesc;
+            txtDesc.setFont(m_police);
+            txtDesc.setCharacterSize(14);
+            txtDesc.setFillColor(sf::Color(205, 212, 228));
+            txtDesc.setString(t.getDescription() + " : " + progStr);
+            txtDesc.setPosition(gaucheContenu + 14.0f, posY + 38.0f);
+            fenetre.draw(txtDesc);
+
+            posY += 82.0f;
+        }
+
+        // Bouton Retour
+        sf::RectangleShape fondRetour(sf::Vector2f(largeurContenu, 44.0f));
+        fondRetour.setPosition(gaucheContenu, posY + 6.0f);
+        fondRetour.setFillColor(sf::Color(55, 75, 115, 210));
+        fondRetour.setOutlineThickness(1.5f);
+        fondRetour.setOutlineColor(sf::Color(245, 210, 105));
+        fenetre.draw(fondRetour);
+
+        sf::Text txtRetour;
+        txtRetour.setFont(m_police);
+        txtRetour.setCharacterSize(18);
+        txtRetour.setFillColor(sf::Color(255, 240, 165));
+        txtRetour.setString("> < Retour au menu Pause");
+        txtRetour.setPosition(gaucheContenu + 14.0f, posY + 15.0f);
+        fenetre.draw(txtRetour);
+
+        m_zonesClicOptions.push_back(fondRetour.getGlobalBounds());
+
+        sf::Text aide = m_aideNavigation;
+        aide.setString("Entree / Croix / Echap / Rond : Retour au menu Pause");
+        aide.setPosition(gaucheContenu, boundsPanneau.top + boundsPanneau.height - 32.0f);
+        fenetre.draw(aide);
+        return;
+    }
+
+    // Construction des lignes d'options des autres pages
     std::vector<std::string> lignes;
     if (m_pageActuelle == PageMenu::Principal) {
         lignes = {
             "Reprendre",
             "Recommencer le match (Best of 3)",
+            "Trophees & Reussites  >",
             "Reglages Audio  >",
             "Reglages Manette  >",
             "Retour a l'ecran titre",
@@ -436,9 +505,9 @@ void MenuPause::dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& aud
     }
 
     m_zonesClicOptions.clear();
-    float posY = boundsPanneau.top + 106.0f;
-    float hauteurLigne = (m_pageActuelle == PageMenu::ReglagesManette) ? 36.0f : 48.0f;
-    unsigned int taillePoliceLigne = (m_pageActuelle == PageMenu::ReglagesManette) ? 16 : 19;
+    float posY = boundsPanneau.top + 104.0f;
+    float hauteurLigne = (m_pageActuelle == PageMenu::ReglagesManette) ? 36.0f : 44.0f;
+    unsigned int taillePoliceLigne = (m_pageActuelle == PageMenu::ReglagesManette) ? 16 : 18;
 
     for (std::size_t i = 0; i < lignes.size(); ++i) {
         bool estSelectionnee = (i == m_indexSelection);
@@ -468,7 +537,6 @@ void MenuPause::dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& aud
         posY += hauteurLigne;
     }
 
-    // Pied de page avec rappel des touches de navigation
     sf::Text aide = m_aideNavigation;
     if (m_pageActuelle == PageMenu::ReglagesAudio) {
         aide.setString("Haut/Bas : Choisir | Gauche/Droite : Regler / Changer son | Entree/Croix : Ecouter | Echap/Rond : Retour");

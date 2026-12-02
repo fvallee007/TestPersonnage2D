@@ -1,0 +1,95 @@
+#include "Minion.h"
+#include "AppConstants.h"
+#include <algorithm>
+#include <string>
+
+Minion::Minion(int pointsDeVieMax, float offsetBarreVieY, float largeurBarreVie, float hauteurBarreVie,
+    sf::Color couleurVie, sf::Color couleurContour)
+    : m_police(nullptr)
+    , m_position(0.0f, AppConstants::POSITION_SOL_Y)
+    , m_vitesse(0.0f, 0.0f)
+    , m_regardeADroite(false)
+    , m_pointsDeVie(std::max(1, pointsDeVieMax))
+    , m_pointsDeVieMax(std::max(1, pointsDeVieMax))
+    , m_vieAfficheeRetard(static_cast<float>(std::max(1, pointsDeVieMax)))
+    , m_timerPauseTrainee(0.0f)
+    , m_offsetBarreVieY(offsetBarreVieY)
+    , m_largeurBarreVie(largeurBarreVie)
+    , m_hauteurBarreVie(hauteurBarreVie)
+    , m_couleurVie(couleurVie)
+    , m_couleurContour(couleurContour)
+{
+}
+
+void Minion::initialiserBase(const sf::Font* police) {
+    m_police = police;
+    reinitialiserStatsVie();
+}
+
+void Minion::reinitialiserStatsVie() {
+    m_pointsDeVie = m_pointsDeVieMax;
+    m_vieAfficheeRetard = static_cast<float>(m_pointsDeVieMax);
+    m_timerPauseTrainee = 0.0f;
+}
+
+void Minion::mettreAJourBarreVie(float dt) {
+    float vieActuelle = static_cast<float>(m_pointsDeVie);
+    if (m_vieAfficheeRetard < vieActuelle) {
+        m_vieAfficheeRetard = vieActuelle;
+        m_timerPauseTrainee = 0.0f;
+        return;
+    }
+
+    if (m_vieAfficheeRetard > vieActuelle) {
+        if (m_timerPauseTrainee > 0.0f) {
+            m_timerPauseTrainee = std::max(0.0f, m_timerPauseTrainee - dt);
+        }
+        else {
+            m_vieAfficheeRetard = std::max(
+                vieActuelle,
+                m_vieAfficheeRetard - AppConstants::VITESSE_FONTE_TRAINEE_DEGAT * dt
+            );
+        }
+    }
+}
+
+void Minion::dessinerBarreVie(sf::RenderTarget& cible, bool afficherTextePv) const {
+    if (!estVivant() || m_pointsDeVieMax <= 0) {
+        return;
+    }
+
+    float x = m_position.x - m_largeurBarreVie / 2.0f;
+    float y = m_position.y - m_offsetBarreVieY;
+
+    sf::RectangleShape fond(sf::Vector2f(m_largeurBarreVie + 2.0f, m_hauteurBarreVie + 2.0f));
+    fond.setPosition(x - 1.0f, y - 1.0f);
+    fond.setFillColor(sf::Color(10, 10, 14, 210));
+    fond.setOutlineColor(m_couleurContour);
+    fond.setOutlineThickness(1.0f);
+    cible.draw(fond);
+
+    float ratioRetard = std::clamp(m_vieAfficheeRetard / static_cast<float>(m_pointsDeVieMax), 0.0f, 1.0f);
+    if (ratioRetard > 0.0f) {
+        sf::RectangleShape barreRouge(sf::Vector2f(m_largeurBarreVie * ratioRetard, m_hauteurBarreVie));
+        barreRouge.setPosition(x, y);
+        barreRouge.setFillColor(sf::Color(220, 50, 50, 235));
+        cible.draw(barreRouge);
+    }
+
+    float ratioActuel = std::clamp(static_cast<float>(m_pointsDeVie) / static_cast<float>(m_pointsDeVieMax), 0.0f, 1.0f);
+    if (ratioActuel > 0.0f) {
+        sf::RectangleShape barreVie(sf::Vector2f(m_largeurBarreVie * ratioActuel, m_hauteurBarreVie));
+        barreVie.setPosition(x, y);
+        barreVie.setFillColor(m_couleurVie);
+        cible.draw(barreVie);
+    }
+
+    if (afficherTextePv && m_police != nullptr) {
+        sf::Text textePv(std::to_string(m_pointsDeVie), *m_police, 11);
+        textePv.setStyle(sf::Text::Bold);
+        textePv.setFillColor(sf::Color(245, 250, 245));
+        sf::FloatRect rect = textePv.getLocalBounds();
+        textePv.setPosition(m_position.x - rect.width / 2.0f, y - 14.0f);
+        cible.draw(textePv);
+    }
+}

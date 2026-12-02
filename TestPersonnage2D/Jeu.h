@@ -11,6 +11,7 @@
 #include "EvilWizard.h"
 #include "Sorciere.h"
 #include "EvilWizard2.h"
+#include "Minion.h"
 #include "ChauveSouris.h"
 #include "Slime.h"
 #include "Projectile.h"
@@ -21,6 +22,7 @@
 #include "GestionnaireAudio.h"
 #include "GestionnaireManette.h"
 #include "GestionnaireConfig.h"
+#include "GestionnaireTrophees.h"
 
 enum class EtatMatch {
     EcranTitre,
@@ -36,7 +38,7 @@ class Jeu {
 public:
     Jeu();
 
-    // Prépare la fenêtre, le décor, les 4 boss, les familiers, l'audio, la manette et l'interface
+    // Prépare la fenêtre, le décor, les 4 boss, les minions, l'audio, la manette et l'interface
     bool initialiser();
 
     // Boucle principale (événements -> mise à jour -> rendu)
@@ -53,7 +55,7 @@ private:
     void declencherFermetureDouce();
     void selectionnerAdversaire(TypeAdversaire type);
     void choisirAdversaireAleatoire();
-    void enregistrerEliminationChauveSouris(const sf::Vector2f& positionChauveSouris);
+    void enregistrerEliminationMinion(CategorieTrophee especeMinion, const sf::Vector2f& positionImpact);
     void rendre();
 
     void initialiserHud();
@@ -69,6 +71,7 @@ private:
     std::array<std::unique_ptr<Ennemi>, 4> m_ennemis;
     Ennemi* m_adversaireCourant;
     std::vector<TypeAdversaire> m_ennemisElimines;
+    ModeAttributionMinion m_modeAttributionMinion;
     ChauveSouris m_chauveSouris;
     std::vector<std::unique_ptr<Slime>> m_slimes;
 
@@ -79,13 +82,13 @@ private:
     EcranSortie m_ecranSortie;
     GestionnaireAudio m_audio;
     GestionnaireManette m_manette;
+    GestionnaireTrophees m_trophees;
 
     EtatMatch m_etatMatch;
     std::mt19937 m_generateurAleatoire;
     int m_mancheActuelle;
     int m_victoiresHero;
     int m_victoiresAdversaire;
-    int m_chauvesSourisAbattues;
     float m_tempsTransitionFin;
     bool m_heroGagneDerniereManche;
 

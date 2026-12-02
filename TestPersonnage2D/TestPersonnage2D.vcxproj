@@ -161,12 +161,15 @@
     <ClInclude Include="GestionnaireConfig.h" />
     <ClInclude Include="GestionnaireManette.h" />
     <ClInclude Include="GestionnaireParticules.h" />
+    <ClInclude Include="GestionnaireTrophees.h" />
     <ClInclude Include="Jeu.h" />
     <ClInclude Include="MenuPause.h" />
+    <ClInclude Include="Minion.h" />
     <ClInclude Include="Personnage.h" />
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="Slime.h" />
     <ClInclude Include="Sorciere.h" />
+    <ClInclude Include="Trophee.h" />
     <ClInclude Include="Worm.h" />
   </ItemGroup>
   <ItemGroup>
@@ -184,14 +187,21 @@
     <ClCompile Include="GestionnaireConfig.cpp" />
     <ClCompile Include="GestionnaireManette.cpp" />
     <ClCompile Include="GestionnaireParticules.cpp" />
-    <ClCompile Include="Jeu.cpp" />
+    <ClCompile Include="GestionnaireTrophees.cpp" />
+    <ClCompile Include="Jeu.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+    </ClCompile>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MenuPause.cpp" />
+    <ClCompile Include="Minion.cpp" />
     <ClCompile Include="Personnage.cpp" />
     <ClCompile Include="Projectile.cpp" />
     <ClCompile Include="Slime.cpp" />
     <ClCompile Include="Sorciere.cpp" />
-    <ClCompile Include="Worm.cpp" />
+    <ClCompile Include="Trophee.cpp" />
+    <ClCompile Include="Worm.cpp">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+    </ClCompile>
   </ItemGroup>
   <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
   <ImportGroup Label="ExtensionTargets">

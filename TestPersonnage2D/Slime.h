@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include "Minion.h"
 #include "Animation.h"
 #include "GestionnaireAudio.h"
 #include "GestionnaireParticules.h"
@@ -14,19 +15,9 @@ enum class EtatSlime {
     Termine
 };
 
-class Slime {
+class Slime : public Minion {
 private:
-    sf::Sprite m_sprite;
-    const sf::Font* m_police;
-    sf::Vector2f m_position;
-    sf::Vector2f m_vitesse;
-
     EtatSlime m_etat;
-    bool m_regardeADroite;
-    int m_pointsDeVie;
-    int m_pointsDeVieMax;
-    float m_vieAfficheeRetard;
-    float m_timerPauseTrainee;
 
     float m_timerInvocation;
     float m_timerParticulesInvocation;
@@ -41,16 +32,9 @@ private:
     Animation m_animDeath;
 
     void mettreAJourSprite();
-    void mettreAJourBarreVie(float dt);
-    void dessinerBarreVie(sf::RenderTarget& cible) const;
 
 public:
     Slime();
-
-    Slime(const Slime&) = delete;
-    Slime& operator=(const Slime&) = delete;
-    Slime(Slime&&) = delete;
-    Slime& operator=(Slime&&) = delete;
 
     bool initialiser(const sf::Font* police = nullptr);
     void invoquerA(sf::Vector2f positionSol, bool regardeADroite);
@@ -61,19 +45,16 @@ public:
     void subirDegats(int degats, GestionnaireAudio* audio = nullptr);
     void tuerInstantane(GestionnaireAudio* audio = nullptr);
 
-    sf::FloatRect getHurtbox() const;
-    sf::FloatRect getHitboxAttaque() const;
-    bool aUneAttaqueActive() const;
-    void marquerAttaqueCommeTouchee();
+    sf::FloatRect getHurtbox() const override;
+    sf::FloatRect getHitboxAttaque() const override;
+    bool aUneAttaqueActive() const override;
+    void marquerAttaqueCommeTouchee() override;
 
     bool estEnInvocation() const { return m_etat == EtatSlime::Invocation; }
-    bool estVivant() const {
+    bool estVivant() const override {
         return m_etat != EtatSlime::Invocation &&
             m_etat != EtatSlime::Mort &&
             m_etat != EtatSlime::Termine;
     }
     bool estTermine() const { return m_etat == EtatSlime::Termine; }
-    int getPointsDeVie() const { return m_pointsDeVie; }
-    int getPointsDeVieMax() const { return m_pointsDeVieMax; }
-    sf::Vector2f getPosition() const { return m_position; }
 };

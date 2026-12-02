@@ -4,27 +4,29 @@
 #include <cmath>
 
 ChauveSouris::ChauveSouris()
-    : m_etat(EtatChauveSouris::Patrouille)
-    , m_position(AppConstants::POSITION_DEPART_CHAUVE_SOURIS_X, AppConstants::ALTITUDE_PATROUILLE_CHAUVE_SOURIS_Y)
-    , m_velocite(0.0f, 0.0f)
+    : Minion(
+        AppConstants::PV_MAX_CHAUVE_SOURIS,
+        AppConstants::OFFSET_BARRE_VIE_CHAUVE_SOURIS_Y,
+        AppConstants::BARRE_VIE_CHAUVE_SOURIS_LARGEUR,
+        AppConstants::BARRE_VIE_CHAUVE_SOURIS_HAUTEUR,
+        sf::Color(195, 95, 235),
+        sf::Color(190, 175, 135, 200)
+    )
+    , m_etat(EtatChauveSouris::Patrouille)
     , m_ciblePique(AppConstants::POSITION_DEPART_HERO_X, AppConstants::POSITION_SOL_Y - 48.0f)
-    , m_regardeADroite(false)
     , m_morsureDejaTouchee(false)
     , m_estAuSolMort(false)
     , m_cotePatrouille(1.0f)
-    , m_pointsDeVie(AppConstants::PV_MAX_CHAUVE_SOURIS)
-    , m_pointsDeVieMax(AppConstants::PV_MAX_CHAUVE_SOURIS)
-    , m_vieAfficheeRetard(static_cast<float>(AppConstants::PV_MAX_CHAUVE_SOURIS))
-    , m_timerPauseTrainee(0.0f)
     , m_tempsVolSinus(0.0f)
     , m_timerCooldownPique(2.20f)
     , m_timerEtatMort(0.0f)
     , m_timerRespawn(0.0f)
 {
+    m_position = sf::Vector2f(AppConstants::POSITION_DEPART_CHAUVE_SOURIS_X, AppConstants::ALTITUDE_PATROUILLE_CHAUVE_SOURIS_Y);
 }
 
 bool ChauveSouris::initialiser(const sf::Font& police) {
-    m_police = police;
+    initialiserBase(&police);
 
     if (!m_animFly.chargerPlanche(
         AppConstants::CHEMIN_BAT_FLY, AppConstants::NB_PLANS_BAT_FLY, AppConstants::DUREE_PLAN_BAT_FLY, true)) {
@@ -56,7 +58,6 @@ bool ChauveSouris::initialiser(const sf::Font& police) {
         return false;
     }
 
-    // Prépare aussi l'animation de vol spectrale pour la renaissance lors d'un trophée
     if (!m_ascensionTrophee.animVol.chargerPlanche(
         AppConstants::CHEMIN_BAT_FLY, AppConstants::NB_PLANS_BAT_FLY, AppConstants::DUREE_PLAN_BAT_FLY * 0.85f, true)) {
         return false;
@@ -67,11 +68,9 @@ bool ChauveSouris::initialiser(const sf::Font& police) {
 }
 
 void ChauveSouris::reinitialiserCombat() {
-    m_pointsDeVie = m_pointsDeVieMax;
-    m_vieAfficheeRetard = static_cast<float>(m_pointsDeVieMax);
-    m_timerPauseTrainee = 0.0f;
+    reinitialiserStatsVie();
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_CHAUVE_SOURIS_X, AppConstants::ALTITUDE_PATROUILLE_CHAUVE_SOURIS_Y);
-    m_velocite = sf::Vector2f(0.0f, 0.0f);
+    m_vitesse = sf::Vector2f(0.0f, 0.0f);
     m_regardeADroite = false;
     m_morsureDejaTouchee = false;
     m_estAuSolMort = false;
@@ -87,11 +86,9 @@ void ChauveSouris::reinitialiserCombat() {
 }
 
 void ChauveSouris::reapparaitreEnVol() {
-    m_pointsDeVie = m_pointsDeVieMax;
-    m_vieAfficheeRetard = static_cast<float>(m_pointsDeVieMax);
-    m_timerPauseTrainee = 0.0f;
+    reinitialiserStatsVie();
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_CHAUVE_SOURIS_X + 120.0f, 95.0f);
-    m_velocite = sf::Vector2f(0.0f, 0.0f);
+    m_vitesse = sf::Vector2f(0.0f, 0.0f);
     m_regardeADroite = false;
     m_morsureDejaTouchee = false;
     m_estAuSolMort = false;
@@ -138,7 +135,6 @@ bool ChauveSouris::lancerPique(float cibleX, float cibleY) {
         return false;
     }
 
-    // Vise juste devant le buste du Chevalier (côté attaque) pour le frapper sans dépasser sa hurtbox
     bool attaqueDepuisLaGauche = (m_position.x <= cibleX);
     float decalageAvantCibleX = attaqueDepuisLaGauche ? -44.0f : 44.0f;
     m_ciblePique = sf::Vector2f(cibleX + decalageAvantCibleX, cibleY - 46.0f);
@@ -161,12 +157,12 @@ bool ChauveSouris::subirDegat(int degats) {
     if (m_pointsDeVie == 0) {
         m_estAuSolMort = false;
         m_timerEtatMort = AppConstants::DUREE_CADAVRE_CHAUVE_SOURIS;
-        m_velocite = sf::Vector2f(0.0f, 120.0f);
+        m_vitesse = sf::Vector2f(0.0f, 120.0f);
         changerEtat(EtatChauveSouris::ChuteMort);
         return true;
     }
 
-    m_velocite = sf::Vector2f(m_regardeADroite ? -90.0f : 90.0f, -80.0f);
+    m_vitesse = sf::Vector2f(m_regardeADroite ? -90.0f : 90.0f, -80.0f);
     changerEtat(EtatChauveSouris::Hurt);
     return false;
 }
@@ -179,17 +175,21 @@ void ChauveSouris::forcerChuteFinManche() {
     m_pointsDeVie = 0;
     m_estAuSolMort = false;
     m_timerEtatMort = 999.0f;
-    m_velocite = sf::Vector2f(0.0f, 140.0f);
+    m_vitesse = sf::Vector2f(0.0f, 140.0f);
     changerEtat(EtatChauveSouris::ChuteMort);
 }
 
-void ChauveSouris::marquerMorsureDejaTouchee() {
+void ChauveSouris::marquerAttaqueCommeTouchee() {
     m_morsureDejaTouchee = true;
 }
 
 void ChauveSouris::ajouterTexteDegatFlottant(int degats) {
+    if (m_police == nullptr) {
+        return;
+    }
+
     TexteDegatFlottant item;
-    item.texte.setFont(m_police);
+    item.texte.setFont(*m_police);
     item.texte.setStyle(sf::Text::Bold);
     item.texte.setCharacterSize(17);
     item.texte.setFillColor(sf::Color(255, 130, 110));
@@ -205,8 +205,12 @@ void ChauveSouris::ajouterTexteDegatFlottant(int degats) {
 }
 
 void ChauveSouris::afficherProgressionCompteur(const sf::Vector2f& positionDepart, int totalAbattues, int prochainPalier) {
+    if (m_police == nullptr) {
+        return;
+    }
+
     TexteDegatFlottant item;
-    item.texte.setFont(m_police);
+    item.texte.setFont(*m_police);
     item.texte.setStyle(sf::Text::Bold);
     item.texte.setCharacterSize(16);
     item.texte.setFillColor(sf::Color(225, 200, 255));
@@ -228,6 +232,10 @@ void ChauveSouris::afficherProgressionCompteur(const sf::Vector2f& positionDepar
 }
 
 void ChauveSouris::declencherAscensionTrophee(const sf::Vector2f& positionDepart, int palierAtteint) {
+    if (m_police == nullptr) {
+        return;
+    }
+
     m_ascensionTrophee.active = true;
     m_ascensionTrophee.position = positionDepart;
     m_ascensionTrophee.tempsEcoule = 0.0f;
@@ -235,7 +243,7 @@ void ChauveSouris::declencherAscensionTrophee(const sf::Vector2f& positionDepart
     m_ascensionTrophee.couleur = getCouleurPalier(palierAtteint);
     m_ascensionTrophee.animVol.reinitialiser();
 
-    m_ascensionTrophee.textePalier.setFont(m_police);
+    m_ascensionTrophee.textePalier.setFont(*m_police);
     m_ascensionTrophee.textePalier.setStyle(sf::Text::Bold);
     m_ascensionTrophee.textePalier.setCharacterSize(26);
     m_ascensionTrophee.textePalier.setFillColor(m_ascensionTrophee.couleur);
@@ -246,7 +254,7 @@ void ChauveSouris::declencherAscensionTrophee(const sf::Vector2f& positionDepart
     sf::FloatRect bNum = m_ascensionTrophee.textePalier.getLocalBounds();
     m_ascensionTrophee.textePalier.setOrigin(bNum.width / 2.0f, bNum.height / 2.0f);
 
-    m_ascensionTrophee.texteTitre.setFont(m_police);
+    m_ascensionTrophee.texteTitre.setFont(*m_police);
     m_ascensionTrophee.texteTitre.setStyle(sf::Text::Bold);
     m_ascensionTrophee.texteTitre.setCharacterSize(14);
     m_ascensionTrophee.texteTitre.setFillColor(m_ascensionTrophee.couleur);
@@ -259,18 +267,7 @@ void ChauveSouris::declencherAscensionTrophee(const sf::Vector2f& positionDepart
 }
 
 void ChauveSouris::mettreAJourBarreVieEtTextes(float dt) {
-    float vieCible = static_cast<float>(m_pointsDeVie);
-    if (m_vieAfficheeRetard > vieCible) {
-        if (m_timerPauseTrainee > 0.0f) {
-            m_timerPauseTrainee = std::max(0.0f, m_timerPauseTrainee - dt);
-        }
-        else {
-            m_vieAfficheeRetard = std::max(vieCible, m_vieAfficheeRetard - AppConstants::VITESSE_FONTE_TRAINEE_DEGAT * dt);
-        }
-    }
-    else {
-        m_vieAfficheeRetard = vieCible;
-    }
+    mettreAJourBarreVie(dt);
 
     for (auto& item : m_textesFlottants) {
         item.tempsRestant -= dt;
@@ -291,7 +288,6 @@ void ChauveSouris::mettreAJourBarreVieEtTextes(float dt) {
     if (m_ascensionTrophee.active) {
         m_ascensionTrophee.tempsEcoule += dt;
         m_ascensionTrophee.animVol.mettreAJour(dt);
-        // S'élève doucement en battant des ailes avec une légère ondulation horizontale
         m_ascensionTrophee.position.y -= 92.0f * dt;
         m_ascensionTrophee.position.x += std::sin(m_ascensionTrophee.tempsEcoule * 5.5f) * 28.0f * dt;
 
@@ -323,11 +319,11 @@ void ChauveSouris::mettreAJour(
 
     if (m_etat == EtatChauveSouris::ChuteMort) {
         if (!m_estAuSolMort) {
-            m_velocite.y += AppConstants::GRAVITE * 0.65f * dt;
-            m_position.y += m_velocite.y * dt;
+            m_vitesse.y += AppConstants::GRAVITE * 0.65f * dt;
+            m_position.y += m_vitesse.y * dt;
             if (m_position.y >= AppConstants::POSITION_SOL_Y - 8.0f) {
                 m_position.y = AppConstants::POSITION_SOL_Y - 8.0f;
-                m_velocite = sf::Vector2f(0.0f, 0.0f);
+                m_vitesse = sf::Vector2f(0.0f, 0.0f);
                 m_estAuSolMort = true;
             }
         }
@@ -351,7 +347,7 @@ void ChauveSouris::mettreAJour(
     }
 
     if (m_etat == EtatChauveSouris::Hurt) {
-        m_position += m_velocite * dt;
+        m_position += m_vitesse * dt;
         m_position.x = std::clamp(m_position.x, 70.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 70.0f);
         m_position.y = std::clamp(m_position.y, 85.0f, AppConstants::POSITION_SOL_Y - 40.0f);
         m_animHurt.mettreAJour(dt);
@@ -362,12 +358,10 @@ void ChauveSouris::mettreAJour(
         return;
     }
 
-    // Altitude relative constante au-dessus du Chevalier (sol ou plateforme) pour conserver le même piqué
     float altitudeCroisiereCible = cible.estSurPlateforme
         ? AppConstants::ALTITUDE_PATROUILLE_PLATEFORME_CHAUVE_SOURIS_Y
         : AppConstants::ALTITUDE_PATROUILLE_CHAUVE_SOURIS_Y;
 
-    // Calcul symétrique de la position d'attente (gauche ou droite) en s'adaptant à l'espace disponible près des bords
     const float largeurArene = static_cast<float>(AppConstants::LARGEUR_FENETRE);
     const float margeBordX = 65.0f;
     auto calculerPositionAttenteX = [&]() -> float {
@@ -376,7 +370,6 @@ void ChauveSouris::mettreAJour(
             ? (cible.positionX - margeBordX)
             : (largeurArene - margeBordX - cible.positionX);
 
-        // Bascule uniquement si le Chevalier est collé au bord (moins de 75 px disponibles)
         if (espaceDuCote < 75.0f) {
             coteEffectif = -coteEffectif;
             espaceDuCote = (coteEffectif < 0.0f)
@@ -404,7 +397,6 @@ void ChauveSouris::mettreAJour(
 
         m_regardeADroite = (cible.positionX >= m_position.x);
 
-        // Déclenche le piqué une fois positionnée du côté d'attaque choisi (gauche ou droite, même près des bords)
         float distanceX = std::abs(cible.positionX - m_position.x);
         bool coteGaucheCible = (cibleVolX < cible.positionX);
         bool bonCoteCible = coteGaucheCible ? (m_position.x < cible.positionX - 25.0f) : (m_position.x > cible.positionX + 25.0f);
@@ -433,11 +425,9 @@ void ChauveSouris::mettreAJour(
     }
     else if (m_etat == EtatChauveSouris::Attaque) {
         m_animAttack.mettreAJour(dt);
-        // Légère avancée maîtrisée devant le Chevalier pour que la morsure touche sans traverser sa hurtbox
         float avance = (m_regardeADroite ? 1.0f : -1.0f) * 65.0f * dt;
         m_position.x = std::clamp(m_position.x + avance, 65.0f, largeurArene - 65.0f);
         if (m_animAttack.estTerminee()) {
-            // Bascule de côté immédiatement pour remonter directement vers l'autre flanc du Chevalier
             m_cotePatrouille = -m_cotePatrouille;
             changerEtat(EtatChauveSouris::Remontee);
         }
@@ -445,7 +435,6 @@ void ChauveSouris::mettreAJour(
     else if (m_etat == EtatChauveSouris::Remontee) {
         m_animFly.mettreAJour(dt);
 
-        // Remonte directement vers la position d'attente du nouveau côté (traversée au-dessus du Chevalier)
         float cibleRetourX = calculerPositionAttenteX();
         float cibleRetourY = altitudeCroisiereCible;
 
@@ -508,44 +497,10 @@ void ChauveSouris::mettreAJourSprite() {
     m_sprite.setPosition(m_position);
 }
 
-void ChauveSouris::dessinerBarreVie(sf::RenderWindow& fenetre) const {
-    if (!estActive()) {
-        return;
-    }
-
-    float largeur = AppConstants::BARRE_VIE_CHAUVE_SOURIS_LARGEUR;
-    float hauteur = AppConstants::BARRE_VIE_CHAUVE_SOURIS_HAUTEUR;
-    float gauche = m_position.x - largeur / 2.0f;
-    float haut = m_position.y - AppConstants::OFFSET_BARRE_VIE_CHAUVE_SOURIS_Y;
-
-    sf::RectangleShape fond(sf::Vector2f(largeur + 4.0f, hauteur + 4.0f));
-    fond.setPosition(gauche - 2.0f, haut - 2.0f);
-    fond.setFillColor(sf::Color(12, 12, 18, 210));
-    fond.setOutlineThickness(1.0f);
-    fond.setOutlineColor(sf::Color(190, 175, 135, 200));
-    fenetre.draw(fond);
-
-    float ratioRetard = std::clamp(m_vieAfficheeRetard / static_cast<float>(m_pointsDeVieMax), 0.0f, 1.0f);
-    if (ratioRetard > 0.0f) {
-        sf::RectangleShape barreRetard(sf::Vector2f(largeur * ratioRetard, hauteur));
-        barreRetard.setPosition(gauche, haut);
-        barreRetard.setFillColor(sf::Color(215, 45, 45, 235));
-        fenetre.draw(barreRetard);
-    }
-
-    float ratioVie = std::clamp(static_cast<float>(m_pointsDeVie) / static_cast<float>(m_pointsDeVieMax), 0.0f, 1.0f);
-    if (ratioVie > 0.0f) {
-        sf::RectangleShape barreVie(sf::Vector2f(largeur * ratioVie, hauteur));
-        barreVie.setPosition(gauche, haut);
-        barreVie.setFillColor(sf::Color(195, 95, 235));
-        fenetre.draw(barreVie);
-    }
-}
-
 void ChauveSouris::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) const {
     if (m_etat != EtatChauveSouris::EnAttenteRespawn) {
         fenetre.draw(m_sprite);
-        dessinerBarreVie(fenetre);
+        dessinerBarreVie(fenetre, true);
 
         if (afficherHitboxes && estActive()) {
             sf::FloatRect hurt = getHurtbox();
@@ -556,8 +511,8 @@ void ChauveSouris::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) co
             rectHurt.setOutlineColor(sf::Color::Green);
             fenetre.draw(rectHurt);
 
-            if (aUneAttaqueMorsureActive()) {
-                sf::FloatRect hit = getHitboxMorsure();
+            if (aUneAttaqueActive()) {
+                sf::FloatRect hit = getHitboxAttaque();
                 sf::RectangleShape rectHit(sf::Vector2f(hit.width, hit.height));
                 rectHit.setPosition(hit.left, hit.top);
                 rectHit.setFillColor(sf::Color(255, 50, 50, 75));
@@ -568,15 +523,12 @@ void ChauveSouris::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) co
         }
     }
 
-    // Textes flottants (dégâts et compteur intermédiaire ex. "14 / 25")
     for (const auto& item : m_textesFlottants) {
         fenetre.draw(item.texte);
     }
 
-    // Chauve-souris spectrale renaissant de ses cendres aux couleurs du palier atteint
     if (m_ascensionTrophee.active) {
         float progression = std::clamp(m_ascensionTrophee.tempsEcoule / m_ascensionTrophee.dureeTotale, 0.0f, 1.0f);
-        // Apparition rapide puis disparition progressive vers le haut
         float alphaRatio = (progression < 0.15f)
             ? (progression / 0.15f)
             : (1.0f - (progression - 0.15f) / 0.85f);
@@ -614,10 +566,6 @@ void ChauveSouris::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) co
     }
 }
 
-sf::Vector2f ChauveSouris::getPosition() const {
-    return m_position;
-}
-
 bool ChauveSouris::estActive() const {
     return m_etat != EtatChauveSouris::ChuteMort && m_etat != EtatChauveSouris::EnAttenteRespawn;
 }
@@ -626,7 +574,7 @@ bool ChauveSouris::estEnAttenteRespawn() const {
     return m_etat == EtatChauveSouris::EnAttenteRespawn;
 }
 
-bool ChauveSouris::aUneAttaqueMorsureActive() const {
+bool ChauveSouris::aUneAttaqueActive() const {
     if (m_etat != EtatChauveSouris::Attaque || m_morsureDejaTouchee) {
         return false;
     }
@@ -643,7 +591,7 @@ sf::FloatRect ChauveSouris::getHurtbox() const {
     );
 }
 
-sf::FloatRect ChauveSouris::getHitboxMorsure() const {
+sf::FloatRect ChauveSouris::getHitboxAttaque() const {
     float decalageX = m_regardeADroite ? 28.0f : -28.0f;
     return sf::FloatRect(
         m_position.x + decalageX - AppConstants::HITBOX_MORSURE_CHAUVE_SOURIS_LARGEUR / 2.0f,

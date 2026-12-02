@@ -7,12 +7,12 @@
 Jeu::Jeu()
     : m_fenetre(sf::VideoMode(AppConstants::LARGEUR_FENETRE, AppConstants::HAUTEUR_FENETRE), AppConstants::TITRE_FENETRE)
     , m_adversaireCourant(nullptr)
+    , m_modeAttributionMinion(ModeAttributionMinion::Fixe)
     , m_etatMatch(EtatMatch::EcranTitre)
     , m_generateurAleatoire(std::random_device{}())
     , m_mancheActuelle(1)
     , m_victoiresHero(0)
     , m_victoiresAdversaire(0)
-    , m_chauvesSourisAbattues(0)
     , m_tempsTransitionFin(0.0f)
     , m_heroGagneDerniereManche(true)
     , m_controleHero(true)
@@ -37,9 +37,10 @@ bool Jeu::initialiser() {
     initialiserHud();
     initialiserEcranTitre();
     m_menuPause.initialiser(m_policeHud);
+    m_trophees.initialiser(m_policeHud);
     m_audio.initialiser();
 
-    GestionnaireConfig::charger(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_chauvesSourisAbattues);
+    GestionnaireConfig::charger(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees);
 
     if (!m_ecranSortie.initialiser(m_policeHud) ||
         !m_ecransMatch.initialiser(m_policeHud) ||
@@ -174,24 +175,23 @@ void Jeu::choisirAdversaireAleatoire() {
     m_adversaireCourant = disponibles[dist(m_generateurAleatoire)];
 }
 
-void Jeu::enregistrerEliminationChauveSouris(const sf::Vector2f& positionChauveSouris) {
-    m_chauvesSourisAbattues++;
-    GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_chauvesSourisAbattues);
+void Jeu::enregistrerEliminationMinion(CategorieTrophee especeMinion, const sf::Vector2f& positionImpact) {
+    std::vector<EvenementTrophee> evts = m_trophees.enregistrerEliminationMinion(especeMinion, positionImpact);
+    GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees);
 
-    bool palierAtteint =
-        (m_chauvesSourisAbattues == AppConstants::PALIER_TROPHEE_BRONZE) ||
-        (m_chauvesSourisAbattues == AppConstants::PALIER_TROPHEE_ARGENT) ||
-        (m_chauvesSourisAbattues == AppConstants::PALIER_TROPHEE_OR) ||
-        (m_chauvesSourisAbattues == AppConstants::PALIER_TROPHEE_PLATINE);
-
-    if (palierAtteint) {
-        m_chauveSouris.declencherAscensionTrophee(positionChauveSouris, m_chauvesSourisAbattues);
-        m_particules.emettre(positionChauveSouris, TypeImpactParticule::EpeeVersEnnemi, 1);
-        m_audio.jouerSon(IdSon::TropheeDebloque);
+    bool unPalierDebloque = false;
+    for (const auto& evt : evts) {
+        if (evt.palierDebloque) {
+            unPalierDebloque = true;
+            if (evt.categorie == CategorieTrophee::ChauveSouris) {
+                m_chauveSouris.declencherAscensionTrophee(positionImpact, evt.palierAtteint);
+            }
+        }
     }
-    else {
-        int prochain = ChauveSouris::getProchainPalier(m_chauvesSourisAbattues);
-        m_chauveSouris.afficherProgressionCompteur(positionChauveSouris, m_chauvesSourisAbattues, prochain);
+
+    if (unPalierDebloque) {
+        m_particules.emettre(positionImpact, TypeImpactParticule::EpeeVersEnnemi, 1);
+        m_audio.jouerSon(IdSon::TropheeDebloque);
     }
 }
 
@@ -365,11 +365,9 @@ void Jeu::gererFinDeMancheSiNecessaire() {
 
     TypeAdversaire typeActif = m_adversaireCourant->getTypeAdversaire();
 
-    // Si l'Evil Wizard vient d'être vaincu, sa chauve-souris alliée chute au sol avec lui
     if (typeActif == TypeAdversaire::EvilWizard && ennemiMort) {
         m_chauveSouris.forcerChuteFinManche();
     }
-    // Si le Fire Worm vient d'être vaincu, ses Slimes invoqués fondent avec lui
     else if (typeActif == TypeAdversaire::FireWorm && ennemiMort) {
         for (auto& slime : m_slimes) {
             if (slime) {
@@ -395,6 +393,13 @@ void Jeu::gererFinDeMancheSiNecessaire() {
     m_tempsTransitionFin = 0.0f;
 
     if (m_victoiresHero >= AppConstants::MANCHES_POUR_VICTOIRE || m_victoiresAdversaire >= AppConstants::MANCHES_POUR_VICTOIRE) {
+        if (m_victoiresHero >= AppConstants::MANCHES_POUR_VICTOIRE) {
+            EvenementTrophee evtMatch = m_trophees.enregistrerProgression(CategorieTrophee::VictoiresMatch, 1);
+            GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees);
+            if (evtMatch.palierDebloque) {
+                m_audio.jouerSon(IdSon::TropheeDebloque);
+            }
+        }
         m_voileFonduFinMatch.setFillColor(sf::Color(6, 8, 14, 0));
         m_etatMatch = EtatMatch::FonduFinMatch;
     }
@@ -477,7 +482,7 @@ void Jeu::declencherFermetureDouce() {
         return;
     }
 
-    GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_chauvesSourisAbattues);
+    GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees);
     m_menuPause.fermer();
     m_ecransMatch.fermerTout();
 
@@ -590,20 +595,20 @@ void Jeu::traiterEvenements() {
         if (m_menuPause.estOuvert()) {
             ResultatMenuPause resultat = m_menuPause.traiterEvenement(evenement, m_audio, m_manette);
             if (resultat == ResultatMenuPause::ReprendreDuel) {
-                GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_chauvesSourisAbattues);
+                GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees);
                 mettreAJourTexteHud();
             }
             else if (resultat == ResultatMenuPause::RecommencerDuel) {
-                GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_chauvesSourisAbattues);
+                GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees);
                 mettreAJourTexteHud();
                 demarrerNouveauMatch();
             }
             else if (resultat == ResultatMenuPause::RetourEcranTitre) {
-                GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_chauvesSourisAbattues);
+                GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees);
                 retournerEcranTitre();
             }
             else if (resultat == ResultatMenuPause::QuitterJeu) {
-                GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_chauvesSourisAbattues);
+                GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees);
                 m_menuPause.fermer();
                 m_ecransMatch.ouvrirConfirmationQuitterMatch(typeActif);
             }
@@ -773,6 +778,8 @@ void Jeu::traiterEvenements() {
 }
 
 void Jeu::mettreAJour(float dt) {
+    m_trophees.mettreAJour(dt);
+
     if (m_etatMatch == EtatMatch::EcranSortie) {
         if (m_ecranSortie.mettreAJour(dt, m_audio)) {
             m_fenetre.close();
@@ -842,9 +849,8 @@ void Jeu::mettreAJour(float dt) {
         m_audio
     );
 
-    // Alliée Chauve-souris jumelée à l'Evil Wizard
     if (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::EvilWizard) {
-        bool batEnAttaqueAvant = m_chauveSouris.aUneAttaqueMorsureActive();
+        bool batEnAttaqueAvant = m_chauveSouris.aUneAttaqueActive();
         bool wizardEnCanalisationOuStun = m_adversaireCourant->estChampMagnetiqueActif() || m_adversaireCourant->estEtourdi();
         m_chauveSouris.mettreAJour(
             dt,
@@ -853,12 +859,11 @@ void Jeu::mettreAJour(float dt) {
             m_adversaireCourant->estMort(),
             combatInteractif && m_iaEnnemiActive
         );
-        if (combatInteractif && !batEnAttaqueAvant && m_chauveSouris.aUneAttaqueMorsureActive()) {
+        if (combatInteractif && !batEnAttaqueAvant && m_chauveSouris.aUneAttaqueActive()) {
             m_audio.jouerSon(IdSon::PiqueChauveSouris);
         }
     }
 
-    // Slimes invoqués par le Fire Worm (max 2 simultanés, particules avant apparition, course directe vers le héros)
     if (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::FireWorm) {
         if (combatInteractif && !m_adversaireCourant->estMort()) {
             if (auto* worm = dynamic_cast<Worm*>(m_adversaireCourant)) {
@@ -1067,7 +1072,7 @@ void Jeu::gererCollisions() {
                 m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.18f);
                 sf::Vector2f posBatAvantMort = m_chauveSouris.getPosition();
                 if (m_chauveSouris.subirDegat(degats)) {
-                    enregistrerEliminationChauveSouris(posBatAvantMort);
+                    enregistrerEliminationMinion(CategorieTrophee::ChauveSouris, posBatAvantMort);
                 }
                 coupConsomme = true;
             }
@@ -1086,7 +1091,11 @@ void Jeu::gererCollisions() {
 
                     m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                     m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.24f);
+                    sf::Vector2f posSlimeAvantMort = slime->getPosition();
                     slime->subirDegats(degats, &m_audio);
+                    if (!slime->estVivant()) {
+                        enregistrerEliminationMinion(CategorieTrophee::Slime, posSlimeAvantMort);
+                    }
                     coupConsomme = true;
                     break;
                 }
@@ -1122,11 +1131,11 @@ void Jeu::gererCollisions() {
     }
 
     if (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::EvilWizard &&
-        m_chauveSouris.aUneAttaqueMorsureActive() &&
+        m_chauveSouris.aUneAttaqueActive() &&
         !m_hero.estMort() && !m_hero.estEnRoulade()) {
         sf::FloatRect zoneImpact;
-        if (m_chauveSouris.getHitboxMorsure().intersects(m_hero.getHurtbox(), zoneImpact)) {
-            m_chauveSouris.marquerMorsureDejaTouchee();
+        if (m_chauveSouris.getHitboxAttaque().intersects(m_hero.getHurtbox(), zoneImpact)) {
+            m_chauveSouris.marquerAttaqueCommeTouchee();
             sf::Vector2f pointImpact(zoneImpact.left + zoneImpact.width / 2.0f, zoneImpact.top + zoneImpact.height / 2.0f);
             bool vientDeLaDroite = (m_chauveSouris.getPosition().x >= m_hero.getPositionX());
 
@@ -1241,6 +1250,7 @@ void Jeu::rendre() {
     }
 
     m_particules.dessiner(m_fenetre);
+    m_trophees.dessinerNotifications(m_fenetre);
 
     if (m_etatMatch == EtatMatch::EcranSortie) {
         m_ecranSortie.dessiner(m_fenetre);
@@ -1268,7 +1278,7 @@ void Jeu::rendre() {
     }
 
     if (m_menuPause.estOuvert()) {
-        m_menuPause.dessiner(m_fenetre, m_audio, m_manette, m_chauvesSourisAbattues);
+        m_menuPause.dessiner(m_fenetre, m_audio, m_manette, m_trophees);
     }
 
     m_ecransMatch.dessiner(m_fenetre, m_manette);

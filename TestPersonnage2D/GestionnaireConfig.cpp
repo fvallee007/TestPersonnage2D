@@ -4,14 +4,13 @@
 #include <vector>
 #include <algorithm>
 
-bool GestionnaireConfig::charger(const std::string& cheminFichier, GestionnaireAudio& audio, GestionnaireManette& manette, int& outChauvesSourisAbattues) {
-    outChauvesSourisAbattues = 0;
-
+bool GestionnaireConfig::charger(const std::string& cheminFichier, GestionnaireAudio& audio, GestionnaireManette& manette, GestionnaireTrophees& trophees) {
     std::ifstream fichier(cheminFichier);
     if (!fichier.is_open()) {
         return false;
     }
 
+    bool globalPresentDansFichier = false;
     std::string ligne;
     while (std::getline(fichier, ligne)) {
         if (ligne.empty() || ligne[0] == '#') {
@@ -33,9 +32,6 @@ bool GestionnaireConfig::charger(const std::string& cheminFichier, GestionnaireA
             else if (cle == "volume_sfx_global") {
                 audio.setVolumeSfxGlobal(std::stof(valeurStr));
             }
-            else if (cle == "chauves_souris_abattues") {
-                outChauvesSourisAbattues = std::max(0, std::stoi(valeurStr));
-            }
             else if (cle.rfind("balance_son_", 0) == 0) {
                 int indexSon = std::stoi(cle.substr(12));
                 if (indexSon >= 0 && indexSon < static_cast<int>(IdSon::NombreSons)) {
@@ -50,16 +46,33 @@ bool GestionnaireConfig::charger(const std::string& cheminFichier, GestionnaireA
                     manette.assignerBoutonAction(action, bouton);
                 }
             }
+            else {
+                int valeurInt = std::max(0, std::stoi(valeurStr));
+                if (trophees.chargerDepuisCleValeur(cle, valeurInt) && cle == "minions_global_abattus") {
+                    globalPresentDansFichier = true;
+                }
+            }
         }
         catch (...) {
             // Ignore toute ligne corrompue sans bloquer le démarrage
         }
     }
 
+    // Rétro-compatibilité : si le fichier vient d'avant l'ajout du trophée global, synchronise avec les espèces existantes
+    if (!globalPresentDansFichier) {
+        const Trophee* tBat = trophees.getTrophee(CategorieTrophee::ChauveSouris);
+        const Trophee* tSlime = trophees.getTrophee(CategorieTrophee::Slime);
+        Trophee* tGlobal = trophees.getTropheeMutable(CategorieTrophee::MinionsGlobal);
+        if (tGlobal != nullptr) {
+            int total = (tBat ? tBat->getCompteur() : 0) + (tSlime ? tSlime->getCompteur() : 0);
+            tGlobal->definirCompteur(total);
+        }
+    }
+
     return true;
 }
 
-bool GestionnaireConfig::sauvegarder(const std::string& cheminFichier, const GestionnaireAudio& audio, const GestionnaireManette& manette, int chauvesSourisAbattues) {
+bool GestionnaireConfig::sauvegarder(const std::string& cheminFichier, const GestionnaireAudio& audio, const GestionnaireManette& manette, const GestionnaireTrophees& trophees) {
     std::ofstream fichier(cheminFichier, std::ios::trunc);
     if (!fichier.is_open()) {
         return false;
@@ -68,7 +81,7 @@ bool GestionnaireConfig::sauvegarder(const std::string& cheminFichier, const Ges
     fichier << "# Configuration sauvegardee automatiquement - Hero Knight vs Arene\n";
     fichier << "volume_musique=" << audio.getVolumeMusique() << "\n";
     fichier << "volume_sfx_global=" << audio.getVolumeSfxGlobal() << "\n";
-    fichier << "chauves_souris_abattues=" << std::max(0, chauvesSourisAbattues) << "\n";
+    trophees.ecrireDansFluxConfig(fichier);
 
     constexpr std::size_t nbSons = static_cast<std::size_t>(IdSon::NombreSons);
     for (std::size_t i = 0; i < nbSons; ++i) {

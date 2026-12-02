@@ -4,6 +4,7 @@
 #include <string>
 #include "GestionnaireAudio.h"
 #include "GestionnaireManette.h"
+#include "GestionnaireTrophees.h"
 
 enum class ResultatMenuPause {
     Rien = 0,
@@ -32,11 +33,12 @@ public:
     void mettreAJour(float dt, GestionnaireAudio& audio, const GestionnaireManette& manette);
 
     // Dessine l'overlay sombre et la fenêtre du menu actif
-    void dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& audio, const GestionnaireManette& manette, int chauvesSourisAbattues) const;
+    void dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& audio, const GestionnaireManette& manette, const GestionnaireTrophees& trophees) const;
 
 private:
     enum class PageMenu {
         Principal,
+        Trophees,
         ReglagesAudio,
         ReglagesManette
     };
