@@ -50,6 +50,7 @@ namespace AppConstants {
     constexpr int PV_MAX_SORCIERE = 95;
     constexpr int PV_MAX_WIZARD2 = 105;
     constexpr int PV_MAX_CHAUVE_SOURIS = 35;
+    constexpr int PV_MAX_SLIME = 40;
     constexpr float DELAI_REGEN_PV_HERO = 2.50f;    // Répit sans attaquer ni subir de coup avant régénération
     constexpr float VITESSE_REGEN_PV_HERO = 3.5f;   // PV régénérés par seconde au calme
 
@@ -75,12 +76,15 @@ namespace AppConstants {
     constexpr int DEGATS_SPECTRE_WIZARD2 = 18;
     constexpr int DEGATS_FAUCHEUSE_WIZARD2 = 24;
     constexpr int DEGATS_MORSURE_CHAUVE_SOURIS = 12;
+    constexpr int DEGATS_ATTAQUE_SLIME = 10;
 
     // Barres de vie / d'endurance flottantes et retours visuels de dégâts
     constexpr float BARRE_VIE_LARGEUR = 92.0f;
     constexpr float BARRE_VIE_HAUTEUR = 9.0f;
     constexpr float BARRE_VIE_CHAUVE_SOURIS_LARGEUR = 54.0f;
     constexpr float BARRE_VIE_CHAUVE_SOURIS_HAUTEUR = 6.0f;
+    constexpr float BARRE_VIE_SLIME_LARGEUR = 56.0f;
+    constexpr float BARRE_VIE_SLIME_HAUTEUR = 6.0f;
     constexpr float BARRE_ENDURANCE_HAUTEUR = 5.0f;
     constexpr float ESPACEMENT_BARRES_HERO_Y = 3.0f;
     constexpr float OFFSET_BARRE_VIE_HERO_Y = 122.0f; // Au-dessus du casque du chevalier
@@ -89,6 +93,7 @@ namespace AppConstants {
     constexpr float OFFSET_BARRE_VIE_SORCIERE_Y = 136.0f; // Au-dessus du sceptre de la Sorcière
     constexpr float OFFSET_BARRE_VIE_WIZARD2_Y = 148.0f; // Au-dessus de la flamme d'ombre du Sorcier d'Ombre
     constexpr float OFFSET_BARRE_VIE_CHAUVE_SOURIS_Y = 44.0f; // Juste au-dessus de la Chauve-souris
+    constexpr float OFFSET_BARRE_VIE_SLIME_Y = 44.0f; // Juste au-dessus du Slime
     constexpr float DELAI_PAUSE_TRAINEE_DEGAT = 0.35f; // Temps avant que la zone rouge ne commence à fondre
     constexpr float VITESSE_FONTE_TRAINEE_DEGAT = 75.0f; // PV / seconde pour la résorption de la zone rouge
     constexpr float DELAI_PAUSE_TRAINEE_ENDURANCE = 0.25f;
@@ -98,7 +103,7 @@ namespace AppConstants {
     constexpr float DUREE_AFFICHAGE_NOM_ATTAQUE = 0.95f;
     constexpr float VITESSE_MONTEE_NOM_ATTAQUE = 30.0f;
 
-    // Particules d'impact
+    // Particules d'impact et d'invocation
     constexpr float GRAVITE_PARTICULES = 420.0f;
     constexpr float DUREE_VIE_PARTICULE_MIN = 0.24f;
     constexpr float DUREE_VIE_PARTICULE_MAX = 0.45f;
@@ -172,7 +177,7 @@ namespace AppConstants {
     constexpr float ECHELLE_WORM = 2.5f;
     constexpr float DELAI_RETOURNEMENT_WORM = 0.85f; // Temps de réaction avant de faire face au héros
 
-    // Intelligence Artificielle et Attaque Psychique du Worm
+    // Intelligence Artificielle, Invocation de Slimes et Attaque Psychique du Worm
     constexpr float DISTANCE_IA_WORM_MIN = 210.0f;   // En dessous : le Worm tente de reculer
     constexpr float DISTANCE_IA_WORM_MAX = 430.0f;   // Au-dessus : le Worm avance vers le héros
     constexpr float COOLDOWN_TIR_IA_WORM_MIN = 1.50f;
@@ -181,6 +186,7 @@ namespace AppConstants {
     constexpr int SEUIL_PV_RAGE_WORM = 35;
     constexpr float DELAI_RETOURNEMENT_WORM_RAGE = 0.50f;
     constexpr float ANGLE_MAX_TIR_DIAGONAL_DEG = 44.0f;
+    constexpr float COOLDOWN_INVOCATION_SLIME_WORM = 6.50f;
 
     constexpr float DISTANCE_DECLENCHEMENT_PSYCHIQUE = 155.0f;
     constexpr float RAYON_ONDE_PSYCHIQUE = 190.0f;
@@ -219,7 +225,43 @@ namespace AppConstants {
     constexpr int NB_PLANS_WORM_DEATH = 8;
     constexpr float DUREE_PLAN_WORM_DEATH = 0.10f;
 
-    // Paramètres et Planches de Sprites de l'Evil Wizard (Combattant rapproché + Lévitation + Champ Magnétique)
+    // Paramètres et Planches de Sprites du Slime (Invoqué par le Fire Worm, max 2 simultanés)
+    constexpr int MAX_SLIMES_SIMULTANES = 2;
+    constexpr float DUREE_INVOCATION_SLIME = 0.85f;
+    constexpr float POSITION_DEPART_SLIME_X = 760.0f;
+    constexpr float OFFSET_SOL_SLIME_Y = 90.0f;
+    constexpr float VITESSE_SLIME = 155.0f;
+    constexpr float ECHELLE_SLIME = 1.35f;
+    constexpr float HURTBOX_SLIME_LARGEUR = 46.0f;
+    constexpr float HURTBOX_SLIME_HAUTEUR = 38.0f;
+    constexpr float DISTANCE_ATTAQUE_SLIME = 78.0f;
+    constexpr float HITBOX_ATTAQUE_SLIME_LARGEUR = 92.0f;
+    constexpr float HITBOX_ATTAQUE_SLIME_HAUTEUR = 46.0f;
+    constexpr float COOLDOWN_ATTAQUE_SLIME = 1.55f;
+    constexpr float COOLDOWN_RESPAWN_SLIME = 8.50f;
+    constexpr float DUREE_CADAVRE_SLIME = 1.15f;
+
+    const std::string CHEMIN_SLIME_IDLE = "assets/Monsters/Slime/idle.png";
+    constexpr int NB_PLANS_SLIME_IDLE = 14;
+    constexpr float DUREE_PLAN_SLIME_IDLE = 0.09f;
+
+    const std::string CHEMIN_SLIME_WALK = "assets/Monsters/Slime/walk.png";
+    constexpr int NB_PLANS_SLIME_WALK = 6;
+    constexpr float DUREE_PLAN_SLIME_WALK = 0.09f;
+
+    const std::string CHEMIN_SLIME_ATTACK = "assets/Monsters/Slime/attack.png";
+    constexpr int NB_PLANS_SLIME_ATTACK = 19;
+    constexpr float DUREE_PLAN_SLIME_ATTACK = 0.05f;
+
+    const std::string CHEMIN_SLIME_HURT = "assets/Monsters/Slime/hurt.png";
+    constexpr int NB_PLANS_SLIME_HURT = 3;
+    constexpr float DUREE_PLAN_SLIME_HURT = 0.085f;
+
+    const std::string CHEMIN_SLIME_DEATH = "assets/Monsters/Slime/death.png";
+    constexpr int NB_PLANS_SLIME_DEATH = 11;
+    constexpr float DUREE_PLAN_SLIME_DEATH = 0.085f;
+
+    // Paramètres et Planches de Sprites de l'Evil Wizard (Combattant rapproché + Lévitation + Champ Magnétique + Chauve-souris)
     constexpr float POSITION_DEPART_WIZARD_X = 880.0f;
     constexpr float OFFSET_SOL_WIZARD_Y = 98.0f; // Lévitation équilibrée juste au-dessus du plancher
     constexpr float VITESSE_WIZARD_X = 215.0f;
@@ -349,7 +391,7 @@ namespace AppConstants {
     constexpr int NB_PLANS_WIZARD2_DEATH = 7;
     constexpr float DUREE_PLAN_WIZARD2_DEATH = 0.10f;
 
-    // Paramètres et Planches de Sprites de la Chauve-souris (Alliée volante du Fire Worm + Trophées)
+    // Paramètres et Planches de Sprites de la Chauve-souris (Alliée volante de l'Evil Wizard + Trophées)
     constexpr float POSITION_DEPART_CHAUVE_SOURIS_X = 820.0f;
     constexpr float ALTITUDE_PATROUILLE_CHAUVE_SOURIS_Y = 295.0f;
     constexpr float ALTITUDE_PATROUILLE_PLATEFORME_CHAUVE_SOURIS_Y = 150.0f;
@@ -364,7 +406,7 @@ namespace AppConstants {
     constexpr float COOLDOWN_RESPAWN_CHAUVE_SOURIS = 9.00f;
     constexpr float DUREE_CADAVRE_CHAUVE_SOURIS = 1.45f;
 
-    // Paliers des Trophées Chauves-souris (Bronze, Argent, Or, Platine)
+    // Paliers des Trophées de Minions (Bronze, Argent, Or, Platine)
     constexpr int PALIER_TROPHEE_BRONZE = 10;
     constexpr int PALIER_TROPHEE_ARGENT = 25;
     constexpr int PALIER_TROPHEE_OR = 50;

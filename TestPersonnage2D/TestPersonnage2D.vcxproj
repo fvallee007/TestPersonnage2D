@@ -165,6 +165,7 @@
     <ClInclude Include="MenuPause.h" />
     <ClInclude Include="Personnage.h" />
     <ClInclude Include="Projectile.h" />
+    <ClInclude Include="Slime.h" />
     <ClInclude Include="Sorciere.h" />
     <ClInclude Include="Worm.h" />
   </ItemGroup>
@@ -188,6 +189,7 @@
     <ClCompile Include="MenuPause.cpp" />
     <ClCompile Include="Personnage.cpp" />
     <ClCompile Include="Projectile.cpp" />
+    <ClCompile Include="Slime.cpp" />
     <ClCompile Include="Sorciere.cpp" />
     <ClCompile Include="Worm.cpp" />
   </ItemGroup>

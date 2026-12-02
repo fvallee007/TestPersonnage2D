@@ -28,6 +28,7 @@ Jeu::Jeu()
     m_ennemis[2] = std::make_unique<Sorciere>();
     m_ennemis[3] = std::make_unique<EvilWizard2>();
     m_adversaireCourant = m_ennemis[0].get();
+    m_slimes.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
 }
 
 bool Jeu::initialiser() {
@@ -185,7 +186,7 @@ void Jeu::enregistrerEliminationChauveSouris(const sf::Vector2f& positionChauveS
 
     if (palierAtteint) {
         m_chauveSouris.declencherAscensionTrophee(positionChauveSouris, m_chauvesSourisAbattues);
-        m_particules.emettreImpact(positionChauveSouris, TypeImpactParticule::CoupEpee, true, 3);
+        m_particules.emettre(positionChauveSouris, TypeImpactParticule::EpeeVersEnnemi, 1);
         m_audio.jouerSon(IdSon::TropheeDebloque);
     }
     else {
@@ -209,7 +210,7 @@ void Jeu::mettreAJourScoreHud() {
 
     std::string nomCourtEnnemi = m_adversaireCourant->getNomAffichage();
     if (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::FireWorm) {
-        nomCourtEnnemi = "WORM";
+        nomCourtEnnemi = "WORM + SLIMES";
     }
     else if (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::EvilWizard) {
         nomCourtEnnemi = "WIZARD + BAT";
@@ -329,21 +330,21 @@ void Jeu::mettreAJourTexteHud() {
             std::string btnTab = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::ChangerPersonnage));
 
             m_texteHud.setString(
-                "PERSONNAGE : FIRE WORM [MANETTE PS4] (" + btnTab + " / Tab)\n"
+                "PERSONNAGE : FIRE WORM + SLIMES [MANETTE PS4] (" + btnTab + " / Tab)\n"
                 "  Marcher        : Stick Gauche / Croix directionnelle\n"
                 "  Attaque Feu    : " + btnAtt1 + " / J / Clic Gauche (20 PV)\n"
                 "  Aura Psychique : " + btnAtt2 + " / K / Clic Droit (5 PV + Stun 2s)\n"
-                "  Subir Degat    : " + btnDegat + " / H | Pause : Options"
+                "  Invoquer Slime : B | Subir Degat : " + btnDegat + " / H | Pause : Options"
             );
         }
         else {
             m_texteHud.setString(
-                "PERSONNAGE ACTIF : FIRE WORM (Tab pour changer)\n"
+                "PERSONNAGE ACTIF : FIRE WORM + SLIMES (Tab pour changer)\n"
                 "  Marcher        : Fleches Gauche/Droite ou A / D\n"
                 "  Attaque Feu    : J / Touche 1 / Entree / Clic Gauche (20 PV)\n"
                 "  Aura Psychique : K / Touche 2 / Clic Droit (5 PV + Stun 2s)\n"
-                "  Subir Degat    : H / Touche 3 | Mort / Relever : M\n"
-                "  Hitboxes       : F1 | Pause : Echap / P"
+                "  Invoquer Slime : B | Subir Degat : H / Touche 3\n"
+                "  Mort / Relever : M | Hitboxes : F1 | Pause : Echap / P"
             );
         }
     }
@@ -367,6 +368,14 @@ void Jeu::gererFinDeMancheSiNecessaire() {
     // Si l'Evil Wizard vient d'être vaincu, sa chauve-souris alliée chute au sol avec lui
     if (typeActif == TypeAdversaire::EvilWizard && ennemiMort) {
         m_chauveSouris.forcerChuteFinManche();
+    }
+    // Si le Fire Worm vient d'être vaincu, ses Slimes invoqués fondent avec lui
+    else if (typeActif == TypeAdversaire::FireWorm && ennemiMort) {
+        for (auto& slime : m_slimes) {
+            if (slime) {
+                slime->tuerInstantane(&m_audio);
+            }
+        }
     }
 
     m_audio.jouerSon(IdSon::FinDuel);
@@ -407,6 +416,7 @@ void Jeu::demarrerNouveauMatch() {
     choisirAdversaireAleatoire();
 
     m_projectiles.clear();
+    m_slimes.clear();
     m_particules.vider();
     m_hero.reinitialiserCombat();
     for (auto& ennemi : m_ennemis) {
@@ -428,6 +438,7 @@ void Jeu::demarrerMancheSuivante() {
     }
 
     m_projectiles.clear();
+    m_slimes.clear();
     m_particules.vider();
     m_hero.reinitialiserCombat();
     for (auto& ennemi : m_ennemis) {
@@ -449,6 +460,7 @@ void Jeu::retournerEcranTitre() {
     m_ennemisElimines.clear();
     selectionnerAdversaire(TypeAdversaire::FireWorm);
     m_projectiles.clear();
+    m_slimes.clear();
     m_particules.vider();
     m_hero.reinitialiserCombat();
     for (auto& ennemi : m_ennemis) {
@@ -746,11 +758,11 @@ void Jeu::traiterEvenements() {
             contexteCible.positionY = m_hero.getPositionY();
             contexteCible.estMort = m_hero.estMort();
 
-            if (typeActif == TypeAdversaire::EvilWizard &&
-                evenement.type == sf::Event::KeyPressed &&
-                evenement.key.code == sf::Keyboard::B) {
-                if (m_chauveSouris.lancerPique(m_hero.getPositionX(), m_hero.getPositionY())) {
-                    m_audio.jouerSon(IdSon::PiqueChauveSouris);
+            if (evenement.type == sf::Event::KeyPressed && evenement.key.code == sf::Keyboard::B) {
+                if (typeActif == TypeAdversaire::EvilWizard) {
+                    if (m_chauveSouris.lancerPique(m_hero.getPositionX(), m_hero.getPositionY())) {
+                        m_audio.jouerSon(IdSon::PiqueChauveSouris);
+                    }
                 }
             }
 
@@ -830,15 +842,6 @@ void Jeu::mettreAJour(float dt) {
         m_audio
     );
 
-    if (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::EvilWizard && !m_adversaireCourant->estMort()) {
-        if (auto* wizard = dynamic_cast<EvilWizard*>(m_adversaireCourant)) {
-            m_particules.emettreLevitationWizard(
-                sf::Vector2f(wizard->getPositionX(), wizard->getPositionY() - 6.0f),
-                wizard->estEnDeplacementVertical()
-            );
-        }
-    }
-
     // Alliée Chauve-souris jumelée à l'Evil Wizard
     if (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::EvilWizard) {
         bool batEnAttaqueAvant = m_chauveSouris.aUneAttaqueMorsureActive();
@@ -853,6 +856,43 @@ void Jeu::mettreAJour(float dt) {
         if (combatInteractif && !batEnAttaqueAvant && m_chauveSouris.aUneAttaqueMorsureActive()) {
             m_audio.jouerSon(IdSon::PiqueChauveSouris);
         }
+    }
+
+    // Slimes invoqués par le Fire Worm (max 2 simultanés, particules avant apparition, course directe vers le héros)
+    if (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::FireWorm) {
+        if (combatInteractif && !m_adversaireCourant->estMort()) {
+            if (auto* worm = dynamic_cast<Worm*>(m_adversaireCourant)) {
+                sf::Vector2f posInvocation;
+                bool dirInvocation = false;
+                if (worm->verifierEtRecupererInvocationSlime(posInvocation, dirInvocation)) {
+                    if (static_cast<int>(m_slimes.size()) < AppConstants::MAX_SLIMES_SIMULTANES) {
+                        auto nouveauSlime = std::make_unique<Slime>();
+                        if (nouveauSlime->initialiser(&m_policeHud)) {
+                            nouveauSlime->invoquerA(posInvocation, dirInvocation);
+                            m_slimes.push_back(std::move(nouveauSlime));
+                        }
+                    }
+                }
+            }
+        }
+
+        for (auto& slime : m_slimes) {
+            if (!slime) {
+                continue;
+            }
+            bool slimeEnAttaqueAvant = slime->aUneAttaqueActive();
+            slime->mettreAJour(dt, sf::Vector2f(contexteCible.positionX, contexteCible.positionY), contexteCible.estMort, m_particules, &m_audio);
+            if (combatInteractif && !slimeEnAttaqueAvant && slime->aUneAttaqueActive()) {
+                m_audio.jouerSon(IdSon::PiqueChauveSouris, 0.78f);
+            }
+        }
+
+        m_slimes.erase(
+            std::remove_if(m_slimes.begin(), m_slimes.end(), [](const std::unique_ptr<Slime>& s) {
+                return !s || s->estTermine();
+                }),
+            m_slimes.end()
+        );
     }
 
     if (combatInteractif) {
@@ -870,12 +910,7 @@ void Jeu::mettreAJour(float dt) {
 
         EmissionZoneEnnemi emissionZone;
         if (m_adversaireCourant->verifierEtRecupererZone(emissionZone)) {
-            if (emissionZone.estOndePsychiqueWorm) {
-                m_particules.emettreOndePsychique(emissionZone.centre, emissionZone.rayon);
-            }
-            else {
-                m_particules.emettreZoneFoudreSorciere(emissionZone.centre, emissionZone.rayon);
-            }
+            m_particules.emettre(emissionZone.centre, TypeImpactParticule::OndePsychique, 0);
             m_audio.jouerSon(emissionZone.sonExplosion);
 
             if (!m_hero.estMort() && !m_hero.estEnRoulade()) {
@@ -891,7 +926,7 @@ void Jeu::mettreAJour(float dt) {
                             gererFinDeMancheSiNecessaire();
                         }
                         else {
-                            m_particules.emettreImpact(sf::Vector2f(centreHeroX, centreHeroY), TypeImpactParticule::ParadeBouclier, vientDeLaDroite, 2);
+                            m_particules.emettre(sf::Vector2f(centreHeroX, centreHeroY), TypeImpactParticule::ParadeBouclier, vientDeLaDroite ? -1 : 1);
                             m_audio.jouerSon(IdSon::ParadeBouclier);
                         }
                     }
@@ -902,12 +937,12 @@ void Jeu::mettreAJour(float dt) {
                     if (dx <= emissionZone.rayon && dy <= 52.0f) {
                         sf::Vector2f pointImpact(m_hero.getPositionX(), m_hero.getPositionY() - 36.0f);
                         if (m_hero.recevoirImpactProjectile(vientDeLaDroite, emissionZone.degats)) {
-                            m_particules.emettreImpact(pointImpact, TypeImpactParticule::ParadeBouclier, !vientDeLaDroite, 2);
+                            m_particules.emettre(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite ? 1 : -1);
                             m_audio.jouerSon(IdSon::BlessureHero);
                             gererFinDeMancheSiNecessaire();
                         }
                         else {
-                            m_particules.emettreImpact(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite, 2);
+                            m_particules.emettre(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite ? -1 : 1);
                             m_audio.jouerSon(IdSon::ParadeBouclier);
                         }
                     }
@@ -923,10 +958,6 @@ void Jeu::mettreAJour(float dt) {
                     m_adversaireCourant->getPositionX(),
                     m_adversaireCourant->getForceChampMagnetique(),
                     dt
-                );
-                m_particules.emettreChampMagnetique(
-                    sf::Vector2f(m_hero.getPositionX(), m_hero.getPositionY() - 48.0f),
-                    sf::Vector2f(m_adversaireCourant->getPositionX(), m_adversaireCourant->getPositionY() - 48.0f)
                 );
             }
         }
@@ -992,8 +1023,8 @@ void Jeu::gererCollisions() {
                 m_hero.marquerImpactRouladeEffectue();
                 if (m_adversaireCourant->recevoirImpactRoulade(AppConstants::DUREE_STUN_ROULADE_SUR_WORM)) {
                     sf::Vector2f pointContact(zoneContact.left + zoneContact.width / 2.0f, zoneContact.top + zoneContact.height / 2.0f);
-                    bool versLaDroite = pointContact.x >= m_hero.getPositionX();
-                    m_particules.emettreImpact(pointContact, TypeImpactParticule::ParadeBouclier, versLaDroite, 1);
+                    int dirImpact = (pointContact.x >= m_hero.getPositionX()) ? 1 : -1;
+                    m_particules.emettre(pointContact, TypeImpactParticule::Etourdissement, dirImpact);
                     m_audio.jouerSon(IdSon::StunWormRoulade);
                 }
                 break;
@@ -1013,9 +1044,9 @@ void Jeu::gererCollisions() {
                     int intensite = (degats >= AppConstants::DEGATS_ATTAQUE3) ? 3 : ((degats >= AppConstants::DEGATS_ATTAQUE2) ? 2 : 1);
                     float pitchImpact = (intensite == 3) ? 0.85f : ((intensite == 2) ? 0.96f : 1.08f);
                     sf::Vector2f pointImpact(zoneTouchee.left + zoneTouchee.width / 2.0f, zoneTouchee.top + zoneTouchee.height / 2.0f);
-                    bool versLaDroite = pointImpact.x >= m_hero.getPositionX();
+                    int dirImpact = (pointImpact.x >= m_hero.getPositionX()) ? 1 : -1;
 
-                    m_particules.emettreImpact(pointImpact, TypeImpactParticule::CoupEpee, versLaDroite, intensite);
+                    m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                     m_audio.jouerSon(IdSon::ImpactEpeeChair, pitchImpact);
                     m_adversaireCourant->subirDegat(degats);
                     coupConsomme = true;
@@ -1029,17 +1060,36 @@ void Jeu::gererCollisions() {
             sf::FloatRect zoneToucheeBat;
             if (hitboxEpee.intersects(m_chauveSouris.getHurtbox(), zoneToucheeBat)) {
                 int degats = m_hero.getDegatsAttaqueActive();
-                int intensite = (degats >= AppConstants::DEGATS_ATTAQUE3) ? 3 : ((degats >= AppConstants::DEGATS_ATTAQUE2) ? 2 : 1);
                 sf::Vector2f pointImpact(zoneToucheeBat.left + zoneToucheeBat.width / 2.0f, zoneToucheeBat.top + zoneToucheeBat.height / 2.0f);
-                bool versLaDroite = pointImpact.x >= m_hero.getPositionX();
+                int dirImpact = (pointImpact.x >= m_hero.getPositionX()) ? 1 : -1;
 
-                m_particules.emettreImpact(pointImpact, TypeImpactParticule::CoupEpee, versLaDroite, intensite);
+                m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                 m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.18f);
                 sf::Vector2f posBatAvantMort = m_chauveSouris.getPosition();
                 if (m_chauveSouris.subirDegat(degats)) {
                     enregistrerEliminationChauveSouris(posBatAvantMort);
                 }
                 coupConsomme = true;
+            }
+        }
+
+        if (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::FireWorm) {
+            for (auto& slime : m_slimes) {
+                if (!slime || !slime->estVivant()) {
+                    continue;
+                }
+                sf::FloatRect zoneToucheeSlime;
+                if (hitboxEpee.intersects(slime->getHurtbox(), zoneToucheeSlime)) {
+                    int degats = m_hero.getDegatsAttaqueActive();
+                    sf::Vector2f pointImpact(zoneToucheeSlime.left + zoneToucheeSlime.width / 2.0f, zoneToucheeSlime.top + zoneToucheeSlime.height / 2.0f);
+                    int dirImpact = (pointImpact.x >= m_hero.getPositionX()) ? 1 : -1;
+
+                    m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
+                    m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.24f);
+                    slime->subirDegats(degats, &m_audio);
+                    coupConsomme = true;
+                    break;
+                }
             }
         }
 
@@ -1054,17 +1104,18 @@ void Jeu::gererCollisions() {
             m_adversaireCourant->marquerMeleeDejaTouchee();
             sf::Vector2f pointImpact(zoneImpact.left + zoneImpact.width / 2.0f, zoneImpact.top + zoneImpact.height / 2.0f);
             bool vientDeLaDroite = (m_adversaireCourant->getPositionX() >= m_hero.getPositionX());
+            int dirImpact = vientDeLaDroite ? -1 : 1;
             TypeImpactParticule typeImpact = (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::EvilWizard2)
                 ? TypeImpactParticule::ParadeBouclier
-                : TypeImpactParticule::ImpactFeu;
+                : TypeImpactParticule::FeuVersHero;
 
             if (m_hero.recevoirImpactProjectile(vientDeLaDroite, m_adversaireCourant->getDegatsMelee())) {
-                m_particules.emettreImpact(pointImpact, typeImpact, !vientDeLaDroite, 2);
+                m_particules.emettre(pointImpact, typeImpact, dirImpact);
                 m_audio.jouerSon(IdSon::BlessureHero);
                 vieModifiee = true;
             }
             else {
-                m_particules.emettreImpact(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite, 2);
+                m_particules.emettre(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite ? 1 : -1);
                 m_audio.jouerSon(IdSon::ParadeBouclier);
             }
         }
@@ -1080,13 +1131,37 @@ void Jeu::gererCollisions() {
             bool vientDeLaDroite = (m_chauveSouris.getPosition().x >= m_hero.getPositionX());
 
             if (m_hero.recevoirImpactProjectile(vientDeLaDroite, AppConstants::DEGATS_MORSURE_CHAUVE_SOURIS)) {
-                m_particules.emettreImpact(pointImpact, TypeImpactParticule::CoupEpee, !vientDeLaDroite, 1);
+                m_particules.emettre(pointImpact, TypeImpactParticule::FeuVersHero, vientDeLaDroite ? -1 : 1);
                 m_audio.jouerSon(IdSon::BlessureHero, 1.15f);
                 vieModifiee = true;
             }
             else {
-                m_particules.emettreImpact(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite, 1);
+                m_particules.emettre(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite ? 1 : -1);
                 m_audio.jouerSon(IdSon::ParadeBouclier);
+            }
+        }
+    }
+
+    if (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::FireWorm && !m_hero.estMort() && !m_hero.estEnRoulade()) {
+        for (auto& slime : m_slimes) {
+            if (!slime || !slime->aUneAttaqueActive() || !slime->estVivant()) {
+                continue;
+            }
+            sf::FloatRect zoneImpact;
+            if (slime->getHitboxAttaque().intersects(m_hero.getHurtbox(), zoneImpact)) {
+                slime->marquerAttaqueCommeTouchee();
+                sf::Vector2f pointImpact(zoneImpact.left + zoneImpact.width / 2.0f, zoneImpact.top + zoneImpact.height / 2.0f);
+                bool vientDeLaDroite = (slime->getPosition().x >= m_hero.getPositionX());
+
+                if (m_hero.recevoirImpactProjectile(vientDeLaDroite, AppConstants::DEGATS_ATTAQUE_SLIME)) {
+                    m_particules.emettre(pointImpact, TypeImpactParticule::FeuVersHero, vientDeLaDroite ? -1 : 1);
+                    m_audio.jouerSon(IdSon::BlessureHero, 1.12f);
+                    vieModifiee = true;
+                }
+                else {
+                    m_particules.emettre(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite ? 1 : -1);
+                    m_audio.jouerSon(IdSon::ParadeBouclier);
+                }
             }
         }
     }
@@ -1103,15 +1178,15 @@ void Jeu::gererCollisions() {
                 bool vientDeLaDroite = !proj.vaVersLaDroite();
                 TypeImpactParticule typeImpact = (proj.getType() == TypeProjectile::OrbeArcaniqueSorciere)
                     ? TypeImpactParticule::ParadeBouclier
-                    : TypeImpactParticule::ImpactFeu;
+                    : TypeImpactParticule::FeuVersHero;
 
                 if (m_hero.recevoirImpactProjectile(vientDeLaDroite, proj.getDegats())) {
-                    m_particules.emettreImpact(pointImpact, typeImpact, !vientDeLaDroite, 2);
+                    m_particules.emettre(pointImpact, typeImpact, vientDeLaDroite ? -1 : 1);
                     m_audio.jouerSon(IdSon::BlessureHero);
                     vieModifiee = true;
                 }
                 else {
-                    m_particules.emettreImpact(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite, 2);
+                    m_particules.emettre(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite ? 1 : -1);
                     m_audio.jouerSon(IdSon::ParadeBouclier);
                 }
             }
@@ -1132,6 +1207,33 @@ void Jeu::rendre() {
     m_adversaireCourant->dessiner(m_fenetre, m_afficherHitboxes);
     if (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::EvilWizard) {
         m_chauveSouris.dessiner(m_fenetre, m_afficherHitboxes);
+    }
+    else if (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::FireWorm) {
+        for (const auto& slime : m_slimes) {
+            if (!slime) {
+                continue;
+            }
+            slime->dessiner(m_fenetre);
+            if (m_afficherHitboxes && slime->estVivant()) {
+                sf::FloatRect hb = slime->getHurtbox();
+                sf::RectangleShape boiteHb(sf::Vector2f(hb.width, hb.height));
+                boiteHb.setPosition(hb.left, hb.top);
+                boiteHb.setFillColor(sf::Color(110, 255, 110, 55));
+                boiteHb.setOutlineColor(sf::Color::Green);
+                boiteHb.setOutlineThickness(2.0f);
+                m_fenetre.draw(boiteHb);
+
+                sf::FloatRect atk = slime->getHitboxAttaque();
+                if (atk.width > 0.0f && atk.height > 0.0f) {
+                    sf::RectangleShape boiteAtk(sf::Vector2f(atk.width, atk.height));
+                    boiteAtk.setPosition(atk.left, atk.top);
+                    boiteAtk.setFillColor(sf::Color(220, 255, 70, 55));
+                    boiteAtk.setOutlineColor(sf::Color::Yellow);
+                    boiteAtk.setOutlineThickness(2.0f);
+                    m_fenetre.draw(boiteAtk);
+                }
+            }
+        }
     }
 
     for (const auto& proj : m_projectiles) {
