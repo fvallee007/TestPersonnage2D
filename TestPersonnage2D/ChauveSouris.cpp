@@ -3,6 +3,10 @@
 #include <algorithm>
 #include <cmath>
 
+namespace {
+    constexpr float DECALAGE_TETE_CHAUVE_SOURIS_X = 25.0f;
+}
+
 ChauveSouris::ChauveSouris()
     : Minion(
         AppConstants::PV_MAX_CHAUVE_SOURIS,
@@ -188,6 +192,8 @@ void ChauveSouris::ajouterTexteDegatFlottant(int degats) {
         return;
     }
 
+    float decalageTeteX = m_regardeADroite ? DECALAGE_TETE_CHAUVE_SOURIS_X : -DECALAGE_TETE_CHAUVE_SOURIS_X;
+
     TexteDegatFlottant item;
     item.texte.setFont(*m_police);
     item.texte.setStyle(sf::Text::Bold);
@@ -197,7 +203,7 @@ void ChauveSouris::ajouterTexteDegatFlottant(int degats) {
 
     sf::FloatRect bounds = item.texte.getLocalBounds();
     item.texte.setOrigin(bounds.width / 2.0f, bounds.height / 2.0f);
-    item.texte.setPosition(m_position.x, m_position.y - AppConstants::OFFSET_BARRE_VIE_CHAUVE_SOURIS_Y - 14.0f);
+    item.texte.setPosition(m_position.x + decalageTeteX, m_position.y - AppConstants::OFFSET_BARRE_VIE_CHAUVE_SOURIS_Y - 14.0f);
     item.dureeMax = AppConstants::DUREE_AFFICHAGE_DEGAT_FLOTTANT;
     item.tempsRestant = item.dureeMax;
 
@@ -500,7 +506,9 @@ void ChauveSouris::mettreAJourSprite() {
 void ChauveSouris::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) const {
     if (m_etat != EtatChauveSouris::EnAttenteRespawn) {
         fenetre.draw(m_sprite);
-        dessinerBarreVie(fenetre, true);
+
+        float decalageTeteX = m_regardeADroite ? DECALAGE_TETE_CHAUVE_SOURIS_X : -DECALAGE_TETE_CHAUVE_SOURIS_X;
+        dessinerBarreVie(fenetre, true, decalageTeteX);
 
         if (afficherHitboxes && estActive()) {
             sf::FloatRect hurt = getHurtbox();

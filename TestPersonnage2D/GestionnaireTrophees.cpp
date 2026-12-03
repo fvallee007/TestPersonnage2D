@@ -14,10 +14,10 @@ GestionnaireTrophees::GestionnaireTrophees()
     };
 
     const std::vector<int> paliersGlobal = {
-        AppConstants::PALIER_TROPHEE_BRONZE * 2,
-        AppConstants::PALIER_TROPHEE_ARGENT * 2,
-        AppConstants::PALIER_TROPHEE_OR * 2,
-        AppConstants::PALIER_TROPHEE_PLATINE * 2
+        AppConstants::PALIER_TROPHEE_BRONZE * 3,
+        AppConstants::PALIER_TROPHEE_ARGENT * 3,
+        AppConstants::PALIER_TROPHEE_OR * 3,
+        AppConstants::PALIER_TROPHEE_PLATINE * 3
     };
 
     const std::vector<int> paliersVictoires = { 3, 10, 25, 50 };
@@ -35,6 +35,22 @@ GestionnaireTrophees::GestionnaireTrophees()
         "slimes_abattus",
         "Purificateur d'Acide",
         "Slimes elimines",
+        paliersEspece
+    );
+
+    m_trophees.emplace_back(
+        CategorieTrophee::Rat,
+        "rats_abattus",
+        "Deratiseur de l'Arene",
+        "Rats elimines",
+        paliersEspece
+    );
+
+    m_trophees.emplace_back(
+        CategorieTrophee::Mimic,
+        "mimics_abattus",
+        "Chasseur de Coffres",
+        "Mimics elimines",
         paliersEspece
     );
 
@@ -117,7 +133,20 @@ std::vector<EvenementTrophee> GestionnaireTrophees::enregistrerEliminationMinion
         ajouterNotificationDeblocage(positionImpact, evtEspece);
     }
     else {
-        std::string nomCourt = (especeMinion == CategorieTrophee::Slime) ? "Slime" : "Bat";
+        std::string nomCourt = "Minion";
+        if (especeMinion == CategorieTrophee::Slime) {
+            nomCourt = "Slime";
+        }
+        else if (especeMinion == CategorieTrophee::ChauveSouris) {
+            nomCourt = "Bat";
+        }
+        else if (especeMinion == CategorieTrophee::Rat) {
+            nomCourt = "Rat";
+        }
+        else if (especeMinion == CategorieTrophee::Mimic) {
+            nomCourt = "Mimic";
+        }
+
         ajouterNotificationProgression(
             positionImpact,
             nomCourt,

@@ -1,0 +1,62 @@
+#pragma once
+#include <SFML/Graphics.hpp>
+#include <vector>
+#include <string>
+#include "Minion.h"
+#include "Animation.h"
+#include "GestionnaireAudio.h"
+#include "GestionnaireParticules.h"
+
+enum class EtatRat {
+    Repos,
+    Course,
+    Attaque,
+    Degat,
+    Mort,
+    Termine
+};
+
+class Rat : public Minion {
+private:
+    EtatRat m_etat;
+    float m_cooldownAttaque;
+    float m_timerCadavre;
+    bool m_attaqueDejaTouchee;
+
+    Animation m_animIdle;
+    Animation m_animRun;
+    Animation m_animAttack;
+    Animation m_animHurt;
+    Animation m_animDeath;
+
+    std::vector<float> m_basIdleY;
+    std::vector<float> m_basRunY;
+    std::vector<float> m_basAttackY;
+    std::vector<float> m_basHurtY;
+    std::vector<float> m_basDeathY;
+
+    void calculerBasPixelsVisibles(const std::string& cheminFichier, int nbPlans, std::vector<float>& outBasY);
+    void mettreAJourSprite();
+
+public:
+    Rat();
+
+    bool initialiser(const sf::Font* police = nullptr);
+    void faireApparaitreA(sf::Vector2f positionSol, bool regardeADroite);
+    void mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
+        GestionnaireParticules& particules, GestionnaireAudio* audio = nullptr);
+    void dessiner(sf::RenderTarget& cible) const;
+
+    void subirDegats(int degats, GestionnaireAudio* audio = nullptr);
+    void tuerInstantane(GestionnaireAudio* audio = nullptr);
+
+    sf::FloatRect getHurtbox() const override;
+    sf::FloatRect getHitboxAttaque() const override;
+    bool aUneAttaqueActive() const override;
+    void marquerAttaqueCommeTouchee() override;
+
+    bool estVivant() const override {
+        return m_etat != EtatRat::Mort && m_etat != EtatRat::Termine;
+    }
+    bool estTermine() const { return m_etat == EtatRat::Termine; }
+};

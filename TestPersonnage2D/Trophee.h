@@ -6,6 +6,8 @@
 enum class CategorieTrophee {
     ChauveSouris = 0,
     Slime,
+    Rat,
+    Mimic,
     MinionsGlobal,
     VictoiresMatch,
     NombreCategories

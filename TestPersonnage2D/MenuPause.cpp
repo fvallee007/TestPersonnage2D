@@ -81,8 +81,8 @@ void MenuPause::changerPage(PageMenu nouvellePage) {
 std::size_t MenuPause::getNombreOptionsPage() const {
     switch (m_pageActuelle) {
     case PageMenu::Principal:
-        // Reprendre, Recommencer match, Trophees & Succes, Reglages Audio, Reglages Manette, Ecran Titre, Quitter
-        return 7;
+        // Reprendre, Recommencer match, Mode Minions, Trophees & Reussites, Reglages Audio, Reglages Manette, Ecran Titre, Quitter
+        return 8;
     case PageMenu::Trophees:
         // Retour au menu Pause
         return 1;
@@ -109,7 +109,15 @@ void MenuPause::deplacerSelection(int delta) {
     m_indexSelection = static_cast<std::size_t>(nouvelIndex);
 }
 
-void MenuPause::ajusterValeurHorizontale(int direction, GestionnaireAudio& audio) {
+void MenuPause::ajusterValeurHorizontale(int direction, GestionnaireAudio& audio, ModeAttributionMinion& modeMinion) {
+    if (m_pageActuelle == PageMenu::Principal && m_indexSelection == 2) {
+        modeMinion = (modeMinion == ModeAttributionMinion::Fixe)
+            ? ModeAttributionMinion::Aleatoire
+            : ModeAttributionMinion::Fixe;
+        audio.jouerSon(IdSon::ParadeBouclier);
+        return;
+    }
+
     if (m_pageActuelle != PageMenu::ReglagesAudio) {
         return;
     }
@@ -141,7 +149,7 @@ void MenuPause::ajusterValeurHorizontale(int direction, GestionnaireAudio& audio
     }
 }
 
-ResultatMenuPause MenuPause::validerSelection(GestionnaireAudio& audio, GestionnaireManette& manette) {
+ResultatMenuPause MenuPause::validerSelection(GestionnaireAudio& audio, GestionnaireManette& manette, ModeAttributionMinion& modeMinion) {
     if (m_pageActuelle == PageMenu::Principal) {
         switch (m_indexSelection) {
         case 0:
@@ -151,18 +159,24 @@ ResultatMenuPause MenuPause::validerSelection(GestionnaireAudio& audio, Gestionn
             fermer();
             return ResultatMenuPause::RecommencerDuel;
         case 2:
-            changerPage(PageMenu::Trophees);
+            modeMinion = (modeMinion == ModeAttributionMinion::Fixe)
+                ? ModeAttributionMinion::Aleatoire
+                : ModeAttributionMinion::Fixe;
+            audio.jouerSon(IdSon::ParadeBouclier);
             return ResultatMenuPause::Rien;
         case 3:
-            changerPage(PageMenu::ReglagesAudio);
+            changerPage(PageMenu::Trophees);
             return ResultatMenuPause::Rien;
         case 4:
-            changerPage(PageMenu::ReglagesManette);
+            changerPage(PageMenu::ReglagesAudio);
             return ResultatMenuPause::Rien;
         case 5:
+            changerPage(PageMenu::ReglagesManette);
+            return ResultatMenuPause::Rien;
+        case 6:
             fermer();
             return ResultatMenuPause::RetourEcranTitre;
-        case 6:
+        case 7:
             return ResultatMenuPause::QuitterJeu;
         default:
             return ResultatMenuPause::Rien;
@@ -199,7 +213,7 @@ ResultatMenuPause MenuPause::validerSelection(GestionnaireAudio& audio, Gestionn
     return ResultatMenuPause::Rien;
 }
 
-ResultatMenuPause MenuPause::traiterEvenement(const sf::Event& evenement, GestionnaireAudio& audio, GestionnaireManette& manette) {
+ResultatMenuPause MenuPause::traiterEvenement(const sf::Event& evenement, GestionnaireAudio& audio, GestionnaireManette& manette, ModeAttributionMinion& modeMinion) {
     if (!m_ouvert) {
         return ResultatMenuPause::Rien;
     }
@@ -240,13 +254,13 @@ ResultatMenuPause MenuPause::traiterEvenement(const sf::Event& evenement, Gestio
             deplacerSelection(1);
         }
         else if (evenement.key.code == sf::Keyboard::Left || evenement.key.code == sf::Keyboard::A) {
-            ajusterValeurHorizontale(-1, audio);
+            ajusterValeurHorizontale(-1, audio, modeMinion);
         }
         else if (evenement.key.code == sf::Keyboard::Right || evenement.key.code == sf::Keyboard::D) {
-            ajusterValeurHorizontale(1, audio);
+            ajusterValeurHorizontale(1, audio, modeMinion);
         }
         else if (evenement.key.code == sf::Keyboard::Enter || evenement.key.code == sf::Keyboard::Space) {
-            return validerSelection(audio, manette);
+            return validerSelection(audio, manette, modeMinion);
         }
     }
     else if (evenement.type == sf::Event::JoystickButtonPressed) {
@@ -256,7 +270,7 @@ ResultatMenuPause MenuPause::traiterEvenement(const sf::Event& evenement, Gestio
             return ResultatMenuPause::ReprendreDuel;
         }
         else if (bouton == AppConstants::PS4_BOUTON_CROIX) {
-            return validerSelection(audio, manette);
+            return validerSelection(audio, manette, modeMinion);
         }
         else if (bouton == AppConstants::PS4_BOUTON_ROND) {
             if (m_pageActuelle == PageMenu::Principal) {
@@ -275,6 +289,7 @@ ResultatMenuPause MenuPause::traiterEvenement(const sf::Event& evenement, Gestio
             sf::Vector2f(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y)),
             audio,
             manette,
+            modeMinion,
             res
         );
         return res;
@@ -283,23 +298,23 @@ ResultatMenuPause MenuPause::traiterEvenement(const sf::Event& evenement, Gestio
     return ResultatMenuPause::Rien;
 }
 
-void MenuPause::gererClicSouris(const sf::Vector2f& posSouris, GestionnaireAudio& audio, GestionnaireManette& manette, ResultatMenuPause& outResultat) {
+void MenuPause::gererClicSouris(const sf::Vector2f& posSouris, GestionnaireAudio& audio, GestionnaireManette& manette, ModeAttributionMinion& modeMinion, ResultatMenuPause& outResultat) {
     for (std::size_t i = 0; i < m_zonesClicOptions.size(); ++i) {
         if (m_zonesClicOptions[i].contains(posSouris)) {
             m_indexSelection = i;
             if (m_pageActuelle == PageMenu::ReglagesAudio && (i == 0 || i == 1 || i == 3)) {
                 float milieuX = m_zonesClicOptions[i].left + m_zonesClicOptions[i].width * 0.65f;
-                ajusterValeurHorizontale(posSouris.x < milieuX ? -1 : 1, audio);
+                ajusterValeurHorizontale(posSouris.x < milieuX ? -1 : 1, audio, modeMinion);
             }
             else {
-                outResultat = validerSelection(audio, manette);
+                outResultat = validerSelection(audio, manette, modeMinion);
             }
             return;
         }
     }
 }
 
-void MenuPause::mettreAJour(float dt, GestionnaireAudio& audio, const GestionnaireManette& manette) {
+void MenuPause::mettreAJour(float dt, GestionnaireAudio& audio, const GestionnaireManette& manette, ModeAttributionMinion& modeMinion) {
     if (!m_ouvert || m_enAttenteRemappage) {
         return;
     }
@@ -322,12 +337,12 @@ void MenuPause::mettreAJour(float dt, GestionnaireAudio& audio, const Gestionnai
         m_cooldownNavigationManette = 0.17f;
     }
     else if (manette.estGaucheMaintenu()) {
-        ajusterValeurHorizontale(-1, audio);
-        m_cooldownNavigationManette = 0.14f;
+        ajusterValeurHorizontale(-1, audio, modeMinion);
+        m_cooldownNavigationManette = 0.16f;
     }
     else if (manette.estDroiteMaintenu()) {
-        ajusterValeurHorizontale(1, audio);
-        m_cooldownNavigationManette = 0.14f;
+        ajusterValeurHorizontale(1, audio, modeMinion);
+        m_cooldownNavigationManette = 0.16f;
     }
 }
 
@@ -342,7 +357,7 @@ std::string MenuPause::construireBarreVisuelle(float ratio, int largeurSegments)
     return barre;
 }
 
-void MenuPause::dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& audio, const GestionnaireManette& manette, const GestionnaireTrophees& trophees) const {
+void MenuPause::dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& audio, const GestionnaireManette& manette, const GestionnaireTrophees& trophees, ModeAttributionMinion modeMinion) const {
     if (!m_ouvert) {
         return;
     }
@@ -390,19 +405,20 @@ void MenuPause::dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& aud
         sousTitre.setString(statutManette + " - Validez une action pour la remapper");
     }
 
-    titre.setPosition(gaucheContenu, boundsPanneau.top + 24.0f);
-    sousTitre.setPosition(gaucheContenu, boundsPanneau.top + 64.0f);
+    titre.setPosition(gaucheContenu, boundsPanneau.top + 22.0f);
+    sousTitre.setPosition(gaucheContenu, boundsPanneau.top + 60.0f);
     fenetre.draw(titre);
     fenetre.draw(sousTitre);
 
-    // Page dédiée aux Trophées (cartes par trophée + bouton Retour)
     if (m_pageActuelle == PageMenu::Trophees) {
         m_zonesClicOptions.clear();
-        float posY = boundsPanneau.top + 102.0f;
+        float posY = boundsPanneau.top + 96.0f;
         const auto& listeTrophees = trophees.getTrophees();
+        float hauteurCarte = (listeTrophees.size() > 4) ? 58.0f : 74.0f;
+        float espacementCarte = (listeTrophees.size() > 4) ? 64.0f : 82.0f;
 
         for (const auto& t : listeTrophees) {
-            sf::RectangleShape carte(sf::Vector2f(largeurContenu, 74.0f));
+            sf::RectangleShape carte(sf::Vector2f(largeurContenu, hauteurCarte));
             carte.setPosition(gaucheContenu, posY);
             carte.setFillColor(sf::Color(26, 30, 44, 195));
             carte.setOutlineThickness(1.2f);
@@ -415,27 +431,26 @@ void MenuPause::dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& aud
 
             sf::Text txtTitre;
             txtTitre.setFont(m_police);
-            txtTitre.setCharacterSize(17);
+            txtTitre.setCharacterSize(15);
             txtTitre.setStyle(sf::Text::Bold);
             txtTitre.setFillColor(t.getCouleurNiveauActuel());
             txtTitre.setString(t.getTitre() + "  [" + t.getNomNiveauActuel() + "]");
-            txtTitre.setPosition(gaucheContenu + 14.0f, posY + 10.0f);
+            txtTitre.setPosition(gaucheContenu + 14.0f, posY + 7.0f);
             fenetre.draw(txtTitre);
 
             sf::Text txtDesc;
             txtDesc.setFont(m_police);
-            txtDesc.setCharacterSize(14);
+            txtDesc.setCharacterSize(13);
             txtDesc.setFillColor(sf::Color(205, 212, 228));
             txtDesc.setString(t.getDescription() + " : " + progStr);
-            txtDesc.setPosition(gaucheContenu + 14.0f, posY + 38.0f);
+            txtDesc.setPosition(gaucheContenu + 14.0f, posY + 31.0f);
             fenetre.draw(txtDesc);
 
-            posY += 82.0f;
+            posY += espacementCarte;
         }
 
-        // Bouton Retour
-        sf::RectangleShape fondRetour(sf::Vector2f(largeurContenu, 44.0f));
-        fondRetour.setPosition(gaucheContenu, posY + 6.0f);
+        sf::RectangleShape fondRetour(sf::Vector2f(largeurContenu, 42.0f));
+        fondRetour.setPosition(gaucheContenu, posY + 4.0f);
         fondRetour.setFillColor(sf::Color(55, 75, 115, 210));
         fondRetour.setOutlineThickness(1.5f);
         fondRetour.setOutlineColor(sf::Color(245, 210, 105));
@@ -443,27 +458,31 @@ void MenuPause::dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& aud
 
         sf::Text txtRetour;
         txtRetour.setFont(m_police);
-        txtRetour.setCharacterSize(18);
+        txtRetour.setCharacterSize(17);
         txtRetour.setFillColor(sf::Color(255, 240, 165));
         txtRetour.setString("> < Retour au menu Pause");
-        txtRetour.setPosition(gaucheContenu + 14.0f, posY + 15.0f);
+        txtRetour.setPosition(gaucheContenu + 14.0f, posY + 12.0f);
         fenetre.draw(txtRetour);
 
         m_zonesClicOptions.push_back(fondRetour.getGlobalBounds());
 
         sf::Text aide = m_aideNavigation;
         aide.setString("Entree / Croix / Echap / Rond : Retour au menu Pause");
-        aide.setPosition(gaucheContenu, boundsPanneau.top + boundsPanneau.height - 32.0f);
+        aide.setPosition(gaucheContenu, boundsPanneau.top + boundsPanneau.height - 30.0f);
         fenetre.draw(aide);
         return;
     }
 
-    // Construction des lignes d'options des autres pages
     std::vector<std::string> lignes;
     if (m_pageActuelle == PageMenu::Principal) {
+        std::string labelMode = (modeMinion == ModeAttributionMinion::Aleatoire)
+            ? "< Aleatoire (Manche/Boss) >"
+            : "< Fixe (Par Boss) >";
+
         lignes = {
             "Reprendre",
             "Recommencer le match (Best of 3)",
+            "Attribution Minions : " + labelMode,
             "Trophees & Reussites  >",
             "Reglages Audio  >",
             "Reglages Manette  >",
@@ -505,9 +524,9 @@ void MenuPause::dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& aud
     }
 
     m_zonesClicOptions.clear();
-    float posY = boundsPanneau.top + 104.0f;
-    float hauteurLigne = (m_pageActuelle == PageMenu::ReglagesManette) ? 36.0f : 44.0f;
-    unsigned int taillePoliceLigne = (m_pageActuelle == PageMenu::ReglagesManette) ? 16 : 18;
+    float posY = boundsPanneau.top + 98.0f;
+    float hauteurLigne = (m_pageActuelle == PageMenu::ReglagesManette) ? 36.0f : 42.0f;
+    unsigned int taillePoliceLigne = (m_pageActuelle == PageMenu::ReglagesManette) ? 16 : 17;
 
     for (std::size_t i = 0; i < lignes.size(); ++i) {
         bool estSelectionnee = (i == m_indexSelection);
@@ -545,8 +564,8 @@ void MenuPause::dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& aud
         aide.setString("Haut/Bas : Choisir | Entree/Croix : Remapper le bouton | Echap/Rond : Retour");
     }
     else {
-        aide.setString("Haut/Bas : Choisir | Entree/Croix : Valider | Echap / P / Options : Reprendre");
+        aide.setString("Haut/Bas : Choisir | Gauche/Droite/Entree : Mode Minions | Echap / P / Options : Reprendre");
     }
-    aide.setPosition(gaucheContenu, boundsPanneau.top + boundsPanneau.height - 32.0f);
+    aide.setPosition(gaucheContenu, boundsPanneau.top + boundsPanneau.height - 30.0f);
     fenetre.draw(aide);
 }

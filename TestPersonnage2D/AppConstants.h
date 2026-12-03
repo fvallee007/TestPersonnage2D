@@ -8,15 +8,16 @@ namespace AppConstants {
     const std::string TITRE_FENETRE = "Test Personnage 2D - Hero Knight vs Arene";
     constexpr unsigned int FPS_LIMITE = 60;
 
-    // Fichier de configuration persistante (Audio, Égaliseur, Manette PS4, Trophées)
+    // Fichier de configuration persistante (Audio, Égaliseur, Manette PS4, Trophées, Options)
     const std::string CHEMIN_FICHIER_CONFIG = "config.cfg";
+    const std::string CLE_CONFIG_MODE_ATTRIBUTION_MINION = "mode_attribution_minion";
 
     // Règles du Match (Best of 3 : premier à 2 manches gagnées)
     constexpr int MANCHES_POUR_VICTOIRE = 2;
 
     // Transitions et Écrans de fin
-    constexpr float DUREE_DELAI_PANNEAU_FIN_MANCHE = 0.90f;
-    constexpr float DUREE_FONDU_FIN_MATCH = 1.15f;
+    constexpr float DUREE_DELAI_PANNEAU_FIN_MANCHE = 1.85f;
+    constexpr float DUREE_FONDU_FIN_MATCH = 2.25f;
     constexpr float DUREE_ECRAN_SORTIE = 2.40f;
 
     // Physique et Monde
@@ -51,6 +52,8 @@ namespace AppConstants {
     constexpr int PV_MAX_WIZARD2 = 105;
     constexpr int PV_MAX_CHAUVE_SOURIS = 35;
     constexpr int PV_MAX_SLIME = 40;
+    constexpr int PV_MAX_RAT = 30;
+    constexpr int PV_MAX_MIMIC = 45;
     constexpr float DELAI_REGEN_PV_HERO = 2.50f;    // Répit sans attaquer ni subir de coup avant régénération
     constexpr float VITESSE_REGEN_PV_HERO = 3.5f;   // PV régénérés par seconde au calme
 
@@ -77,6 +80,8 @@ namespace AppConstants {
     constexpr int DEGATS_FAUCHEUSE_WIZARD2 = 24;
     constexpr int DEGATS_MORSURE_CHAUVE_SOURIS = 12;
     constexpr int DEGATS_ATTAQUE_SLIME = 10;
+    constexpr int DEGATS_MORSURE_RAT = 11;
+    constexpr int DEGATS_ATTAQUE_MIMIC = 15;
 
     // Barres de vie / d'endurance flottantes et retours visuels de dégâts
     constexpr float BARRE_VIE_LARGEUR = 92.0f;
@@ -85,6 +90,10 @@ namespace AppConstants {
     constexpr float BARRE_VIE_CHAUVE_SOURIS_HAUTEUR = 6.0f;
     constexpr float BARRE_VIE_SLIME_LARGEUR = 56.0f;
     constexpr float BARRE_VIE_SLIME_HAUTEUR = 6.0f;
+    constexpr float BARRE_VIE_RAT_LARGEUR = 50.0f;
+    constexpr float BARRE_VIE_RAT_HAUTEUR = 6.0f;
+    constexpr float BARRE_VIE_MIMIC_LARGEUR = 60.0f;
+    constexpr float BARRE_VIE_MIMIC_HAUTEUR = 6.0f;
     constexpr float BARRE_ENDURANCE_HAUTEUR = 5.0f;
     constexpr float ESPACEMENT_BARRES_HERO_Y = 3.0f;
     constexpr float OFFSET_BARRE_VIE_HERO_Y = 122.0f; // Au-dessus du casque du chevalier
@@ -94,6 +103,8 @@ namespace AppConstants {
     constexpr float OFFSET_BARRE_VIE_WIZARD2_Y = 148.0f; // Au-dessus de la flamme d'ombre du Sorcier d'Ombre
     constexpr float OFFSET_BARRE_VIE_CHAUVE_SOURIS_Y = 44.0f; // Juste au-dessus de la Chauve-souris
     constexpr float OFFSET_BARRE_VIE_SLIME_Y = 44.0f; // Juste au-dessus du Slime
+    constexpr float OFFSET_BARRE_VIE_RAT_Y = 58.0f; // Juste au-dessus du Rat
+    constexpr float OFFSET_BARRE_VIE_MIMIC_Y = 74.0f; // Juste au-dessus du Mimic
     constexpr float DELAI_PAUSE_TRAINEE_DEGAT = 0.35f; // Temps avant que la zone rouge ne commence à fondre
     constexpr float VITESSE_FONTE_TRAINEE_DEGAT = 75.0f; // PV / seconde pour la résorption de la zone rouge
     constexpr float DELAI_PAUSE_TRAINEE_ENDURANCE = 0.25f;
@@ -260,6 +271,93 @@ namespace AppConstants {
     const std::string CHEMIN_SLIME_DEATH = "assets/Monsters/Slime/death.png";
     constexpr int NB_PLANS_SLIME_DEATH = 11;
     constexpr float DUREE_PLAN_SLIME_DEATH = 0.085f;
+
+    // Paramètres et Planches de Sprites du Rat (Minion terrestre rapide)
+    constexpr float POSITION_DEPART_RAT_X = 760.0f;
+    constexpr float OFFSET_SOL_RAT_Y = 0.0f;
+    constexpr float VITESSE_RAT = 245.0f;
+    constexpr float ECHELLE_RAT = 2.0f;
+    constexpr float HURTBOX_RAT_LARGEUR = 44.0f;
+    constexpr float HURTBOX_RAT_HAUTEUR = 32.0f;
+    constexpr float DISTANCE_ATTAQUE_RAT = 68.0f;
+    constexpr float HITBOX_ATTAQUE_RAT_LARGEUR = 64.0f;
+    constexpr float HITBOX_ATTAQUE_RAT_HAUTEUR = 36.0f;
+    constexpr float COOLDOWN_ATTAQUE_RAT = 1.15f;
+    constexpr float DUREE_CADAVRE_RAT = 1.10f;
+
+    const std::string CHEMIN_RAT_IDLE = "assets/Monsters/Rat/idle.png";
+    constexpr int NB_PLANS_RAT_IDLE = 10;
+    constexpr float DUREE_PLAN_RAT_IDLE = 0.09f;
+
+    const std::string CHEMIN_RAT_RUN = "assets/Monsters/Rat/run.png";
+    constexpr int NB_PLANS_RAT_RUN = 8;
+    constexpr float DUREE_PLAN_RAT_RUN = 0.065f;
+
+    const std::string CHEMIN_RAT_ATTACK = "assets/Monsters/Rat/attack_bite.png";
+    constexpr int NB_PLANS_RAT_ATTACK = 12;
+    constexpr float DUREE_PLAN_RAT_ATTACK = 0.055f;
+
+    const std::string CHEMIN_RAT_HURT = "assets/Monsters/Rat/hurt.png";
+    constexpr int NB_PLANS_RAT_HURT = 3;
+    constexpr float DUREE_PLAN_RAT_HURT = 0.08f;
+
+    const std::string CHEMIN_RAT_DEATH = "assets/Monsters/Rat/rat-death.png";
+    constexpr int NB_PLANS_RAT_DEATH = 6;
+    constexpr float DUREE_PLAN_RAT_DEATH = 0.09f;
+
+    // Paramètres et Planches de Sprites du Mimic (Minion coffre qui s'ouvre et se transforme)
+    constexpr float POSITION_DEPART_MIMIC_X = 760.0f;
+    constexpr float OFFSET_SOL_MIMIC_Y = 0.0f;
+    constexpr float VITESSE_MIMIC = 145.0f;
+    constexpr float ECHELLE_MIMIC = 2.1f;
+    constexpr float HURTBOX_MIMIC_LARGEUR = 48.0f;
+    constexpr float HURTBOX_MIMIC_HAUTEUR = 44.0f;
+    constexpr float DISTANCE_EVEIL_MIMIC = 340.0f;
+    constexpr float DISTANCE_ATTAQUE_MIMIC = 84.0f;
+    constexpr float HITBOX_ATTAQUE_MIMIC_LARGEUR = 86.0f;
+    constexpr float HITBOX_ATTAQUE_MIMIC_HAUTEUR = 50.0f;
+    constexpr float COOLDOWN_ATTAQUE_MIMIC = 1.50f;
+    constexpr float DUREE_CADAVRE_MIMIC = 1.25f;
+
+    const std::string CHEMIN_MIMIC_IDLE_CLOSED = "assets/Monsters/Mimic/Idle_closed.png";
+    constexpr int NB_PLANS_MIMIC_IDLE_CLOSED = 1;
+    constexpr float DUREE_PLAN_MIMIC_IDLE_CLOSED = 0.12f;
+
+    const std::string CHEMIN_MIMIC_OPENING = "assets/Monsters/Mimic/opening.png";
+    constexpr int NB_PLANS_MIMIC_OPENING = 6;
+    constexpr float DUREE_PLAN_MIMIC_OPENING = 0.075f;
+
+    const std::string CHEMIN_MIMIC_IDLE_OPEN = "assets/Monsters/Mimic/idle_open.png";
+    constexpr int NB_PLANS_MIMIC_IDLE_OPEN = 1;
+    constexpr float DUREE_PLAN_MIMIC_IDLE_OPEN = 0.12f;
+
+    const std::string CHEMIN_MIMIC_TRANSFORM = "assets/Monsters/Mimic/transform.png";
+    constexpr int NB_PLANS_MIMIC_TRANSFORM = 7;
+    constexpr float DUREE_PLAN_MIMIC_TRANSFORM = 0.07f;
+
+    const std::string CHEMIN_MIMIC_IDLE_TRANSFORMED = "assets/Monsters/Mimic/idle_transformed.png";
+    constexpr int NB_PLANS_MIMIC_IDLE_TRANSFORMED = 9;
+    constexpr float DUREE_PLAN_MIMIC_IDLE_TRANSFORMED = 0.09f;
+
+    const std::string CHEMIN_MIMIC_WALK = "assets/Monsters/Mimic/walk.png";
+    constexpr int NB_PLANS_MIMIC_WALK = 6;
+    constexpr float DUREE_PLAN_MIMIC_WALK = 0.09f;
+
+    const std::string CHEMIN_MIMIC_ATTACK1 = "assets/Monsters/Mimic/attack_1.png";
+    constexpr int NB_PLANS_MIMIC_ATTACK1 = 14;
+    constexpr float DUREE_PLAN_MIMIC_ATTACK1 = 0.055f;
+
+    const std::string CHEMIN_MIMIC_ATTACK2 = "assets/Monsters/Mimic/attack_2.png";
+    constexpr int NB_PLANS_MIMIC_ATTACK2 = 13;
+    constexpr float DUREE_PLAN_MIMIC_ATTACK2 = 0.055f;
+
+    const std::string CHEMIN_MIMIC_HURT = "assets/Monsters/Mimic/hurt.png";
+    constexpr int NB_PLANS_MIMIC_HURT = 3;
+    constexpr float DUREE_PLAN_MIMIC_HURT = 0.08f;
+
+    const std::string CHEMIN_MIMIC_DEATH = "assets/Monsters/Mimic/death.png";
+    constexpr int NB_PLANS_MIMIC_DEATH = 6;
+    constexpr float DUREE_PLAN_MIMIC_DEATH = 0.09f;
 
     // Paramètres et Planches de Sprites de l'Evil Wizard (Combattant rapproché + Lévitation + Champ Magnétique + Chauve-souris)
     constexpr float POSITION_DEPART_WIZARD_X = 880.0f;

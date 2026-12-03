@@ -155,7 +155,7 @@ void Personnage::ajouterTexteDegatFlottant(int degats, bool estBloque, bool estC
 
     sf::FloatRect bounds = item.texte.getLocalBounds();
     item.texte.setOrigin(bounds.width / 2.0f, bounds.height / 2.0f);
-    item.texte.setPosition(m_position.x, m_position.y - AppConstants::OFFSET_BARRE_VIE_HERO_Y - 18.0f);
+    item.texte.setPosition(m_position.x, m_position.y - AppConstants::OFFSET_BARRE_VIE_HERO_Y - 22.0f);
     item.tempsRestant = AppConstants::DUREE_AFFICHAGE_DEGAT_FLOTTANT;
 
     m_degatsFlottants.push_back(std::move(item));
@@ -166,7 +166,7 @@ void Personnage::afficherNomAttaque(const std::string& nom, const sf::Color& cou
     m_texteNomAttaque.setFillColor(couleur);
     sf::FloatRect bounds = m_texteNomAttaque.getLocalBounds();
     m_texteNomAttaque.setOrigin(bounds.width / 2.0f, bounds.height / 2.0f);
-    m_texteNomAttaque.setPosition(m_position.x, m_position.y - AppConstants::OFFSET_BARRE_VIE_HERO_Y - 36.0f);
+    m_texteNomAttaque.setPosition(m_position.x, m_position.y - AppConstants::OFFSET_BARRE_VIE_HERO_Y - 40.0f);
     m_timerNomAttaque = AppConstants::DUREE_AFFICHAGE_NOM_ATTAQUE;
 }
 
@@ -721,6 +721,7 @@ void Personnage::dessinerBarreVie(sf::RenderWindow& fenetre) const {
     float hauteurEndurance = AppConstants::BARRE_ENDURANCE_HAUTEUR;
     float gauche = m_position.x - largeur / 2.0f;
     float hautVie = m_position.y - AppConstants::OFFSET_BARRE_VIE_HERO_Y;
+    const sf::Color couleurBarreVieHero(55, 215, 95);
 
     // 1. Barre de Points de Vie (PV)
     sf::RectangleShape fondVie(sf::Vector2f(largeur + 4.0f, hauteurVie + 4.0f));
@@ -742,8 +743,17 @@ void Personnage::dessinerBarreVie(sf::RenderWindow& fenetre) const {
     if (ratioVie > 0.0f) {
         sf::RectangleShape barreVie(sf::Vector2f(largeur * ratioVie, hauteurVie));
         barreVie.setPosition(gauche, hautVie);
-        barreVie.setFillColor(sf::Color(55, 215, 95));
+        barreVie.setFillColor(couleurBarreVieHero);
         fenetre.draw(barreVie);
+    }
+
+    if (!estMort()) {
+        sf::Text textePv(std::to_string(m_pointsDeVie), m_police, 13);
+        textePv.setStyle(sf::Text::Bold);
+        textePv.setFillColor(couleurBarreVieHero);
+        sf::FloatRect rectPv = textePv.getLocalBounds();
+        textePv.setPosition(m_position.x - rectPv.width / 2.0f, hautVie - 18.0f);
+        fenetre.draw(textePv);
     }
 
     // 2. Barre d'Endurance (Stamina) juste sous la barre de PV

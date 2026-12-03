@@ -5,6 +5,7 @@
 #include "GestionnaireAudio.h"
 #include "GestionnaireManette.h"
 #include "GestionnaireTrophees.h"
+#include "Minion.h"
 
 enum class ResultatMenuPause {
     Rien = 0,
@@ -27,13 +28,13 @@ public:
     bool estOuvert() const;
 
     // Traite la navigation clavier, souris et manette PS4 dans le menu et ses sous-menus
-    ResultatMenuPause traiterEvenement(const sf::Event& evenement, GestionnaireAudio& audio, GestionnaireManette& manette);
+    ResultatMenuPause traiterEvenement(const sf::Event& evenement, GestionnaireAudio& audio, GestionnaireManette& manette, ModeAttributionMinion& modeMinion);
 
     // Met à jour la navigation continue (stick analogique / D-Pad avec répétition douce)
-    void mettreAJour(float dt, GestionnaireAudio& audio, const GestionnaireManette& manette);
+    void mettreAJour(float dt, GestionnaireAudio& audio, const GestionnaireManette& manette, ModeAttributionMinion& modeMinion);
 
     // Dessine l'overlay sombre et la fenêtre du menu actif
-    void dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& audio, const GestionnaireManette& manette, const GestionnaireTrophees& trophees) const;
+    void dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& audio, const GestionnaireManette& manette, const GestionnaireTrophees& trophees, ModeAttributionMinion modeMinion) const;
 
 private:
     enum class PageMenu {
@@ -46,9 +47,9 @@ private:
     void changerPage(PageMenu nouvellePage);
     std::size_t getNombreOptionsPage() const;
     void deplacerSelection(int delta);
-    void ajusterValeurHorizontale(int direction, GestionnaireAudio& audio);
-    ResultatMenuPause validerSelection(GestionnaireAudio& audio, GestionnaireManette& manette);
-    void gererClicSouris(const sf::Vector2f& posSouris, GestionnaireAudio& audio, GestionnaireManette& manette, ResultatMenuPause& outResultat);
+    void ajusterValeurHorizontale(int direction, GestionnaireAudio& audio, ModeAttributionMinion& modeMinion);
+    ResultatMenuPause validerSelection(GestionnaireAudio& audio, GestionnaireManette& manette, ModeAttributionMinion& modeMinion);
+    void gererClicSouris(const sf::Vector2f& posSouris, GestionnaireAudio& audio, GestionnaireManette& manette, ModeAttributionMinion& modeMinion, ResultatMenuPause& outResultat);
     std::string construireBarreVisuelle(float ratio, int largeurSegments = 16) const;
 
 private:

@@ -1,6 +1,7 @@
 #include "Ennemi.h"
 #include "AppConstants.h"
 #include <algorithm>
+#include <string>
 
 Ennemi::Ennemi(int pointsDeVieMax, float offsetBarreVieY, sf::Color couleurBarreVie)
     : m_position(0.0f, AppConstants::POSITION_SOL_Y)
@@ -49,7 +50,7 @@ void Ennemi::ajouterTexteDegatFlottant(int degats, float offsetVerticalSuppl) {
 
     sf::FloatRect bounds = item.texte.getLocalBounds();
     item.texte.setOrigin(bounds.width / 2.0f, bounds.height / 2.0f);
-    item.texte.setPosition(m_position.x, m_position.y - m_offsetBarreVieY - offsetVerticalSuppl);
+    item.texte.setPosition(m_position.x, m_position.y - m_offsetBarreVieY - offsetVerticalSuppl - 4.0f);
     item.tempsRestant = AppConstants::DUREE_AFFICHAGE_DEGAT_FLOTTANT;
 
     m_degatsFlottants.push_back(std::move(item));
@@ -60,7 +61,7 @@ void Ennemi::afficherNomAttaqueFlottant(const std::string& nom, const sf::Color&
     m_texteNomAttaque.setFillColor(couleur);
     sf::FloatRect bounds = m_texteNomAttaque.getLocalBounds();
     m_texteNomAttaque.setOrigin(bounds.width / 2.0f, bounds.height / 2.0f);
-    m_texteNomAttaque.setPosition(m_position.x, m_position.y - m_offsetBarreVieY - offsetVerticalSuppl);
+    m_texteNomAttaque.setPosition(m_position.x, m_position.y - m_offsetBarreVieY - offsetVerticalSuppl - 4.0f);
     m_timerNomAttaque = AppConstants::DUREE_AFFICHAGE_NOM_ATTAQUE;
 }
 
@@ -133,6 +134,13 @@ void Ennemi::dessinerBarreVieEnnemi(sf::RenderWindow& fenetre) const {
             barreVie.setFillColor(m_couleurBarreVie);
             fenetre.draw(barreVie);
         }
+
+        sf::Text textePv(std::to_string(m_pointsDeVie), m_police, 13);
+        textePv.setStyle(sf::Text::Bold);
+        textePv.setFillColor(m_couleurBarreVie);
+        sf::FloatRect rectPv = textePv.getLocalBounds();
+        textePv.setPosition(m_position.x - rectPv.width / 2.0f, haut - 18.0f);
+        fenetre.draw(textePv);
 
         if (m_timerNomAttaque > 0.0f) {
             fenetre.draw(m_texteNomAttaque);

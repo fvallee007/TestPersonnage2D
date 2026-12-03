@@ -14,6 +14,8 @@
 #include "Minion.h"
 #include "ChauveSouris.h"
 #include "Slime.h"
+#include "Rat.h"
+#include "Mimic.h"
 #include "Projectile.h"
 #include "GestionnaireParticules.h"
 #include "MenuPause.h"
@@ -32,6 +34,13 @@ enum class EtatMatch {
     FonduFinMatch,
     FinMatch,
     EcranSortie
+};
+
+enum class TypeMinionAssignation {
+    ChauveSouris,
+    Slime,
+    Rat,
+    Mimic
 };
 
 class Jeu {
@@ -55,6 +64,9 @@ private:
     void declencherFermetureDouce();
     void selectionnerAdversaire(TypeAdversaire type);
     void choisirAdversaireAleatoire();
+    void resoudreAttributionMinionManche();
+    TypeMinionAssignation getMinionFixePourAdversaire(TypeAdversaire type) const;
+    void invoquerMinionAllie(const sf::Vector2f& positionSol, bool regardeADroite);
     void enregistrerEliminationMinion(CategorieTrophee especeMinion, const sf::Vector2f& positionImpact);
     void rendre();
 
@@ -72,8 +84,12 @@ private:
     Ennemi* m_adversaireCourant;
     std::vector<TypeAdversaire> m_ennemisElimines;
     ModeAttributionMinion m_modeAttributionMinion;
+    TypeMinionAssignation m_minionAssignationManche;
+    float m_timerInvocationMinionAuto;
     ChauveSouris m_chauveSouris;
     std::vector<std::unique_ptr<Slime>> m_slimes;
+    std::vector<std::unique_ptr<Rat>> m_rats;
+    std::vector<std::unique_ptr<Mimic>> m_mimics;
 
     std::vector<Projectile> m_projectiles;
     GestionnaireParticules m_particules;

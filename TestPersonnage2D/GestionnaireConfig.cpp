@@ -1,10 +1,13 @@
 #include "GestionnaireConfig.h"
+#include "AppConstants.h"
 #include <fstream>
 #include <sstream>
 #include <vector>
 #include <algorithm>
 
-bool GestionnaireConfig::charger(const std::string& cheminFichier, GestionnaireAudio& audio, GestionnaireManette& manette, GestionnaireTrophees& trophees) {
+bool GestionnaireConfig::charger(const std::string& cheminFichier, GestionnaireAudio& audio, GestionnaireManette& manette, GestionnaireTrophees& trophees, ModeAttributionMinion& outModeMinion) {
+    outModeMinion = ModeAttributionMinion::Fixe;
+
     std::ifstream fichier(cheminFichier);
     if (!fichier.is_open()) {
         return false;
@@ -31,6 +34,14 @@ bool GestionnaireConfig::charger(const std::string& cheminFichier, GestionnaireA
             }
             else if (cle == "volume_sfx_global") {
                 audio.setVolumeSfxGlobal(std::stof(valeurStr));
+            }
+            else if (cle == AppConstants::CLE_CONFIG_MODE_ATTRIBUTION_MINION) {
+                if (valeurStr == "aleatoire" || valeurStr == "1") {
+                    outModeMinion = ModeAttributionMinion::Aleatoire;
+                }
+                else {
+                    outModeMinion = ModeAttributionMinion::Fixe;
+                }
             }
             else if (cle.rfind("balance_son_", 0) == 0) {
                 int indexSon = std::stoi(cle.substr(12));
@@ -62,9 +73,14 @@ bool GestionnaireConfig::charger(const std::string& cheminFichier, GestionnaireA
     if (!globalPresentDansFichier) {
         const Trophee* tBat = trophees.getTrophee(CategorieTrophee::ChauveSouris);
         const Trophee* tSlime = trophees.getTrophee(CategorieTrophee::Slime);
+        const Trophee* tRat = trophees.getTrophee(CategorieTrophee::Rat);
+        const Trophee* tMimic = trophees.getTrophee(CategorieTrophee::Mimic);
         Trophee* tGlobal = trophees.getTropheeMutable(CategorieTrophee::MinionsGlobal);
         if (tGlobal != nullptr) {
-            int total = (tBat ? tBat->getCompteur() : 0) + (tSlime ? tSlime->getCompteur() : 0);
+            int total = (tBat ? tBat->getCompteur() : 0) +
+                (tSlime ? tSlime->getCompteur() : 0) +
+                (tRat ? tRat->getCompteur() : 0) +
+                (tMimic ? tMimic->getCompteur() : 0);
             tGlobal->definirCompteur(total);
         }
     }
@@ -72,7 +88,7 @@ bool GestionnaireConfig::charger(const std::string& cheminFichier, GestionnaireA
     return true;
 }
 
-bool GestionnaireConfig::sauvegarder(const std::string& cheminFichier, const GestionnaireAudio& audio, const GestionnaireManette& manette, const GestionnaireTrophees& trophees) {
+bool GestionnaireConfig::sauvegarder(const std::string& cheminFichier, const GestionnaireAudio& audio, const GestionnaireManette& manette, const GestionnaireTrophees& trophees, ModeAttributionMinion modeMinion) {
     std::ofstream fichier(cheminFichier, std::ios::trunc);
     if (!fichier.is_open()) {
         return false;
@@ -81,6 +97,8 @@ bool GestionnaireConfig::sauvegarder(const std::string& cheminFichier, const Ges
     fichier << "# Configuration sauvegardee automatiquement - Hero Knight vs Arene\n";
     fichier << "volume_musique=" << audio.getVolumeMusique() << "\n";
     fichier << "volume_sfx_global=" << audio.getVolumeSfxGlobal() << "\n";
+    fichier << AppConstants::CLE_CONFIG_MODE_ATTRIBUTION_MINION << "="
+        << (modeMinion == ModeAttributionMinion::Aleatoire ? "aleatoire" : "fixe") << "\n";
     trophees.ecrireDansFluxConfig(fichier);
 
     constexpr std::size_t nbSons = static_cast<std::size_t>(IdSon::NombreSons);

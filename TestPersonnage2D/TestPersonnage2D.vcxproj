@@ -164,9 +164,11 @@
     <ClInclude Include="GestionnaireTrophees.h" />
     <ClInclude Include="Jeu.h" />
     <ClInclude Include="MenuPause.h" />
+    <ClInclude Include="Mimic.h" />
     <ClInclude Include="Minion.h" />
     <ClInclude Include="Personnage.h" />
     <ClInclude Include="Projectile.h" />
+    <ClInclude Include="Rat.h" />
     <ClInclude Include="Slime.h" />
     <ClInclude Include="Sorciere.h" />
     <ClInclude Include="Trophee.h" />
@@ -193,9 +195,11 @@
     </ClCompile>
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MenuPause.cpp" />
+    <ClCompile Include="Mimic.cpp" />
     <ClCompile Include="Minion.cpp" />
     <ClCompile Include="Personnage.cpp" />
     <ClCompile Include="Projectile.cpp" />
+    <ClCompile Include="Rat.cpp" />
     <ClCompile Include="Slime.cpp" />
     <ClCompile Include="Sorciere.cpp" />
     <ClCompile Include="Trophee.cpp" />

@@ -53,12 +53,13 @@ void Minion::mettreAJourBarreVie(float dt) {
     }
 }
 
-void Minion::dessinerBarreVie(sf::RenderTarget& cible, bool afficherTextePv) const {
+void Minion::dessinerBarreVie(sf::RenderTarget& cible, bool afficherTextePv, float decalageX) const {
     if (!estVivant() || m_pointsDeVieMax <= 0) {
         return;
     }
 
-    float x = m_position.x - m_largeurBarreVie / 2.0f;
+    float centreX = m_position.x + decalageX;
+    float x = centreX - m_largeurBarreVie / 2.0f;
     float y = m_position.y - m_offsetBarreVieY;
 
     sf::RectangleShape fond(sf::Vector2f(m_largeurBarreVie + 2.0f, m_hauteurBarreVie + 2.0f));
@@ -87,9 +88,9 @@ void Minion::dessinerBarreVie(sf::RenderTarget& cible, bool afficherTextePv) con
     if (afficherTextePv && m_police != nullptr) {
         sf::Text textePv(std::to_string(m_pointsDeVie), *m_police, 11);
         textePv.setStyle(sf::Text::Bold);
-        textePv.setFillColor(sf::Color(245, 250, 245));
+        textePv.setFillColor(m_couleurVie);
         sf::FloatRect rect = textePv.getLocalBounds();
-        textePv.setPosition(m_position.x - rect.width / 2.0f, y - 14.0f);
+        textePv.setPosition(centreX - rect.width / 2.0f, y - 14.0f);
         cible.draw(textePv);
     }
 }
