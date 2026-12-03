@@ -103,19 +103,44 @@ void Worm::lancerOndePsychique(GestionnaireAudio& audio) {
     audio.jouerSon(IdSon::OndePsychiqueExplosion);
 }
 
-void Worm::traiterEvenementControle(const sf::Event& evenement, const ContexteCibleEnnemi& cible, const GestionnaireManette& manette, GestionnaireAudio& audio) {
+void Worm::traiterEvenementControle(
+    const sf::Event& evenement,
+    const ContexteCibleEnnemi& cible,
+    const GestionnaireManette& manette,
+    GestionnaireAudio& audio,
+    SourceControle source)
+{
     (void)cible;
-    (void)manette;
-    if (m_iaActive || estMort() || estEtourdi()) {
+    if (estMort() || estEtourdi()) {
         return;
     }
 
-    if (evenement.type == sf::Event::KeyPressed) {
-        if ((evenement.key.code == sf::Keyboard::Space || evenement.key.code == sf::Keyboard::Enter) &&
+    bool clavierAutorise = (source != SourceControle::ManetteUniquement);
+    bool manetteAutorisee = (source != SourceControle::ClavierUniquement);
+
+    if (manetteAutorisee && evenement.type == sf::Event::JoystickButtonPressed) {
+        ActionManette action = manette.traduireBoutonPresse(evenement);
+        if (action == ActionManette::Attaque1 &&
             m_etat != EtatWorm::Attaque && m_etat != EtatWorm::OndePsychique && m_etat != EtatWorm::Degat) {
             lancerAttaqueBouleDeFeu(audio, false);
         }
-        else if (evenement.key.code == sf::Keyboard::N &&
+        else if (action == ActionManette::Attaque2 &&
+            m_etat != EtatWorm::Attaque && m_etat != EtatWorm::OndePsychique &&
+            m_etat != EtatWorm::Degat && m_cooldownOndePsychique <= 0.0f) {
+            lancerOndePsychique(audio);
+        }
+        else if (action == ActionManette::SubirDegatTest && m_cooldownInvocationSlime <= 0.0f) {
+            m_demandeInvocationSlime = true;
+            m_cooldownInvocationSlime = AppConstants::COOLDOWN_INVOCATION_SLIME_WORM;
+            audio.jouerSon(IdSon::OndePsychiqueExplosion);
+        }
+    }
+    else if (clavierAutorise && evenement.type == sf::Event::KeyPressed) {
+        if ((evenement.key.code == sf::Keyboard::Space || evenement.key.code == sf::Keyboard::Enter || evenement.key.code == sf::Keyboard::J) &&
+            m_etat != EtatWorm::Attaque && m_etat != EtatWorm::OndePsychique && m_etat != EtatWorm::Degat) {
+            lancerAttaqueBouleDeFeu(audio, false);
+        }
+        else if ((evenement.key.code == sf::Keyboard::N || evenement.key.code == sf::Keyboard::K) &&
             m_etat != EtatWorm::Attaque && m_etat != EtatWorm::OndePsychique &&
             m_etat != EtatWorm::Degat && m_cooldownOndePsychique <= 0.0f) {
             lancerOndePsychique(audio);
@@ -125,13 +150,35 @@ void Worm::traiterEvenementControle(const sf::Event& evenement, const ContexteCi
             m_cooldownInvocationSlime = AppConstants::COOLDOWN_INVOCATION_SLIME_WORM;
             audio.jouerSon(IdSon::OndePsychiqueExplosion);
         }
+        else if (evenement.key.code == sf::Keyboard::H) {
+            subirDegat(10);
+            audio.jouerSon(IdSon::ImpactEpeeChair);
+        }
+    }
+    else if (clavierAutorise && evenement.type == sf::Event::MouseButtonPressed) {
+        if (evenement.mouseButton.button == sf::Mouse::Left &&
+            m_etat != EtatWorm::Attaque && m_etat != EtatWorm::OndePsychique && m_etat != EtatWorm::Degat) {
+            lancerAttaqueBouleDeFeu(audio, false);
+        }
+        else if (evenement.mouseButton.button == sf::Mouse::Right &&
+            m_etat != EtatWorm::Attaque && m_etat != EtatWorm::OndePsychique &&
+            m_etat != EtatWorm::Degat && m_cooldownOndePsychique <= 0.0f) {
+            lancerOndePsychique(audio);
+        }
     }
 }
 
-void Worm::mettreAJour(float dt, bool estControle, const ContexteCibleEnnemi& cible, bool iaActive, const sf::FloatRect& hitboxPlateforme, const GestionnaireManette& manette, GestionnaireAudio& audio) {
-    (void)estControle;
+void Worm::mettreAJour(
+    float dt,
+    bool estControle,
+    const ContexteCibleEnnemi& cible,
+    bool iaActive,
+    const sf::FloatRect& hitboxPlateforme,
+    const GestionnaireManette& manette,
+    GestionnaireAudio& audio,
+    SourceControle source)
+{
     (void)hitboxPlateforme;
-    (void)manette;
 
     m_iaActive = iaActive;
 
@@ -254,8 +301,28 @@ void Worm::mettreAJour(float dt, bool estControle, const ContexteCibleEnnemi& ci
     float multiplicateurRage = modeRage ? 1.32f : 1.0f;
     float delaiRetournementActuel = modeRage ? AppConstants::DELAI_RETOURNEMENT_WORM_RAGE : AppConstants::DELAI_RETOURNEMENT_WORM;
 
+    // Contrôle manuel prioritaire en mode 1v1 ou bascule Tab
+    if (estControle) {
+        bool clavierAutorise = (source != SourceControle::ManetteUniquement);
+        bool manetteAutorisee = (source != SourceControle::ClavierUniquement);
+
+        bool veutGauche = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A)))
+            || (manetteAutorisee && manette.estGaucheMaintenu());
+        bool veutDroite = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D)))
+            || (manetteAutorisee && manette.estDroiteMaintenu());
+
+        m_velocite.x = 0.0f;
+        if (veutGauche && !veutDroite) {
+            m_velocite.x = -AppConstants::VITESSE_WORM;
+            m_regardeADroite = false;
+        }
+        else if (veutDroite && !veutGauche) {
+            m_velocite.x = AppConstants::VITESSE_WORM;
+            m_regardeADroite = true;
+        }
+    }
     // Mode Intelligence Artificielle : contrôle autonome du Worm
-    if (m_iaActive) {
+    else if (m_iaActive) {
         if (cible.estMort) {
             m_velocite.x = 0.0f;
             m_etat = EtatWorm::Repos;
@@ -356,16 +423,7 @@ void Worm::mettreAJour(float dt, bool estControle, const ContexteCibleEnnemi& ci
         }
     }
     else {
-        // Contrôle manuel du Worm par le joueur (Flèches Gauche/Droite)
         m_velocite.x = 0.0f;
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left)) {
-            m_velocite.x = -AppConstants::VITESSE_WORM;
-            m_regardeADroite = false;
-        }
-        if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right)) {
-            m_velocite.x = AppConstants::VITESSE_WORM;
-            m_regardeADroite = true;
-        }
     }
 
     m_position.x += m_velocite.x * dt;

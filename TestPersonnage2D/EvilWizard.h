@@ -27,8 +27,24 @@ public:
     void subirDegat(int degats) override;
     bool recevoirImpactRoulade(float dureeStun) override;
 
-    void traiterEvenementControle(const sf::Event& evenement, const ContexteCibleEnnemi& cible, const GestionnaireManette& manette, GestionnaireAudio& audio) override;
-    void mettreAJour(float dt, bool estControle, const ContexteCibleEnnemi& cible, bool iaActive, const sf::FloatRect& hitboxPlateforme, const GestionnaireManette& manette, GestionnaireAudio& audio) override;
+    void traiterEvenementControle(
+        const sf::Event& evenement,
+        const ContexteCibleEnnemi& cible,
+        const GestionnaireManette& manette,
+        GestionnaireAudio& audio,
+        SourceControle source = SourceControle::ClavierEtManette
+    ) override;
+
+    void mettreAJour(
+        float dt,
+        bool estControle,
+        const ContexteCibleEnnemi& cible,
+        bool iaActive,
+        const sf::FloatRect& hitboxPlateforme,
+        const GestionnaireManette& manette,
+        GestionnaireAudio& audio,
+        SourceControle source = SourceControle::ClavierEtManette
+    ) override;
 
     void dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes = false) const override;
 

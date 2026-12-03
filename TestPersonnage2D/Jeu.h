@@ -47,7 +47,7 @@ class Jeu {
 public:
     Jeu();
 
-    // Prépare la fenêtre, le décor, les 4 boss, les minions, l'audio, la manette et l'interface
+    // Prépare la fenêtre, le décor, les 4 boss, les minions, les manettes, l'audio et l'interface
     bool initialiser();
 
     // Boucle principale (événements -> mise à jour -> rendu)
@@ -64,10 +64,15 @@ private:
     void declencherFermetureDouce();
     void selectionnerAdversaire(TypeAdversaire type);
     void choisirAdversaireAleatoire();
+    void selectionnerAdversaireDebutMatch();
     void resoudreAttributionMinionManche();
     TypeMinionAssignation getMinionFixePourAdversaire(TypeAdversaire type) const;
-    void invoquerMinionAllie(const sf::Vector2f& positionSol, bool regardeADroite);
+    int compterMinionsActifsEcran() const;
+    bool invoquerMinionAllie(const sf::Vector2f& positionSol, bool regardeADroite);
     void enregistrerEliminationMinion(CategorieTrophee especeMinion, const sf::Vector2f& positionImpact);
+    void synchroniserDisponibiliteModeJeu();
+    void sauvegarderConfiguration();
+    void validerOptionMenuTitre();
     void rendre();
 
     void initialiserHud();
@@ -83,8 +88,9 @@ private:
     std::array<std::unique_ptr<Ennemi>, 4> m_ennemis;
     Ennemi* m_adversaireCourant;
     std::vector<TypeAdversaire> m_ennemisElimines;
-    ModeAttributionMinion m_modeAttributionMinion;
+    ParametresGameplay m_gameplay;
     TypeMinionAssignation m_minionAssignationManche;
+    int m_invocationsMinionManche;
     float m_timerInvocationMinionAuto;
     ChauveSouris m_chauveSouris;
     std::vector<std::unique_ptr<Slime>> m_slimes;
@@ -98,6 +104,7 @@ private:
     EcranSortie m_ecranSortie;
     GestionnaireAudio m_audio;
     GestionnaireManette m_manette;
+    GestionnaireManette m_manetteJ2;
     GestionnaireTrophees m_trophees;
 
     EtatMatch m_etatMatch;
@@ -109,9 +116,13 @@ private:
     bool m_heroGagneDerniereManche;
 
     bool m_controleHero;
-    bool m_iaEnnemiActive;
     bool m_afficherHitboxes;
     bool m_manetteEtaitConnectee;
+    bool m_manetteJ2EtaitConnectee;
+
+    std::size_t m_indexSelectionTitre;
+    float m_cooldownNavTitreManette;
+    mutable std::vector<sf::FloatRect> m_zonesClicTitre;
 
     sf::Font m_policeHud;
     sf::Text m_texteHud;

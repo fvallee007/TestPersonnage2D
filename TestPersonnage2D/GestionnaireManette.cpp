@@ -9,10 +9,10 @@ GestionnaireManette::GestionnaireManette()
     reinitialiserBindingsParDefaut();
 }
 
-void GestionnaireManette::initialiser() {
+void GestionnaireManette::initialiser(int portExclu) {
     reinitialiserBindingsParDefaut();
     sf::Joystick::update();
-    rechercherManetteActive();
+    rechercherManetteActive(portExclu);
 }
 
 void GestionnaireManette::reinitialiserBindingsParDefaut() {
@@ -27,9 +27,12 @@ void GestionnaireManette::reinitialiserBindingsParDefaut() {
     m_bindings[ActionManette::Pause] = AppConstants::PS4_BOUTON_OPTIONS;
 }
 
-void GestionnaireManette::rechercherManetteActive() {
+void GestionnaireManette::rechercherManetteActive(int portExclu) {
     m_connectee = false;
     for (unsigned int i = 0; i < sf::Joystick::Count; ++i) {
+        if (portExclu >= 0 && static_cast<int>(i) == portExclu) {
+            continue;
+        }
         if (sf::Joystick::isConnected(i)) {
             m_joystickId = i;
             m_connectee = true;
@@ -42,16 +45,17 @@ bool GestionnaireManette::estPortValide(unsigned int joystickId) const {
     return m_connectee && joystickId == m_joystickId && sf::Joystick::isConnected(m_joystickId);
 }
 
-void GestionnaireManette::traiterConnexion(const sf::Event& evenement) {
+void GestionnaireManette::traiterConnexion(const sf::Event& evenement, int portExclu) {
     if (evenement.type == sf::Event::JoystickConnected) {
-        if (!m_connectee) {
-            m_joystickId = evenement.joystickConnect.joystickId;
+        unsigned int nouveauPort = evenement.joystickConnect.joystickId;
+        if (!m_connectee && (portExclu < 0 || static_cast<int>(nouveauPort) != portExclu)) {
+            m_joystickId = nouveauPort;
             m_connectee = true;
         }
     }
     else if (evenement.type == sf::Event::JoystickDisconnected) {
         if (m_connectee && evenement.joystickConnect.joystickId == m_joystickId) {
-            rechercherManetteActive();
+            rechercherManetteActive(portExclu);
         }
     }
 }
@@ -98,6 +102,10 @@ void GestionnaireManette::assignerBoutonAction(ActionManette action, unsigned in
     m_bindings[action] = bouton;
 }
 
+void GestionnaireManette::copierBindingsDepuis(const GestionnaireManette& autre) {
+    m_bindings = autre.m_bindings;
+}
+
 std::string GestionnaireManette::getNomBoutonPS4(unsigned int bouton) {
     switch (bouton) {
     case AppConstants::PS4_BOUTON_CARRE:    return "Carre";
@@ -125,7 +133,7 @@ std::string GestionnaireManette::getNomAction(ActionManette action) {
     case ActionManette::Attaque1:          return "Attaque 1 (15 PV)";
     case ActionManette::Attaque2:          return "Attaque 2 (20 PV)";
     case ActionManette::Attaque3:          return "Attaque 3 (30 PV)";
-    case ActionManette::SubirDegatTest:    return "Subir Degat (Worm)";
+    case ActionManette::SubirDegatTest:    return "Subir Degat / Minion";
     case ActionManette::ChangerPersonnage: return "Changer Personnage";
     case ActionManette::Pause:             return "Menu Pause";
     default:                               return "Action";
@@ -134,6 +142,10 @@ std::string GestionnaireManette::getNomAction(ActionManette action) {
 
 bool GestionnaireManette::estConnectee() const {
     return m_connectee && sf::Joystick::isConnected(m_joystickId);
+}
+
+int GestionnaireManette::getJoystickId() const {
+    return estConnectee() ? static_cast<int>(m_joystickId) : -1;
 }
 
 bool GestionnaireManette::estGaucheMaintenu() const {

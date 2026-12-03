@@ -31,7 +31,7 @@ public:
 
     // Déclenche une action ponctuelle (saut, roulade ou attaque 1/2/3)
     bool sauter();
-    void rouler(const GestionnaireManette& manette);
+    void rouler(const GestionnaireManette& manette, SourceControle source = SourceControle::ClavierEtManette);
     void attaquer(int numeroAttaque);
 
     // Gestion des dégâts, de la garde et des impacts reçus
@@ -54,7 +54,13 @@ public:
     void marquerImpactRouladeEffectue();
 
     // Met à jour la physique, la plateforme, l'endurance, les barres flottantes et l'animation
-    void mettreAJour(float dt, bool estControle, const sf::FloatRect& hitboxPlateforme, const GestionnaireManette& manette);
+    void mettreAJour(
+        float dt,
+        bool estControle,
+        const sf::FloatRect& hitboxPlateforme,
+        const GestionnaireManette& manette,
+        SourceControle source = SourceControle::ClavierEtManette
+    );
 
     // Dessine le chevalier, sa barre de vie, sa barre d'endurance, les dégâts flottants et (optionnel) les hitboxes
     void dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes = false) const;

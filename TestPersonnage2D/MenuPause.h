@@ -4,6 +4,7 @@
 #include <string>
 #include "GestionnaireAudio.h"
 #include "GestionnaireManette.h"
+#include "GestionnaireConfig.h"
 #include "GestionnaireTrophees.h"
 #include "Minion.h"
 
@@ -19,26 +20,54 @@ class MenuPause {
 public:
     MenuPause();
 
-    // Initialise les éléments graphiques du menu Pause
+    // Initialise les éléments graphiques du menu Pause / Paramètres
     void initialiser(const sf::Font& police);
 
-    // Ouvre ou ferme le menu Pause (revient toujours à la page principale à l'ouverture)
+    // Ouvre le menu Pause en cours de match
     void ouvrir();
+
+    // Ouvre le menu Paramètres depuis l'écran titre
+    void ouvrirParametresTitre();
+
     void fermer();
     bool estOuvert() const;
+    bool estModeParametresTitre() const;
 
     // Traite la navigation clavier, souris et manette PS4 dans le menu et ses sous-menus
-    ResultatMenuPause traiterEvenement(const sf::Event& evenement, GestionnaireAudio& audio, GestionnaireManette& manette, ModeAttributionMinion& modeMinion);
+    ResultatMenuPause traiterEvenement(
+        const sf::Event& evenement,
+        GestionnaireAudio& audio,
+        GestionnaireManette& manette,
+        const GestionnaireManette& manetteJ2,
+        ParametresGameplay& gameplay
+    );
 
     // Met à jour la navigation continue (stick analogique / D-Pad avec répétition douce)
-    void mettreAJour(float dt, GestionnaireAudio& audio, const GestionnaireManette& manette, ModeAttributionMinion& modeMinion);
+    void mettreAJour(
+        float dt,
+        GestionnaireAudio& audio,
+        const GestionnaireManette& manette,
+        const GestionnaireManette& manetteJ2,
+        ParametresGameplay& gameplay
+    );
 
     // Dessine l'overlay sombre et la fenêtre du menu actif
-    void dessiner(sf::RenderWindow& fenetre, const GestionnaireAudio& audio, const GestionnaireManette& manette, const GestionnaireTrophees& trophees, ModeAttributionMinion modeMinion) const;
+    void dessiner(
+        sf::RenderWindow& fenetre,
+        const GestionnaireAudio& audio,
+        const GestionnaireManette& manette,
+        const GestionnaireManette& manetteJ2,
+        const GestionnaireTrophees& trophees,
+        const ParametresGameplay& gameplay
+    ) const;
+
+    static std::string getLibelleModeJeu(ModeJeu mode);
+    static std::string getLibelleChoixBoss(ChoixBoss1v1 choix);
 
 private:
     enum class PageMenu {
         Principal,
+        Gameplay,
         Trophees,
         ReglagesAudio,
         ReglagesManette
@@ -47,13 +76,39 @@ private:
     void changerPage(PageMenu nouvellePage);
     std::size_t getNombreOptionsPage() const;
     void deplacerSelection(int delta);
-    void ajusterValeurHorizontale(int direction, GestionnaireAudio& audio, ModeAttributionMinion& modeMinion);
-    ResultatMenuPause validerSelection(GestionnaireAudio& audio, GestionnaireManette& manette, ModeAttributionMinion& modeMinion);
-    void gererClicSouris(const sf::Vector2f& posSouris, GestionnaireAudio& audio, GestionnaireManette& manette, ModeAttributionMinion& modeMinion, ResultatMenuPause& outResultat);
+    void cyclerModeJeuDisponible(
+        int direction,
+        GestionnaireAudio& audio,
+        const GestionnaireManette& manette,
+        const GestionnaireManette& manetteJ2,
+        ParametresGameplay& gameplay
+    );
+    void ajusterValeurHorizontale(
+        int direction,
+        GestionnaireAudio& audio,
+        const GestionnaireManette& manette,
+        const GestionnaireManette& manetteJ2,
+        ParametresGameplay& gameplay
+    );
+    ResultatMenuPause validerSelection(
+        GestionnaireAudio& audio,
+        GestionnaireManette& manette,
+        const GestionnaireManette& manetteJ2,
+        ParametresGameplay& gameplay
+    );
+    void gererClicSouris(
+        const sf::Vector2f& posSouris,
+        GestionnaireAudio& audio,
+        GestionnaireManette& manette,
+        const GestionnaireManette& manetteJ2,
+        ParametresGameplay& gameplay,
+        ResultatMenuPause& outResultat
+    );
     std::string construireBarreVisuelle(float ratio, int largeurSegments = 16) const;
 
 private:
     bool m_ouvert;
+    bool m_modeParametresTitre;
     PageMenu m_pageActuelle;
     std::size_t m_indexSelection;
 

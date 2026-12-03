@@ -54,11 +54,26 @@ public:
     virtual bool recevoirImpactRoulade(float dureeStun) = 0;
     virtual void actionTestMortOuRelever() {}
 
-    // Entrées joueur lorsque le contrôle manuel est basculé sur l'ennemi (Tab)
-    virtual void traiterEvenementControle(const sf::Event& evenement, const ContexteCibleEnnemi& cible, const GestionnaireManette& manette, GestionnaireAudio& audio) = 0;
+    // Entrées joueur lorsque le contrôle manuel est basculé sur l'ennemi (Tab ou 1v1 Local)
+    virtual void traiterEvenementControle(
+        const sf::Event& evenement,
+        const ContexteCibleEnnemi& cible,
+        const GestionnaireManette& manette,
+        GestionnaireAudio& audio,
+        SourceControle source = SourceControle::ClavierEtManette
+    ) = 0;
 
     // Mise à jour principale (IA, physique, animations, HUD flottant)
-    virtual void mettreAJour(float dt, bool estControle, const ContexteCibleEnnemi& cible, bool iaActive, const sf::FloatRect& hitboxPlateforme, const GestionnaireManette& manette, GestionnaireAudio& audio) = 0;
+    virtual void mettreAJour(
+        float dt,
+        bool estControle,
+        const ContexteCibleEnnemi& cible,
+        bool iaActive,
+        const sf::FloatRect& hitboxPlateforme,
+        const GestionnaireManette& manette,
+        GestionnaireAudio& audio,
+        SourceControle source = SourceControle::ClavierEtManette
+    ) = 0;
 
     // Extraction polymorphique des capacités spéciales (tirs, zones, attaque de mêlée, champ magnétique)
     virtual bool verifierEtRecupererProjectile(EmissionProjectileEnnemi& outEmission) { (void)outEmission; return false; }

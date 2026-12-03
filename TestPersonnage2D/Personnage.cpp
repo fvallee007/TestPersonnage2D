@@ -186,7 +186,7 @@ bool Personnage::sauter() {
     return false;
 }
 
-void Personnage::rouler(const GestionnaireManette& manette) {
+void Personnage::rouler(const GestionnaireManette& manette, SourceControle source) {
     if (m_etat == EtatPersonnage::Death || m_timerStun > 0.0f || m_timerCooldownRoulade > 0.0f) {
         return;
     }
@@ -200,10 +200,18 @@ void Personnage::rouler(const GestionnaireManette& manette) {
         return;
     }
 
-    if (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A) || manette.estGaucheMaintenu()) {
+    bool clavierAutorise = (source != SourceControle::ManetteUniquement);
+    bool manetteAutorisee = (source != SourceControle::ClavierUniquement);
+
+    bool gauche = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A)))
+        || (manetteAutorisee && manette.estGaucheMaintenu());
+    bool droite = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D)))
+        || (manetteAutorisee && manette.estDroiteMaintenu());
+
+    if (gauche) {
         m_regardeADroite = false;
     }
-    else if (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D) || manette.estDroiteMaintenu()) {
+    else if (droite) {
         m_regardeADroite = true;
     }
 
@@ -467,7 +475,13 @@ void Personnage::mettreAJourBarresEtTextes(float dt) {
     }
 }
 
-void Personnage::mettreAJour(float dt, bool estControle, const sf::FloatRect& hitboxPlateforme, const GestionnaireManette& manette) {
+void Personnage::mettreAJour(
+    float dt,
+    bool estControle,
+    const sf::FloatRect& hitboxPlateforme,
+    const GestionnaireManette& manette,
+    SourceControle source)
+{
     mettreAJourBarresEtTextes(dt);
 
     if (m_timerCooldownRoulade > 0.0f) {
@@ -486,35 +500,33 @@ void Personnage::mettreAJour(float dt, bool estControle, const sf::FloatRect& hi
         return;
     }
 
-    // 2. Lecture des commandes de déplacement (clavier ou manette PS4)
+    // 2. Lecture des commandes de déplacement (clavier et/ou manette PS4 selon la source autorisée)
     bool estEnActionBloquante = (m_etat == EtatPersonnage::Attack1 || m_etat == EtatPersonnage::Attack2 ||
         m_etat == EtatPersonnage::Attack3 || m_etat == EtatPersonnage::Hurt ||
         m_etat == EtatPersonnage::Roll);
 
+    bool clavierAutorise = (source != SourceControle::ManetteUniquement);
+    bool manetteAutorisee = (source != SourceControle::ClavierUniquement);
+
     bool veutGauche = estControle && (
-        sf::Keyboard::isKeyPressed(sf::Keyboard::Left) ||
-        sf::Keyboard::isKeyPressed(sf::Keyboard::A) ||
-        manette.estGaucheMaintenu()
+        (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A))) ||
+        (manetteAutorisee && manette.estGaucheMaintenu())
         );
     bool veutDroite = estControle && (
-        sf::Keyboard::isKeyPressed(sf::Keyboard::Right) ||
-        sf::Keyboard::isKeyPressed(sf::Keyboard::D) ||
-        manette.estDroiteMaintenu()
+        (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D))) ||
+        (manetteAutorisee && manette.estDroiteMaintenu())
         );
     bool veutDescendrePlateforme = estControle && (
-        sf::Keyboard::isKeyPressed(sf::Keyboard::Down) ||
-        sf::Keyboard::isKeyPressed(sf::Keyboard::S) ||
-        manette.estBasMaintenu()
+        (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::S))) ||
+        (manetteAutorisee && manette.estBasMaintenu())
         );
     bool veutCourir = estControle && (
-        sf::Keyboard::isKeyPressed(sf::Keyboard::LShift) ||
-        sf::Keyboard::isKeyPressed(sf::Keyboard::RShift) ||
-        manette.estCourseMaintenue()
+        (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift) || sf::Keyboard::isKeyPressed(sf::Keyboard::RShift))) ||
+        (manetteAutorisee && manette.estCourseMaintenue())
         );
     bool veutBloquer = estControle && m_estAuSol && (m_timerStun <= 0.0f) && (
-        sf::Keyboard::isKeyPressed(sf::Keyboard::C) ||
-        sf::Mouse::isButtonPressed(sf::Mouse::Right) ||
-        manette.estGardeMaintenue()
+        (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::C) || sf::Mouse::isButtonPressed(sf::Mouse::Right))) ||
+        (manetteAutorisee && manette.estGardeMaintenue())
         );
 
     if (m_etat == EtatPersonnage::Roll) {

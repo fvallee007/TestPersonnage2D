@@ -12,8 +12,8 @@ namespace {
 Jeu::Jeu()
     : m_fenetre(sf::VideoMode(AppConstants::LARGEUR_FENETRE, AppConstants::HAUTEUR_FENETRE), AppConstants::TITRE_FENETRE)
     , m_adversaireCourant(nullptr)
-    , m_modeAttributionMinion(ModeAttributionMinion::Fixe)
     , m_minionAssignationManche(TypeMinionAssignation::Slime)
+    , m_invocationsMinionManche(0)
     , m_timerInvocationMinionAuto(DELAI_INITIAL_INVOCATION_BOSS)
     , m_etatMatch(EtatMatch::EcranTitre)
     , m_generateurAleatoire(std::random_device{}())
@@ -23,9 +23,11 @@ Jeu::Jeu()
     , m_tempsTransitionFin(0.0f)
     , m_heroGagneDerniereManche(true)
     , m_controleHero(true)
-    , m_iaEnnemiActive(true)
     , m_afficherHitboxes(false)
     , m_manetteEtaitConnectee(false)
+    , m_manetteJ2EtaitConnectee(false)
+    , m_indexSelectionTitre(0)
+    , m_cooldownNavTitreManette(0.0f)
 {
     m_fenetre.setFramerateLimit(AppConstants::FPS_LIMITE);
     m_fenetre.setKeyRepeatEnabled(false);
@@ -41,15 +43,26 @@ Jeu::Jeu()
 }
 
 bool Jeu::initialiser() {
-    m_manette.initialiser();
+    m_manette.initialiser(-1);
+    m_manetteJ2.initialiser(m_manette.getJoystickId());
     m_manetteEtaitConnectee = m_manette.estConnectee();
+    m_manetteJ2EtaitConnectee = m_manetteJ2.estConnectee();
+
     initialiserHud();
     initialiserEcranTitre();
     m_menuPause.initialiser(m_policeHud);
     m_trophees.initialiser(m_policeHud);
     m_audio.initialiser();
 
-    GestionnaireConfig::charger(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees, m_modeAttributionMinion);
+    GestionnaireConfig::charger(
+        AppConstants::CHEMIN_FICHIER_CONFIG,
+        m_audio,
+        m_manette,
+        m_trophees,
+        m_gameplay
+    );
+    m_manetteJ2.copierBindingsDepuis(m_manette);
+    synchroniserDisponibiliteModeJeu();
 
     if (!m_ecranSortie.initialiser(m_policeHud) ||
         !m_ecransMatch.initialiser(m_policeHud) ||
@@ -74,6 +87,25 @@ bool Jeu::initialiser() {
     return true;
 }
 
+void Jeu::synchroniserDisponibiliteModeJeu() {
+    if (!m_manette.estConnectee()) {
+        m_gameplay.modeJeu = ModeJeu::Solo;
+    }
+    else if (m_gameplay.modeJeu == ModeJeu::UnContreUnDeuxManettes && !m_manetteJ2.estConnectee()) {
+        m_gameplay.modeJeu = ModeJeu::UnContreUnClavierManette;
+    }
+}
+
+void Jeu::sauvegarderConfiguration() {
+    GestionnaireConfig::sauvegarder(
+        AppConstants::CHEMIN_FICHIER_CONFIG,
+        m_audio,
+        m_manette,
+        m_trophees,
+        m_gameplay
+    );
+}
+
 void Jeu::selectionnerAdversaire(TypeAdversaire type) {
     for (auto& ennemi : m_ennemis) {
         if (ennemi->getTypeAdversaire() == type) {
@@ -82,6 +114,28 @@ void Jeu::selectionnerAdversaire(TypeAdversaire type) {
         }
     }
     m_adversaireCourant = m_ennemis[0].get();
+}
+
+void Jeu::selectionnerAdversaireDebutMatch() {
+    if (m_gameplay.modeJeu != ModeJeu::Solo && m_gameplay.choixBoss1v1 != ChoixBoss1v1::Aleatoire) {
+        switch (m_gameplay.choixBoss1v1) {
+        case ChoixBoss1v1::FireWorm:
+            selectionnerAdversaire(TypeAdversaire::FireWorm);
+            return;
+        case ChoixBoss1v1::EvilWizard:
+            selectionnerAdversaire(TypeAdversaire::EvilWizard);
+            return;
+        case ChoixBoss1v1::Sorciere:
+            selectionnerAdversaire(TypeAdversaire::Sorciere);
+            return;
+        case ChoixBoss1v1::EvilWizard2:
+            selectionnerAdversaire(TypeAdversaire::EvilWizard2);
+            return;
+        default:
+            break;
+        }
+    }
+    choisirAdversaireAleatoire();
 }
 
 TypeMinionAssignation Jeu::getMinionFixePourAdversaire(TypeAdversaire type) const {
@@ -100,7 +154,7 @@ TypeMinionAssignation Jeu::getMinionFixePourAdversaire(TypeAdversaire type) cons
 
 void Jeu::resoudreAttributionMinionManche() {
     TypeAdversaire typeBoss = m_adversaireCourant->getTypeAdversaire();
-    if (m_modeAttributionMinion == ModeAttributionMinion::Fixe) {
+    if (m_gameplay.modeMinion == ModeAttributionMinion::Fixe) {
         m_minionAssignationManche = getMinionFixePourAdversaire(typeBoss);
     }
     else {
@@ -115,39 +169,81 @@ void Jeu::resoudreAttributionMinionManche() {
     }
 }
 
-void Jeu::invoquerMinionAllie(const sf::Vector2f& positionSol, bool regardeADroite) {
-    if (m_minionAssignationManche == TypeMinionAssignation::Slime) {
-        if (static_cast<int>(m_slimes.size()) < AppConstants::MAX_SLIMES_SIMULTANES) {
-            auto nouveauSlime = std::make_unique<Slime>();
-            if (nouveauSlime->initialiser(&m_policeHud)) {
-                nouveauSlime->invoquerA(positionSol, regardeADroite);
-                m_slimes.push_back(std::move(nouveauSlime));
+int Jeu::compterMinionsActifsEcran() const {
+    int total = 0;
+    if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris && m_chauveSouris.estActive()) {
+        total++;
+    }
+    for (const auto& s : m_slimes) {
+        if (s && s->estVivant()) total++;
+    }
+    for (const auto& r : m_rats) {
+        if (r && r->estVivant()) total++;
+    }
+    for (const auto& m : m_mimics) {
+        if (m && m->estVivant()) total++;
+    }
+    return total;
+}
+
+bool Jeu::invoquerMinionAllie(const sf::Vector2f& positionSol, bool regardeADroite) {
+    if (m_invocationsMinionManche >= m_gameplay.maxInvocationsManche) {
+        return false;
+    }
+
+    if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {
+        // Si la Chauve-souris est déjà en vol, le joueur peut lui ordonner un piqué sans consommer le quota d'invocation
+        if (m_chauveSouris.estActive()) {
+            if (m_chauveSouris.lancerPique(m_hero.getPositionX(), m_hero.getPositionY())) {
+                m_audio.jouerSon(IdSon::PiqueChauveSouris);
+                return true;
             }
+            return false;
+        }
+
+        if (compterMinionsActifsEcran() >= m_gameplay.maxMinionsEcran) {
+            return false;
+        }
+
+        m_chauveSouris.reinitialiserCombat();
+        m_invocationsMinionManche++;
+        m_audio.jouerSon(IdSon::OndePsychiqueExplosion, 1.15f);
+        return true;
+    }
+
+    if (compterMinionsActifsEcran() >= m_gameplay.maxMinionsEcran) {
+        return false;
+    }
+
+    if (m_minionAssignationManche == TypeMinionAssignation::Slime) {
+        auto nouveauSlime = std::make_unique<Slime>();
+        if (nouveauSlime->initialiser(&m_policeHud)) {
+            nouveauSlime->invoquerA(positionSol, regardeADroite);
+            m_slimes.push_back(std::move(nouveauSlime));
+            m_invocationsMinionManche++;
+            return true;
         }
     }
     else if (m_minionAssignationManche == TypeMinionAssignation::Rat) {
-        if (static_cast<int>(m_rats.size()) < AppConstants::MAX_SLIMES_SIMULTANES) {
-            auto nouveauRat = std::make_unique<Rat>();
-            if (nouveauRat->initialiser(&m_policeHud)) {
-                nouveauRat->faireApparaitreA(positionSol, regardeADroite);
-                m_rats.push_back(std::move(nouveauRat));
-            }
+        auto nouveauRat = std::make_unique<Rat>();
+        if (nouveauRat->initialiser(&m_policeHud)) {
+            nouveauRat->faireApparaitreA(positionSol, regardeADroite);
+            m_rats.push_back(std::move(nouveauRat));
+            m_invocationsMinionManche++;
+            return true;
         }
     }
     else if (m_minionAssignationManche == TypeMinionAssignation::Mimic) {
-        if (static_cast<int>(m_mimics.size()) < AppConstants::MAX_SLIMES_SIMULTANES) {
-            auto nouveauMimic = std::make_unique<Mimic>();
-            if (nouveauMimic->initialiser(&m_policeHud)) {
-                nouveauMimic->faireApparaitreA(positionSol, regardeADroite);
-                m_mimics.push_back(std::move(nouveauMimic));
-            }
+        auto nouveauMimic = std::make_unique<Mimic>();
+        if (nouveauMimic->initialiser(&m_policeHud)) {
+            nouveauMimic->faireApparaitreA(positionSol, regardeADroite);
+            m_mimics.push_back(std::move(nouveauMimic));
+            m_invocationsMinionManche++;
+            return true;
         }
     }
-    else if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {
-        if (!m_chauveSouris.estActive() && !m_chauveSouris.estEnAttenteRespawn()) {
-            m_chauveSouris.reinitialiserCombat();
-        }
-    }
+
+    return false;
 }
 
 void Jeu::initialiserHud() {
@@ -195,10 +291,10 @@ void Jeu::initialiserEcranTitre() {
     ));
     m_voileEcranTitre.setFillColor(sf::Color(10, 12, 22, 165));
 
-    m_panneauEcranTitre.setSize(sf::Vector2f(780.0f, 290.0f));
+    m_panneauEcranTitre.setSize(sf::Vector2f(780.0f, 390.0f));
     m_panneauEcranTitre.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - 780.0f) / 2.0f,
-        155.0f
+        135.0f
     );
     m_panneauEcranTitre.setFillColor(sf::Color(16, 18, 28, 235));
     m_panneauEcranTitre.setOutlineThickness(2.0f);
@@ -213,23 +309,16 @@ void Jeu::initialiserEcranTitre() {
     sf::FloatRect bTitre = m_titrePrincipal.getLocalBounds();
     m_titrePrincipal.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - bTitre.width) / 2.0f,
-        190.0f
+        165.0f
     );
 
     m_sousTitrePrincipal.setFont(m_policeHud);
-    m_sousTitrePrincipal.setCharacterSize(17);
+    m_sousTitrePrincipal.setCharacterSize(16);
     m_sousTitrePrincipal.setFillColor(sf::Color(200, 210, 230));
-    m_sousTitrePrincipal.setString("BEST OF 3  -  ADVERSAIRE ALEATOIRE A CHAQUE MANCHE");
-
-    sf::FloatRect bSousTitre = m_sousTitrePrincipal.getLocalBounds();
-    m_sousTitrePrincipal.setPosition(
-        (static_cast<float>(AppConstants::LARGEUR_FENETRE) - bSousTitre.width) / 2.0f,
-        250.0f
-    );
 
     m_inviteDemarrerTitre.setFont(m_policeHud);
-    m_inviteDemarrerTitre.setCharacterSize(18);
-    m_inviteDemarrerTitre.setFillColor(sf::Color(145, 225, 175));
+    m_inviteDemarrerTitre.setCharacterSize(14);
+    m_inviteDemarrerTitre.setFillColor(sf::Color(165, 175, 195));
 }
 
 void Jeu::choisirAdversaireAleatoire() {
@@ -254,7 +343,7 @@ void Jeu::choisirAdversaireAleatoire() {
 
 void Jeu::enregistrerEliminationMinion(CategorieTrophee especeMinion, const sf::Vector2f& positionImpact) {
     std::vector<EvenementTrophee> evts = m_trophees.enregistrerEliminationMinion(especeMinion, positionImpact);
-    GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees, m_modeAttributionMinion);
+    sauvegarderConfiguration();
 
     bool unPalierDebloque = false;
     for (const auto& evt : evts) {
@@ -290,7 +379,9 @@ void Jeu::mettreAJourScoreHud() {
     else if (m_minionAssignationManche == TypeMinionAssignation::Rat) nomMinion = "RAT";
     else if (m_minionAssignationManche == TypeMinionAssignation::Mimic) nomMinion = "MIMIC";
 
-    std::string nomCourtEnnemi = std::string(m_adversaireCourant->getNomAffichage()) + " + " + nomMinion;
+    int restants = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsMinionManche);
+    std::string nomCourtEnnemi = std::string(m_adversaireCourant->getNomAffichage()) +
+        " + " + nomMinion + " (" + std::to_string(restants) + "/" + std::to_string(m_gameplay.maxInvocationsManche) + ")";
 
     std::string texteScore =
         "MANCHE " + std::to_string(m_mancheActuelle) + " / 3\n" +
@@ -312,28 +403,59 @@ void Jeu::mettreAJourScoreHud() {
 }
 
 void Jeu::mettreAJourTexteHud() {
-    std::string etatIa = m_iaEnnemiActive ? "ON" : "OFF";
+    std::string etatIa = m_gameplay.iaEnnemiActive ? "ON" : "OFF";
     bool manetteActive = m_manette.estConnectee();
+    bool manetteJ2Active = m_manetteJ2.estConnectee();
+
+    std::string libelleModeTitre = "SOLO (VS IA)";
+    if (m_gameplay.modeJeu == ModeJeu::UnContreUnClavierManette) {
+        libelleModeTitre = "1V1 LOCAL (CLAVIER + MANETTE) - BOSS : " + MenuPause::getLibelleChoixBoss(m_gameplay.choixBoss1v1);
+    }
+    else if (m_gameplay.modeJeu == ModeJeu::UnContreUnDeuxManettes) {
+        libelleModeTitre = "1V1 LOCAL (MANETTE 1 + MANETTE 2) - BOSS : " + MenuPause::getLibelleChoixBoss(m_gameplay.choixBoss1v1);
+    }
+
+    m_sousTitrePrincipal.setString("BEST OF 3  -  " + libelleModeTitre);
+    sf::FloatRect bSousTitre = m_sousTitrePrincipal.getLocalBounds();
+    m_sousTitrePrincipal.setPosition(
+        (static_cast<float>(AppConstants::LARGEUR_FENETRE) - bSousTitre.width) / 2.0f,
+        218.0f
+    );
 
     if (manetteActive) {
-        m_inviteDemarrerTitre.setString(
-            "Appuyez sur CROIX ou ENTREE pour commencer le duel\n"
-            "               Echap / Rond : Quitter"
-        );
+        m_inviteDemarrerTitre.setString("Haut/Bas : Choisir   |   Croix / Entree : Valider   |   Rond / Echap : Quitter");
     }
     else {
-        m_inviteDemarrerTitre.setString(
-            "Appuyez sur ENTREE ou ESPACE pour commencer le duel\n"
-            "                  Echap : Quitter"
-        );
+        m_inviteDemarrerTitre.setString("Haut/Bas : Choisir   |   Entree / Espace : Valider   |   Echap : Quitter");
     }
     sf::FloatRect bInvite = m_inviteDemarrerTitre.getLocalBounds();
     m_inviteDemarrerTitre.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - bInvite.width) / 2.0f,
-        325.0f
+        482.0f
     );
 
-    if (m_controleHero) {
+    std::string btnMinion = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::SubirDegatTest));
+
+    if (m_gameplay.modeJeu == ModeJeu::UnContreUnClavierManette) {
+        std::string statutM1 = manetteActive ? "Manette 1 connectee" : "Branchez Manette 1 pour J2";
+        m_texteHud.setString(
+            "MODE 1V1 LOCAL : CLAVIER (J1) VS MANETTE (J2)\n"
+            "  J1 Chevalier (Clavier) : A/D Marcher | Shift Courir | Espace Saut | E Roulade | J/K/L Attaques | C Garde\n"
+            "  J2 Ennemi (Manette 1)  : Stick/Croix Depl. | Croix Saut | Carre/Triangle Att. | " + btnMinion + " Minion (" + statutM1 + ")\n"
+            "  Hitboxes : F1 | Pause : Echap / P / Options"
+        );
+    }
+    else if (m_gameplay.modeJeu == ModeJeu::UnContreUnDeuxManettes) {
+        std::string statutM1 = manetteActive ? "M1 OK" : "M1 Absente";
+        std::string statutM2 = manetteJ2Active ? "M2 OK" : "M2 Absente";
+        m_texteHud.setString(
+            "MODE 1V1 LOCAL : MANETTE 1 (J1) VS MANETTE 2 (J2)  [" + statutM1 + " | " + statutM2 + "]\n"
+            "  J1 Chevalier (Manette 1) : Stick/Croix | Croix Saut | Rond Roulade | Carre/Triangle/R1 Att. | L2 Garde\n"
+            "  J2 Ennemi    (Manette 2) : Stick/Croix | Croix Saut | Carre/Triangle Att. | " + btnMinion + " Minion\n"
+            "  Hitboxes : F1 | Pause : Echap / P / Options"
+        );
+    }
+    else if (m_controleHero) {
         if (manetteActive) {
             std::string btnSaut = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::Sauter));
             std::string btnRoulade = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::Roulade));
@@ -375,7 +497,7 @@ void Jeu::mettreAJourTexteHud() {
                 "  Course / Saut  : Fleches / A D (Espace : Sauter, Bas : Descendre)\n"
                 "  Spectre Ombre  : J / Touche 1 / Carre / Clic Gauche (18 PV)\n"
                 "  Faucheuse      : K / Touche 2 / Triangle / Clic Droit (24 PV)\n"
-                "  Subir Degat    : H / Touche 3 | Hitboxes : F1 | Pause : Echap"
+                "  Invoquer Minion: B / " + btnMinion + " | Hitboxes : F1 | Pause : Echap"
             );
         }
         else if (typeActif == TypeAdversaire::Sorciere) {
@@ -384,30 +506,16 @@ void Jeu::mettreAJourTexteHud() {
                 "  Deplacement    : Fleches / A D (Shift : Courir, Espace : Sauter)\n"
                 "  Orbe Arcanique : J / Touche 1 / Carre / Clic Gauche (16 PV)\n"
                 "  Faille Foudre  : K / Touche 2 / Triangle / Clic Droit (22 PV)\n"
-                "  Subir Degat    : H / Touche 3 | Hitboxes : F1 | Pause : Echap"
+                "  Invoquer Minion: B / " + btnMinion + " | Hitboxes : F1 | Pause : Echap"
             );
         }
         else if (typeActif == TypeAdversaire::EvilWizard) {
             m_texteHud.setString(
-                "PERSONNAGE ACTIF : EVIL WIZARD + BAT (Tab pour changer)\n"
+                "PERSONNAGE ACTIF : EVIL WIZARD + MINION (Tab pour changer)\n"
                 "  Levitation     : Fleches / A W S D ou Stick Gauche\n"
                 "  Torrent Flamme : J / Touche 1 / Carre / Clic Gauche (18 PV)\n"
                 "  Attraction Mag : K / Touche 2 / Triangle / Clic Droit\n"
-                "  Pique Bat      : B | Subir Degat : H / Touche 3 | Pause : Echap"
-            );
-        }
-        else if (manetteActive) {
-            std::string btnAtt1 = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::Attaque1));
-            std::string btnAtt2 = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::Attaque2));
-            std::string btnDegat = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::SubirDegatTest));
-            std::string btnTab = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::ChangerPersonnage));
-
-            m_texteHud.setString(
-                "PERSONNAGE : FIRE WORM + MINIONS [MANETTE PS4] (" + btnTab + " / Tab)\n"
-                "  Marcher        : Stick Gauche / Croix directionnelle\n"
-                "  Attaque Feu    : " + btnAtt1 + " / J / Clic Gauche (20 PV)\n"
-                "  Aura Psychique : " + btnAtt2 + " / K / Clic Droit (5 PV + Stun 2s)\n"
-                "  Invoquer Minion: B | Subir Degat : " + btnDegat + " / H | Pause : Options"
+                "  Invoquer Minion: B / " + btnMinion + " | Hitboxes : F1 | Pause : Echap"
             );
         }
         else {
@@ -416,8 +524,7 @@ void Jeu::mettreAJourTexteHud() {
                 "  Marcher        : Fleches Gauche/Droite ou A / D\n"
                 "  Attaque Feu    : J / Touche 1 / Entree / Clic Gauche (20 PV)\n"
                 "  Aura Psychique : K / Touche 2 / Clic Droit (5 PV + Stun 2s)\n"
-                "  Invoquer Minion: B | Subir Degat : H / Touche 3\n"
-                "  Mort / Relever : M | Hitboxes : F1 | Pause : Echap / P"
+                "  Invoquer Minion: B / " + btnMinion + " | Hitboxes : F1 | Pause : Echap / P"
             );
         }
     }
@@ -476,7 +583,7 @@ void Jeu::gererFinDeMancheSiNecessaire() {
     if (m_victoiresHero >= AppConstants::MANCHES_POUR_VICTOIRE || m_victoiresAdversaire >= AppConstants::MANCHES_POUR_VICTOIRE) {
         if (m_victoiresHero >= AppConstants::MANCHES_POUR_VICTOIRE) {
             EvenementTrophee evtMatch = m_trophees.enregistrerProgression(CategorieTrophee::VictoiresMatch, 1);
-            GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees, m_modeAttributionMinion);
+            sauvegarderConfiguration();
             if (evtMatch.palierDebloque) {
                 m_audio.jouerSon(IdSon::TropheeDebloque);
             }
@@ -494,13 +601,14 @@ void Jeu::demarrerNouveauMatch() {
     m_victoiresHero = 0;
     m_victoiresAdversaire = 0;
     m_mancheActuelle = 1;
+    m_invocationsMinionManche = 0;
     m_tempsTransitionFin = 0.0f;
     m_timerInvocationMinionAuto = DELAI_INITIAL_INVOCATION_BOSS;
     m_voileFonduFinMatch.setFillColor(sf::Color(6, 8, 14, 0));
     m_etatMatch = EtatMatch::EnCombat;
 
     m_ennemisElimines.clear();
-    choisirAdversaireAleatoire();
+    selectionnerAdversaireDebutMatch();
     resoudreAttributionMinionManche();
 
     m_projectiles.clear();
@@ -513,6 +621,9 @@ void Jeu::demarrerNouveauMatch() {
         ennemi->reinitialiserCombat();
     }
     m_chauveSouris.reinitialiserCombat();
+    if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {
+        m_invocationsMinionManche = 1;
+    }
     mettreAJourScoreHud();
     mettreAJourTexteHud();
 }
@@ -520,11 +631,13 @@ void Jeu::demarrerNouveauMatch() {
 void Jeu::demarrerMancheSuivante() {
     m_ecransMatch.fermerTout();
     m_mancheActuelle++;
+    m_invocationsMinionManche = 0;
     m_tempsTransitionFin = 0.0f;
     m_timerInvocationMinionAuto = DELAI_INITIAL_INVOCATION_BOSS;
     m_etatMatch = EtatMatch::EnCombat;
 
-    if (m_heroGagneDerniereManche) {
+    // En mode 1v1, le Joueur 2 conserve le même boss pour l'ensemble des 3 manches
+    if (m_gameplay.modeJeu == ModeJeu::Solo && m_heroGagneDerniereManche) {
         choisirAdversaireAleatoire();
     }
     resoudreAttributionMinionManche();
@@ -539,6 +652,9 @@ void Jeu::demarrerMancheSuivante() {
         ennemi->reinitialiserCombat();
     }
     m_chauveSouris.reinitialiserCombat();
+    if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {
+        m_invocationsMinionManche = 1;
+    }
     mettreAJourScoreHud();
     mettreAJourTexteHud();
 }
@@ -549,6 +665,7 @@ void Jeu::retournerEcranTitre() {
     m_victoiresHero = 0;
     m_victoiresAdversaire = 0;
     m_mancheActuelle = 1;
+    m_invocationsMinionManche = 0;
     m_tempsTransitionFin = 0.0f;
     m_timerInvocationMinionAuto = DELAI_INITIAL_INVOCATION_BOSS;
     m_voileFonduFinMatch.setFillColor(sf::Color(6, 8, 14, 0));
@@ -575,7 +692,7 @@ void Jeu::declencherFermetureDouce() {
         return;
     }
 
-    GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees, m_modeAttributionMinion);
+    sauvegarderConfiguration();
     m_menuPause.fermer();
     m_ecransMatch.fermerTout();
 
@@ -596,6 +713,18 @@ void Jeu::declencherFermetureDouce() {
 
     m_etatMatch = EtatMatch::EcranSortie;
     m_ecranSortie.demarrer(issue, m_adversaireCourant->getTypeAdversaire(), m_audio.getVolumeMusique());
+}
+
+void Jeu::validerOptionMenuTitre() {
+    if (m_indexSelectionTitre == 0) {
+        demarrerNouveauMatch();
+    }
+    else if (m_indexSelectionTitre == 1) {
+        m_menuPause.ouvrirParametresTitre();
+    }
+    else {
+        m_ecransMatch.ouvrirConfirmationQuitterAccueil();
+    }
 }
 
 void Jeu::executer() {
@@ -639,8 +768,17 @@ void Jeu::traiterEvenements() {
         }
 
         if (evenement.type == sf::Event::JoystickConnected || evenement.type == sf::Event::JoystickDisconnected) {
-            m_manette.traiterConnexion(evenement);
+            m_manette.traiterConnexion(evenement, m_manetteJ2.getJoystickId());
+            m_manetteJ2.traiterConnexion(evenement, m_manette.getJoystickId());
+            m_manetteJ2.copierBindingsDepuis(m_manette);
             m_manetteEtaitConnectee = m_manette.estConnectee();
+            m_manetteJ2EtaitConnectee = m_manetteJ2.estConnectee();
+
+            ModeJeu modeAvant = m_gameplay.modeJeu;
+            synchroniserDisponibiliteModeJeu();
+            if (m_gameplay.modeJeu != modeAvant) {
+                sauvegarderConfiguration();
+            }
             mettreAJourTexteHud();
         }
 
@@ -686,29 +824,59 @@ void Jeu::traiterEvenements() {
         }
 
         if (m_menuPause.estOuvert()) {
-            ModeAttributionMinion modeAvant = m_modeAttributionMinion;
-            ResultatMenuPause resultat = m_menuPause.traiterEvenement(evenement, m_audio, m_manette, m_modeAttributionMinion);
-            if (m_modeAttributionMinion != modeAvant) {
-                resoudreAttributionMinionManche();
+            ModeAttributionMinion modeMinionAvant = m_gameplay.modeMinion;
+            ModeJeu modeJeuAvant = m_gameplay.modeJeu;
+            bool iaAvant = m_gameplay.iaEnnemiActive;
+            int maxEcranAvant = m_gameplay.maxMinionsEcran;
+            int maxMancheAvant = m_gameplay.maxInvocationsManche;
+            ChoixBoss1v1 bossAvant = m_gameplay.choixBoss1v1;
+            bool etaitParametresTitre = m_menuPause.estModeParametresTitre();
+
+            ResultatMenuPause resultat = m_menuPause.traiterEvenement(
+                evenement,
+                m_audio,
+                m_manette,
+                m_manetteJ2,
+                m_gameplay
+            );
+            m_manetteJ2.copierBindingsDepuis(m_manette);
+
+            bool modifie = (m_gameplay.modeMinion != modeMinionAvant) ||
+                (m_gameplay.modeJeu != modeJeuAvant) ||
+                (m_gameplay.iaEnnemiActive != iaAvant) ||
+                (m_gameplay.maxMinionsEcran != maxEcranAvant) ||
+                (m_gameplay.maxInvocationsManche != maxMancheAvant) ||
+                (m_gameplay.choixBoss1v1 != bossAvant);
+
+            if (modifie) {
+                if (m_gameplay.modeMinion != modeMinionAvant) {
+                    resoudreAttributionMinionManche();
+                }
                 mettreAJourScoreHud();
-                GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees, m_modeAttributionMinion);
+                mettreAJourTexteHud();
+                sauvegarderConfiguration();
             }
 
             if (resultat == ResultatMenuPause::ReprendreDuel) {
-                GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees, m_modeAttributionMinion);
+                sauvegarderConfiguration();
                 mettreAJourTexteHud();
             }
             else if (resultat == ResultatMenuPause::RecommencerDuel) {
-                GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees, m_modeAttributionMinion);
+                sauvegarderConfiguration();
                 mettreAJourTexteHud();
                 demarrerNouveauMatch();
             }
             else if (resultat == ResultatMenuPause::RetourEcranTitre) {
-                GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees, m_modeAttributionMinion);
-                retournerEcranTitre();
+                sauvegarderConfiguration();
+                if (etaitParametresTitre) {
+                    mettreAJourTexteHud();
+                }
+                else {
+                    retournerEcranTitre();
+                }
             }
             else if (resultat == ResultatMenuPause::QuitterJeu) {
-                GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees, m_modeAttributionMinion);
+                sauvegarderConfiguration();
                 m_menuPause.fermer();
                 m_ecransMatch.ouvrirConfirmationQuitterMatch(typeActif);
             }
@@ -717,8 +885,14 @@ void Jeu::traiterEvenements() {
 
         if (m_etatMatch == EtatMatch::EcranTitre) {
             if (evenement.type == sf::Event::KeyPressed) {
-                if (evenement.key.code == sf::Keyboard::Enter || evenement.key.code == sf::Keyboard::Space) {
-                    demarrerNouveauMatch();
+                if (evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
+                    m_indexSelectionTitre = (m_indexSelectionTitre == 0) ? 2 : (m_indexSelectionTitre - 1);
+                }
+                else if (evenement.key.code == sf::Keyboard::Down || evenement.key.code == sf::Keyboard::S) {
+                    m_indexSelectionTitre = (m_indexSelectionTitre + 1) % 3;
+                }
+                else if (evenement.key.code == sf::Keyboard::Enter || evenement.key.code == sf::Keyboard::Space) {
+                    validerOptionMenuTitre();
                 }
                 else if (evenement.key.code == sf::Keyboard::Escape) {
                     m_ecransMatch.ouvrirConfirmationQuitterAccueil();
@@ -727,10 +901,20 @@ void Jeu::traiterEvenements() {
             else if (evenement.type == sf::Event::JoystickButtonPressed) {
                 unsigned int bouton = evenement.joystickButton.button;
                 if (bouton == AppConstants::PS4_BOUTON_CROIX) {
-                    demarrerNouveauMatch();
+                    validerOptionMenuTitre();
                 }
                 else if (bouton == AppConstants::PS4_BOUTON_ROND) {
                     m_ecransMatch.ouvrirConfirmationQuitterAccueil();
+                }
+            }
+            else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
+                sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+                for (std::size_t i = 0; i < m_zonesClicTitre.size(); ++i) {
+                    if (m_zonesClicTitre[i].contains(posSouris)) {
+                        m_indexSelectionTitre = i;
+                        validerOptionMenuTitre();
+                        break;
+                    }
                 }
             }
             continue;
@@ -740,13 +924,15 @@ void Jeu::traiterEvenements() {
             continue;
         }
 
+        // Commandes globales pendant le combat (Pause, Reset, Hitboxes, IA/Tab en mode Solo)
         if (evenement.type == sf::Event::JoystickButtonPressed) {
-            ActionManette action = m_manette.traduireBoutonPresse(evenement);
-            if (action == ActionManette::Pause) {
+            ActionManette actM1 = m_manette.traduireBoutonPresse(evenement);
+            ActionManette actM2 = m_manetteJ2.traduireBoutonPresse(evenement);
+            if (actM1 == ActionManette::Pause || actM2 == ActionManette::Pause) {
                 m_menuPause.ouvrir();
                 continue;
             }
-            if (action == ActionManette::ChangerPersonnage) {
+            if (m_gameplay.modeJeu == ModeJeu::Solo && actM1 == ActionManette::ChangerPersonnage) {
                 m_controleHero = !m_controleHero;
                 mettreAJourTexteHud();
                 continue;
@@ -765,21 +951,46 @@ void Jeu::traiterEvenements() {
                 m_afficherHitboxes = !m_afficherHitboxes;
                 continue;
             }
-            if (evenement.key.code == sf::Keyboard::I) {
-                m_iaEnnemiActive = !m_iaEnnemiActive;
+            if (m_gameplay.modeJeu == ModeJeu::Solo && evenement.key.code == sf::Keyboard::I) {
+                m_gameplay.iaEnnemiActive = !m_gameplay.iaEnnemiActive;
+                sauvegarderConfiguration();
                 mettreAJourTexteHud();
                 continue;
             }
-            if (evenement.key.code == sf::Keyboard::Tab) {
+            if (m_gameplay.modeJeu == ModeJeu::Solo && evenement.key.code == sf::Keyboard::Tab) {
                 m_controleHero = !m_controleHero;
                 mettreAJourTexteHud();
                 continue;
             }
         }
 
-        if (m_controleHero) {
-            if (evenement.type == sf::Event::JoystickButtonPressed) {
-                ActionManette action = m_manette.traduireBoutonPresse(evenement);
+        // Routage des actions ponctuelles selon le mode de jeu (Solo vs 1v1 Local)
+        bool heroPilotable = (m_gameplay.modeJeu != ModeJeu::Solo) || m_controleHero;
+        bool ennemiPilotable = (m_gameplay.modeJeu != ModeJeu::Solo) || !m_controleHero;
+
+        SourceControle sourceHero = SourceControle::ClavierEtManette;
+        SourceControle sourceEnnemi = SourceControle::ClavierEtManette;
+        const GestionnaireManette* manetteHero = &m_manette;
+        const GestionnaireManette* manetteEnnemi = &m_manette;
+
+        if (m_gameplay.modeJeu == ModeJeu::UnContreUnClavierManette) {
+            sourceHero = SourceControle::ClavierUniquement;
+            sourceEnnemi = SourceControle::ManetteUniquement;
+            manetteEnnemi = &m_manette;
+        }
+        else if (m_gameplay.modeJeu == ModeJeu::UnContreUnDeuxManettes) {
+            sourceHero = SourceControle::ManetteUniquement;
+            sourceEnnemi = SourceControle::ManetteUniquement;
+            manetteHero = &m_manette;
+            manetteEnnemi = &m_manetteJ2;
+        }
+
+        if (heroPilotable) {
+            bool clavierHeroAutorise = (sourceHero != SourceControle::ManetteUniquement);
+            bool manetteHeroAutorisee = (sourceHero != SourceControle::ClavierUniquement);
+
+            if (manetteHeroAutorisee && evenement.type == sf::Event::JoystickButtonPressed) {
+                ActionManette action = manetteHero->traduireBoutonPresse(evenement);
                 if (action == ActionManette::Sauter) {
                     if (m_hero.sauter()) {
                         m_audio.jouerSon(IdSon::SautHero);
@@ -787,7 +998,7 @@ void Jeu::traiterEvenements() {
                 }
                 else if (action == ActionManette::Roulade) {
                     bool etaitEnRoulade = m_hero.estEnRoulade();
-                    m_hero.rouler(m_manette);
+                    m_hero.rouler(*manetteHero, sourceHero);
                     if (!etaitEnRoulade && m_hero.estEnRoulade()) {
                         m_audio.jouerSon(IdSon::RouladeEsquive);
                     }
@@ -814,7 +1025,7 @@ void Jeu::traiterEvenements() {
                     }
                 }
             }
-            else if (evenement.type == sf::Event::KeyPressed) {
+            else if (clavierHeroAutorise && evenement.type == sf::Event::KeyPressed) {
                 if (evenement.key.code == sf::Keyboard::Space || evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
                     if (m_hero.sauter()) {
                         m_audio.jouerSon(IdSon::SautHero);
@@ -822,7 +1033,7 @@ void Jeu::traiterEvenements() {
                 }
                 else if (evenement.key.code == sf::Keyboard::E || evenement.key.code == sf::Keyboard::LControl) {
                     bool etaitEnRoulade = m_hero.estEnRoulade();
-                    m_hero.rouler(m_manette);
+                    m_hero.rouler(*manetteHero, sourceHero);
                     if (!etaitEnRoulade && m_hero.estEnRoulade()) {
                         m_audio.jouerSon(IdSon::RouladeEsquive);
                     }
@@ -849,7 +1060,7 @@ void Jeu::traiterEvenements() {
                     }
                 }
             }
-            else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
+            else if (clavierHeroAutorise && evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
                 int ancienDegat = m_hero.getDegatsAttaqueActive();
                 m_hero.attaquer(1);
                 if (ancienDegat == 0 && m_hero.getDegatsAttaqueActive() == AppConstants::DEGATS_ATTAQUE1) {
@@ -857,25 +1068,37 @@ void Jeu::traiterEvenements() {
                 }
             }
         }
-        else {
+
+        if (ennemiPilotable) {
             ContexteCibleEnnemi contexteCible;
             contexteCible.positionX = m_hero.getPositionX();
             contexteCible.positionY = m_hero.getPositionY();
             contexteCible.estMort = m_hero.estMort();
 
-            if (evenement.type == sf::Event::KeyPressed && evenement.key.code == sf::Keyboard::B) {
-                if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {
-                    if (m_chauveSouris.lancerPique(m_hero.getPositionX(), m_hero.getPositionY())) {
-                        m_audio.jouerSon(IdSon::PiqueChauveSouris);
-                    }
-                }
-                else {
-                    invoquerMinionAllie(sf::Vector2f(m_adversaireCourant->getPositionX(), AppConstants::POSITION_SOL_Y),
-                        m_hero.getPositionX() >= m_adversaireCourant->getPositionX());
+            bool demandeMinion = false;
+            if (sourceEnnemi != SourceControle::ManetteUniquement && evenement.type == sf::Event::KeyPressed && evenement.key.code == sf::Keyboard::B) {
+                demandeMinion = true;
+            }
+            else if (sourceEnnemi != SourceControle::ClavierUniquement && evenement.type == sf::Event::JoystickButtonPressed) {
+                if (manetteEnnemi->traduireBoutonPresse(evenement) == ActionManette::SubirDegatTest) {
+                    demandeMinion = true;
                 }
             }
 
-            m_adversaireCourant->traiterEvenementControle(evenement, contexteCible, m_manette, m_audio);
+            if (demandeMinion && !m_adversaireCourant->estMort()) {
+                bool versDroite = (m_hero.getPositionX() >= m_adversaireCourant->getPositionX());
+                float dir = versDroite ? 1.0f : -1.0f;
+                sf::Vector2f posSpawn(
+                    std::clamp(m_adversaireCourant->getPositionX() + dir * 72.0f, 80.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 80.0f),
+                    AppConstants::POSITION_SOL_Y
+                );
+                if (invoquerMinionAllie(posSpawn, versDroite)) {
+                    m_audio.jouerSon(IdSon::OndePsychiqueExplosion, 1.15f);
+                    mettreAJourScoreHud();
+                }
+            }
+
+            m_adversaireCourant->traiterEvenementControle(evenement, contexteCible, *manetteEnnemi, m_audio, sourceEnnemi);
             gererFinDeMancheSiNecessaire();
         }
     }
@@ -892,18 +1115,49 @@ void Jeu::mettreAJour(float dt) {
     }
 
     bool manetteConnecteeMaintenant = m_manette.estConnectee();
-    if (manetteConnecteeMaintenant != m_manetteEtaitConnectee) {
+    bool manetteJ2ConnecteeMaintenant = m_manetteJ2.estConnectee();
+    if (manetteConnecteeMaintenant != m_manetteEtaitConnectee || manetteJ2ConnecteeMaintenant != m_manetteJ2EtaitConnectee) {
         m_manetteEtaitConnectee = manetteConnecteeMaintenant;
+        m_manetteJ2EtaitConnectee = manetteJ2ConnecteeMaintenant;
+        ModeJeu modeAvant = m_gameplay.modeJeu;
+        synchroniserDisponibiliteModeJeu();
+        if (m_gameplay.modeJeu != modeAvant) {
+            sauvegarderConfiguration();
+        }
         mettreAJourTexteHud();
     }
 
     if (m_menuPause.estOuvert()) {
-        ModeAttributionMinion modeAvant = m_modeAttributionMinion;
-        m_menuPause.mettreAJour(dt, m_audio, m_manette, m_modeAttributionMinion);
-        if (m_modeAttributionMinion != modeAvant) {
-            resoudreAttributionMinionManche();
+        ModeAttributionMinion modeMinionAvant = m_gameplay.modeMinion;
+        ModeJeu modeJeuAvant = m_gameplay.modeJeu;
+        bool iaAvant = m_gameplay.iaEnnemiActive;
+        int maxEcranAvant = m_gameplay.maxMinionsEcran;
+        int maxMancheAvant = m_gameplay.maxInvocationsManche;
+        ChoixBoss1v1 bossAvant = m_gameplay.choixBoss1v1;
+
+        m_menuPause.mettreAJour(
+            dt,
+            m_audio,
+            m_manette,
+            m_manetteJ2,
+            m_gameplay
+        );
+        m_manetteJ2.copierBindingsDepuis(m_manette);
+
+        bool modifie = (m_gameplay.modeMinion != modeMinionAvant) ||
+            (m_gameplay.modeJeu != modeJeuAvant) ||
+            (m_gameplay.iaEnnemiActive != iaAvant) ||
+            (m_gameplay.maxMinionsEcran != maxEcranAvant) ||
+            (m_gameplay.maxInvocationsManche != maxMancheAvant) ||
+            (m_gameplay.choixBoss1v1 != bossAvant);
+
+        if (modifie) {
+            if (m_gameplay.modeMinion != modeMinionAvant) {
+                resoudreAttributionMinionManche();
+            }
             mettreAJourScoreHud();
-            GestionnaireConfig::sauvegarder(AppConstants::CHEMIN_FICHIER_CONFIG, m_audio, m_manette, m_trophees, m_modeAttributionMinion);
+            mettreAJourTexteHud();
+            sauvegarderConfiguration();
         }
         return;
     }
@@ -916,6 +1170,20 @@ void Jeu::mettreAJour(float dt) {
     }
 
     if (m_etatMatch == EtatMatch::EcranTitre) {
+        if (m_cooldownNavTitreManette > 0.0f) {
+            m_cooldownNavTitreManette = std::max(0.0f, m_cooldownNavTitreManette - dt);
+        }
+        else if (!m_ecransMatch.estConfirmationQuitterAccueilOuverte() && m_manette.estConnectee()) {
+            if (m_manette.estHautMaintenu()) {
+                m_indexSelectionTitre = (m_indexSelectionTitre == 0) ? 2 : (m_indexSelectionTitre - 1);
+                m_cooldownNavTitreManette = 0.18f;
+            }
+            else if (m_manette.estBasMaintenu()) {
+                m_indexSelectionTitre = (m_indexSelectionTitre + 1) % 3;
+                m_cooldownNavTitreManette = 0.18f;
+            }
+        }
+
         m_ecransMatch.mettreAJour(dt, m_manette);
         m_decor.mettreAJour(dt);
         ContexteCibleEnnemi cibleRepos;
@@ -927,12 +1195,39 @@ void Jeu::mettreAJour(float dt) {
     }
 
     bool combatInteractif = (m_etatMatch == EtatMatch::EnCombat);
+    bool modeUnContreUn = (m_gameplay.modeJeu != ModeJeu::Solo);
+    bool heroPilotable = modeUnContreUn || m_controleHero;
+    bool ennemiPilotable = modeUnContreUn || !m_controleHero;
+    bool iaEffective = (!modeUnContreUn) && m_gameplay.iaEnnemiActive;
+
+    SourceControle sourceHero = SourceControle::ClavierEtManette;
+    SourceControle sourceEnnemi = SourceControle::ClavierEtManette;
+    const GestionnaireManette* manetteHero = &m_manette;
+    const GestionnaireManette* manetteEnnemi = &m_manette;
+
+    if (m_gameplay.modeJeu == ModeJeu::UnContreUnClavierManette) {
+        sourceHero = SourceControle::ClavierUniquement;
+        sourceEnnemi = SourceControle::ManetteUniquement;
+        manetteEnnemi = &m_manette;
+    }
+    else if (m_gameplay.modeJeu == ModeJeu::UnContreUnDeuxManettes) {
+        sourceHero = SourceControle::ManetteUniquement;
+        sourceEnnemi = SourceControle::ManetteUniquement;
+        manetteHero = &m_manette;
+        manetteEnnemi = &m_manetteJ2;
+    }
 
     float ancienYHero = m_hero.getPositionY();
     bool etaitEnAirHero = (ancienYHero < AppConstants::POSITION_SOL_Y - 1.0f) && !m_hero.estSurPlateforme();
 
     m_decor.mettreAJour(dt);
-    m_hero.mettreAJour(dt, combatInteractif && m_controleHero, m_decor.getHitboxPlateformeRepli(), m_manette);
+    m_hero.mettreAJour(
+        dt,
+        combatInteractif && heroPilotable,
+        m_decor.getHitboxPlateformeRepli(),
+        *manetteHero,
+        sourceHero
+    );
 
     bool estPoseHero = (m_hero.getPositionY() >= AppConstants::POSITION_SOL_Y - 0.5f) || m_hero.estSurPlateforme();
     if (etaitEnAirHero && estPoseHero) {
@@ -951,14 +1246,16 @@ void Jeu::mettreAJour(float dt) {
 
     m_adversaireCourant->mettreAJour(
         dt,
-        combatInteractif && !m_controleHero,
+        combatInteractif && ennemiPilotable,
         contexteCible,
-        combatInteractif && m_iaEnnemiActive,
+        combatInteractif && iaEffective,
         m_decor.getHitboxPlateformeRepli(),
-        m_manette,
-        m_audio
+        *manetteEnnemi,
+        m_audio,
+        sourceEnnemi
     );
 
+    // Les minions ont leur propre IA autonome pour attaquer d'eux-mêmes (même en 1v1)
     if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {
         bool batEnAttaqueAvant = m_chauveSouris.aUneAttaqueActive();
         bool bossEnCanalisationOuStun = m_adversaireCourant->estChampMagnetiqueActif() || m_adversaireCourant->estEtourdi();
@@ -967,14 +1264,15 @@ void Jeu::mettreAJour(float dt) {
             contexteCible,
             bossEnCanalisationOuStun,
             m_adversaireCourant->estMort(),
-            combatInteractif && m_iaEnnemiActive
+            combatInteractif
         );
         if (combatInteractif && !batEnAttaqueAvant && m_chauveSouris.aUneAttaqueActive()) {
             m_audio.jouerSon(IdSon::PiqueChauveSouris);
         }
     }
 
-    if (combatInteractif && !m_adversaireCourant->estMort() && m_iaEnnemiActive) {
+    // Invocation automatique par l'IA uniquement lorsque l'IA contrôle le boss (pas en 1v1)
+    if (combatInteractif && !m_adversaireCourant->estMort() && iaEffective && !ennemiPilotable) {
         bool invocationDeclenchee = false;
         sf::Vector2f posInvocation(m_adversaireCourant->getPositionX(), AppConstants::POSITION_SOL_Y);
         bool dirInvocation = (contexteCible.positionX >= m_adversaireCourant->getPositionX());
@@ -994,8 +1292,8 @@ void Jeu::mettreAJour(float dt) {
             }
         }
 
-        if (invocationDeclenchee) {
-            invoquerMinionAllie(posInvocation, dirInvocation);
+        if (invocationDeclenchee && invoquerMinionAllie(posInvocation, dirInvocation)) {
+            mettreAJourScoreHud();
         }
     }
 
@@ -1500,6 +1798,45 @@ void Jeu::rendre() {
         m_fenetre.draw(m_panneauEcranTitre);
         m_fenetre.draw(m_titrePrincipal);
         m_fenetre.draw(m_sousTitrePrincipal);
+
+        const std::array<std::string, 3> optionsTitre = {
+            "COMMENCER LE DUEL",
+            "PARAMETRES",
+            "QUITTER LE JEU"
+        };
+
+        m_zonesClicTitre.clear();
+        float largBtn = 420.0f;
+        float hautBtn = 48.0f;
+        float posXBtn = (static_cast<float>(AppConstants::LARGEUR_FENETRE) - largBtn) / 2.0f;
+        float posYBtn = 272.0f;
+
+        for (std::size_t i = 0; i < optionsTitre.size(); ++i) {
+            bool estSel = (i == m_indexSelectionTitre);
+            sf::RectangleShape btn(sf::Vector2f(largBtn, hautBtn));
+            btn.setPosition(posXBtn, posYBtn);
+            btn.setFillColor(estSel ? sf::Color(65, 85, 130, 235) : sf::Color(26, 30, 44, 210));
+            btn.setOutlineThickness(estSel ? 2.0f : 1.0f);
+            btn.setOutlineColor(estSel ? sf::Color(245, 210, 105) : sf::Color(90, 95, 115));
+            m_fenetre.draw(btn);
+
+            sf::Text txt;
+            txt.setFont(m_policeHud);
+            txt.setCharacterSize(18);
+            txt.setStyle(sf::Text::Bold);
+            txt.setFillColor(estSel ? sf::Color(255, 240, 165) : sf::Color(210, 215, 230));
+            txt.setString((estSel ? "> " : "  ") + optionsTitre[i]);
+            sf::FloatRect bTxt = txt.getLocalBounds();
+            txt.setPosition(
+                posXBtn + (largBtn - bTxt.width) / 2.0f - bTxt.left,
+                posYBtn + 12.0f
+            );
+            m_fenetre.draw(txt);
+
+            m_zonesClicTitre.push_back(btn.getGlobalBounds());
+            posYBtn += 62.0f;
+        }
+
         m_fenetre.draw(m_inviteDemarrerTitre);
     }
     else {
@@ -1515,7 +1852,14 @@ void Jeu::rendre() {
     }
 
     if (m_menuPause.estOuvert()) {
-        m_menuPause.dessiner(m_fenetre, m_audio, m_manette, m_trophees, m_modeAttributionMinion);
+        m_menuPause.dessiner(
+            m_fenetre,
+            m_audio,
+            m_manette,
+            m_manetteJ2,
+            m_trophees,
+            m_gameplay
+        );
     }
 
     m_ecransMatch.dessiner(m_fenetre, m_manette);

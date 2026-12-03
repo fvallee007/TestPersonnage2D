@@ -199,9 +199,18 @@ bool EvilWizard::recevoirImpactRoulade(float dureeStun) {
     return true;
 }
 
-void EvilWizard::traiterEvenementControle(const sf::Event& evenement, const ContexteCibleEnnemi& cible, const GestionnaireManette& manette, GestionnaireAudio& audio) {
+void EvilWizard::traiterEvenementControle(
+    const sf::Event& evenement,
+    const ContexteCibleEnnemi& cible,
+    const GestionnaireManette& manette,
+    GestionnaireAudio& audio,
+    SourceControle source)
+{
     (void)cible;
-    if (evenement.type == sf::Event::JoystickButtonPressed) {
+    bool clavierAutorise = (source != SourceControle::ManetteUniquement);
+    bool manetteAutorisee = (source != SourceControle::ClavierUniquement);
+
+    if (manetteAutorisee && evenement.type == sf::Event::JoystickButtonPressed) {
         ActionManette action = manette.traduireBoutonPresse(evenement);
         if (action == ActionManette::Attaque1) {
             if (attaquer()) {
@@ -213,12 +222,12 @@ void EvilWizard::traiterEvenementControle(const sf::Event& evenement, const Cont
                 audio.jouerSon(IdSon::ChampMagnetiqueWizard);
             }
         }
-        else if (action == ActionManette::SubirDegatTest) {
+        else if (action == ActionManette::SubirDegatTest && clavierAutorise) {
             subirDegat(10);
             audio.jouerSon(IdSon::ImpactEpeeChair);
         }
     }
-    else if (evenement.type == sf::Event::KeyPressed) {
+    else if (clavierAutorise && evenement.type == sf::Event::KeyPressed) {
         if (evenement.key.code == sf::Keyboard::J || evenement.key.code == sf::Keyboard::Num1 || evenement.key.code == sf::Keyboard::Numpad1 || evenement.key.code == sf::Keyboard::Enter) {
             if (attaquer()) {
                 audio.jouerSon(IdSon::TorrentFlammeWizard);
@@ -234,7 +243,7 @@ void EvilWizard::traiterEvenementControle(const sf::Event& evenement, const Cont
             audio.jouerSon(IdSon::ImpactEpeeChair);
         }
     }
-    else if (evenement.type == sf::Event::MouseButtonPressed) {
+    else if (clavierAutorise && evenement.type == sf::Event::MouseButtonPressed) {
         if (evenement.mouseButton.button == sf::Mouse::Left) {
             if (attaquer()) {
                 audio.jouerSon(IdSon::TorrentFlammeWizard);
@@ -329,7 +338,8 @@ void EvilWizard::mettreAJour(
     bool iaActive,
     const sf::FloatRect& hitboxPlateforme,
     const GestionnaireManette& manette,
-    GestionnaireAudio& audio)
+    GestionnaireAudio& audio,
+    SourceControle source)
 {
     (void)hitboxPlateforme;
     mettreAJourHudEnnemi(dt);
@@ -374,10 +384,17 @@ void EvilWizard::mettreAJour(
     }
 
     if (estControle) {
-        bool veutGauche = sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A) || manette.estGaucheMaintenu();
-        bool veutDroite = sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D) || manette.estDroiteMaintenu();
-        bool veutMonter = sf::Keyboard::isKeyPressed(sf::Keyboard::Up) || sf::Keyboard::isKeyPressed(sf::Keyboard::W) || manette.estHautMaintenu();
-        bool veutDescendre = sf::Keyboard::isKeyPressed(sf::Keyboard::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::S) || manette.estBasMaintenu();
+        bool clavierAutorise = (source != SourceControle::ManetteUniquement);
+        bool manetteAutorisee = (source != SourceControle::ClavierUniquement);
+
+        bool veutGauche = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A)))
+            || (manetteAutorisee && manette.estGaucheMaintenu());
+        bool veutDroite = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D)))
+            || (manetteAutorisee && manette.estDroiteMaintenu());
+        bool veutMonter = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Up) || sf::Keyboard::isKeyPressed(sf::Keyboard::W)))
+            || (manetteAutorisee && manette.estHautMaintenu());
+        bool veutDescendre = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::S)))
+            || (manetteAutorisee && manette.estBasMaintenu());
 
         if (m_etat != EtatWizard::Attack && m_etat != EtatWizard::TakeHit) {
             if (veutGauche && !veutDroite) {

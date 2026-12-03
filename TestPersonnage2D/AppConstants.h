@@ -11,6 +11,20 @@ namespace AppConstants {
     // Fichier de configuration persistante (Audio, Égaliseur, Manette PS4, Trophées, Options)
     const std::string CHEMIN_FICHIER_CONFIG = "config.cfg";
     const std::string CLE_CONFIG_MODE_ATTRIBUTION_MINION = "mode_attribution_minion";
+    const std::string CLE_CONFIG_MODE_JEU = "mode_jeu";
+    const std::string CLE_CONFIG_IA_ENNEMI_ACTIVE = "ia_ennemi_active";
+    const std::string CLE_CONFIG_MAX_MINIONS_ECRAN = "max_minions_ecran";
+    const std::string CLE_CONFIG_MAX_MINIONS_MANCHE = "max_minions_manche";
+    const std::string CLE_CONFIG_CHOIX_BOSS_1V1 = "choix_boss_1v1";
+
+    // Plafonds configurables des minions
+    constexpr int MIN_MINIONS_SIMULTANES = 1;
+    constexpr int MAX_MINIONS_SIMULTANES_CONFIG = 4;
+    constexpr int DEFAUT_MAX_MINIONS_ECRAN = 2;
+
+    constexpr int MIN_INVOCATIONS_MANCHE = 1;
+    constexpr int MAX_INVOCATIONS_MANCHE = 10;
+    constexpr int DEFAUT_MAX_INVOCATIONS_MANCHE = 4;
 
     // Règles du Match (Best of 3 : premier à 2 manches gagnées)
     constexpr int MANCHES_POUR_VICTOIRE = 2;
@@ -236,8 +250,8 @@ namespace AppConstants {
     constexpr int NB_PLANS_WORM_DEATH = 8;
     constexpr float DUREE_PLAN_WORM_DEATH = 0.10f;
 
-    // Paramètres et Planches de Sprites du Slime (Invoqué par le Fire Worm, max 2 simultanés)
-    constexpr int MAX_SLIMES_SIMULTANES = 2;
+    // Paramètres et Planches de Sprites du Slime (Invoqué par le Fire Worm)
+    constexpr int MAX_SLIMES_SIMULTANES = 4;
     constexpr float DUREE_INVOCATION_SLIME = 0.85f;
     constexpr float POSITION_DEPART_SLIME_X = 760.0f;
     constexpr float OFFSET_SOL_SLIME_Y = 90.0f;

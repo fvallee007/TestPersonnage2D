@@ -256,8 +256,17 @@ bool Sorciere::recevoirImpactRoulade(float dureeStun) {
     return true;
 }
 
-void Sorciere::traiterEvenementControle(const sf::Event& evenement, const ContexteCibleEnnemi& cible, const GestionnaireManette& manette, GestionnaireAudio& audio) {
-    if (evenement.type == sf::Event::JoystickButtonPressed) {
+void Sorciere::traiterEvenementControle(
+    const sf::Event& evenement,
+    const ContexteCibleEnnemi& cible,
+    const GestionnaireManette& manette,
+    GestionnaireAudio& audio,
+    SourceControle source)
+{
+    bool clavierAutorise = (source != SourceControle::ManetteUniquement);
+    bool manetteAutorisee = (source != SourceControle::ClavierUniquement);
+
+    if (manetteAutorisee && evenement.type == sf::Event::JoystickButtonPressed) {
         ActionManette action = manette.traduireBoutonPresse(evenement);
         if (action == ActionManette::Sauter) {
             if (sauter()) {
@@ -270,12 +279,12 @@ void Sorciere::traiterEvenementControle(const sf::Event& evenement, const Contex
         else if (action == ActionManette::Attaque2) {
             invoquerZoneFoudre(cible.positionX, cible.positionY);
         }
-        else if (action == ActionManette::SubirDegatTest) {
+        else if (action == ActionManette::SubirDegatTest && clavierAutorise) {
             subirDegat(10);
             audio.jouerSon(IdSon::ImpactEpeeChair);
         }
     }
-    else if (evenement.type == sf::Event::KeyPressed) {
+    else if (clavierAutorise && evenement.type == sf::Event::KeyPressed) {
         if (evenement.key.code == sf::Keyboard::Space || evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
             if (sauter()) {
                 audio.jouerSon(IdSon::SautHero, 1.15f);
@@ -292,7 +301,7 @@ void Sorciere::traiterEvenementControle(const sf::Event& evenement, const Contex
             audio.jouerSon(IdSon::ImpactEpeeChair);
         }
     }
-    else if (evenement.type == sf::Event::MouseButtonPressed) {
+    else if (clavierAutorise && evenement.type == sf::Event::MouseButtonPressed) {
         if (evenement.mouseButton.button == sf::Mouse::Left) {
             attaquer();
         }
@@ -384,7 +393,8 @@ void Sorciere::mettreAJour(
     bool iaActive,
     const sf::FloatRect& hitboxPlateforme,
     const GestionnaireManette& manette,
-    GestionnaireAudio& audio)
+    GestionnaireAudio& audio,
+    SourceControle source)
 {
     (void)audio;
     mettreAJourHudEnnemi(dt);
@@ -427,10 +437,17 @@ void Sorciere::mettreAJour(
     bool courtActif = false;
 
     if (estControle) {
-        bool veutGauche = sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A) || manette.estGaucheMaintenu();
-        bool veutDroite = sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D) || manette.estDroiteMaintenu();
-        bool veutCourir = sf::Keyboard::isKeyPressed(sf::Keyboard::LShift) || sf::Keyboard::isKeyPressed(sf::Keyboard::RShift) || manette.estCourseMaintenue();
-        bool veutDescendrePlateforme = sf::Keyboard::isKeyPressed(sf::Keyboard::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::S) || manette.estBasMaintenu();
+        bool clavierAutorise = (source != SourceControle::ManetteUniquement);
+        bool manetteAutorisee = (source != SourceControle::ClavierUniquement);
+
+        bool veutGauche = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A)))
+            || (manetteAutorisee && manette.estGaucheMaintenu());
+        bool veutDroite = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D)))
+            || (manetteAutorisee && manette.estDroiteMaintenu());
+        bool veutCourir = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift) || sf::Keyboard::isKeyPressed(sf::Keyboard::RShift)))
+            || (manetteAutorisee && manette.estCourseMaintenue());
+        bool veutDescendrePlateforme = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::S)))
+            || (manetteAutorisee && manette.estBasMaintenu());
 
         if (veutDescendrePlateforme && m_surPlateforme) {
             m_surPlateforme = false;

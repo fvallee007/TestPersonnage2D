@@ -64,8 +64,24 @@ public:
     bool recevoirImpactRoulade(float dureeStun) override;
     bool verifierEtRecupererInvocationSlime(sf::Vector2f& positionInvocation, bool& regardeADroite);
 
-    void traiterEvenementControle(const sf::Event& evenement, const ContexteCibleEnnemi& cible, const GestionnaireManette& manette, GestionnaireAudio& audio) override;
-    void mettreAJour(float dt, bool estControle, const ContexteCibleEnnemi& cible, bool iaActive, const sf::FloatRect& hitboxPlateforme, const GestionnaireManette& manette, GestionnaireAudio& audio) override;
+    void traiterEvenementControle(
+        const sf::Event& evenement,
+        const ContexteCibleEnnemi& cible,
+        const GestionnaireManette& manette,
+        GestionnaireAudio& audio,
+        SourceControle source = SourceControle::ClavierEtManette
+    ) override;
+
+    void mettreAJour(
+        float dt,
+        bool estControle,
+        const ContexteCibleEnnemi& cible,
+        bool iaActive,
+        const sf::FloatRect& hitboxPlateforme,
+        const GestionnaireManette& manette,
+        GestionnaireAudio& audio,
+        SourceControle source = SourceControle::ClavierEtManette
+    ) override;
 
     bool verifierEtRecupererProjectile(EmissionProjectileEnnemi& outEmission) override;
     bool verifierEtRecupererZone(EmissionZoneEnnemi& outZone) override;

@@ -5,8 +5,19 @@
 #include <vector>
 #include <algorithm>
 
-bool GestionnaireConfig::charger(const std::string& cheminFichier, GestionnaireAudio& audio, GestionnaireManette& manette, GestionnaireTrophees& trophees, ModeAttributionMinion& outModeMinion) {
-    outModeMinion = ModeAttributionMinion::Fixe;
+bool GestionnaireConfig::charger(
+    const std::string& cheminFichier,
+    GestionnaireAudio& audio,
+    GestionnaireManette& manette,
+    GestionnaireTrophees& trophees,
+    ParametresGameplay& outGameplay)
+{
+    outGameplay.modeMinion = ModeAttributionMinion::Fixe;
+    outGameplay.modeJeu = ModeJeu::Solo;
+    outGameplay.iaEnnemiActive = true;
+    outGameplay.maxMinionsEcran = AppConstants::DEFAUT_MAX_MINIONS_ECRAN;
+    outGameplay.maxInvocationsManche = AppConstants::DEFAUT_MAX_INVOCATIONS_MANCHE;
+    outGameplay.choixBoss1v1 = ChoixBoss1v1::Aleatoire;
 
     std::ifstream fichier(cheminFichier);
     if (!fichier.is_open()) {
@@ -37,11 +48,43 @@ bool GestionnaireConfig::charger(const std::string& cheminFichier, GestionnaireA
             }
             else if (cle == AppConstants::CLE_CONFIG_MODE_ATTRIBUTION_MINION) {
                 if (valeurStr == "aleatoire" || valeurStr == "1") {
-                    outModeMinion = ModeAttributionMinion::Aleatoire;
+                    outGameplay.modeMinion = ModeAttributionMinion::Aleatoire;
                 }
                 else {
-                    outModeMinion = ModeAttributionMinion::Fixe;
+                    outGameplay.modeMinion = ModeAttributionMinion::Fixe;
                 }
+            }
+            else if (cle == AppConstants::CLE_CONFIG_MODE_JEU) {
+                if (valeurStr == "1v1_clavier_manette" || valeurStr == "1") {
+                    outGameplay.modeJeu = ModeJeu::UnContreUnClavierManette;
+                }
+                else if (valeurStr == "1v1_manette_manette" || valeurStr == "2") {
+                    outGameplay.modeJeu = ModeJeu::UnContreUnDeuxManettes;
+                }
+                else {
+                    outGameplay.modeJeu = ModeJeu::Solo;
+                }
+            }
+            else if (cle == AppConstants::CLE_CONFIG_IA_ENNEMI_ACTIVE) {
+                outGameplay.iaEnnemiActive = (valeurStr != "0" && valeurStr != "false" && valeurStr != "off");
+            }
+            else if (cle == AppConstants::CLE_CONFIG_MAX_MINIONS_ECRAN) {
+                outGameplay.maxMinionsEcran = std::clamp(
+                    std::stoi(valeurStr),
+                    AppConstants::MIN_MINIONS_SIMULTANES,
+                    AppConstants::MAX_MINIONS_SIMULTANES_CONFIG
+                );
+            }
+            else if (cle == AppConstants::CLE_CONFIG_MAX_MINIONS_MANCHE) {
+                outGameplay.maxInvocationsManche = std::clamp(
+                    std::stoi(valeurStr),
+                    AppConstants::MIN_INVOCATIONS_MANCHE,
+                    AppConstants::MAX_INVOCATIONS_MANCHE
+                );
+            }
+            else if (cle == AppConstants::CLE_CONFIG_CHOIX_BOSS_1V1) {
+                int valBoss = std::clamp(std::stoi(valeurStr), 0, 4);
+                outGameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(valBoss);
             }
             else if (cle.rfind("balance_son_", 0) == 0) {
                 int indexSon = std::stoi(cle.substr(12));
@@ -88,7 +131,13 @@ bool GestionnaireConfig::charger(const std::string& cheminFichier, GestionnaireA
     return true;
 }
 
-bool GestionnaireConfig::sauvegarder(const std::string& cheminFichier, const GestionnaireAudio& audio, const GestionnaireManette& manette, const GestionnaireTrophees& trophees, ModeAttributionMinion modeMinion) {
+bool GestionnaireConfig::sauvegarder(
+    const std::string& cheminFichier,
+    const GestionnaireAudio& audio,
+    const GestionnaireManette& manette,
+    const GestionnaireTrophees& trophees,
+    const ParametresGameplay& gameplay)
+{
     std::ofstream fichier(cheminFichier, std::ios::trunc);
     if (!fichier.is_open()) {
         return false;
@@ -98,7 +147,21 @@ bool GestionnaireConfig::sauvegarder(const std::string& cheminFichier, const Ges
     fichier << "volume_musique=" << audio.getVolumeMusique() << "\n";
     fichier << "volume_sfx_global=" << audio.getVolumeSfxGlobal() << "\n";
     fichier << AppConstants::CLE_CONFIG_MODE_ATTRIBUTION_MINION << "="
-        << (modeMinion == ModeAttributionMinion::Aleatoire ? "aleatoire" : "fixe") << "\n";
+        << (gameplay.modeMinion == ModeAttributionMinion::Aleatoire ? "aleatoire" : "fixe") << "\n";
+
+    std::string modeJeuStr = "solo";
+    if (gameplay.modeJeu == ModeJeu::UnContreUnClavierManette) {
+        modeJeuStr = "1v1_clavier_manette";
+    }
+    else if (gameplay.modeJeu == ModeJeu::UnContreUnDeuxManettes) {
+        modeJeuStr = "1v1_manette_manette";
+    }
+    fichier << AppConstants::CLE_CONFIG_MODE_JEU << "=" << modeJeuStr << "\n";
+    fichier << AppConstants::CLE_CONFIG_IA_ENNEMI_ACTIVE << "=" << (gameplay.iaEnnemiActive ? "1" : "0") << "\n";
+    fichier << AppConstants::CLE_CONFIG_MAX_MINIONS_ECRAN << "=" << gameplay.maxMinionsEcran << "\n";
+    fichier << AppConstants::CLE_CONFIG_MAX_MINIONS_MANCHE << "=" << gameplay.maxInvocationsManche << "\n";
+    fichier << AppConstants::CLE_CONFIG_CHOIX_BOSS_1V1 << "=" << static_cast<int>(gameplay.choixBoss1v1) << "\n";
+
     trophees.ecrireDansFluxConfig(fichier);
 
     constexpr std::size_t nbSons = static_cast<std::size_t>(IdSon::NombreSons);
