@@ -22,6 +22,7 @@ public:
     std::string getNomAffichage() const override { return "EVIL WIZARD"; }
 
     // Actions spécifiques de l'Evil Wizard
+    bool impulsionLevitation();
     bool attaquer();
     bool lancerChampMagnetique();
     void subirDegat(int degats) override;
@@ -50,6 +51,7 @@ public:
 
     // Accesseurs de combat polymorphiques et spécifiques
     bool estEnDeplacementVertical() const;
+    bool estEnLevitationActive() const;
     bool verifierEtConsommerImpulsionLevitation();
 
     bool estChampMagnetiqueActif() const override;
@@ -87,6 +89,9 @@ private:
     std::vector<float> m_pivotsTakeHitX;
     std::vector<float> m_pivotsDeathX;
 
+    bool m_estAuSol;
+    bool m_surPlateforme;
+    bool m_hautMaintenuPrecedent;
     bool m_flammeDejaTouchee;
     bool m_enMouvementVerticalPrecedent;
     bool m_impulsionLevitationEnAttente;

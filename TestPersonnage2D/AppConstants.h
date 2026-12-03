@@ -378,6 +378,7 @@ namespace AppConstants {
     constexpr float OFFSET_SOL_WIZARD_Y = 98.0f; // Lévitation équilibrée juste au-dessus du plancher
     constexpr float VITESSE_WIZARD_X = 215.0f;
     constexpr float VITESSE_WIZARD_LEVITATION_Y = 185.0f;
+    constexpr float FORCE_IMPULSION_LEVITATION_WIZARD = -740.0f;
     constexpr float ECHELLE_WIZARD = 2.4f;
     constexpr float DISTANCE_ATTAQUE_WIZARD = 175.0f;
     constexpr float PORTEE_HITBOX_FLAMME_WIZARD = 165.0f;

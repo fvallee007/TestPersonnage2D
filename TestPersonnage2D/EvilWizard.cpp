@@ -7,6 +7,9 @@
 EvilWizard::EvilWizard()
     : Ennemi(AppConstants::PV_MAX_WIZARD, AppConstants::OFFSET_BARRE_VIE_WIZARD_Y, sf::Color(175, 85, 245))
     , m_etat(EtatWizard::Idle)
+    , m_estAuSol(true)
+    , m_surPlateforme(false)
+    , m_hautMaintenuPrecedent(false)
     , m_flammeDejaTouchee(false)
     , m_enMouvementVerticalPrecedent(false)
     , m_impulsionLevitationEnAttente(false)
@@ -114,6 +117,9 @@ void EvilWizard::reinitialiserCombat() {
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_WIZARD_X, AppConstants::POSITION_SOL_Y);
     m_hauteurCibleLevitation = AppConstants::POSITION_SOL_Y;
     m_velocite = sf::Vector2f(0.0f, 0.0f);
+    m_estAuSol = true;
+    m_surPlateforme = false;
+    m_hautMaintenuPrecedent = false;
     m_regardeADroite = false;
     m_flammeDejaTouchee = false;
     m_enMouvementVerticalPrecedent = false;
@@ -136,6 +142,23 @@ void EvilWizard::changerEtat(EtatWizard nouvelEtat) {
     case EtatWizard::TakeHit: m_animTakeHit.reinitialiser(); break;
     case EtatWizard::Death:   m_animDeath.reinitialiser();   break;
     }
+}
+
+bool EvilWizard::impulsionLevitation() {
+    if (m_etat == EtatWizard::Death || m_etat == EtatWizard::Attack || m_etat == EtatWizard::TakeHit || m_timerStun > 0.0f) {
+        return false;
+    }
+
+    if (!m_estAuSol) {
+        return false;
+    }
+
+    m_velocite.y = AppConstants::FORCE_IMPULSION_LEVITATION_WIZARD;
+    m_estAuSol = false;
+    m_surPlateforme = false;
+    m_impulsionLevitationEnAttente = true;
+    changerEtat(EtatWizard::Move);
+    return true;
 }
 
 bool EvilWizard::attaquer() {
@@ -212,7 +235,12 @@ void EvilWizard::traiterEvenementControle(
 
     if (manetteAutorisee && evenement.type == sf::Event::JoystickButtonPressed) {
         ActionManette action = manette.traduireBoutonPresse(evenement);
-        if (action == ActionManette::Attaque1) {
+        if (action == ActionManette::Sauter) {
+            if (impulsionLevitation()) {
+                audio.jouerSon(IdSon::LevitationWizard);
+            }
+        }
+        else if (action == ActionManette::Attaque1) {
             if (attaquer()) {
                 audio.jouerSon(IdSon::TorrentFlammeWizard);
             }
@@ -228,7 +256,12 @@ void EvilWizard::traiterEvenementControle(
         }
     }
     else if (clavierAutorise && evenement.type == sf::Event::KeyPressed) {
-        if (evenement.key.code == sf::Keyboard::J || evenement.key.code == sf::Keyboard::Num1 || evenement.key.code == sf::Keyboard::Numpad1 || evenement.key.code == sf::Keyboard::Enter) {
+        if (evenement.key.code == sf::Keyboard::Space || evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
+            if (impulsionLevitation()) {
+                audio.jouerSon(IdSon::LevitationWizard);
+            }
+        }
+        else if (evenement.key.code == sf::Keyboard::J || evenement.key.code == sf::Keyboard::Num1 || evenement.key.code == sf::Keyboard::Numpad1 || evenement.key.code == sf::Keyboard::Enter) {
             if (attaquer()) {
                 audio.jouerSon(IdSon::TorrentFlammeWizard);
             }
@@ -341,7 +374,6 @@ void EvilWizard::mettreAJour(
     GestionnaireAudio& audio,
     SourceControle source)
 {
-    (void)hitboxPlateforme;
     mettreAJourHudEnnemi(dt);
 
     bool etaitChampActif = estChampMagnetiqueActif();
@@ -378,7 +410,7 @@ void EvilWizard::mettreAJour(
 
     if (m_timerChampMagnetiqueActif > 0.0f) {
         m_timerChampMagnetiqueActif = std::max(0.0f, m_timerChampMagnetiqueActif - dt);
-        if (m_timerChampMagnetiqueActif <= 0.0f && m_etat == EtatWizard::Move) {
+        if (m_timerChampMagnetiqueActif <= 0.0f && m_etat == EtatWizard::Move && m_estAuSol) {
             changerEtat(EtatWizard::Idle);
         }
     }
@@ -391,10 +423,24 @@ void EvilWizard::mettreAJour(
             || (manetteAutorisee && manette.estGaucheMaintenu());
         bool veutDroite = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D)))
             || (manetteAutorisee && manette.estDroiteMaintenu());
-        bool veutMonter = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Up) || sf::Keyboard::isKeyPressed(sf::Keyboard::W)))
-            || (manetteAutorisee && manette.estHautMaintenu());
-        bool veutDescendre = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::S)))
+
+        // Front montant sur Haut (stick/croix manette) : impulsion unique de lévitation (sans double saut)
+        bool hautMaintenu = (manetteAutorisee && manette.estHautMaintenu());
+        if (hautMaintenu && !m_hautMaintenuPrecedent) {
+            if (impulsionLevitation()) {
+                audio.jouerSon(IdSon::LevitationWizard);
+            }
+        }
+        m_hautMaintenuPrecedent = hautMaintenu;
+
+        // Descendre volontairement de la plateforme de repli avec Bas
+        bool veutDescendrePlateforme = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::S)))
             || (manetteAutorisee && manette.estBasMaintenu());
+        if (veutDescendrePlateforme && m_surPlateforme) {
+            m_surPlateforme = false;
+            m_estAuSol = false;
+            m_position.y += 4.0f;
+        }
 
         if (m_etat != EtatWizard::Attack && m_etat != EtatWizard::TakeHit) {
             if (veutGauche && !veutDroite) {
@@ -408,22 +454,41 @@ void EvilWizard::mettreAJour(
             else {
                 m_velocite.x = 0.0f;
             }
-
-            if (veutMonter && !veutDescendre) {
-                m_velocite.y = -AppConstants::VITESSE_WIZARD_LEVITATION_Y;
-            }
-            else if (veutDescendre && !veutMonter) {
-                m_velocite.y = AppConstants::VITESSE_WIZARD_LEVITATION_Y;
-            }
-            else {
-                m_velocite.y = 0.0f;
-            }
         }
         else {
-            m_velocite = sf::Vector2f(0.0f, 0.0f);
+            m_velocite.x = 0.0f;
+        }
+
+        // Gravité naturelle jusqu'au sol ou au plancher de la plateforme
+        float ancienY = m_position.y;
+        m_velocite.y += AppConstants::GRAVITE * dt;
+        m_position += m_velocite * dt;
+
+        float margeBord = 75.0f;
+        m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_FENETRE) - margeBord);
+
+        m_surPlateforme = false;
+        if (m_velocite.y >= 0.0f &&
+            ancienY <= hitboxPlateforme.top + 6.0f &&
+            m_position.y >= hitboxPlateforme.top &&
+            m_position.x >= hitboxPlateforme.left &&
+            m_position.x <= hitboxPlateforme.left + hitboxPlateforme.width) {
+            m_position.y = hitboxPlateforme.top;
+            m_velocite.y = 0.0f;
+            m_estAuSol = true;
+            m_surPlateforme = true;
+        }
+        else if (m_position.y >= AppConstants::POSITION_SOL_Y) {
+            m_position.y = AppConstants::POSITION_SOL_Y;
+            m_velocite.y = 0.0f;
+            m_estAuSol = true;
+        }
+        else {
+            m_estAuSol = false;
         }
     }
     else if (iaActive) {
+        m_hautMaintenuPrecedent = false;
         mettreAJourIa(dt, cible);
         if (!etaitAttaqueActive && aUneAttaqueMeleeActive()) {
             audio.jouerSon(IdSon::TorrentFlammeWizard);
@@ -431,41 +496,48 @@ void EvilWizard::mettreAJour(
         if (!etaitChampActif && estChampMagnetiqueActif()) {
             audio.jouerSon(IdSon::ChampMagnetiqueWizard);
         }
+
+        m_position += m_velocite * dt;
+        float margeBord = 75.0f;
+        m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_FENETRE) - margeBord);
+        m_position.y = std::clamp(m_position.y, AppConstants::PLATEFORME_REPLI_Y - 15.0f, AppConstants::POSITION_SOL_Y);
+        m_estAuSol = (m_position.y >= AppConstants::POSITION_SOL_Y - 0.5f);
+        m_surPlateforme = false;
+
+        bool mouvementVerticalActif = estEnDeplacementVertical();
+        if (mouvementVerticalActif && !m_enMouvementVerticalPrecedent && m_timerCooldownSonLevitation <= 0.0f) {
+            m_impulsionLevitationEnAttente = true;
+            m_timerCooldownSonLevitation = 0.65f;
+            audio.jouerSon(IdSon::LevitationWizard);
+        }
+        m_enMouvementVerticalPrecedent = mouvementVerticalActif;
     }
     else {
-        m_velocite = sf::Vector2f(0.0f, 0.0f);
-    }
-
-    m_position += m_velocite * dt;
-
-    float margeBord = 75.0f;
-    m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_FENETRE) - margeBord);
-    m_position.y = std::clamp(m_position.y, AppConstants::PLATEFORME_REPLI_Y - 15.0f, AppConstants::POSITION_SOL_Y);
-
-    bool mouvementVerticalActif = estEnDeplacementVertical();
-    if (mouvementVerticalActif && !m_enMouvementVerticalPrecedent && m_timerCooldownSonLevitation <= 0.0f) {
-        m_impulsionLevitationEnAttente = true;
-        m_timerCooldownSonLevitation = 0.65f;
-    }
-    m_enMouvementVerticalPrecedent = mouvementVerticalActif;
-
-    if (verifierEtConsommerImpulsionLevitation()) {
-        audio.jouerSon(IdSon::LevitationWizard);
+        m_hautMaintenuPrecedent = false;
+        m_velocite.x = 0.0f;
+        m_velocite.y += AppConstants::GRAVITE * dt;
+        m_position.y += m_velocite.y * dt;
+        if (m_position.y >= AppConstants::POSITION_SOL_Y) {
+            m_position.y = AppConstants::POSITION_SOL_Y;
+            m_velocite.y = 0.0f;
+            m_estAuSol = true;
+        }
     }
 
     if (m_etat == EtatWizard::Attack) {
         m_animAttack.mettreAJour(dt);
         if (m_animAttack.estTerminee()) {
-            changerEtat(EtatWizard::Idle);
+            changerEtat(m_estAuSol ? EtatWizard::Idle : EtatWizard::Move);
         }
     }
     else if (m_etat == EtatWizard::TakeHit) {
         m_animTakeHit.mettreAJour(dt);
         if (m_animTakeHit.estTerminee()) {
-            changerEtat(EtatWizard::Idle);
+            changerEtat(m_estAuSol ? EtatWizard::Idle : EtatWizard::Move);
         }
     }
-    else if (m_etat == EtatWizard::Move) {
+    else if (!m_estAuSol || m_timerChampMagnetiqueActif > 0.0f) {
+        changerEtat(EtatWizard::Move);
         m_animMove.mettreAJour(dt);
     }
     else {
@@ -558,6 +630,10 @@ void EvilWizard::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) cons
 
 bool EvilWizard::estEnDeplacementVertical() const {
     return std::abs(m_velocite.y) > 1.0f;
+}
+
+bool EvilWizard::estEnLevitationActive() const {
+    return !m_estAuSol && m_etat != EtatWizard::Death;
 }
 
 bool EvilWizard::verifierEtConsommerImpulsionLevitation() {

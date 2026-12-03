@@ -441,7 +441,7 @@ void Jeu::mettreAJourTexteHud() {
         m_texteHud.setString(
             "MODE 1V1 LOCAL : CLAVIER (J1) VS MANETTE (J2)\n"
             "  J1 Chevalier (Clavier) : A/D Marcher | Shift Courir | Espace Saut | E Roulade | J/K/L Attaques | C Garde\n"
-            "  J2 Ennemi (Manette 1)  : Stick/Croix Depl. | Croix Saut | Carre/Triangle Att. | " + btnMinion + " Minion (" + statutM1 + ")\n"
+            "  J2 Ennemi (Manette 1)  : Stick/Croix Depl. | Croix Saut/Lev. | Carre/Triangle Att. | " + btnMinion + " Minion (" + statutM1 + ")\n"
             "  Hitboxes : F1 | Pause : Echap / P / Options"
         );
     }
@@ -451,7 +451,7 @@ void Jeu::mettreAJourTexteHud() {
         m_texteHud.setString(
             "MODE 1V1 LOCAL : MANETTE 1 (J1) VS MANETTE 2 (J2)  [" + statutM1 + " | " + statutM2 + "]\n"
             "  J1 Chevalier (Manette 1) : Stick/Croix | Croix Saut | Rond Roulade | Carre/Triangle/R1 Att. | L2 Garde\n"
-            "  J2 Ennemi    (Manette 2) : Stick/Croix | Croix Saut | Carre/Triangle Att. | " + btnMinion + " Minion\n"
+            "  J2 Ennemi    (Manette 2) : Stick/Croix | Croix Saut/Lev. | Carre/Triangle Att. | " + btnMinion + " Minion\n"
             "  Hitboxes : F1 | Pause : Echap / P / Options"
         );
     }
@@ -512,7 +512,7 @@ void Jeu::mettreAJourTexteHud() {
         else if (typeActif == TypeAdversaire::EvilWizard) {
             m_texteHud.setString(
                 "PERSONNAGE ACTIF : EVIL WIZARD + MINION (Tab pour changer)\n"
-                "  Levitation     : Fleches / A W S D ou Stick Gauche\n"
+                "  Depl. / Levit. : Fleches / A D (Espace/Haut : Impulsion, Bas : Descendre)\n"
                 "  Torrent Flamme : J / Touche 1 / Carre / Clic Gauche (18 PV)\n"
                 "  Attraction Mag : K / Touche 2 / Triangle / Clic Droit\n"
                 "  Invoquer Minion: B / " + btnMinion + " | Hitboxes : F1 | Pause : Echap"
@@ -1254,6 +1254,17 @@ void Jeu::mettreAJour(float dt) {
         m_audio,
         sourceEnnemi
     );
+
+    // Gerbe et traînée de particules arcaniques sous l'Evil Wizard lors de sa lévitation
+    if (auto* evilWizard = dynamic_cast<EvilWizard*>(m_adversaireCourant)) {
+        sf::Vector2f posPiedsWizard(evilWizard->getPositionX(), evilWizard->getPositionY() - 6.0f);
+        if (evilWizard->verifierEtConsommerImpulsionLevitation()) {
+            m_particules.emettre(posPiedsWizard, TypeImpactParticule::LevitationWizard, 0);
+        }
+        if (combatInteractif && evilWizard->estEnLevitationActive()) {
+            m_particules.emettreTraineeLevitationWizard(posPiedsWizard);
+        }
+    }
 
     // Les minions ont leur propre IA autonome pour attaquer d'eux-mêmes (même en 1v1)
     if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {

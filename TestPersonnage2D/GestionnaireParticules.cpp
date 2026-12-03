@@ -25,6 +25,9 @@ void GestionnaireParticules::emettre(sf::Vector2f origine, TypeImpactParticule t
     else if (type == TypeImpactParticule::ParadeBouclier) {
         nombre = 14;
     }
+    else if (type == TypeImpactParticule::LevitationWizard) {
+        nombre = 20;
+    }
 
     constexpr float PI = 3.14159265f;
 
@@ -108,6 +111,21 @@ void GestionnaireParticules::emettre(sf::Vector2f origine, TypeImpactParticule t
             p.couleur = sf::Color(110, 250, 95);
             break;
         }
+        case TypeImpactParticule::LevitationWizard: {
+            // Gerbe blanc, or et rouge projetée vers le bas et les côtés sous les pieds de l'Evil Wizard
+            p.position = origine + sf::Vector2f(aleatoire(-18.0f, 18.0f), aleatoire(-4.0f, 4.0f));
+            angleRad = (PI * 0.5f) + aleatoire(-0.95f, 0.95f);
+            vitesseNorme = aleatoire(120.0f, 290.0f);
+            p.affecteeParGravite = false;
+            p.dureeVie = aleatoire(0.24f, 0.44f);
+            p.tailleInitiale = aleatoire(5.0f, 9.5f);
+
+            int nuance = i % 3;
+            if (nuance == 0) p.couleur = sf::Color(255, 250, 235);      // Blanc incandescent
+            else if (nuance == 1) p.couleur = sf::Color(255, 205, 65);  // Or (Gold)
+            else p.couleur = sf::Color(225, 45, 35);                    // Rouge ardent
+            break;
+        }
         }
 
         p.vitesse = sf::Vector2f(std::cos(angleRad) * vitesseNorme, std::sin(angleRad) * vitesseNorme);
@@ -148,6 +166,34 @@ void GestionnaireParticules::emettreInvocationSlime(sf::Vector2f positionSol, fl
         particule.affecteeParGravite = false;
 
         m_particules.push_back(particule);
+    }
+}
+
+void GestionnaireParticules::emettreTraineeLevitationWizard(sf::Vector2f positionPieds) {
+    for (int i = 0; i < 2; ++i) {
+        Particule p;
+        p.position = positionPieds + sf::Vector2f(aleatoire(-16.0f, 16.0f), aleatoire(-4.0f, 6.0f));
+        p.vitesse = sf::Vector2f(aleatoire(-28.0f, 28.0f), aleatoire(35.0f, 95.0f));
+
+        int nuance = static_cast<int>(aleatoire(0.0f, 3.0f));
+        if (nuance == 0) {
+            p.couleur = sf::Color(255, 250, 235);   // Blanc incandescent
+        }
+        else if (nuance == 1) {
+            p.couleur = sf::Color(255, 205, 65);    // Or (Gold)
+        }
+        else {
+            p.couleur = sf::Color(225, 45, 35);     // Rouge ardent
+        }
+
+        p.tailleInitiale = aleatoire(4.0f, 7.5f);
+        p.rotation = aleatoire(0.0f, 360.0f);
+        p.vitesseRotation = aleatoire(-320.0f, 320.0f);
+        p.tempsEcoule = 0.0f;
+        p.dureeVie = aleatoire(0.20f, 0.36f);
+        p.affecteeParGravite = false;
+
+        m_particules.push_back(p);
     }
 }
 

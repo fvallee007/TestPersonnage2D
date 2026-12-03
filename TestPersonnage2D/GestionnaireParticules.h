@@ -9,7 +9,8 @@ enum class TypeImpactParticule {
     ParadeBouclier,
     OndePsychique,
     Etourdissement,
-    InvocationSlime
+    InvocationSlime,
+    LevitationWizard
 };
 
 struct Particule {
@@ -36,6 +37,7 @@ public:
 
     void emettre(sf::Vector2f origine, TypeImpactParticule type, int directionHorizontale = 0);
     void emettreInvocationSlime(sf::Vector2f positionSol, float progression);
+    void emettreTraineeLevitationWizard(sf::Vector2f positionPieds);
     void mettreAJour(float dt);
     void dessiner(sf::RenderTarget& cible) const;
     void vider();
