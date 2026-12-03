@@ -7,6 +7,9 @@
 namespace {
     constexpr float INTERVALLE_INVOCATION_MINION_BOSS = 6.50f;
     constexpr float DELAI_INITIAL_INVOCATION_BOSS = 2.60f;
+    constexpr std::size_t NOMBRE_OPTIONS_ECRAN_TITRE = 5;
+    constexpr std::size_t NOMBRE_OPTIONS_PREP_SOLO = 6;
+    constexpr std::size_t NOMBRE_OPTIONS_PREP_1V1 = 7;
 }
 
 Jeu::Jeu()
@@ -27,6 +30,7 @@ Jeu::Jeu()
     , m_manetteEtaitConnectee(false)
     , m_manetteJ2EtaitConnectee(false)
     , m_indexSelectionTitre(0)
+    , m_indexSelectionPreparation(0)
     , m_cooldownNavTitreManette(0.0f)
 {
     m_fenetre.setFramerateLimit(AppConstants::FPS_LIMITE);
@@ -90,6 +94,9 @@ bool Jeu::initialiser() {
 void Jeu::synchroniserDisponibiliteModeJeu() {
     if (!m_manette.estConnectee()) {
         m_gameplay.modeJeu = ModeJeu::Solo;
+        if (m_etatMatch == EtatMatch::Preparation1v1) {
+            m_etatMatch = EtatMatch::EcranTitre;
+        }
     }
     else if (m_gameplay.modeJeu == ModeJeu::UnContreUnDeuxManettes && !m_manetteJ2.estConnectee()) {
         m_gameplay.modeJeu = ModeJeu::UnContreUnClavierManette;
@@ -291,12 +298,12 @@ void Jeu::initialiserEcranTitre() {
     ));
     m_voileEcranTitre.setFillColor(sf::Color(10, 12, 22, 165));
 
-    m_panneauEcranTitre.setSize(sf::Vector2f(780.0f, 390.0f));
+    m_panneauEcranTitre.setSize(sf::Vector2f(780.0f, 510.0f));
     m_panneauEcranTitre.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - 780.0f) / 2.0f,
-        135.0f
+        96.0f
     );
-    m_panneauEcranTitre.setFillColor(sf::Color(16, 18, 28, 235));
+    m_panneauEcranTitre.setFillColor(sf::Color(16, 18, 28, 238));
     m_panneauEcranTitre.setOutlineThickness(2.0f);
     m_panneauEcranTitre.setOutlineColor(sf::Color(225, 185, 85));
 
@@ -309,7 +316,7 @@ void Jeu::initialiserEcranTitre() {
     sf::FloatRect bTitre = m_titrePrincipal.getLocalBounds();
     m_titrePrincipal.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - bTitre.width) / 2.0f,
-        165.0f
+        122.0f
     );
 
     m_sousTitrePrincipal.setFont(m_policeHud);
@@ -407,19 +414,13 @@ void Jeu::mettreAJourTexteHud() {
     bool manetteActive = m_manette.estConnectee();
     bool manetteJ2Active = m_manetteJ2.estConnectee();
 
-    std::string libelleModeTitre = "SOLO (VS IA)";
-    if (m_gameplay.modeJeu == ModeJeu::UnContreUnClavierManette) {
-        libelleModeTitre = "1V1 LOCAL (CLAVIER + MANETTE) - BOSS : " + MenuPause::getLibelleChoixBoss(m_gameplay.choixBoss1v1);
-    }
-    else if (m_gameplay.modeJeu == ModeJeu::UnContreUnDeuxManettes) {
-        libelleModeTitre = "1V1 LOCAL (MANETTE 1 + MANETTE 2) - BOSS : " + MenuPause::getLibelleChoixBoss(m_gameplay.choixBoss1v1);
-    }
-
-    m_sousTitrePrincipal.setString("BEST OF 3  -  " + libelleModeTitre);
+    std::string etatManettesAccueil = "Manette 1 : " + std::string(manetteActive ? "OK" : "Absente") +
+        "  |  Manette 2 : " + std::string(manetteJ2Active ? "OK" : "Absente");
+    m_sousTitrePrincipal.setString("BEST OF 3  -  " + etatManettesAccueil);
     sf::FloatRect bSousTitre = m_sousTitrePrincipal.getLocalBounds();
     m_sousTitrePrincipal.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - bSousTitre.width) / 2.0f,
-        218.0f
+        172.0f
     );
 
     if (manetteActive) {
@@ -431,7 +432,7 @@ void Jeu::mettreAJourTexteHud() {
     sf::FloatRect bInvite = m_inviteDemarrerTitre.getLocalBounds();
     m_inviteDemarrerTitre.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - bInvite.width) / 2.0f,
-        482.0f
+        566.0f
     );
 
     std::string btnMinion = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::SubirDegatTest));
@@ -715,11 +716,154 @@ void Jeu::declencherFermetureDouce() {
     m_ecranSortie.demarrer(issue, m_adversaireCourant->getTypeAdversaire(), m_audio.getVolumeMusique());
 }
 
+void Jeu::ouvrirPreparationSolo() {
+    m_gameplay.modeJeu = ModeJeu::Solo;
+    m_indexSelectionPreparation = 0;
+    m_cooldownNavTitreManette = 0.18f;
+    m_etatMatch = EtatMatch::PreparationSolo;
+    sauvegarderConfiguration();
+    m_audio.jouerSon(IdSon::ParadeBouclier);
+}
+
+void Jeu::ouvrirPreparation1v1() {
+    if (!m_manette.estConnectee()) {
+        return;
+    }
+
+    if (m_gameplay.modeJeu == ModeJeu::Solo) {
+        m_gameplay.modeJeu = m_manetteJ2.estConnectee()
+            ? ModeJeu::UnContreUnDeuxManettes
+            : ModeJeu::UnContreUnClavierManette;
+    }
+    else if (m_gameplay.modeJeu == ModeJeu::UnContreUnDeuxManettes && !m_manetteJ2.estConnectee()) {
+        m_gameplay.modeJeu = ModeJeu::UnContreUnClavierManette;
+    }
+
+    m_indexSelectionPreparation = 0;
+    m_cooldownNavTitreManette = 0.18f;
+    m_etatMatch = EtatMatch::Preparation1v1;
+    sauvegarderConfiguration();
+    m_audio.jouerSon(IdSon::ParadeBouclier);
+}
+
+void Jeu::ajusterOptionPreparation(int direction) {
+    if (m_etatMatch == EtatMatch::PreparationSolo) {
+        if (m_indexSelectionPreparation == 0) {
+            m_gameplay.iaEnnemiActive = !m_gameplay.iaEnnemiActive;
+        }
+        else if (m_indexSelectionPreparation == 1) {
+            m_gameplay.modeMinion = (m_gameplay.modeMinion == ModeAttributionMinion::Fixe)
+                ? ModeAttributionMinion::Aleatoire
+                : ModeAttributionMinion::Fixe;
+        }
+        else if (m_indexSelectionPreparation == 2) {
+            m_gameplay.maxMinionsEcran = std::clamp(
+                m_gameplay.maxMinionsEcran + direction,
+                AppConstants::MIN_MINIONS_SIMULTANES,
+                AppConstants::MAX_MINIONS_SIMULTANES_CONFIG
+            );
+        }
+        else if (m_indexSelectionPreparation == 3) {
+            m_gameplay.maxInvocationsManche = std::clamp(
+                m_gameplay.maxInvocationsManche + direction,
+                AppConstants::MIN_INVOCATIONS_MANCHE,
+                AppConstants::MAX_INVOCATIONS_MANCHE
+            );
+        }
+        else {
+            return;
+        }
+    }
+    else if (m_etatMatch == EtatMatch::Preparation1v1) {
+        if (m_indexSelectionPreparation == 0) {
+            if (m_manette.estConnectee() && m_manetteJ2.estConnectee()) {
+                m_gameplay.modeJeu = (m_gameplay.modeJeu == ModeJeu::UnContreUnClavierManette)
+                    ? ModeJeu::UnContreUnDeuxManettes
+                    : ModeJeu::UnContreUnClavierManette;
+            }
+            else if (m_manette.estConnectee()) {
+                m_gameplay.modeJeu = ModeJeu::UnContreUnClavierManette;
+            }
+        }
+        else if (m_indexSelectionPreparation == 1) {
+            int val = (static_cast<int>(m_gameplay.choixBoss1v1) + direction) % 5;
+            if (val < 0) {
+                val += 5;
+            }
+            m_gameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(val);
+        }
+        else if (m_indexSelectionPreparation == 2) {
+            m_gameplay.modeMinion = (m_gameplay.modeMinion == ModeAttributionMinion::Fixe)
+                ? ModeAttributionMinion::Aleatoire
+                : ModeAttributionMinion::Fixe;
+        }
+        else if (m_indexSelectionPreparation == 3) {
+            m_gameplay.maxMinionsEcran = std::clamp(
+                m_gameplay.maxMinionsEcran + direction,
+                AppConstants::MIN_MINIONS_SIMULTANES,
+                AppConstants::MAX_MINIONS_SIMULTANES_CONFIG
+            );
+        }
+        else if (m_indexSelectionPreparation == 4) {
+            m_gameplay.maxInvocationsManche = std::clamp(
+                m_gameplay.maxInvocationsManche + direction,
+                AppConstants::MIN_INVOCATIONS_MANCHE,
+                AppConstants::MAX_INVOCATIONS_MANCHE
+            );
+        }
+        else {
+            return;
+        }
+    }
+    else {
+        return;
+    }
+
+    resoudreAttributionMinionManche();
+    mettreAJourScoreHud();
+    mettreAJourTexteHud();
+    sauvegarderConfiguration();
+    m_audio.jouerSon(IdSon::ParadeBouclier);
+}
+
+void Jeu::validerOptionPreparation() {
+    if (m_etatMatch == EtatMatch::PreparationSolo) {
+        if (m_indexSelectionPreparation <= 3) {
+            ajusterOptionPreparation(1);
+        }
+        else if (m_indexSelectionPreparation == 4) {
+            sauvegarderConfiguration();
+            demarrerNouveauMatch();
+        }
+        else {
+            m_etatMatch = EtatMatch::EcranTitre;
+        }
+    }
+    else if (m_etatMatch == EtatMatch::Preparation1v1) {
+        if (m_indexSelectionPreparation <= 4) {
+            ajusterOptionPreparation(1);
+        }
+        else if (m_indexSelectionPreparation == 5) {
+            sauvegarderConfiguration();
+            demarrerNouveauMatch();
+        }
+        else {
+            m_etatMatch = EtatMatch::EcranTitre;
+        }
+    }
+}
+
 void Jeu::validerOptionMenuTitre() {
     if (m_indexSelectionTitre == 0) {
-        demarrerNouveauMatch();
+        ouvrirPreparationSolo();
     }
     else if (m_indexSelectionTitre == 1) {
+        ouvrirPreparation1v1();
+    }
+    else if (m_indexSelectionTitre == 2) {
+        m_menuPause.ouvrirTropheesTitre();
+    }
+    else if (m_indexSelectionTitre == 3) {
         m_menuPause.ouvrirParametresTitre();
     }
     else {
@@ -883,13 +1027,66 @@ void Jeu::traiterEvenements() {
             continue;
         }
 
+        if (m_etatMatch == EtatMatch::PreparationSolo || m_etatMatch == EtatMatch::Preparation1v1) {
+            std::size_t nbOpts = (m_etatMatch == EtatMatch::PreparationSolo) ? NOMBRE_OPTIONS_PREP_SOLO : NOMBRE_OPTIONS_PREP_1V1;
+            if (evenement.type == sf::Event::KeyPressed) {
+                if (evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
+                    m_indexSelectionPreparation = (m_indexSelectionPreparation == 0) ? (nbOpts - 1) : (m_indexSelectionPreparation - 1);
+                }
+                else if (evenement.key.code == sf::Keyboard::Down || evenement.key.code == sf::Keyboard::S) {
+                    m_indexSelectionPreparation = (m_indexSelectionPreparation + 1) % nbOpts;
+                }
+                else if (evenement.key.code == sf::Keyboard::Left || evenement.key.code == sf::Keyboard::A) {
+                    ajusterOptionPreparation(-1);
+                }
+                else if (evenement.key.code == sf::Keyboard::Right || evenement.key.code == sf::Keyboard::D) {
+                    ajusterOptionPreparation(1);
+                }
+                else if (evenement.key.code == sf::Keyboard::Enter || evenement.key.code == sf::Keyboard::Space) {
+                    validerOptionPreparation();
+                }
+                else if (evenement.key.code == sf::Keyboard::Escape) {
+                    m_etatMatch = EtatMatch::EcranTitre;
+                }
+            }
+            else if (evenement.type == sf::Event::JoystickButtonPressed) {
+                unsigned int bouton = evenement.joystickButton.button;
+                if (bouton == AppConstants::PS4_BOUTON_CROIX) {
+                    validerOptionPreparation();
+                }
+                else if (bouton == AppConstants::PS4_BOUTON_ROND) {
+                    m_etatMatch = EtatMatch::EcranTitre;
+                }
+            }
+            else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
+                sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+                for (std::size_t i = 0; i < m_zonesClicPreparation.size(); ++i) {
+                    if (m_zonesClicPreparation[i].contains(posSouris)) {
+                        m_indexSelectionPreparation = i;
+                        std::size_t idxValider = (m_etatMatch == EtatMatch::PreparationSolo) ? 4 : 5;
+                        if (i < idxValider) {
+                            float milieuX = m_zonesClicPreparation[i].left + m_zonesClicPreparation[i].width * 0.65f;
+                            ajusterOptionPreparation(posSouris.x < milieuX ? -1 : 1);
+                        }
+                        else {
+                            validerOptionPreparation();
+                        }
+                        break;
+                    }
+                }
+            }
+            continue;
+        }
+
         if (m_etatMatch == EtatMatch::EcranTitre) {
             if (evenement.type == sf::Event::KeyPressed) {
                 if (evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
-                    m_indexSelectionTitre = (m_indexSelectionTitre == 0) ? 2 : (m_indexSelectionTitre - 1);
+                    m_indexSelectionTitre = (m_indexSelectionTitre == 0)
+                        ? (NOMBRE_OPTIONS_ECRAN_TITRE - 1)
+                        : (m_indexSelectionTitre - 1);
                 }
                 else if (evenement.key.code == sf::Keyboard::Down || evenement.key.code == sf::Keyboard::S) {
-                    m_indexSelectionTitre = (m_indexSelectionTitre + 1) % 3;
+                    m_indexSelectionTitre = (m_indexSelectionTitre + 1) % NOMBRE_OPTIONS_ECRAN_TITRE;
                 }
                 else if (evenement.key.code == sf::Keyboard::Enter || evenement.key.code == sf::Keyboard::Space) {
                     validerOptionMenuTitre();
@@ -1169,17 +1366,52 @@ void Jeu::mettreAJour(float dt) {
         return;
     }
 
+    if (m_etatMatch == EtatMatch::PreparationSolo || m_etatMatch == EtatMatch::Preparation1v1) {
+        std::size_t nbOpts = (m_etatMatch == EtatMatch::PreparationSolo) ? NOMBRE_OPTIONS_PREP_SOLO : NOMBRE_OPTIONS_PREP_1V1;
+        if (m_cooldownNavTitreManette > 0.0f) {
+            m_cooldownNavTitreManette = std::max(0.0f, m_cooldownNavTitreManette - dt);
+        }
+        else if (m_manette.estConnectee()) {
+            if (m_manette.estHautMaintenu()) {
+                m_indexSelectionPreparation = (m_indexSelectionPreparation == 0) ? (nbOpts - 1) : (m_indexSelectionPreparation - 1);
+                m_cooldownNavTitreManette = 0.17f;
+            }
+            else if (m_manette.estBasMaintenu()) {
+                m_indexSelectionPreparation = (m_indexSelectionPreparation + 1) % nbOpts;
+                m_cooldownNavTitreManette = 0.17f;
+            }
+            else if (m_manette.estGaucheMaintenu()) {
+                ajusterOptionPreparation(-1);
+                m_cooldownNavTitreManette = 0.16f;
+            }
+            else if (m_manette.estDroiteMaintenu()) {
+                ajusterOptionPreparation(1);
+                m_cooldownNavTitreManette = 0.16f;
+            }
+        }
+
+        m_decor.mettreAJour(dt);
+        ContexteCibleEnnemi cibleRepos;
+        cibleRepos.positionX = m_hero.getPositionX();
+        cibleRepos.positionY = m_hero.getPositionY();
+        m_hero.mettreAJour(dt, false, m_decor.getHitboxPlateformeRepli(), m_manette);
+        m_adversaireCourant->mettreAJour(dt, false, cibleRepos, false, m_decor.getHitboxPlateformeRepli(), m_manette, m_audio);
+        return;
+    }
+
     if (m_etatMatch == EtatMatch::EcranTitre) {
         if (m_cooldownNavTitreManette > 0.0f) {
             m_cooldownNavTitreManette = std::max(0.0f, m_cooldownNavTitreManette - dt);
         }
         else if (!m_ecransMatch.estConfirmationQuitterAccueilOuverte() && m_manette.estConnectee()) {
             if (m_manette.estHautMaintenu()) {
-                m_indexSelectionTitre = (m_indexSelectionTitre == 0) ? 2 : (m_indexSelectionTitre - 1);
+                m_indexSelectionTitre = (m_indexSelectionTitre == 0)
+                    ? (NOMBRE_OPTIONS_ECRAN_TITRE - 1)
+                    : (m_indexSelectionTitre - 1);
                 m_cooldownNavTitreManette = 0.18f;
             }
             else if (m_manette.estBasMaintenu()) {
-                m_indexSelectionTitre = (m_indexSelectionTitre + 1) % 3;
+                m_indexSelectionTitre = (m_indexSelectionTitre + 1) % NOMBRE_OPTIONS_ECRAN_TITRE;
                 m_cooldownNavTitreManette = 0.18f;
             }
         }
@@ -1255,7 +1487,7 @@ void Jeu::mettreAJour(float dt) {
         sourceEnnemi
     );
 
-    // Gerbe et traînée de particules arcaniques sous l'Evil Wizard lors de sa lévitation
+    // Gerbe et traînée de particules blanc, or et rouge sous l'Evil Wizard lors de sa lévitation
     if (auto* evilWizard = dynamic_cast<EvilWizard*>(m_adversaireCourant)) {
         sf::Vector2f posPiedsWizard(evilWizard->getPositionX(), evilWizard->getPositionY() - 6.0f);
         if (evilWizard->verifierEtConsommerImpulsionLevitation()) {
@@ -1748,6 +1980,137 @@ void Jeu::gererCollisions() {
     }
 }
 
+void Jeu::dessinerEcranPreparation() {
+    m_fenetre.draw(m_voileEcranTitre);
+
+    sf::RectangleShape panneau(sf::Vector2f(780.0f, 520.0f));
+    panneau.setPosition(
+        (static_cast<float>(AppConstants::LARGEUR_FENETRE) - 780.0f) / 2.0f,
+        92.0f
+    );
+    panneau.setFillColor(sf::Color(16, 18, 28, 242));
+    panneau.setOutlineThickness(2.0f);
+    panneau.setOutlineColor(sf::Color(225, 185, 85));
+    m_fenetre.draw(panneau);
+
+    float gaucheContenu = panneau.getPosition().x + 44.0f;
+    float largeurContenu = panneau.getSize().x - 88.0f;
+
+    bool estSolo = (m_etatMatch == EtatMatch::PreparationSolo);
+
+    sf::Text titre;
+    titre.setFont(m_policeHud);
+    titre.setCharacterSize(28);
+    titre.setStyle(sf::Text::Bold);
+    titre.setFillColor(sf::Color(255, 232, 130));
+    titre.setString(estSolo ? "CONFIGURATION DU DUEL  -  JEU SOLO" : "CONFIGURATION DU DUEL  -  JEU 1C1 LOCAL");
+    titre.setPosition(gaucheContenu, panneau.getPosition().y + 22.0f);
+    m_fenetre.draw(titre);
+
+    sf::Text sousTitre;
+    sousTitre.setFont(m_policeHud);
+    sousTitre.setCharacterSize(15);
+    sousTitre.setFillColor(sf::Color(185, 195, 215));
+    if (estSolo) {
+        sousTitre.setString("Verifiez ou modifiez les parametres de la partie avant d'entrer dans l'arene");
+    }
+    else {
+        std::string statutManettes = "Manette 1 : " + std::string(m_manette.estConnectee() ? "OK" : "Absente") +
+            "  |  Manette 2 : " + std::string(m_manetteJ2.estConnectee() ? "OK" : "Absente");
+        sousTitre.setString("Reglages 1c1 (Best of 3 sur le meme Boss)  -  " + statutManettes);
+    }
+    sousTitre.setPosition(gaucheContenu, panneau.getPosition().y + 60.0f);
+    m_fenetre.draw(sousTitre);
+
+    std::string texteMinion = (m_gameplay.modeMinion == ModeAttributionMinion::Aleatoire)
+        ? "Aleatoire (Manche/Boss)"
+        : "Fixe (Par Boss)";
+
+    std::vector<std::string> lignes;
+    std::size_t indexBoutonValider = 0;
+
+    if (estSolo) {
+        std::string labelIa = m_gameplay.iaEnnemiActive ? "< Activee (ON) >" : "< Desactivee (OFF) >";
+        lignes = {
+            "IA de l'Ennemi       : " + labelIa,
+            "Attribution Minions  : < " + texteMinion + " >",
+            "Max Minions a l'ecran: < " + std::to_string(m_gameplay.maxMinionsEcran) + " simultane(s) >",
+            "Max Minions / manche : < " + std::to_string(m_gameplay.maxInvocationsManche) + " par manche >",
+            "VALIDER ET LANCER LE DUEL",
+            "< Retour a l'ecran d'accueil"
+        };
+        indexBoutonValider = 4;
+    }
+    else {
+        std::string labelControles1v1 = (m_manette.estConnectee() && m_manetteJ2.estConnectee())
+            ? ("< " + MenuPause::getLibelleModeJeu(m_gameplay.modeJeu) + " >")
+            : ("[" + MenuPause::getLibelleModeJeu(m_gameplay.modeJeu) + "] (1 manette)");
+
+        lignes = {
+            "Controles J1 / J2    : " + labelControles1v1,
+            "Boss 1c1 (3 manches) : < " + MenuPause::getLibelleChoixBoss(m_gameplay.choixBoss1v1) + " >",
+            "Attribution Minions  : < " + texteMinion + " >",
+            "Max Minions a l'ecran: < " + std::to_string(m_gameplay.maxMinionsEcran) + " simultane(s) >",
+            "Max Minions / manche : < " + std::to_string(m_gameplay.maxInvocationsManche) + " par manche >",
+            "VALIDER ET LANCER LE DUEL 1C1",
+            "< Retour a l'ecran d'accueil"
+        };
+        indexBoutonValider = 5;
+    }
+
+    m_zonesClicPreparation.clear();
+    float posY = panneau.getPosition().y + 98.0f;
+    float hauteurLigne = estSolo ? 48.0f : 44.0f;
+
+    for (std::size_t i = 0; i < lignes.size(); ++i) {
+        bool estSel = (i == m_indexSelectionPreparation);
+        bool estBoutonLancer = (i == indexBoutonValider);
+
+        sf::RectangleShape fond(sf::Vector2f(largeurContenu, hauteurLigne - 5.0f));
+        fond.setPosition(gaucheContenu, posY);
+
+        if (estBoutonLancer) {
+            fond.setFillColor(estSel ? sf::Color(48, 118, 72, 235) : sf::Color(28, 72, 46, 210));
+            fond.setOutlineThickness(estSel ? 2.0f : 1.2f);
+            fond.setOutlineColor(estSel ? sf::Color(150, 255, 175) : sf::Color(85, 165, 110));
+        }
+        else if (estSel) {
+            fond.setFillColor(sf::Color(55, 75, 115, 225));
+            fond.setOutlineThickness(1.5f);
+            fond.setOutlineColor(sf::Color(245, 210, 105));
+        }
+        else {
+            fond.setFillColor(sf::Color(26, 30, 44, 175));
+        }
+        m_fenetre.draw(fond);
+
+        sf::Text txt;
+        txt.setFont(m_policeHud);
+        txt.setCharacterSize(17);
+        if (estBoutonLancer) {
+            txt.setStyle(sf::Text::Bold);
+            txt.setFillColor(estSel ? sf::Color(215, 255, 220) : sf::Color(165, 235, 180));
+        }
+        else {
+            txt.setFillColor(estSel ? sf::Color(255, 240, 165) : sf::Color(220, 225, 235));
+        }
+        txt.setString((estSel ? "> " : "  ") + lignes[i]);
+        txt.setPosition(gaucheContenu + 14.0f, posY + (hauteurLigne - 22.0f) * 0.42f);
+        m_fenetre.draw(txt);
+
+        m_zonesClicPreparation.push_back(fond.getGlobalBounds());
+        posY += hauteurLigne;
+    }
+
+    sf::Text aide;
+    aide.setFont(m_policeHud);
+    aide.setCharacterSize(14);
+    aide.setFillColor(sf::Color(165, 175, 195));
+    aide.setString("Haut/Bas : Choisir  |  Gauche/Droite : Modifier  |  Entree/Croix : Valider  |  Echap/Rond : Accueil");
+    aide.setPosition(gaucheContenu, panneau.getPosition().y + panneau.getSize().y - 30.0f);
+    m_fenetre.draw(aide);
+}
+
 void Jeu::rendre() {
     m_fenetre.clear(sf::Color(12, 14, 24));
 
@@ -1804,26 +2167,34 @@ void Jeu::rendre() {
         return;
     }
 
-    if (m_etatMatch == EtatMatch::EcranTitre) {
+    if (m_etatMatch == EtatMatch::PreparationSolo || m_etatMatch == EtatMatch::Preparation1v1) {
+        dessinerEcranPreparation();
+    }
+    else if (m_etatMatch == EtatMatch::EcranTitre) {
         m_fenetre.draw(m_voileEcranTitre);
         m_fenetre.draw(m_panneauEcranTitre);
         m_fenetre.draw(m_titrePrincipal);
         m_fenetre.draw(m_sousTitrePrincipal);
 
-        const std::array<std::string, 3> optionsTitre = {
-            "COMMENCER LE DUEL",
+        bool unContreUnDisponible = m_manette.estConnectee();
+        const std::array<std::string, NOMBRE_OPTIONS_ECRAN_TITRE> optionsTitre = {
+            "JEU SOLO",
+            unContreUnDisponible ? "JEU 1C1" : "JEU 1C1 [Manette requise]",
+            "TROPHEES & REUSSITES",
             "PARAMETRES",
             "QUITTER LE JEU"
         };
 
         m_zonesClicTitre.clear();
-        float largBtn = 420.0f;
-        float hautBtn = 48.0f;
+        float largBtn = 460.0f;
+        float hautBtn = 44.0f;
         float posXBtn = (static_cast<float>(AppConstants::LARGEUR_FENETRE) - largBtn) / 2.0f;
-        float posYBtn = 272.0f;
+        float posYBtn = 216.0f;
 
         for (std::size_t i = 0; i < optionsTitre.size(); ++i) {
             bool estSel = (i == m_indexSelectionTitre);
+            bool estVerrouille = (i == 1 && !unContreUnDisponible);
+
             sf::RectangleShape btn(sf::Vector2f(largBtn, hautBtn));
             btn.setPosition(posXBtn, posYBtn);
             btn.setFillColor(estSel ? sf::Color(65, 85, 130, 235) : sf::Color(26, 30, 44, 210));
@@ -1833,19 +2204,24 @@ void Jeu::rendre() {
 
             sf::Text txt;
             txt.setFont(m_policeHud);
-            txt.setCharacterSize(18);
+            txt.setCharacterSize(17);
             txt.setStyle(sf::Text::Bold);
-            txt.setFillColor(estSel ? sf::Color(255, 240, 165) : sf::Color(210, 215, 230));
+            if (estVerrouille) {
+                txt.setFillColor(estSel ? sf::Color(175, 170, 150) : sf::Color(135, 140, 155));
+            }
+            else {
+                txt.setFillColor(estSel ? sf::Color(255, 240, 165) : sf::Color(210, 215, 230));
+            }
             txt.setString((estSel ? "> " : "  ") + optionsTitre[i]);
             sf::FloatRect bTxt = txt.getLocalBounds();
             txt.setPosition(
                 posXBtn + (largBtn - bTxt.width) / 2.0f - bTxt.left,
-                posYBtn + 12.0f
+                posYBtn + 10.0f
             );
             m_fenetre.draw(txt);
 
             m_zonesClicTitre.push_back(btn.getGlobalBounds());
-            posYBtn += 62.0f;
+            posYBtn += 54.0f;
         }
 
         m_fenetre.draw(m_inviteDemarrerTitre);

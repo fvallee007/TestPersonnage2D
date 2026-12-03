@@ -8,6 +8,7 @@
 MenuPause::MenuPause()
     : m_ouvert(false)
     , m_modeParametresTitre(false)
+    , m_accesDirectTropheesTitre(false)
     , m_pageActuelle(PageMenu::Principal)
     , m_indexSelection(0)
     , m_indexSonEqualizer(0)
@@ -60,6 +61,7 @@ void MenuPause::initialiser(const sf::Font& police) {
 void MenuPause::ouvrir() {
     m_ouvert = true;
     m_modeParametresTitre = false;
+    m_accesDirectTropheesTitre = false;
     m_enAttenteRemappage = false;
     m_cooldownNavigationManette = 0.20f;
     changerPage(PageMenu::Principal);
@@ -68,13 +70,24 @@ void MenuPause::ouvrir() {
 void MenuPause::ouvrirParametresTitre() {
     m_ouvert = true;
     m_modeParametresTitre = true;
+    m_accesDirectTropheesTitre = false;
     m_enAttenteRemappage = false;
     m_cooldownNavigationManette = 0.20f;
     changerPage(PageMenu::Principal);
 }
 
+void MenuPause::ouvrirTropheesTitre() {
+    m_ouvert = true;
+    m_modeParametresTitre = true;
+    m_accesDirectTropheesTitre = true;
+    m_enAttenteRemappage = false;
+    m_cooldownNavigationManette = 0.20f;
+    changerPage(PageMenu::Trophees);
+}
+
 void MenuPause::fermer() {
     m_ouvert = false;
+    m_accesDirectTropheesTitre = false;
     m_enAttenteRemappage = false;
 }
 
@@ -124,14 +137,23 @@ std::size_t MenuPause::getNombreOptionsPage() const {
     switch (m_pageActuelle) {
     case PageMenu::Principal:
         if (m_modeParametresTitre) {
-            // Mode de jeu, Boss 1v1, Gameplay, Reglages Audio, Reglages Manette, Retour ecran titre
-            return 6;
+            // Mode de jeu, Reglages Gameplay, Reglages Audio, Reglages Manette, Retour ecran titre
+            return 5;
         }
         // Reprendre, Recommencer match, Gameplay, Trophees, Reglages Audio, Reglages Manette, Ecran Titre, Quitter
         return 8;
-    case PageMenu::Gameplay:
-        // Mode de jeu, Attribution Minions, Max Minions Ecran, Max Invocations Manche, IA Ennemi (Solo), Retour
-        return 6;
+    case PageMenu::GameplayHub:
+        // Reglages Heros, Reglages Ennemi, Reglages Minions, Retour
+        return 4;
+    case PageMenu::GameplayHeros:
+        // Mode de jeu, Retour Gameplay
+        return 2;
+    case PageMenu::GameplayEnnemi:
+        // Boss 1v1 (3 manches), IA Ennemi (Solo), Retour Gameplay
+        return 3;
+    case PageMenu::GameplayMinions:
+        // Attribution Minions, Max Minions Ecran, Max Invocations Manche, Retour Gameplay
+        return 4;
     case PageMenu::Trophees:
         // Retour au menu precedent
         return 1;
@@ -206,11 +228,20 @@ void MenuPause::ajusterValeurHorizontale(
     const GestionnaireManette& manetteJ2,
     ParametresGameplay& gameplay)
 {
-    if (m_pageActuelle == PageMenu::Principal && m_modeParametresTitre) {
-        if (m_indexSelection == 0) {
+    if (m_pageActuelle == PageMenu::Principal && m_modeParametresTitre && m_indexSelection == 0) {
+        cyclerModeJeuDisponible(direction, audio, manette, manetteJ2, gameplay);
+        return;
+    }
+
+    if (m_pageActuelle == PageMenu::GameplayHeros) {
+        if (m_indexSelection == 0 && m_modeParametresTitre) {
             cyclerModeJeuDisponible(direction, audio, manette, manetteJ2, gameplay);
         }
-        else if (m_indexSelection == 1) {
+        return;
+    }
+
+    if (m_pageActuelle == PageMenu::GameplayEnnemi) {
+        if (m_indexSelection == 0 && m_modeParametresTitre) {
             int val = (static_cast<int>(gameplay.choixBoss1v1) + direction) % 5;
             if (val < 0) {
                 val += 5;
@@ -218,26 +249,21 @@ void MenuPause::ajusterValeurHorizontale(
             gameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(val);
             audio.jouerSon(IdSon::ParadeBouclier);
         }
+        else if (m_indexSelection == 1 && gameplay.modeJeu == ModeJeu::Solo) {
+            gameplay.iaEnnemiActive = !gameplay.iaEnnemiActive;
+            audio.jouerSon(IdSon::ParadeBouclier);
+        }
         return;
     }
 
-    if (m_pageActuelle == PageMenu::Gameplay) {
-        if (m_indexSelection == 0) {
-            // Mode de jeu modifiable uniquement depuis l'écran titre
-            if (m_modeParametresTitre) {
-                cyclerModeJeuDisponible(direction, audio, manette, manetteJ2, gameplay);
-            }
+    if (m_pageActuelle == PageMenu::GameplayMinions) {
+        if (m_indexSelection == 0 && m_modeParametresTitre) {
+            gameplay.modeMinion = (gameplay.modeMinion == ModeAttributionMinion::Fixe)
+                ? ModeAttributionMinion::Aleatoire
+                : ModeAttributionMinion::Fixe;
+            audio.jouerSon(IdSon::ParadeBouclier);
         }
         else if (m_indexSelection == 1) {
-            // Attribution des minions modifiable uniquement depuis l'écran titre
-            if (m_modeParametresTitre) {
-                gameplay.modeMinion = (gameplay.modeMinion == ModeAttributionMinion::Fixe)
-                    ? ModeAttributionMinion::Aleatoire
-                    : ModeAttributionMinion::Fixe;
-                audio.jouerSon(IdSon::ParadeBouclier);
-            }
-        }
-        else if (m_indexSelection == 2) {
             gameplay.maxMinionsEcran = std::clamp(
                 gameplay.maxMinionsEcran + direction,
                 AppConstants::MIN_MINIONS_SIMULTANES,
@@ -245,19 +271,13 @@ void MenuPause::ajusterValeurHorizontale(
             );
             audio.jouerSon(IdSon::ParadeBouclier);
         }
-        else if (m_indexSelection == 3) {
+        else if (m_indexSelection == 2) {
             gameplay.maxInvocationsManche = std::clamp(
                 gameplay.maxInvocationsManche + direction,
                 AppConstants::MIN_INVOCATIONS_MANCHE,
                 AppConstants::MAX_INVOCATIONS_MANCHE
             );
             audio.jouerSon(IdSon::ParadeBouclier);
-        }
-        else if (m_indexSelection == 4) {
-            if (gameplay.modeJeu == ModeJeu::Solo) {
-                gameplay.iaEnnemiActive = !gameplay.iaEnnemiActive;
-                audio.jouerSon(IdSon::ParadeBouclier);
-            }
         }
         return;
     }
@@ -303,19 +323,18 @@ ResultatMenuPause MenuPause::validerSelection(
         if (m_modeParametresTitre) {
             switch (m_indexSelection) {
             case 0:
-            case 1:
                 ajusterValeurHorizontale(1, audio, manette, manetteJ2, gameplay);
                 return ResultatMenuPause::Rien;
-            case 2:
-                changerPage(PageMenu::Gameplay);
+            case 1:
+                changerPage(PageMenu::GameplayHub);
                 return ResultatMenuPause::Rien;
-            case 3:
+            case 2:
                 changerPage(PageMenu::ReglagesAudio);
                 return ResultatMenuPause::Rien;
-            case 4:
+            case 3:
                 changerPage(PageMenu::ReglagesManette);
                 return ResultatMenuPause::Rien;
-            case 5:
+            case 4:
                 fermer();
                 return ResultatMenuPause::RetourEcranTitre;
             default:
@@ -331,7 +350,7 @@ ResultatMenuPause MenuPause::validerSelection(
                 fermer();
                 return ResultatMenuPause::RecommencerDuel;
             case 2:
-                changerPage(PageMenu::Gameplay);
+                changerPage(PageMenu::GameplayHub);
                 return ResultatMenuPause::Rien;
             case 3:
                 changerPage(PageMenu::Trophees);
@@ -352,16 +371,54 @@ ResultatMenuPause MenuPause::validerSelection(
             }
         }
     }
-    else if (m_pageActuelle == PageMenu::Gameplay) {
-        if (m_indexSelection <= 4) {
+    else if (m_pageActuelle == PageMenu::GameplayHub) {
+        switch (m_indexSelection) {
+        case 0:
+            changerPage(PageMenu::GameplayHeros);
+            return ResultatMenuPause::Rien;
+        case 1:
+            changerPage(PageMenu::GameplayEnnemi);
+            return ResultatMenuPause::Rien;
+        case 2:
+            changerPage(PageMenu::GameplayMinions);
+            return ResultatMenuPause::Rien;
+        default:
+            changerPage(PageMenu::Principal);
+            return ResultatMenuPause::Rien;
+        }
+    }
+    else if (m_pageActuelle == PageMenu::GameplayHeros) {
+        if (m_indexSelection == 0) {
             ajusterValeurHorizontale(1, audio, manette, manetteJ2, gameplay);
         }
         else {
-            changerPage(PageMenu::Principal);
+            changerPage(PageMenu::GameplayHub);
+        }
+        return ResultatMenuPause::Rien;
+    }
+    else if (m_pageActuelle == PageMenu::GameplayEnnemi) {
+        if (m_indexSelection <= 1) {
+            ajusterValeurHorizontale(1, audio, manette, manetteJ2, gameplay);
+        }
+        else {
+            changerPage(PageMenu::GameplayHub);
+        }
+        return ResultatMenuPause::Rien;
+    }
+    else if (m_pageActuelle == PageMenu::GameplayMinions) {
+        if (m_indexSelection <= 2) {
+            ajusterValeurHorizontale(1, audio, manette, manetteJ2, gameplay);
+        }
+        else {
+            changerPage(PageMenu::GameplayHub);
         }
         return ResultatMenuPause::Rien;
     }
     else if (m_pageActuelle == PageMenu::Trophees) {
+        if (m_accesDirectTropheesTitre) {
+            fermer();
+            return ResultatMenuPause::RetourEcranTitre;
+        }
         changerPage(PageMenu::Principal);
         return ResultatMenuPause::Rien;
     }
@@ -421,16 +478,28 @@ ResultatMenuPause MenuPause::traiterEvenement(
         return ResultatMenuPause::Rien;
     }
 
+    auto revenirEnArriere = [&]() -> ResultatMenuPause {
+        if (m_pageActuelle == PageMenu::Principal) {
+            fermer();
+            return m_modeParametresTitre ? ResultatMenuPause::RetourEcranTitre : ResultatMenuPause::ReprendreDuel;
+        }
+        if (m_pageActuelle == PageMenu::Trophees && m_accesDirectTropheesTitre) {
+            fermer();
+            return ResultatMenuPause::RetourEcranTitre;
+        }
+        if (m_pageActuelle == PageMenu::GameplayHeros ||
+            m_pageActuelle == PageMenu::GameplayEnnemi ||
+            m_pageActuelle == PageMenu::GameplayMinions) {
+            changerPage(PageMenu::GameplayHub);
+            return ResultatMenuPause::Rien;
+        }
+        changerPage(PageMenu::Principal);
+        return ResultatMenuPause::Rien;
+        };
+
     if (evenement.type == sf::Event::KeyPressed) {
         if (evenement.key.code == sf::Keyboard::Escape || evenement.key.code == sf::Keyboard::P) {
-            if (m_pageActuelle == PageMenu::Principal) {
-                fermer();
-                return m_modeParametresTitre ? ResultatMenuPause::RetourEcranTitre : ResultatMenuPause::ReprendreDuel;
-            }
-            else {
-                changerPage(PageMenu::Principal);
-                return ResultatMenuPause::Rien;
-            }
+            return revenirEnArriere();
         }
         else if (evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
             deplacerSelection(-1);
@@ -458,14 +527,7 @@ ResultatMenuPause MenuPause::traiterEvenement(
             return validerSelection(audio, manette, manetteJ2, gameplay);
         }
         else if (bouton == AppConstants::PS4_BOUTON_ROND) {
-            if (m_pageActuelle == PageMenu::Principal) {
-                fermer();
-                return m_modeParametresTitre ? ResultatMenuPause::RetourEcranTitre : ResultatMenuPause::ReprendreDuel;
-            }
-            else {
-                changerPage(PageMenu::Principal);
-                return ResultatMenuPause::Rien;
-            }
+            return revenirEnArriere();
         }
     }
     else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
@@ -610,11 +672,27 @@ void MenuPause::dessiner(
             }
         }
     }
-    else if (m_pageActuelle == PageMenu::Gameplay) {
-        titre.setString("REGLAGES GAMEPLAY & MINIONS");
+    else if (m_pageActuelle == PageMenu::GameplayHub) {
+        titre.setString("REGLAGES GAMEPLAY");
+        sousTitre.setString("Choisissez la categorie a configurer : Heros, Ennemi ou Minions");
+    }
+    else if (m_pageActuelle == PageMenu::GameplayHeros) {
+        titre.setString("GAMEPLAY  -  REGLAGES HEROS");
         sousTitre.setString(m_modeParametresTitre
-            ? ("Configurez les minions et l'IA avant le duel  (" + etatManettes + ")")
-            : "En partie : quotas de minions modifiables (Mode et Attribution verrouilles)");
+            ? ("Configurez le Chevalier et le mode des joueurs  (" + etatManettes + ")")
+            : "En partie : les parametres de mode joueurs sont verrouilles");
+    }
+    else if (m_pageActuelle == PageMenu::GameplayEnnemi) {
+        titre.setString("GAMEPLAY  -  REGLAGES ENNEMI");
+        sousTitre.setString(m_modeParametresTitre
+            ? "Selection du Boss en 1v1 (conserve sur 3 manches) et comportement IA"
+            : "En partie : le Boss actif est verrouille jusqu'a la fin du match");
+    }
+    else if (m_pageActuelle == PageMenu::GameplayMinions) {
+        titre.setString("GAMEPLAY  -  REGLAGES MINIONS");
+        sousTitre.setString(m_modeParametresTitre
+            ? "Mode d'attribution et quotas d'invocation des minions allies"
+            : "En partie : quotas modifiables (Attribution verrouillee en match)");
     }
     else if (m_pageActuelle == PageMenu::Trophees) {
         titre.setString("TROPHEES & REUSSITES");
@@ -674,6 +752,10 @@ void MenuPause::dessiner(
             posY += espacementCarte;
         }
 
+        std::string libelleRetourTrophees = m_accesDirectTropheesTitre
+            ? "< Retour a l'ecran titre"
+            : libelleRetourPrincipal;
+
         sf::RectangleShape fondRetour(sf::Vector2f(largeurContenu, 42.0f));
         fondRetour.setPosition(gaucheContenu, posY + 4.0f);
         fondRetour.setFillColor(sf::Color(55, 75, 115, 210));
@@ -685,7 +767,7 @@ void MenuPause::dessiner(
         txtRetour.setFont(m_police);
         txtRetour.setCharacterSize(17);
         txtRetour.setFillColor(sf::Color(255, 240, 165));
-        txtRetour.setString("> " + libelleRetourPrincipal);
+        txtRetour.setString("> " + libelleRetourTrophees);
         txtRetour.setPosition(gaucheContenu + 14.0f, posY + 12.0f);
         fenetre.draw(txtRetour);
 
@@ -706,19 +788,18 @@ void MenuPause::dessiner(
             std::string suffixeMode = !manette.estConnectee() ? " [Manette requise]" : "";
             lignes = {
                 "Mode de Jeu : < " + getLibelleModeJeu(gameplay.modeJeu) + " >" + suffixeMode,
-                "Boss 1v1 (3 manches) : < " + getLibelleChoixBoss(gameplay.choixBoss1v1) + " >",
-                "Reglages Gameplay (Minions & IA)  >",
+                "Reglages Gameplay (Heros / Ennemi / Minions)  >",
                 "Reglages Audio  >",
                 "Reglages Manette  >",
                 "< Retour a l'ecran titre"
             };
-            lignesVerrouillees = { !manette.estConnectee(), false, false, false, false, false };
+            lignesVerrouillees = { !manette.estConnectee(), false, false, false, false };
         }
         else {
             lignes = {
                 "Reprendre",
                 "Recommencer le match (Best of 3)",
-                "Reglages Gameplay (Minions & IA)  >",
+                "Reglages Gameplay (Heros / Ennemi / Minions)  >",
                 "Trophees & Reussites  >",
                 "Reglages Audio  >",
                 "Reglages Manette  >",
@@ -728,11 +809,50 @@ void MenuPause::dessiner(
             lignesVerrouillees.assign(lignes.size(), false);
         }
     }
-    else if (m_pageActuelle == PageMenu::Gameplay) {
+    else if (m_pageActuelle == PageMenu::GameplayHub) {
+        lignes = {
+            "Reglages Heros    (" + getLibelleModeJeu(gameplay.modeJeu) + ")  >",
+            "Reglages Ennemi   (Boss 1v1 : " + getLibelleChoixBoss(gameplay.choixBoss1v1) + ")  >",
+            "Reglages Minions  (Max " + std::to_string(gameplay.maxMinionsEcran) + " ecran / " + std::to_string(gameplay.maxInvocationsManche) + " manche)  >",
+            libelleRetourPrincipal
+        };
+        lignesVerrouillees.assign(lignes.size(), false);
+    }
+    else if (m_pageActuelle == PageMenu::GameplayHeros) {
         std::string labelMode = m_modeParametresTitre
             ? ("< " + getLibelleModeJeu(gameplay.modeJeu) + " >")
             : ("[" + getLibelleModeJeu(gameplay.modeJeu) + "] (Verrouille en match)");
 
+        lignes = {
+            "Mode de Jeu (J1 / 1v1) : " + labelMode,
+            "< Retour aux Reglages Gameplay"
+        };
+        lignesVerrouillees = {
+            !m_modeParametresTitre || !manette.estConnectee(),
+            false
+        };
+    }
+    else if (m_pageActuelle == PageMenu::GameplayEnnemi) {
+        std::string labelBoss = m_modeParametresTitre
+            ? ("< " + getLibelleChoixBoss(gameplay.choixBoss1v1) + " >")
+            : ("[" + getLibelleChoixBoss(gameplay.choixBoss1v1) + "] (Verrouille en match)");
+
+        std::string labelIa = (gameplay.modeJeu != ModeJeu::Solo)
+            ? "[Desactivee en 1v1 Local]"
+            : (gameplay.iaEnnemiActive ? "< Activee (ON) >" : "< Desactivee (OFF) >");
+
+        lignes = {
+            "Boss 1v1 (3 manches) : " + labelBoss,
+            "IA Ennemi (Solo)     : " + labelIa,
+            "< Retour aux Reglages Gameplay"
+        };
+        lignesVerrouillees = {
+            !m_modeParametresTitre,
+            gameplay.modeJeu != ModeJeu::Solo,
+            false
+        };
+    }
+    else if (m_pageActuelle == PageMenu::GameplayMinions) {
         std::string texteMinion = (gameplay.modeMinion == ModeAttributionMinion::Aleatoire)
             ? "Aleatoire (Manche/Boss)"
             : "Fixe (Par Boss)";
@@ -743,24 +863,16 @@ void MenuPause::dessiner(
         std::string labelMaxEcran = "< " + std::to_string(gameplay.maxMinionsEcran) + " simultane(s) >";
         std::string labelMaxManche = "< " + std::to_string(gameplay.maxInvocationsManche) + " par manche >";
 
-        std::string labelIa = (gameplay.modeJeu != ModeJeu::Solo)
-            ? "[Desactivee en 1v1 Local]"
-            : (gameplay.iaEnnemiActive ? "< Activee (ON) >" : "< Desactivee (OFF) >");
-
         lignes = {
-            "Mode de Jeu          : " + labelMode,
             "Attribution Minions  : " + labelMinion,
             "Max Minions a l'ecran: " + labelMaxEcran,
             "Max Minions / manche : " + labelMaxManche,
-            "IA Ennemi (Solo)     : " + labelIa,
-            libelleRetourPrincipal
+            "< Retour aux Reglages Gameplay"
         };
         lignesVerrouillees = {
-            !m_modeParametresTitre || !manette.estConnectee(),
             !m_modeParametresTitre,
             false,
             false,
-            gameplay.modeJeu != ModeJeu::Solo,
             false
         };
     }
@@ -845,11 +957,16 @@ void MenuPause::dessiner(
     else if (m_pageActuelle == PageMenu::ReglagesManette) {
         aide.setString("Haut/Bas : Choisir | Entree/Croix : Remapper le bouton | Echap/Rond : Retour");
     }
-    else if (m_pageActuelle == PageMenu::Gameplay) {
+    else if (m_pageActuelle == PageMenu::GameplayHeros ||
+        m_pageActuelle == PageMenu::GameplayEnnemi ||
+        m_pageActuelle == PageMenu::GameplayMinions) {
         aide.setString("Haut/Bas : Choisir | Gauche/Droite/Entree : Ajuster | Echap/Rond : Retour");
     }
+    else if (m_pageActuelle == PageMenu::GameplayHub) {
+        aide.setString("Haut/Bas : Choisir categorie | Entree/Croix : Ouvrir | Echap/Rond : Retour");
+    }
     else if (m_modeParametresTitre) {
-        aide.setString("Haut/Bas : Choisir | Gauche/Droite : Mode & Boss 1v1 | Entree/Croix : Valider | Echap/Rond : Retour");
+        aide.setString("Haut/Bas : Choisir | Gauche/Droite : Mode de jeu | Entree/Croix : Valider | Echap/Rond : Retour");
     }
     else {
         aide.setString("Haut/Bas : Choisir | Entree/Croix : Valider | Echap / P / Options : Reprendre");

@@ -29,6 +29,9 @@ public:
     // Ouvre le menu Paramètres depuis l'écran titre
     void ouvrirParametresTitre();
 
+    // Ouvre directement la page des Trophées depuis l'écran titre
+    void ouvrirTropheesTitre();
+
     void fermer();
     bool estOuvert() const;
     bool estModeParametresTitre() const;
@@ -67,7 +70,10 @@ public:
 private:
     enum class PageMenu {
         Principal,
-        Gameplay,
+        GameplayHub,
+        GameplayHeros,
+        GameplayEnnemi,
+        GameplayMinions,
         Trophees,
         ReglagesAudio,
         ReglagesManette
@@ -109,6 +115,7 @@ private:
 private:
     bool m_ouvert;
     bool m_modeParametresTitre;
+    bool m_accesDirectTropheesTitre;
     PageMenu m_pageActuelle;
     std::size_t m_indexSelection;
 

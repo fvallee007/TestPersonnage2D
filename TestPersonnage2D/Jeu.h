@@ -28,6 +28,8 @@
 
 enum class EtatMatch {
     EcranTitre,
+    PreparationSolo,
+    Preparation1v1,
     EnCombat,
     TransitionFinManche,
     FinManche,
@@ -72,7 +74,15 @@ private:
     void enregistrerEliminationMinion(CategorieTrophee especeMinion, const sf::Vector2f& positionImpact);
     void synchroniserDisponibiliteModeJeu();
     void sauvegarderConfiguration();
+
+    // Navigation Écran Titre et Écrans de Préparation (Solo / 1c1)
     void validerOptionMenuTitre();
+    void ouvrirPreparationSolo();
+    void ouvrirPreparation1v1();
+    void ajusterOptionPreparation(int direction);
+    void validerOptionPreparation();
+    void dessinerEcranPreparation();
+
     void rendre();
 
     void initialiserHud();
@@ -121,8 +131,10 @@ private:
     bool m_manetteJ2EtaitConnectee;
 
     std::size_t m_indexSelectionTitre;
+    std::size_t m_indexSelectionPreparation;
     float m_cooldownNavTitreManette;
     mutable std::vector<sf::FloatRect> m_zonesClicTitre;
+    mutable std::vector<sf::FloatRect> m_zonesClicPreparation;
 
     sf::Font m_policeHud;
     sf::Text m_texteHud;
