@@ -92,6 +92,7 @@ void Worm::lancerAttaqueBouleDeFeu(GestionnaireAudio& audio, bool utiliserVisee,
     m_utiliseCibleTir = utiliserVisee;
     m_cibleTirEnCours = cibleVisee;
     m_animAttack.reinitialiser();
+    afficherNomAttaqueFlottant("BOULE DE FEU", sf::Color(255, 165, 70));
     audio.jouerSon(IdSon::TirBouleDeFeu);
 }
 
@@ -100,6 +101,7 @@ void Worm::lancerOndePsychique(GestionnaireAudio& audio) {
     m_ondePsychiqueDeclenchee = false;
     m_timerOndePsychique = 0.0f;
     m_cooldownOndePsychique = AppConstants::COOLDOWN_PSYCHIQUE_WORM;
+    afficherNomAttaqueFlottant("AURA PSYCHIQUE", sf::Color(210, 130, 255));
     audio.jouerSon(IdSon::OndePsychiqueExplosion);
 }
 
@@ -110,10 +112,14 @@ void Worm::traiterEvenementControle(
     GestionnaireAudio& audio,
     SourceControle source)
 {
-    (void)cible;
     if (estMort() || estEtourdi()) {
         return;
     }
+
+    float hauteurHeroAuDessusSol = AppConstants::POSITION_SOL_Y - cible.positionY;
+    bool cibleEnHauteur = cible.estSurPlateforme || (hauteurHeroAuDessusSol > 55.0f);
+    float hauteurViseeY = (cible.centreHurtboxY != 0.0f) ? cible.centreHurtboxY : (cible.positionY - 48.0f);
+    sf::Vector2f pointVisee(cible.positionX, hauteurViseeY);
 
     bool clavierAutorise = (source != SourceControle::ManetteUniquement);
     bool manetteAutorisee = (source != SourceControle::ClavierUniquement);
@@ -122,7 +128,7 @@ void Worm::traiterEvenementControle(
         ActionManette action = manette.traduireBoutonPresse(evenement);
         if (action == ActionManette::Attaque1 &&
             m_etat != EtatWorm::Attaque && m_etat != EtatWorm::OndePsychique && m_etat != EtatWorm::Degat) {
-            lancerAttaqueBouleDeFeu(audio, false);
+            lancerAttaqueBouleDeFeu(audio, cibleEnHauteur, pointVisee);
         }
         else if (action == ActionManette::Attaque2 &&
             m_etat != EtatWorm::Attaque && m_etat != EtatWorm::OndePsychique &&
@@ -136,11 +142,18 @@ void Worm::traiterEvenementControle(
         }
     }
     else if (clavierAutorise && evenement.type == sf::Event::KeyPressed) {
-        if ((evenement.key.code == sf::Keyboard::Space || evenement.key.code == sf::Keyboard::Enter || evenement.key.code == sf::Keyboard::J) &&
+        if ((evenement.key.code == sf::Keyboard::Space ||
+            evenement.key.code == sf::Keyboard::Enter ||
+            evenement.key.code == sf::Keyboard::J ||
+            evenement.key.code == sf::Keyboard::Num1 ||
+            evenement.key.code == sf::Keyboard::Numpad1) &&
             m_etat != EtatWorm::Attaque && m_etat != EtatWorm::OndePsychique && m_etat != EtatWorm::Degat) {
-            lancerAttaqueBouleDeFeu(audio, false);
+            lancerAttaqueBouleDeFeu(audio, cibleEnHauteur, pointVisee);
         }
-        else if ((evenement.key.code == sf::Keyboard::N || evenement.key.code == sf::Keyboard::K) &&
+        else if ((evenement.key.code == sf::Keyboard::N ||
+            evenement.key.code == sf::Keyboard::K ||
+            evenement.key.code == sf::Keyboard::Num2 ||
+            evenement.key.code == sf::Keyboard::Numpad2) &&
             m_etat != EtatWorm::Attaque && m_etat != EtatWorm::OndePsychique &&
             m_etat != EtatWorm::Degat && m_cooldownOndePsychique <= 0.0f) {
             lancerOndePsychique(audio);
@@ -150,7 +163,9 @@ void Worm::traiterEvenementControle(
             m_cooldownInvocationSlime = AppConstants::COOLDOWN_INVOCATION_SLIME_WORM;
             audio.jouerSon(IdSon::OndePsychiqueExplosion);
         }
-        else if (evenement.key.code == sf::Keyboard::H) {
+        else if (evenement.key.code == sf::Keyboard::H ||
+            evenement.key.code == sf::Keyboard::Num3 ||
+            evenement.key.code == sf::Keyboard::Numpad3) {
             subirDegat(10);
             audio.jouerSon(IdSon::ImpactEpeeChair);
         }
@@ -158,7 +173,7 @@ void Worm::traiterEvenementControle(
     else if (clavierAutorise && evenement.type == sf::Event::MouseButtonPressed) {
         if (evenement.mouseButton.button == sf::Mouse::Left &&
             m_etat != EtatWorm::Attaque && m_etat != EtatWorm::OndePsychique && m_etat != EtatWorm::Degat) {
-            lancerAttaqueBouleDeFeu(audio, false);
+            lancerAttaqueBouleDeFeu(audio, cibleEnHauteur, pointVisee);
         }
         else if (evenement.mouseButton.button == sf::Mouse::Right &&
             m_etat != EtatWorm::Attaque && m_etat != EtatWorm::OndePsychique &&
@@ -270,7 +285,11 @@ void Worm::mettreAJour(
 
             sf::Vector2f direction(dirX, 0.0f);
             if (m_utiliseCibleTir) {
-                sf::Vector2f delta = m_cibleTirEnCours - pointDeDepart;
+                float hauteurTirY = (m_cibleTirEnCours.y != 0.0f)
+                    ? m_cibleTirEnCours.y
+                    : (cible.centreHurtboxY != 0.0f ? cible.centreHurtboxY : (cible.positionY - 48.0f));
+                sf::Vector2f cibleActuelle(cible.positionX, hauteurTirY);
+                sf::Vector2f delta = cibleActuelle - pointDeDepart;
                 float norme = std::sqrt(delta.x * delta.x + delta.y * delta.y);
                 if (norme > 1.0f) {
                     direction = sf::Vector2f(delta.x / norme, delta.y / norme);
@@ -364,9 +383,9 @@ void Worm::mettreAJour(
             return;
         }
 
-        // 2. Tir de Fire Ball à distance (horizontal au sol, ou diagonal vers la plateforme de repli)
+        // 2. Tir de Fire Ball à distance (horizontal au sol, ou diagonal vers la plateforme de repli / cible en hauteur)
         float hauteurHeroAuDessusSol = AppConstants::POSITION_SOL_Y - cible.positionY;
-        bool heroSurPlateforme = cible.estSurPlateforme || (hauteurHeroAuDessusSol > 85.0f);
+        bool heroSurPlateforme = cible.estSurPlateforme || (hauteurHeroAuDessusSol > 55.0f);
 
         if (m_cooldownTirIA <= 0.0f && m_regardeADroite == heroEstADroite && distanceX > 130.0f) {
             float minCd = AppConstants::COOLDOWN_TIR_IA_WORM_MIN / multiplicateurRage;
@@ -374,7 +393,8 @@ void Worm::mettreAJour(
             m_cooldownTirIA = aleatoireIA(minCd, maxCd);
 
             if (heroSurPlateforme) {
-                sf::Vector2f cibleVisee(cible.positionX, cible.centreHurtboxY);
+                float hauteurViseeY = (cible.centreHurtboxY != 0.0f) ? cible.centreHurtboxY : (cible.positionY - 48.0f);
+                sf::Vector2f cibleVisee(cible.positionX, hauteurViseeY);
                 lancerAttaqueBouleDeFeu(audio, true, cibleVisee);
             }
             else {

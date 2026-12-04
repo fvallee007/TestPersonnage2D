@@ -4,25 +4,32 @@
 #include <cmath>
 #include <string>
 
-Personnage::Personnage()
+Personnage::Personnage(int pvMax, float enduranceMax, float vitesseMarche, float vitesseCourse, float echelleSprite)
     : m_etat(EtatPersonnage::Idle)
     , m_position(AppConstants::POSITION_DEPART_HERO_X, AppConstants::POSITION_SOL_Y)
     , m_velocite(0.0f, 0.0f)
     , m_estAuSol(true)
     , m_surPlateforme(false)
     , m_regardeADroite(true)
-    , m_pointsDeVie(AppConstants::PV_MAX_HERO)
-    , m_pointsDeVieMax(AppConstants::PV_MAX_HERO)
-    , m_vieAfficheeRetard(static_cast<float>(AppConstants::PV_MAX_HERO))
+    , m_vitesseMarche(vitesseMarche)
+    , m_vitesseCourse(vitesseCourse)
+    , m_echelleSprite(echelleSprite)
+    , m_offsetSolPieds(0.0f)
+    , m_dureePlanMarche(AppConstants::DUREE_PLAN_MARCHE)
+    , m_dureePlanCourse(AppConstants::DUREE_PLAN_COURSE)
+    , m_pointsDeVie(pvMax)
+    , m_pointsDeVieMax(pvMax)
+    , m_vieAfficheeRetard(static_cast<float>(pvMax))
     , m_timerPauseTrainee(0.0f)
     , m_timerSansActionSoin(0.0f)
     , m_accumulateurRegenPv(0.0f)
-    , m_endurance(AppConstants::ENDURANCE_MAX_HERO)
-    , m_enduranceMax(AppConstants::ENDURANCE_MAX_HERO)
-    , m_enduranceAfficheeRetard(AppConstants::ENDURANCE_MAX_HERO)
+    , m_endurance(enduranceMax)
+    , m_enduranceMax(enduranceMax)
+    , m_enduranceAfficheeRetard(enduranceMax)
     , m_timerPauseTraineeEndurance(0.0f)
     , m_timerRegenEndurance(0.0f)
     , m_courseEpuisee(false)
+    , m_timerEsquiveRestant(0.0f)
     , m_timerCooldownRoulade(0.0f)
     , m_timerStun(0.0f)
     , m_coupDejaPorte(false)
@@ -31,59 +38,89 @@ Personnage::Personnage()
 {
 }
 
-bool Personnage::initialiser(const sf::Font& police) {
+void Personnage::initialiserPoliceEtTextes(const sf::Font& police) {
     m_police = police;
-
     m_texteNomAttaque.setFont(m_police);
     m_texteNomAttaque.setCharacterSize(15);
     m_texteNomAttaque.setStyle(sf::Text::Bold);
+}
 
-    if (!m_animIdle.charger(AppConstants::CHEMIN_IDLE, AppConstants::NB_PLANS_IDLE, AppConstants::DUREE_PLAN_IDLE, true)) {
-        return false;
+float Personnage::getOffsetBarreVieY() const {
+    return AppConstants::OFFSET_BARRE_VIE_HERO_Y;
+}
+
+float Personnage::mesurerOffsetSolDepuisPlanche(const std::string& cheminFichier, int nbPlans) const {
+    sf::Image img;
+    if (!img.loadFromFile(cheminFichier) || nbPlans <= 0) {
+        return 0.0f;
     }
 
-    if (!m_animRun.charger(AppConstants::CHEMIN_RUN, AppConstants::NB_PLANS_RUN, AppConstants::DUREE_PLAN_MARCHE, true)) {
-        return false;
+    unsigned int largeurTotale = img.getSize().x;
+    unsigned int hauteurTotale = img.getSize().y;
+    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
+
+    unsigned int maxYGlobal = 0;
+    bool pixelTrouve = false;
+
+    for (unsigned int y = 0; y < hauteurTotale; ++y) {
+        for (unsigned int x = 0; x < largeurCase; ++x) {
+            if (img.getPixel(x, y).a > 15) {
+                if (y > maxYGlobal) {
+                    maxYGlobal = y;
+                }
+                pixelTrouve = true;
+            }
+        }
     }
 
-    if (!m_animJump.charger(AppConstants::CHEMIN_JUMP, AppConstants::NB_PLANS_JUMP, AppConstants::DUREE_PLAN_JUMP, false)) {
-        return false;
+    if (!pixelTrouve || hauteurTotale == 0) {
+        return 0.0f;
     }
 
-    if (!m_animRoll.charger(AppConstants::CHEMIN_ROLL, AppConstants::NB_PLANS_ROLL, AppConstants::DUREE_PLAN_ROLL, false)) {
-        return false;
+    float margeTransparenteBasPx = static_cast<float>((hauteurTotale - 1) - maxYGlobal);
+    return margeTransparenteBasPx * m_echelleSprite;
+}
+
+void Personnage::calculerPivotsVisibles(const std::string& cheminFichier, int nbPlans, std::vector<float>& outPivotsX) {
+    outPivotsX.clear();
+
+    sf::Image img;
+    if (!img.loadFromFile(cheminFichier) || nbPlans <= 0) {
+        return;
     }
 
-    if (!m_animAttack1.charger(AppConstants::CHEMIN_ATTACK1, AppConstants::NB_PLANS_ATTACK1, AppConstants::DUREE_PLAN_ATTACK1, false)) {
-        return false;
-    }
+    unsigned int largeurTotale = img.getSize().x;
+    unsigned int hauteurTotale = img.getSize().y;
+    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
 
-    if (!m_animAttack2.charger(AppConstants::CHEMIN_ATTACK2, AppConstants::NB_PLANS_ATTACK2, AppConstants::DUREE_PLAN_ATTACK2, false)) {
-        return false;
-    }
+    for (int i = 0; i < nbPlans; ++i) {
+        unsigned int debutX = static_cast<unsigned int>(i) * largeurCase;
+        unsigned int finX = debutX + largeurCase;
 
-    if (!m_animAttack3.charger(AppConstants::CHEMIN_ATTACK3, AppConstants::NB_PLANS_ATTACK3, AppConstants::DUREE_PLAN_ATTACK3, false)) {
-        return false;
-    }
+        unsigned int minX = finX;
+        unsigned int maxX = debutX;
+        bool pixelTrouve = false;
 
-    if (!m_animBlock.charger(AppConstants::CHEMIN_BLOCK, AppConstants::NB_PLANS_BLOCK, AppConstants::DUREE_PLAN_BLOCK, false)) {
-        return false;
-    }
+        for (unsigned int y = 0; y < hauteurTotale; ++y) {
+            for (unsigned int x = debutX; x < finX; ++x) {
+                if (img.getPixel(x, y).a > 15) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    pixelTrouve = true;
+                }
+            }
+        }
 
-    if (!m_animBlockIdle.charger(AppConstants::CHEMIN_BLOCK_IDLE, AppConstants::NB_PLANS_BLOCK_IDLE, AppConstants::DUREE_PLAN_BLOCK_IDLE, true)) {
-        return false;
-    }
+        if (!pixelTrouve) {
+            outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
+            continue;
+        }
 
-    if (!m_animHurt.charger(AppConstants::CHEMIN_HURT, AppConstants::NB_PLANS_HURT, AppConstants::DUREE_PLAN_HURT, false)) {
-        return false;
+        float minLocalX = static_cast<float>(minX - debutX);
+        float maxLocalX = static_cast<float>(maxX - debutX);
+        float largeurCorporelle = std::min(maxLocalX - minLocalX, 34.0f);
+        outPivotsX.push_back(minLocalX + largeurCorporelle * 0.50f);
     }
-
-    if (!m_animDeath.charger(AppConstants::CHEMIN_DEATH, AppConstants::NB_PLANS_DEATH, AppConstants::DUREE_PLAN_DEATH, false)) {
-        return false;
-    }
-
-    mettreAJourSprite();
-    return true;
 }
 
 void Personnage::reinitialiserCombat() {
@@ -99,6 +136,7 @@ void Personnage::reinitialiserCombat() {
     m_timerRegenEndurance = 0.0f;
     m_courseEpuisee = false;
 
+    m_timerEsquiveRestant = 0.0f;
     m_timerCooldownRoulade = 0.0f;
     m_timerStun = 0.0f;
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_HERO_X, AppConstants::POSITION_SOL_Y);
@@ -126,6 +164,7 @@ void Personnage::changerEtat(EtatPersonnage nouvelEtat) {
     case EtatPersonnage::Walk:
     case EtatPersonnage::Run:       m_animRun.reinitialiser();       break;
     case EtatPersonnage::Jump:      m_animJump.reinitialiser();      break;
+    case EtatPersonnage::Fall:      m_animFall.reinitialiser();      break;
     case EtatPersonnage::Roll:      m_animRoll.reinitialiser();      break;
     case EtatPersonnage::Attack1:   m_animAttack1.reinitialiser();   break;
     case EtatPersonnage::Attack2:   m_animAttack2.reinitialiser();   break;
@@ -142,10 +181,15 @@ void Personnage::ajouterTexteDegatFlottant(int degats, bool estBloque, bool estC
     item.texte.setFont(m_police);
     item.texte.setStyle(sf::Text::Bold);
 
-    if (estBloque) {
+    if (estBloque && degats <= 0) {
         item.texte.setCharacterSize(16);
         item.texte.setFillColor(sf::Color(115, 205, 255));
         item.texte.setString("BLOQUE");
+    }
+    else if (estBloque) {
+        item.texte.setCharacterSize(16);
+        item.texte.setFillColor(sf::Color(135, 215, 255));
+        item.texte.setString("PARE -" + std::to_string(degats));
     }
     else {
         item.texte.setCharacterSize(estCritique ? 22 : 18);
@@ -155,7 +199,7 @@ void Personnage::ajouterTexteDegatFlottant(int degats, bool estBloque, bool estC
 
     sf::FloatRect bounds = item.texte.getLocalBounds();
     item.texte.setOrigin(bounds.width / 2.0f, bounds.height / 2.0f);
-    item.texte.setPosition(m_position.x, m_position.y - AppConstants::OFFSET_BARRE_VIE_HERO_Y - 22.0f);
+    item.texte.setPosition(m_position.x, m_position.y - getOffsetBarreVieY() - 22.0f);
     item.tempsRestant = AppConstants::DUREE_AFFICHAGE_DEGAT_FLOTTANT;
 
     m_degatsFlottants.push_back(std::move(item));
@@ -166,8 +210,16 @@ void Personnage::afficherNomAttaque(const std::string& nom, const sf::Color& cou
     m_texteNomAttaque.setFillColor(couleur);
     sf::FloatRect bounds = m_texteNomAttaque.getLocalBounds();
     m_texteNomAttaque.setOrigin(bounds.width / 2.0f, bounds.height / 2.0f);
-    m_texteNomAttaque.setPosition(m_position.x, m_position.y - AppConstants::OFFSET_BARRE_VIE_HERO_Y - 40.0f);
+    m_texteNomAttaque.setPosition(m_position.x, m_position.y - getOffsetBarreVieY() - 40.0f);
     m_timerNomAttaque = AppConstants::DUREE_AFFICHAGE_NOM_ATTAQUE;
+}
+
+float Personnage::getVitesseEsquive() const {
+    return AppConstants::VITESSE_ROULADE;
+}
+
+float Personnage::getCoutEnduranceEsquive() const {
+    return AppConstants::COUT_ENDURANCE_ROULADE;
 }
 
 bool Personnage::sauter() {
@@ -187,6 +239,10 @@ bool Personnage::sauter() {
 }
 
 void Personnage::rouler(const GestionnaireManette& manette, SourceControle source) {
+    if (!peutEsquiver()) {
+        return;
+    }
+
     if (m_etat == EtatPersonnage::Death || m_timerStun > 0.0f || m_timerCooldownRoulade > 0.0f) {
         return;
     }
@@ -195,7 +251,8 @@ void Personnage::rouler(const GestionnaireManette& manette, SourceControle sourc
         return;
     }
 
-    if (m_endurance < AppConstants::COUT_ENDURANCE_ROULADE) {
+    float coutEndurance = getCoutEnduranceEsquive();
+    if (m_endurance < coutEndurance) {
         afficherNomAttaque("ENDURANCE INSUFFISANTE", sf::Color(255, 130, 110));
         return;
     }
@@ -215,15 +272,17 @@ void Personnage::rouler(const GestionnaireManette& manette, SourceControle sourc
         m_regardeADroite = true;
     }
 
-    m_endurance = std::max(0.0f, m_endurance - AppConstants::COUT_ENDURANCE_ROULADE);
+    m_endurance = std::max(0.0f, m_endurance - coutEndurance);
     m_timerPauseTraineeEndurance = AppConstants::DELAI_PAUSE_TRAINEE_ENDURANCE;
     m_timerRegenEndurance = AppConstants::DELAI_REGEN_ENDURANCE;
     m_timerSansActionSoin = 0.0f;
 
     m_timerCooldownRoulade = AppConstants::COOLDOWN_ROULADE;
+    m_timerEsquiveRestant = getDureeEsquive();
     m_rouladeDejaImpactee = false;
-    m_velocite.x = m_regardeADroite ? AppConstants::VITESSE_ROULADE : -AppConstants::VITESSE_ROULADE;
-    afficherNomAttaque("ROULADE D'ESQUIVE", sf::Color(135, 225, 255));
+    float vitesseEsq = getVitesseEsquive();
+    m_velocite.x = m_regardeADroite ? vitesseEsq : -vitesseEsq;
+    afficherNomAttaque(getNomEsquive(), sf::Color(135, 225, 255));
     changerEtat(EtatPersonnage::Roll);
 }
 
@@ -277,19 +336,38 @@ bool Personnage::recevoirImpactProjectile(bool vientDeLaDroite, int degats) {
         return false;
     }
 
-    bool enGarde = (m_etat == EtatPersonnage::Block || m_etat == EtatPersonnage::BlockIdle);
+    bool enGarde = estEnGardeActive();
     bool faceAuProjectile = (vientDeLaDroite && m_regardeADroite) || (!vientDeLaDroite && !m_regardeADroite);
 
-    // Le bouclier bloque l'attaque uniquement si le chevalier fait face au projectile
     if (enGarde && faceAuProjectile) {
         float directionRecul = vientDeLaDroite ? -1.0f : 1.0f;
         m_position.x = std::clamp(m_position.x + directionRecul * AppConstants::RECUL_PARADE_HERO, 60.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 60.0f);
-        ajouterTexteDegatFlottant(0, true);
-        changerEtat(EtatPersonnage::Block);
-        return false;
+
+        float ratioReduction = getReductionDegatsParade();
+        int degatsResiduel = static_cast<int>(std::round(static_cast<float>(degats) * (1.0f - ratioReduction)));
+
+        if (degatsResiduel <= 0) {
+            ajouterTexteDegatFlottant(0, true);
+            changerEtat(EtatPersonnage::Block);
+            return false;
+        }
+        else {
+            m_timerSansActionSoin = 0.0f;
+            m_timerPauseTrainee = AppConstants::DELAI_PAUSE_TRAINEE_DEGAT;
+            m_pointsDeVie = std::max(0, m_pointsDeVie - degatsResiduel);
+            ajouterTexteDegatFlottant(degatsResiduel, true);
+            if (m_pointsDeVie == 0) {
+                m_timerStun = 0.0f;
+                m_velocite.x = 0.0f;
+                changerEtat(EtatPersonnage::Death);
+            }
+            else {
+                changerEtat(EtatPersonnage::Block);
+            }
+            return true;
+        }
     }
 
-    // Dégâts encaissés : le chevalier se retourne vers la menace et subit un recul
     m_regardeADroite = vientDeLaDroite;
     float directionRecul = vientDeLaDroite ? -1.0f : 1.0f;
     m_position.x = std::clamp(m_position.x + directionRecul * AppConstants::RECUL_IMPACT_HERO, 60.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 60.0f);
@@ -304,11 +382,10 @@ bool Personnage::recevoirOndePsychique(float sourceX, int degats, float dureeStu
 
     bool vientDeLaDroite = (sourceX >= m_position.x);
     float directionRepulsion = vientDeLaDroite ? -1.0f : 1.0f;
-    bool enGarde = (m_etat == EtatPersonnage::Block || m_etat == EtatPersonnage::BlockIdle);
+    bool enGarde = estEnGardeActive();
     bool faceALaSource = (vientDeLaDroite && m_regardeADroite) || (!vientDeLaDroite && !m_regardeADroite);
 
-    // Avec le bouclier levé face à l'onde : aucun dégât et aucun Stun, mais légère glissade arrière
-    if (enGarde && faceALaSource) {
+    if (enGarde && faceALaSource && getReductionDegatsParade() >= 0.95f) {
         m_position.x = std::clamp(
             m_position.x + directionRepulsion * AppConstants::RECUL_PSYCHIQUE_BLOQUE_HERO,
             60.0f,
@@ -319,7 +396,6 @@ bool Personnage::recevoirOndePsychique(float sourceX, int degats, float dureeStu
         return false;
     }
 
-    // Sans bouclier : projection en arrière + étourdissement (Stun) de 2 secondes + 5 PV de dégâts
     m_regardeADroite = vientDeLaDroite;
     m_position.x = std::clamp(
         m_position.x + directionRepulsion * AppConstants::RECUL_PSYCHIQUE_HERO,
@@ -392,7 +468,6 @@ void Personnage::marquerImpactRouladeEffectue() {
 }
 
 void Personnage::mettreAJourBarresEtTextes(float dt) {
-    // Régénération lente des PV après un répit au calme (sans attaquer, courir, rouler ni subir de coup)
     if (m_etat != EtatPersonnage::Death && m_pointsDeVie < m_pointsDeVieMax) {
         m_timerSansActionSoin += dt;
         if (m_timerSansActionSoin >= AppConstants::DELAI_REGEN_PV_HERO) {
@@ -409,7 +484,6 @@ void Personnage::mettreAJourBarresEtTextes(float dt) {
         m_accumulateurRegenPv = 0.0f;
     }
 
-    // 1. Traînée rouge de dégâts (PV)
     float vieCible = static_cast<float>(m_pointsDeVie);
     if (m_vieAfficheeRetard > vieCible) {
         if (m_timerPauseTrainee > 0.0f) {
@@ -423,7 +497,6 @@ void Personnage::mettreAJourBarresEtTextes(float dt) {
         m_vieAfficheeRetard = vieCible;
     }
 
-    // 2. Régénération et traînée d'endurance (Stamina)
     if (m_etat != EtatPersonnage::Death && m_etat != EtatPersonnage::Run && m_etat != EtatPersonnage::Roll &&
         m_etat != EtatPersonnage::Attack1 && m_etat != EtatPersonnage::Attack2 && m_etat != EtatPersonnage::Attack3) {
         if (m_timerRegenEndurance > 0.0f) {
@@ -492,7 +565,6 @@ void Personnage::mettreAJour(
         m_timerStun = std::max(0.0f, m_timerStun - dt);
     }
 
-    // 1. Gestion de la mort
     if (m_etat == EtatPersonnage::Death) {
         m_velocite.x = 0.0f;
         m_animDeath.mettreAJour(dt);
@@ -500,7 +572,6 @@ void Personnage::mettreAJour(
         return;
     }
 
-    // 2. Lecture des commandes de déplacement (clavier et/ou manette PS4 selon la source autorisée)
     bool estEnActionBloquante = (m_etat == EtatPersonnage::Attack1 || m_etat == EtatPersonnage::Attack2 ||
         m_etat == EtatPersonnage::Attack3 || m_etat == EtatPersonnage::Hurt ||
         m_etat == EtatPersonnage::Roll);
@@ -524,17 +595,16 @@ void Personnage::mettreAJour(
         (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift) || sf::Keyboard::isKeyPressed(sf::Keyboard::RShift))) ||
         (manetteAutorisee && manette.estCourseMaintenue())
         );
-    bool veutBloquer = estControle && m_estAuSol && (m_timerStun <= 0.0f) && (
+    bool veutBloquer = estControle && peutParer() && m_estAuSol && (m_timerStun <= 0.0f) && (
         (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::C) || sf::Mouse::isButtonPressed(sf::Mouse::Right))) ||
         (manetteAutorisee && manette.estGardeMaintenue())
         );
 
     if (m_etat == EtatPersonnage::Roll) {
-        // Impulsion constante dans la direction de la roulade
-        m_velocite.x = m_regardeADroite ? AppConstants::VITESSE_ROULADE : -AppConstants::VITESSE_ROULADE;
+        float vitesseEsq = getVitesseEsquive();
+        m_velocite.x = m_regardeADroite ? vitesseEsq : -vitesseEsq;
     }
     else if (m_timerStun > 0.0f) {
-        // Étourdi : incapable de se déplacer, d'attaquer ou de bloquer
         m_velocite.x = 0.0f;
         if (m_etat == EtatPersonnage::Hurt) {
             m_animHurt.mettreAJour(dt);
@@ -551,11 +621,11 @@ void Personnage::mettreAJour(
 
         if (veutGauche && !veutDroite) {
             m_regardeADroite = false;
-            m_velocite.x = -(peutCourir ? AppConstants::VITESSE_COURSE : AppConstants::VITESSE_MARCHE);
+            m_velocite.x = -(peutCourir ? m_vitesseCourse : m_vitesseMarche);
         }
         else if (veutDroite && !veutGauche) {
             m_regardeADroite = true;
-            m_velocite.x = (peutCourir ? AppConstants::VITESSE_COURSE : AppConstants::VITESSE_MARCHE);
+            m_velocite.x = (peutCourir ? m_vitesseCourse : m_vitesseMarche);
         }
         else {
             m_velocite.x = 0.0f;
@@ -565,7 +635,6 @@ void Personnage::mettreAJour(
         m_velocite.x = 0.0f;
     }
 
-    // 3. Gravité et position (sol principal + plateforme de repli semi-traversable)
     float ancienY = m_position.y;
     if (!m_estAuSol) {
         m_velocite.y += AppConstants::GRAVITE * dt;
@@ -604,15 +673,24 @@ void Personnage::mettreAJour(
         m_surPlateforme = false;
     }
 
-    // 4. Mise à jour des états et animations
     if (m_timerStun > 0.0f) {
         // État déjà géré plus haut pendant la durée de l'étourdissement
     }
     else if (m_etat == EtatPersonnage::Roll) {
-        m_animRoll.mettreAJour(dt);
-        if (m_animRoll.estTerminee()) {
-            m_velocite.x = 0.0f;
-            changerEtat(m_estAuSol ? EtatPersonnage::Idle : EtatPersonnage::Jump);
+        if (getDureeEsquive() > 0.0f) {
+            m_animRun.mettreAJour(dt);
+            m_timerEsquiveRestant -= dt;
+            if (m_timerEsquiveRestant <= 0.0f) {
+                m_velocite.x = 0.0f;
+                changerEtat(m_estAuSol ? EtatPersonnage::Idle : EtatPersonnage::Jump);
+            }
+        }
+        else {
+            m_animRoll.mettreAJour(dt);
+            if (m_animRoll.estTerminee()) {
+                m_velocite.x = 0.0f;
+                changerEtat(m_estAuSol ? EtatPersonnage::Idle : EtatPersonnage::Jump);
+            }
         }
     }
     else if (m_etat == EtatPersonnage::Attack1) {
@@ -655,11 +733,17 @@ void Personnage::mettreAJour(
         }
     }
     else if (!m_estAuSol) {
-        changerEtat(EtatPersonnage::Jump);
-        m_animJump.mettreAJour(dt);
+        if (m_velocite.y > 40.0f && aUneAnimationChute()) {
+            changerEtat(EtatPersonnage::Fall);
+            m_animFall.mettreAJour(dt);
+        }
+        else {
+            changerEtat(EtatPersonnage::Jump);
+            m_animJump.mettreAJour(dt);
+        }
     }
     else if (std::abs(m_velocite.x) > 0.1f) {
-        bool enCourse = (std::abs(m_velocite.x) > AppConstants::VITESSE_MARCHE + 10.0f);
+        bool enCourse = (std::abs(m_velocite.x) > m_vitesseMarche + 10.0f);
         if (enCourse) {
             m_endurance = std::max(0.0f, m_endurance - AppConstants::COUT_ENDURANCE_COURSE_SEC * dt);
             m_timerPauseTraineeEndurance = AppConstants::DELAI_PAUSE_TRAINEE_ENDURANCE;
@@ -669,11 +753,11 @@ void Personnage::mettreAJour(
                 m_courseEpuisee = true;
             }
             changerEtat(EtatPersonnage::Run);
-            m_animRun.setDureeParPlan(AppConstants::DUREE_PLAN_COURSE);
+            m_animRun.setDureeParPlan(m_dureePlanCourse);
         }
         else {
             changerEtat(EtatPersonnage::Walk);
-            m_animRun.setDureeParPlan(AppConstants::DUREE_PLAN_MARCHE);
+            m_animRun.setDureeParPlan(m_dureePlanMarche);
         }
         m_animRun.mettreAJour(dt);
     }
@@ -685,57 +769,14 @@ void Personnage::mettreAJour(
     mettreAJourSprite();
 }
 
-void Personnage::mettreAJourSprite() {
-    const Animation* animCourante = &m_animIdle;
-
-    switch (m_etat) {
-    case EtatPersonnage::Idle:      animCourante = &m_animIdle;      break;
-    case EtatPersonnage::Walk:
-    case EtatPersonnage::Run:       animCourante = &m_animRun;       break;
-    case EtatPersonnage::Jump:      animCourante = &m_animJump;      break;
-    case EtatPersonnage::Roll:      animCourante = &m_animRoll;      break;
-    case EtatPersonnage::Attack1:   animCourante = &m_animAttack1;   break;
-    case EtatPersonnage::Attack2:   animCourante = &m_animAttack2;   break;
-    case EtatPersonnage::Attack3:   animCourante = &m_animAttack3;   break;
-    case EtatPersonnage::Block:     animCourante = &m_animBlock;     break;
-    case EtatPersonnage::BlockIdle: animCourante = &m_animBlockIdle; break;
-    case EtatPersonnage::Hurt:      animCourante = &m_animHurt;      break;
-    case EtatPersonnage::Death:     animCourante = &m_animDeath;     break;
-    }
-
-    m_sprite.setTexture(animCourante->getTextureActuelle());
-
-    sf::FloatRect limites = m_sprite.getLocalBounds();
-    m_sprite.setOrigin(limites.width / 2.0f, limites.height);
-
-    float echelleX = m_regardeADroite ? AppConstants::ECHELLE_SPRITE : -AppConstants::ECHELLE_SPRITE;
-    m_sprite.setScale(echelleX, AppConstants::ECHELLE_SPRITE);
-    m_sprite.setPosition(m_position);
-
-    // Teinte violette pulsée pendant l'étourdissement (Stun) ou bleutée pendant l'esquive (Roll)
-    if (m_timerStun > 0.0f && m_etat != EtatPersonnage::Death) {
-        float pulsation = 0.5f + 0.5f * std::sin(m_timerStun * 16.0f);
-        sf::Uint8 canalRouge = static_cast<sf::Uint8>(195 + 60 * pulsation);
-        sf::Uint8 canalVert = static_cast<sf::Uint8>(125 + 45 * pulsation);
-        m_sprite.setColor(sf::Color(canalRouge, canalVert, 255));
-    }
-    else if (m_etat == EtatPersonnage::Roll) {
-        m_sprite.setColor(sf::Color(185, 230, 255, 225));
-    }
-    else {
-        m_sprite.setColor(sf::Color::White);
-    }
-}
-
 void Personnage::dessinerBarreVie(sf::RenderWindow& fenetre) const {
     float largeur = AppConstants::BARRE_VIE_LARGEUR;
     float hauteurVie = AppConstants::BARRE_VIE_HAUTEUR;
     float hauteurEndurance = AppConstants::BARRE_ENDURANCE_HAUTEUR;
     float gauche = m_position.x - largeur / 2.0f;
-    float hautVie = m_position.y - AppConstants::OFFSET_BARRE_VIE_HERO_Y;
+    float hautVie = m_position.y - getOffsetBarreVieY();
     const sf::Color couleurBarreVieHero(55, 215, 95);
 
-    // 1. Barre de Points de Vie (PV)
     sf::RectangleShape fondVie(sf::Vector2f(largeur + 4.0f, hauteurVie + 4.0f));
     fondVie.setPosition(gauche - 2.0f, hautVie - 2.0f);
     fondVie.setFillColor(sf::Color(12, 12, 18, 215));
@@ -768,7 +809,6 @@ void Personnage::dessinerBarreVie(sf::RenderWindow& fenetre) const {
         fenetre.draw(textePv);
     }
 
-    // 2. Barre d'Endurance (Stamina) juste sous la barre de PV
     float hautEndurance = hautVie + hauteurVie + AppConstants::ESPACEMENT_BARRES_HERO_Y + 2.0f;
     sf::RectangleShape fondEndurance(sf::Vector2f(largeur + 4.0f, hauteurEndurance + 3.0f));
     fondEndurance.setPosition(gauche - 2.0f, hautEndurance - 1.5f);
@@ -852,7 +892,7 @@ bool Personnage::estEnRoulade() const {
 }
 
 bool Personnage::peutEtourdirParRoulade() const {
-    return (m_etat == EtatPersonnage::Roll) && !m_rouladeDejaImpactee;
+    return false;
 }
 
 bool Personnage::estEnGardeActive() const {
@@ -861,39 +901,6 @@ bool Personnage::estEnGardeActive() const {
 
 bool Personnage::estSurPlateforme() const {
     return m_surPlateforme;
-}
-
-bool Personnage::aUneAttaqueActive() const {
-    if (m_coupDejaPorte) {
-        return false;
-    }
-
-    if (m_etat == EtatPersonnage::Attack1) {
-        std::size_t plan = m_animAttack1.getIndexActuel();
-        return plan >= 2 && plan <= 3;
-    }
-    if (m_etat == EtatPersonnage::Attack2) {
-        std::size_t plan = m_animAttack2.getIndexActuel();
-        return plan >= 2 && plan <= 3;
-    }
-    if (m_etat == EtatPersonnage::Attack3) {
-        std::size_t plan = m_animAttack3.getIndexActuel();
-        return plan >= 3 && plan <= 5;
-    }
-    return false;
-}
-
-int Personnage::getDegatsAttaqueActive() const {
-    if (m_etat == EtatPersonnage::Attack1) {
-        return AppConstants::DEGATS_ATTAQUE1;
-    }
-    if (m_etat == EtatPersonnage::Attack2) {
-        return AppConstants::DEGATS_ATTAQUE2;
-    }
-    if (m_etat == EtatPersonnage::Attack3) {
-        return AppConstants::DEGATS_ATTAQUE3;
-    }
-    return 0;
 }
 
 sf::FloatRect Personnage::getHurtbox() const {

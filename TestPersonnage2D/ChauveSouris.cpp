@@ -5,6 +5,8 @@
 
 namespace {
     constexpr float DECALAGE_TETE_CHAUVE_SOURIS_X = 25.0f;
+    constexpr float LARGEUR_HURTBOX_TETE_BAT = 66.0f;
+    constexpr float HAUTEUR_HURTBOX_TETE_BAT = 48.0f;
 }
 
 ChauveSouris::ChauveSouris()
@@ -16,15 +18,14 @@ ChauveSouris::ChauveSouris()
         sf::Color(195, 95, 235),
         sf::Color(190, 175, 135, 200)
     )
-    , m_etat(EtatChauveSouris::Patrouille)
+    , m_etat(EtatChauveSouris::EnAttenteRespawn)
     , m_ciblePique(AppConstants::POSITION_DEPART_HERO_X, AppConstants::POSITION_SOL_Y - 48.0f)
     , m_morsureDejaTouchee(false)
     , m_estAuSolMort(false)
     , m_cotePatrouille(1.0f)
     , m_tempsVolSinus(0.0f)
-    , m_timerCooldownPique(2.20f)
+    , m_timerCooldownPique(1.60f)
     , m_timerEtatMort(0.0f)
-    , m_timerRespawn(0.0f)
 {
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_CHAUVE_SOURIS_X, AppConstants::ALTITUDE_PATROUILLE_CHAUVE_SOURIS_Y);
 }
@@ -67,11 +68,11 @@ bool ChauveSouris::initialiser(const sf::Font& police) {
         return false;
     }
 
-    mettreAJourSprite();
+    placerEnAttente();
     return true;
 }
 
-void ChauveSouris::reinitialiserCombat() {
+void ChauveSouris::placerEnAttente() {
     reinitialiserStatsVie();
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_CHAUVE_SOURIS_X, AppConstants::ALTITUDE_PATROUILLE_CHAUVE_SOURIS_Y);
     m_vitesse = sf::Vector2f(0.0f, 0.0f);
@@ -80,24 +81,28 @@ void ChauveSouris::reinitialiserCombat() {
     m_estAuSolMort = false;
     m_cotePatrouille = 1.0f;
     m_tempsVolSinus = 0.0f;
-    m_timerCooldownPique = 2.20f;
+    m_timerCooldownPique = 1.60f;
     m_timerEtatMort = 0.0f;
-    m_timerRespawn = 0.0f;
     m_textesFlottants.clear();
     m_ascensionTrophee.active = false;
-    changerEtat(EtatChauveSouris::Patrouille);
-    mettreAJourSprite();
+    changerEtat(EtatChauveSouris::EnAttenteRespawn);
 }
 
-void ChauveSouris::reapparaitreEnVol() {
+void ChauveSouris::reinitialiserCombat() {
+    placerEnAttente();
+}
+
+void ChauveSouris::invoquerEnVol(float positionX, bool regardeADroite) {
     reinitialiserStatsVie();
-    m_position = sf::Vector2f(AppConstants::POSITION_DEPART_CHAUVE_SOURIS_X + 120.0f, 95.0f);
+    float posClampedX = std::clamp(positionX, 80.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 80.0f);
+    m_position = sf::Vector2f(posClampedX, 135.0f);
     m_vitesse = sf::Vector2f(0.0f, 0.0f);
-    m_regardeADroite = false;
+    m_regardeADroite = regardeADroite;
     m_morsureDejaTouchee = false;
     m_estAuSolMort = false;
-    m_cotePatrouille = 1.0f;
-    m_timerCooldownPique = 2.40f;
+    m_cotePatrouille = regardeADroite ? -1.0f : 1.0f;
+    m_timerCooldownPique = 1.40f;
+    m_timerEtatMort = 0.0f;
     changerEtat(EtatChauveSouris::Patrouille);
     mettreAJourSprite();
 }
@@ -314,12 +319,6 @@ void ChauveSouris::mettreAJour(
     m_tempsVolSinus += dt;
 
     if (m_etat == EtatChauveSouris::EnAttenteRespawn) {
-        if (!wormEstMort) {
-            m_timerRespawn -= dt;
-            if (m_timerRespawn <= 0.0f) {
-                reapparaitreEnVol();
-            }
-        }
         return;
     }
 
@@ -338,7 +337,6 @@ void ChauveSouris::mettreAJour(
         if (m_estAuSolMort && !wormEstMort) {
             m_timerEtatMort -= dt;
             if (m_timerEtatMort <= 0.0f) {
-                m_timerRespawn = AppConstants::COOLDOWN_RESPAWN_CHAUVE_SOURIS;
                 changerEtat(EtatChauveSouris::EnAttenteRespawn);
                 return;
             }
@@ -591,11 +589,12 @@ bool ChauveSouris::aUneAttaqueActive() const {
 }
 
 sf::FloatRect ChauveSouris::getHurtbox() const {
+    float decalageTeteX = m_regardeADroite ? DECALAGE_TETE_CHAUVE_SOURIS_X : -DECALAGE_TETE_CHAUVE_SOURIS_X;
     return sf::FloatRect(
-        m_position.x - AppConstants::HURTBOX_CHAUVE_SOURIS_LARGEUR / 2.0f,
-        m_position.y - AppConstants::HURTBOX_CHAUVE_SOURIS_HAUTEUR / 2.0f,
-        AppConstants::HURTBOX_CHAUVE_SOURIS_LARGEUR,
-        AppConstants::HURTBOX_CHAUVE_SOURIS_HAUTEUR
+        m_position.x + decalageTeteX - LARGEUR_HURTBOX_TETE_BAT / 2.0f,
+        m_position.y - HAUTEUR_HURTBOX_TETE_BAT / 2.0f + 4.0f,
+        LARGEUR_HURTBOX_TETE_BAT,
+        HAUTEUR_HURTBOX_TETE_BAT
     );
 }
 

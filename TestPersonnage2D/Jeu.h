@@ -6,6 +6,9 @@
 #include <random>
 #include "DecorArene.h"
 #include "Personnage.h"
+#include "HeroKnight.h"
+#include "Guerrier.h"
+#include "Duelliste.h"
 #include "Ennemi.h"
 #include "Worm.h"
 #include "EvilWizard.h"
@@ -49,7 +52,7 @@ class Jeu {
 public:
     Jeu();
 
-    // Prépare la fenêtre, le décor, les 4 boss, les minions, les manettes, l'audio et l'interface
+    // Prépare la fenêtre, le décor, les 3 héros, les 4 boss, les minions, les manettes, l'audio et l'interface
     bool initialiser();
 
     // Boucle principale (événements -> mise à jour -> rendu)
@@ -64,6 +67,7 @@ private:
     void demarrerMancheSuivante();
     void retournerEcranTitre();
     void declencherFermetureDouce();
+    void selectionnerHeros(TypeHeros type);
     void selectionnerAdversaire(TypeAdversaire type);
     void choisirAdversaireAleatoire();
     void selectionnerAdversaireDebutMatch();
@@ -93,7 +97,9 @@ private:
 private:
     sf::RenderWindow m_fenetre;
     DecorArene m_decor;
-    Personnage m_hero;
+
+    std::array<std::unique_ptr<Personnage>, 3> m_heros;
+    Personnage* m_heroCourant;
 
     std::array<std::unique_ptr<Ennemi>, 4> m_ennemis;
     Ennemi* m_adversaireCourant;

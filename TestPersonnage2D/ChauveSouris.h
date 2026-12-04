@@ -23,6 +23,8 @@ public:
 
     bool initialiser(const sf::Font& police);
     void reinitialiserCombat();
+    void placerEnAttente();
+    void invoquerEnVol(float positionX, bool regardeADroite);
     bool lancerPique(float cibleX, float cibleY);
     bool subirDegat(int degats);
     void forcerChuteFinManche();
@@ -65,7 +67,6 @@ private:
     };
 
     void changerEtat(EtatChauveSouris nouvelEtat);
-    void reapparaitreEnVol();
     void ajouterTexteDegatFlottant(int degats);
     void mettreAJourBarreVieEtTextes(float dt);
     void mettreAJourSprite();
@@ -88,7 +89,6 @@ private:
     float m_tempsVolSinus;
     float m_timerCooldownPique;
     float m_timerEtatMort;
-    float m_timerRespawn;
 
     std::vector<TexteDegatFlottant> m_textesFlottants;
     AscensionTrophee m_ascensionTrophee;

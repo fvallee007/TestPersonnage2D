@@ -8,12 +8,13 @@ namespace {
     constexpr float INTERVALLE_INVOCATION_MINION_BOSS = 6.50f;
     constexpr float DELAI_INITIAL_INVOCATION_BOSS = 2.60f;
     constexpr std::size_t NOMBRE_OPTIONS_ECRAN_TITRE = 5;
-    constexpr std::size_t NOMBRE_OPTIONS_PREP_SOLO = 6;
-    constexpr std::size_t NOMBRE_OPTIONS_PREP_1V1 = 7;
+    constexpr std::size_t NOMBRE_OPTIONS_PREP_SOLO = 7;
+    constexpr std::size_t NOMBRE_OPTIONS_PREP_1V1 = 8;
 }
 
 Jeu::Jeu()
     : m_fenetre(sf::VideoMode(AppConstants::LARGEUR_FENETRE, AppConstants::HAUTEUR_FENETRE), AppConstants::TITRE_FENETRE)
+    , m_heroCourant(nullptr)
     , m_adversaireCourant(nullptr)
     , m_minionAssignationManche(TypeMinionAssignation::Slime)
     , m_invocationsMinionManche(0)
@@ -35,6 +36,11 @@ Jeu::Jeu()
 {
     m_fenetre.setFramerateLimit(AppConstants::FPS_LIMITE);
     m_fenetre.setKeyRepeatEnabled(false);
+
+    m_heros[0] = std::make_unique<HeroKnight>();
+    m_heros[1] = std::make_unique<Guerrier>();
+    m_heros[2] = std::make_unique<Duelliste>();
+    m_heroCourant = m_heros[0].get();
 
     m_ennemis[0] = std::make_unique<Worm>();
     m_ennemis[1] = std::make_unique<EvilWizard>();
@@ -71,9 +77,14 @@ bool Jeu::initialiser() {
     if (!m_ecranSortie.initialiser(m_policeHud) ||
         !m_ecransMatch.initialiser(m_policeHud) ||
         !m_decor.initialiser() ||
-        !m_hero.initialiser(m_policeHud) ||
         !m_chauveSouris.initialiser(m_policeHud)) {
         return false;
+    }
+
+    for (auto& hero : m_heros) {
+        if (!hero->initialiser(m_policeHud)) {
+            return false;
+        }
     }
 
     for (auto& ennemi : m_ennemis) {
@@ -82,6 +93,7 @@ bool Jeu::initialiser() {
         }
     }
 
+    selectionnerHeros(m_gameplay.choixHeros);
     selectionnerAdversaire(TypeAdversaire::FireWorm);
     resoudreAttributionMinionManche();
     m_timerInvocationMinionAuto = DELAI_INITIAL_INVOCATION_BOSS;
@@ -111,6 +123,16 @@ void Jeu::sauvegarderConfiguration() {
         m_trophees,
         m_gameplay
     );
+}
+
+void Jeu::selectionnerHeros(TypeHeros type) {
+    for (auto& hero : m_heros) {
+        if (hero->getTypeHeros() == type) {
+            m_heroCourant = hero.get();
+            return;
+        }
+    }
+    m_heroCourant = m_heros[0].get();
 }
 
 void Jeu::selectionnerAdversaire(TypeAdversaire type) {
@@ -194,17 +216,15 @@ int Jeu::compterMinionsActifsEcran() const {
 }
 
 bool Jeu::invoquerMinionAllie(const sf::Vector2f& positionSol, bool regardeADroite) {
-    if (m_invocationsMinionManche >= m_gameplay.maxInvocationsManche) {
-        return false;
-    }
-
     if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {
-        // Si la Chauve-souris est déjà en vol, le joueur peut lui ordonner un piqué sans consommer le quota d'invocation
         if (m_chauveSouris.estActive()) {
-            if (m_chauveSouris.lancerPique(m_hero.getPositionX(), m_hero.getPositionY())) {
+            if (m_chauveSouris.lancerPique(m_heroCourant->getPositionX(), m_heroCourant->getPositionY())) {
                 m_audio.jouerSon(IdSon::PiqueChauveSouris);
-                return true;
             }
+            return false;
+        }
+
+        if (m_invocationsMinionManche >= m_gameplay.maxInvocationsManche) {
             return false;
         }
 
@@ -212,10 +232,14 @@ bool Jeu::invoquerMinionAllie(const sf::Vector2f& positionSol, bool regardeADroi
             return false;
         }
 
-        m_chauveSouris.reinitialiserCombat();
+        m_chauveSouris.invoquerEnVol(positionSol.x, regardeADroite);
         m_invocationsMinionManche++;
         m_audio.jouerSon(IdSon::OndePsychiqueExplosion, 1.15f);
         return true;
+    }
+
+    if (m_invocationsMinionManche >= m_gameplay.maxInvocationsManche) {
+        return false;
     }
 
     if (compterMinionsActifsEcran() >= m_gameplay.maxMinionsEcran) {
@@ -390,9 +414,11 @@ void Jeu::mettreAJourScoreHud() {
     std::string nomCourtEnnemi = std::string(m_adversaireCourant->getNomAffichage()) +
         " + " + nomMinion + " (" + std::to_string(restants) + "/" + std::to_string(m_gameplay.maxInvocationsManche) + ")";
 
+    std::string nomHeroActif = m_heroCourant ? m_heroCourant->getNomAffichage() : "CHEVALIER";
+
     std::string texteScore =
         "MANCHE " + std::to_string(m_mancheActuelle) + " / 3\n" +
-        "CHEVALIER " + construirePastilles(m_victoiresHero) + "  " +
+        nomHeroActif + " " + construirePastilles(m_victoiresHero) + "  " +
         std::to_string(m_victoiresHero) + " - " + std::to_string(m_victoiresAdversaire) +
         "  " + construirePastilles(m_victoiresAdversaire) + " " + nomCourtEnnemi;
 
@@ -413,6 +439,7 @@ void Jeu::mettreAJourTexteHud() {
     std::string etatIa = m_gameplay.iaEnnemiActive ? "ON" : "OFF";
     bool manetteActive = m_manette.estConnectee();
     bool manetteJ2Active = m_manetteJ2.estConnectee();
+    std::string nomHero = m_heroCourant ? m_heroCourant->getNomAffichage() : "CHEVALIER";
 
     std::string etatManettesAccueil = "Manette 1 : " + std::string(manetteActive ? "OK" : "Absente") +
         "  |  Manette 2 : " + std::string(manetteJ2Active ? "OK" : "Absente");
@@ -440,9 +467,9 @@ void Jeu::mettreAJourTexteHud() {
     if (m_gameplay.modeJeu == ModeJeu::UnContreUnClavierManette) {
         std::string statutM1 = manetteActive ? "Manette 1 connectee" : "Branchez Manette 1 pour J2";
         m_texteHud.setString(
-            "MODE 1V1 LOCAL : CLAVIER (J1) VS MANETTE (J2)\n"
-            "  J1 Chevalier (Clavier) : A/D Marcher | Shift Courir | Espace Saut | E Roulade | J/K/L Attaques | C Garde\n"
-            "  J2 Ennemi (Manette 1)  : Stick/Croix Depl. | Croix Saut/Lev. | Carre/Triangle Att. | " + btnMinion + " Minion (" + statutM1 + ")\n"
+            "MODE 1V1 LOCAL : CLAVIER (J1 : " + nomHero + ") VS MANETTE (J2)\n"
+            "  J1 Heros (Clavier)    : A/D Marcher | Shift Courir | Espace Saut | E Esquive | J/K/L Attaques | C Garde\n"
+            "  J2 Ennemi (Manette 1) : Stick/Croix Depl. | Croix Saut/Lev. | Carre/Triangle Att. | " + btnMinion + " Minion (" + statutM1 + ")\n"
             "  Hitboxes : F1 | Pause : Echap / P / Options"
         );
     }
@@ -450,9 +477,9 @@ void Jeu::mettreAJourTexteHud() {
         std::string statutM1 = manetteActive ? "M1 OK" : "M1 Absente";
         std::string statutM2 = manetteJ2Active ? "M2 OK" : "M2 Absente";
         m_texteHud.setString(
-            "MODE 1V1 LOCAL : MANETTE 1 (J1) VS MANETTE 2 (J2)  [" + statutM1 + " | " + statutM2 + "]\n"
-            "  J1 Chevalier (Manette 1) : Stick/Croix | Croix Saut | Rond Roulade | Carre/Triangle/R1 Att. | L2 Garde\n"
-            "  J2 Ennemi    (Manette 2) : Stick/Croix | Croix Saut/Lev. | Carre/Triangle Att. | " + btnMinion + " Minion\n"
+            "MODE 1V1 LOCAL : MANETTE 1 (J1 : " + nomHero + ") VS MANETTE 2 (J2)  [" + statutM1 + " | " + statutM2 + "]\n"
+            "  J1 Heros  (Manette 1) : Stick/Croix | Croix Saut | Rond Esquive | Carre/Triangle/R1 Att. | L2 Garde\n"
+            "  J2 Ennemi (Manette 2) : Stick/Croix | Croix Saut/Lev. | Carre/Triangle Att. | " + btnMinion + " Minion\n"
             "  Hitboxes : F1 | Pause : Echap / P / Options"
         );
     }
@@ -466,25 +493,21 @@ void Jeu::mettreAJourTexteHud() {
             std::string btnTab = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::ChangerPersonnage));
 
             m_texteHud.setString(
-                "PERSONNAGE : CHEVALIER [MANETTE PS4] (" + btnTab + " / Tab)\n"
+                "PERSONNAGE : " + nomHero + " [MANETTE PS4] (" + btnTab + " / Tab)\n"
                 "  Marcher   : Stick Gauche / Croix dir. (Descendre : Bas)\n"
                 "  Courir    : Maintenir R2 + Deplacement\n"
-                "  Roulade   : " + btnRoulade + " (Esquive + Stun au contact)\n"
-                "  Sauter    : " + btnSaut + " | Garde : Maintenir L2\n"
-                "  Attaques  : " + btnAtt1 + " (15) | " + btnAtt2 + " (20) | " + btnAtt3 + " (30)\n"
+                "  Esquive   : " + btnRoulade + " | Sauter : " + btnSaut + " | Garde : Maintenir L2\n"
+                "  Attaques  : " + btnAtt1 + " (Att. 1) | " + btnAtt2 + " (Att. 2) | " + btnAtt3 + " (Att. 3)\n"
                 "  IA Ennemi [" + etatIa + "] : I | Hitboxes : F1 | Pause : Options / Echap"
             );
         }
         else {
             m_texteHud.setString(
-                "PERSONNAGE ACTIF : CHEVALIER (Tab pour changer)\n"
+                "PERSONNAGE ACTIF : " + nomHero + " (Tab pour changer)\n"
                 "  Marcher   : Fleches Gauche/Droite ou A / D\n"
                 "  Courir    : Maintenir Shift + Deplacement\n"
-                "  Roulade   : E / Ctrl Gauche (Esquive + Stun au contact)\n"
-                "  Sauter    : Espace / Haut / W (Descendre : Bas / S)\n"
-                "  Attaque 1 : J / Touche 1 / Clic Gauche (15 PV)\n"
-                "  Attaque 2 : K / Touche 2 (20 PV)\n"
-                "  Attaque 3 : L / Touche 3 / Entree (30 PV)\n"
+                "  Esquive   : E / Ctrl Gauche | Sauter : Espace / Haut / W (Descendre : Bas / S)\n"
+                "  Attaques  : J / 1 (Rapide) | K / 2 (Large) | L / 3 / Entree (Puissante)\n"
                 "  Garde     : Maintenir C ou Clic Droit\n"
                 "  IA Ennemi [" + etatIa + "] : I | Hitboxes : F1 | Pause : Echap / P"
             );
@@ -540,7 +563,7 @@ void Jeu::gererFinDeMancheSiNecessaire() {
     }
 
     bool ennemiMort = m_adversaireCourant->estMort();
-    if (!m_hero.estMort() && !ennemiMort) {
+    if (!m_heroCourant->estMort() && !ennemiMort) {
         return;
     }
 
@@ -608,6 +631,7 @@ void Jeu::demarrerNouveauMatch() {
     m_voileFonduFinMatch.setFillColor(sf::Color(6, 8, 14, 0));
     m_etatMatch = EtatMatch::EnCombat;
 
+    selectionnerHeros(m_gameplay.choixHeros);
     m_ennemisElimines.clear();
     selectionnerAdversaireDebutMatch();
     resoudreAttributionMinionManche();
@@ -617,14 +641,13 @@ void Jeu::demarrerNouveauMatch() {
     m_rats.clear();
     m_mimics.clear();
     m_particules.vider();
-    m_hero.reinitialiserCombat();
+    for (auto& hero : m_heros) {
+        hero->reinitialiserCombat();
+    }
     for (auto& ennemi : m_ennemis) {
         ennemi->reinitialiserCombat();
     }
-    m_chauveSouris.reinitialiserCombat();
-    if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {
-        m_invocationsMinionManche = 1;
-    }
+    m_chauveSouris.placerEnAttente();
     mettreAJourScoreHud();
     mettreAJourTexteHud();
 }
@@ -637,7 +660,6 @@ void Jeu::demarrerMancheSuivante() {
     m_timerInvocationMinionAuto = DELAI_INITIAL_INVOCATION_BOSS;
     m_etatMatch = EtatMatch::EnCombat;
 
-    // En mode 1v1, le Joueur 2 conserve le même boss pour l'ensemble des 3 manches
     if (m_gameplay.modeJeu == ModeJeu::Solo && m_heroGagneDerniereManche) {
         choisirAdversaireAleatoire();
     }
@@ -648,14 +670,11 @@ void Jeu::demarrerMancheSuivante() {
     m_rats.clear();
     m_mimics.clear();
     m_particules.vider();
-    m_hero.reinitialiserCombat();
+    m_heroCourant->reinitialiserCombat();
     for (auto& ennemi : m_ennemis) {
         ennemi->reinitialiserCombat();
     }
-    m_chauveSouris.reinitialiserCombat();
-    if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {
-        m_invocationsMinionManche = 1;
-    }
+    m_chauveSouris.placerEnAttente();
     mettreAJourScoreHud();
     mettreAJourTexteHud();
 }
@@ -671,6 +690,7 @@ void Jeu::retournerEcranTitre() {
     m_timerInvocationMinionAuto = DELAI_INITIAL_INVOCATION_BOSS;
     m_voileFonduFinMatch.setFillColor(sf::Color(6, 8, 14, 0));
     m_ennemisElimines.clear();
+    selectionnerHeros(m_gameplay.choixHeros);
     selectionnerAdversaire(TypeAdversaire::FireWorm);
     resoudreAttributionMinionManche();
     m_projectiles.clear();
@@ -678,11 +698,13 @@ void Jeu::retournerEcranTitre() {
     m_rats.clear();
     m_mimics.clear();
     m_particules.vider();
-    m_hero.reinitialiserCombat();
+    for (auto& hero : m_heros) {
+        hero->reinitialiserCombat();
+    }
     for (auto& ennemi : m_ennemis) {
         ennemi->reinitialiserCombat();
     }
-    m_chauveSouris.reinitialiserCombat();
+    m_chauveSouris.placerEnAttente();
     mettreAJourScoreHud();
     mettreAJourTexteHud();
     m_etatMatch = EtatMatch::EcranTitre;
@@ -705,10 +727,10 @@ void Jeu::declencherFermetureDouce() {
     else if (m_victoiresAdversaire > m_victoiresHero) {
         issue = IssueSortieMatch::VictoireAdversaire;
     }
-    else if (ennemiMort && !m_hero.estMort()) {
+    else if (ennemiMort && !m_heroCourant->estMort()) {
         issue = IssueSortieMatch::VictoireHero;
     }
-    else if (m_hero.estMort() && !ennemiMort) {
+    else if (m_heroCourant->estMort() && !ennemiMort) {
         issue = IssueSortieMatch::VictoireAdversaire;
     }
 
@@ -721,6 +743,7 @@ void Jeu::ouvrirPreparationSolo() {
     m_indexSelectionPreparation = 0;
     m_cooldownNavTitreManette = 0.18f;
     m_etatMatch = EtatMatch::PreparationSolo;
+    selectionnerHeros(m_gameplay.choixHeros);
     sauvegarderConfiguration();
     m_audio.jouerSon(IdSon::ParadeBouclier);
 }
@@ -742,6 +765,7 @@ void Jeu::ouvrirPreparation1v1() {
     m_indexSelectionPreparation = 0;
     m_cooldownNavTitreManette = 0.18f;
     m_etatMatch = EtatMatch::Preparation1v1;
+    selectionnerHeros(m_gameplay.choixHeros);
     sauvegarderConfiguration();
     m_audio.jouerSon(IdSon::ParadeBouclier);
 }
@@ -749,48 +773,15 @@ void Jeu::ouvrirPreparation1v1() {
 void Jeu::ajusterOptionPreparation(int direction) {
     if (m_etatMatch == EtatMatch::PreparationSolo) {
         if (m_indexSelectionPreparation == 0) {
-            m_gameplay.iaEnnemiActive = !m_gameplay.iaEnnemiActive;
-        }
-        else if (m_indexSelectionPreparation == 1) {
-            m_gameplay.modeMinion = (m_gameplay.modeMinion == ModeAttributionMinion::Fixe)
-                ? ModeAttributionMinion::Aleatoire
-                : ModeAttributionMinion::Fixe;
-        }
-        else if (m_indexSelectionPreparation == 2) {
-            m_gameplay.maxMinionsEcran = std::clamp(
-                m_gameplay.maxMinionsEcran + direction,
-                AppConstants::MIN_MINIONS_SIMULTANES,
-                AppConstants::MAX_MINIONS_SIMULTANES_CONFIG
-            );
-        }
-        else if (m_indexSelectionPreparation == 3) {
-            m_gameplay.maxInvocationsManche = std::clamp(
-                m_gameplay.maxInvocationsManche + direction,
-                AppConstants::MIN_INVOCATIONS_MANCHE,
-                AppConstants::MAX_INVOCATIONS_MANCHE
-            );
-        }
-        else {
-            return;
-        }
-    }
-    else if (m_etatMatch == EtatMatch::Preparation1v1) {
-        if (m_indexSelectionPreparation == 0) {
-            if (m_manette.estConnectee() && m_manetteJ2.estConnectee()) {
-                m_gameplay.modeJeu = (m_gameplay.modeJeu == ModeJeu::UnContreUnClavierManette)
-                    ? ModeJeu::UnContreUnDeuxManettes
-                    : ModeJeu::UnContreUnClavierManette;
-            }
-            else if (m_manette.estConnectee()) {
-                m_gameplay.modeJeu = ModeJeu::UnContreUnClavierManette;
-            }
-        }
-        else if (m_indexSelectionPreparation == 1) {
-            int val = (static_cast<int>(m_gameplay.choixBoss1v1) + direction) % 5;
+            int val = (static_cast<int>(m_gameplay.choixHeros) + direction) % 3;
             if (val < 0) {
-                val += 5;
+                val += 3;
             }
-            m_gameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(val);
+            m_gameplay.choixHeros = static_cast<TypeHeros>(val);
+            selectionnerHeros(m_gameplay.choixHeros);
+        }
+        else if (m_indexSelectionPreparation == 1) {
+            m_gameplay.iaEnnemiActive = !m_gameplay.iaEnnemiActive;
         }
         else if (m_indexSelectionPreparation == 2) {
             m_gameplay.modeMinion = (m_gameplay.modeMinion == ModeAttributionMinion::Fixe)
@@ -805,6 +796,55 @@ void Jeu::ajusterOptionPreparation(int direction) {
             );
         }
         else if (m_indexSelectionPreparation == 4) {
+            m_gameplay.maxInvocationsManche = std::clamp(
+                m_gameplay.maxInvocationsManche + direction,
+                AppConstants::MIN_INVOCATIONS_MANCHE,
+                AppConstants::MAX_INVOCATIONS_MANCHE
+            );
+        }
+        else {
+            return;
+        }
+    }
+    else if (m_etatMatch == EtatMatch::Preparation1v1) {
+        if (m_indexSelectionPreparation == 0) {
+            int val = (static_cast<int>(m_gameplay.choixHeros) + direction) % 3;
+            if (val < 0) {
+                val += 3;
+            }
+            m_gameplay.choixHeros = static_cast<TypeHeros>(val);
+            selectionnerHeros(m_gameplay.choixHeros);
+        }
+        else if (m_indexSelectionPreparation == 1) {
+            if (m_manette.estConnectee() && m_manetteJ2.estConnectee()) {
+                m_gameplay.modeJeu = (m_gameplay.modeJeu == ModeJeu::UnContreUnClavierManette)
+                    ? ModeJeu::UnContreUnDeuxManettes
+                    : ModeJeu::UnContreUnClavierManette;
+            }
+            else if (m_manette.estConnectee()) {
+                m_gameplay.modeJeu = ModeJeu::UnContreUnClavierManette;
+            }
+        }
+        else if (m_indexSelectionPreparation == 2) {
+            int val = (static_cast<int>(m_gameplay.choixBoss1v1) + direction) % 5;
+            if (val < 0) {
+                val += 5;
+            }
+            m_gameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(val);
+        }
+        else if (m_indexSelectionPreparation == 3) {
+            m_gameplay.modeMinion = (m_gameplay.modeMinion == ModeAttributionMinion::Fixe)
+                ? ModeAttributionMinion::Aleatoire
+                : ModeAttributionMinion::Fixe;
+        }
+        else if (m_indexSelectionPreparation == 4) {
+            m_gameplay.maxMinionsEcran = std::clamp(
+                m_gameplay.maxMinionsEcran + direction,
+                AppConstants::MIN_MINIONS_SIMULTANES,
+                AppConstants::MAX_MINIONS_SIMULTANES_CONFIG
+            );
+        }
+        else if (m_indexSelectionPreparation == 5) {
             m_gameplay.maxInvocationsManche = std::clamp(
                 m_gameplay.maxInvocationsManche + direction,
                 AppConstants::MIN_INVOCATIONS_MANCHE,
@@ -828,10 +868,10 @@ void Jeu::ajusterOptionPreparation(int direction) {
 
 void Jeu::validerOptionPreparation() {
     if (m_etatMatch == EtatMatch::PreparationSolo) {
-        if (m_indexSelectionPreparation <= 3) {
+        if (m_indexSelectionPreparation <= 4) {
             ajusterOptionPreparation(1);
         }
-        else if (m_indexSelectionPreparation == 4) {
+        else if (m_indexSelectionPreparation == 5) {
             sauvegarderConfiguration();
             demarrerNouveauMatch();
         }
@@ -840,10 +880,10 @@ void Jeu::validerOptionPreparation() {
         }
     }
     else if (m_etatMatch == EtatMatch::Preparation1v1) {
-        if (m_indexSelectionPreparation <= 4) {
+        if (m_indexSelectionPreparation <= 5) {
             ajusterOptionPreparation(1);
         }
-        else if (m_indexSelectionPreparation == 5) {
+        else if (m_indexSelectionPreparation == 6) {
             sauvegarderConfiguration();
             demarrerNouveauMatch();
         }
@@ -974,6 +1014,7 @@ void Jeu::traiterEvenements() {
             int maxEcranAvant = m_gameplay.maxMinionsEcran;
             int maxMancheAvant = m_gameplay.maxInvocationsManche;
             ChoixBoss1v1 bossAvant = m_gameplay.choixBoss1v1;
+            TypeHeros herosAvant = m_gameplay.choixHeros;
             bool etaitParametresTitre = m_menuPause.estModeParametresTitre();
 
             ResultatMenuPause resultat = m_menuPause.traiterEvenement(
@@ -990,9 +1031,13 @@ void Jeu::traiterEvenements() {
                 (m_gameplay.iaEnnemiActive != iaAvant) ||
                 (m_gameplay.maxMinionsEcran != maxEcranAvant) ||
                 (m_gameplay.maxInvocationsManche != maxMancheAvant) ||
-                (m_gameplay.choixBoss1v1 != bossAvant);
+                (m_gameplay.choixBoss1v1 != bossAvant) ||
+                (m_gameplay.choixHeros != herosAvant);
 
             if (modifie) {
+                if (m_gameplay.choixHeros != herosAvant && etaitParametresTitre) {
+                    selectionnerHeros(m_gameplay.choixHeros);
+                }
                 if (m_gameplay.modeMinion != modeMinionAvant) {
                     resoudreAttributionMinionManche();
                 }
@@ -1063,7 +1108,7 @@ void Jeu::traiterEvenements() {
                 for (std::size_t i = 0; i < m_zonesClicPreparation.size(); ++i) {
                     if (m_zonesClicPreparation[i].contains(posSouris)) {
                         m_indexSelectionPreparation = i;
-                        std::size_t idxValider = (m_etatMatch == EtatMatch::PreparationSolo) ? 4 : 5;
+                        std::size_t idxValider = (m_etatMatch == EtatMatch::PreparationSolo) ? 5 : 6;
                         if (i < idxValider) {
                             float milieuX = m_zonesClicPreparation[i].left + m_zonesClicPreparation[i].width * 0.65f;
                             ajusterOptionPreparation(posSouris.x < milieuX ? -1 : 1);
@@ -1189,78 +1234,78 @@ void Jeu::traiterEvenements() {
             if (manetteHeroAutorisee && evenement.type == sf::Event::JoystickButtonPressed) {
                 ActionManette action = manetteHero->traduireBoutonPresse(evenement);
                 if (action == ActionManette::Sauter) {
-                    if (m_hero.sauter()) {
+                    if (m_heroCourant->sauter()) {
                         m_audio.jouerSon(IdSon::SautHero);
                     }
                 }
                 else if (action == ActionManette::Roulade) {
-                    bool etaitEnRoulade = m_hero.estEnRoulade();
-                    m_hero.rouler(*manetteHero, sourceHero);
-                    if (!etaitEnRoulade && m_hero.estEnRoulade()) {
+                    bool etaitEnRoulade = m_heroCourant->estEnRoulade();
+                    m_heroCourant->rouler(*manetteHero, sourceHero);
+                    if (!etaitEnRoulade && m_heroCourant->estEnRoulade()) {
                         m_audio.jouerSon(IdSon::RouladeEsquive);
                     }
                 }
                 else if (action == ActionManette::Attaque1) {
-                    int ancienDegat = m_hero.getDegatsAttaqueActive();
-                    m_hero.attaquer(1);
-                    if (ancienDegat == 0 && m_hero.getDegatsAttaqueActive() == AppConstants::DEGATS_ATTAQUE1) {
+                    int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
+                    m_heroCourant->attaquer(1);
+                    if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
                         m_audio.jouerSon(IdSon::EpeeAttaque1);
                     }
                 }
                 else if (action == ActionManette::Attaque2) {
-                    int ancienDegat = m_hero.getDegatsAttaqueActive();
-                    m_hero.attaquer(2);
-                    if (ancienDegat == 0 && m_hero.getDegatsAttaqueActive() == AppConstants::DEGATS_ATTAQUE2) {
+                    int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
+                    m_heroCourant->attaquer(2);
+                    if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
                         m_audio.jouerSon(IdSon::EpeeAttaque2);
                     }
                 }
                 else if (action == ActionManette::Attaque3) {
-                    int ancienDegat = m_hero.getDegatsAttaqueActive();
-                    m_hero.attaquer(3);
-                    if (ancienDegat == 0 && m_hero.getDegatsAttaqueActive() == AppConstants::DEGATS_ATTAQUE3) {
+                    int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
+                    m_heroCourant->attaquer(3);
+                    if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
                         m_audio.jouerSon(IdSon::EpeeAttaque3);
                     }
                 }
             }
             else if (clavierHeroAutorise && evenement.type == sf::Event::KeyPressed) {
                 if (evenement.key.code == sf::Keyboard::Space || evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
-                    if (m_hero.sauter()) {
+                    if (m_heroCourant->sauter()) {
                         m_audio.jouerSon(IdSon::SautHero);
                     }
                 }
                 else if (evenement.key.code == sf::Keyboard::E || evenement.key.code == sf::Keyboard::LControl) {
-                    bool etaitEnRoulade = m_hero.estEnRoulade();
-                    m_hero.rouler(*manetteHero, sourceHero);
-                    if (!etaitEnRoulade && m_hero.estEnRoulade()) {
+                    bool etaitEnRoulade = m_heroCourant->estEnRoulade();
+                    m_heroCourant->rouler(*manetteHero, sourceHero);
+                    if (!etaitEnRoulade && m_heroCourant->estEnRoulade()) {
                         m_audio.jouerSon(IdSon::RouladeEsquive);
                     }
                 }
                 else if (evenement.key.code == sf::Keyboard::J || evenement.key.code == sf::Keyboard::Num1 || evenement.key.code == sf::Keyboard::Numpad1) {
-                    int ancienDegat = m_hero.getDegatsAttaqueActive();
-                    m_hero.attaquer(1);
-                    if (ancienDegat == 0 && m_hero.getDegatsAttaqueActive() == AppConstants::DEGATS_ATTAQUE1) {
+                    int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
+                    m_heroCourant->attaquer(1);
+                    if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
                         m_audio.jouerSon(IdSon::EpeeAttaque1);
                     }
                 }
                 else if (evenement.key.code == sf::Keyboard::K || evenement.key.code == sf::Keyboard::Num2 || evenement.key.code == sf::Keyboard::Numpad2) {
-                    int ancienDegat = m_hero.getDegatsAttaqueActive();
-                    m_hero.attaquer(2);
-                    if (ancienDegat == 0 && m_hero.getDegatsAttaqueActive() == AppConstants::DEGATS_ATTAQUE2) {
+                    int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
+                    m_heroCourant->attaquer(2);
+                    if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
                         m_audio.jouerSon(IdSon::EpeeAttaque2);
                     }
                 }
                 else if (evenement.key.code == sf::Keyboard::L || evenement.key.code == sf::Keyboard::Num3 || evenement.key.code == sf::Keyboard::Numpad3 || evenement.key.code == sf::Keyboard::Enter) {
-                    int ancienDegat = m_hero.getDegatsAttaqueActive();
-                    m_hero.attaquer(3);
-                    if (ancienDegat == 0 && m_hero.getDegatsAttaqueActive() == AppConstants::DEGATS_ATTAQUE3) {
+                    int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
+                    m_heroCourant->attaquer(3);
+                    if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
                         m_audio.jouerSon(IdSon::EpeeAttaque3);
                     }
                 }
             }
             else if (clavierHeroAutorise && evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
-                int ancienDegat = m_hero.getDegatsAttaqueActive();
-                m_hero.attaquer(1);
-                if (ancienDegat == 0 && m_hero.getDegatsAttaqueActive() == AppConstants::DEGATS_ATTAQUE1) {
+                int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
+                m_heroCourant->attaquer(1);
+                if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
                     m_audio.jouerSon(IdSon::EpeeAttaque1);
                 }
             }
@@ -1268,9 +1313,9 @@ void Jeu::traiterEvenements() {
 
         if (ennemiPilotable) {
             ContexteCibleEnnemi contexteCible;
-            contexteCible.positionX = m_hero.getPositionX();
-            contexteCible.positionY = m_hero.getPositionY();
-            contexteCible.estMort = m_hero.estMort();
+            contexteCible.positionX = m_heroCourant->getPositionX();
+            contexteCible.positionY = m_heroCourant->getPositionY();
+            contexteCible.estMort = m_heroCourant->estMort();
 
             bool demandeMinion = false;
             if (sourceEnnemi != SourceControle::ManetteUniquement && evenement.type == sf::Event::KeyPressed && evenement.key.code == sf::Keyboard::B) {
@@ -1283,7 +1328,7 @@ void Jeu::traiterEvenements() {
             }
 
             if (demandeMinion && !m_adversaireCourant->estMort()) {
-                bool versDroite = (m_hero.getPositionX() >= m_adversaireCourant->getPositionX());
+                bool versDroite = (m_heroCourant->getPositionX() >= m_adversaireCourant->getPositionX());
                 float dir = versDroite ? 1.0f : -1.0f;
                 sf::Vector2f posSpawn(
                     std::clamp(m_adversaireCourant->getPositionX() + dir * 72.0f, 80.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 80.0f),
@@ -1331,6 +1376,7 @@ void Jeu::mettreAJour(float dt) {
         int maxEcranAvant = m_gameplay.maxMinionsEcran;
         int maxMancheAvant = m_gameplay.maxInvocationsManche;
         ChoixBoss1v1 bossAvant = m_gameplay.choixBoss1v1;
+        TypeHeros herosAvant = m_gameplay.choixHeros;
 
         m_menuPause.mettreAJour(
             dt,
@@ -1346,9 +1392,13 @@ void Jeu::mettreAJour(float dt) {
             (m_gameplay.iaEnnemiActive != iaAvant) ||
             (m_gameplay.maxMinionsEcran != maxEcranAvant) ||
             (m_gameplay.maxInvocationsManche != maxMancheAvant) ||
-            (m_gameplay.choixBoss1v1 != bossAvant);
+            (m_gameplay.choixBoss1v1 != bossAvant) ||
+            (m_gameplay.choixHeros != herosAvant);
 
         if (modifie) {
+            if (m_gameplay.choixHeros != herosAvant && m_menuPause.estModeParametresTitre()) {
+                selectionnerHeros(m_gameplay.choixHeros);
+            }
             if (m_gameplay.modeMinion != modeMinionAvant) {
                 resoudreAttributionMinionManche();
             }
@@ -1392,9 +1442,9 @@ void Jeu::mettreAJour(float dt) {
 
         m_decor.mettreAJour(dt);
         ContexteCibleEnnemi cibleRepos;
-        cibleRepos.positionX = m_hero.getPositionX();
-        cibleRepos.positionY = m_hero.getPositionY();
-        m_hero.mettreAJour(dt, false, m_decor.getHitboxPlateformeRepli(), m_manette);
+        cibleRepos.positionX = m_heroCourant->getPositionX();
+        cibleRepos.positionY = m_heroCourant->getPositionY();
+        m_heroCourant->mettreAJour(dt, false, m_decor.getHitboxPlateformeRepli(), m_manette);
         m_adversaireCourant->mettreAJour(dt, false, cibleRepos, false, m_decor.getHitboxPlateformeRepli(), m_manette, m_audio);
         return;
     }
@@ -1419,9 +1469,9 @@ void Jeu::mettreAJour(float dt) {
         m_ecransMatch.mettreAJour(dt, m_manette);
         m_decor.mettreAJour(dt);
         ContexteCibleEnnemi cibleRepos;
-        cibleRepos.positionX = m_hero.getPositionX();
-        cibleRepos.positionY = m_hero.getPositionY();
-        m_hero.mettreAJour(dt, false, m_decor.getHitboxPlateformeRepli(), m_manette);
+        cibleRepos.positionX = m_heroCourant->getPositionX();
+        cibleRepos.positionY = m_heroCourant->getPositionY();
+        m_heroCourant->mettreAJour(dt, false, m_decor.getHitboxPlateformeRepli(), m_manette);
         m_adversaireCourant->mettreAJour(dt, false, cibleRepos, false, m_decor.getHitboxPlateformeRepli(), m_manette, m_audio);
         return;
     }
@@ -1449,11 +1499,11 @@ void Jeu::mettreAJour(float dt) {
         manetteEnnemi = &m_manetteJ2;
     }
 
-    float ancienYHero = m_hero.getPositionY();
-    bool etaitEnAirHero = (ancienYHero < AppConstants::POSITION_SOL_Y - 1.0f) && !m_hero.estSurPlateforme();
+    float ancienYHero = m_heroCourant->getPositionY();
+    bool etaitEnAirHero = (ancienYHero < AppConstants::POSITION_SOL_Y - 1.0f) && !m_heroCourant->estSurPlateforme();
 
     m_decor.mettreAJour(dt);
-    m_hero.mettreAJour(
+    m_heroCourant->mettreAJour(
         dt,
         combatInteractif && heroPilotable,
         m_decor.getHitboxPlateformeRepli(),
@@ -1461,20 +1511,20 @@ void Jeu::mettreAJour(float dt) {
         sourceHero
     );
 
-    bool estPoseHero = (m_hero.getPositionY() >= AppConstants::POSITION_SOL_Y - 0.5f) || m_hero.estSurPlateforme();
+    bool estPoseHero = (m_heroCourant->getPositionY() >= AppConstants::POSITION_SOL_Y - 0.5f) || m_heroCourant->estSurPlateforme();
     if (etaitEnAirHero && estPoseHero) {
         m_audio.jouerSon(IdSon::AtterrissageHero);
     }
 
-    sf::FloatRect hurtboxHero = m_hero.getHurtbox();
+    sf::FloatRect hurtboxHero = m_heroCourant->getHurtbox();
     ContexteCibleEnnemi contexteCible;
-    contexteCible.positionX = m_hero.getPositionX();
-    contexteCible.positionY = m_hero.getPositionY();
+    contexteCible.positionX = m_heroCourant->getPositionX();
+    contexteCible.positionY = m_heroCourant->getPositionY();
     contexteCible.centreHurtboxY = hurtboxHero.top + hurtboxHero.height / 2.0f;
-    contexteCible.estMort = m_hero.estMort();
-    contexteCible.estEtourdi = m_hero.estEtourdi();
-    contexteCible.estEnGarde = m_hero.estEnGardeActive();
-    contexteCible.estSurPlateforme = m_hero.estSurPlateforme();
+    contexteCible.estMort = m_heroCourant->estMort();
+    contexteCible.estEtourdi = m_heroCourant->estEtourdi();
+    contexteCible.estEnGarde = m_heroCourant->estEnGardeActive();
+    contexteCible.estSurPlateforme = m_heroCourant->estSurPlateforme();
 
     m_adversaireCourant->mettreAJour(
         dt,
@@ -1609,15 +1659,15 @@ void Jeu::mettreAJour(float dt) {
             m_particules.emettre(emissionZone.centre, TypeImpactParticule::OndePsychique, 0);
             m_audio.jouerSon(emissionZone.sonExplosion);
 
-            if (!m_hero.estMort() && !m_hero.estEnRoulade()) {
-                bool vientDeLaDroite = (emissionZone.centre.x >= m_hero.getPositionX());
+            if (!m_heroCourant->estMort() && !m_heroCourant->estEnRoulade()) {
+                bool vientDeLaDroite = (emissionZone.centre.x >= m_heroCourant->getPositionX());
                 if (emissionZone.estOndePsychiqueWorm) {
                     float centreHeroX = hurtboxHero.left + hurtboxHero.width / 2.0f;
                     float centreHeroY = hurtboxHero.top + hurtboxHero.height / 2.0f;
                     float dx = centreHeroX - emissionZone.centre.x;
                     float dy = centreHeroY - emissionZone.centre.y;
                     if (std::sqrt(dx * dx + dy * dy) <= emissionZone.rayon) {
-                        if (m_hero.recevoirOndePsychique(emissionZone.centre.x, emissionZone.degats, emissionZone.dureeStun)) {
+                        if (m_heroCourant->recevoirOndePsychique(emissionZone.centre.x, emissionZone.degats, emissionZone.dureeStun)) {
                             m_audio.jouerSon(IdSon::BlessureHero);
                             gererFinDeMancheSiNecessaire();
                         }
@@ -1628,11 +1678,11 @@ void Jeu::mettreAJour(float dt) {
                     }
                 }
                 else {
-                    float dx = std::abs(m_hero.getPositionX() - emissionZone.centre.x);
-                    float dy = std::abs(m_hero.getPositionY() - emissionZone.centre.y);
+                    float dx = std::abs(m_heroCourant->getPositionX() - emissionZone.centre.x);
+                    float dy = std::abs(m_heroCourant->getPositionY() - emissionZone.centre.y);
                     if (dx <= emissionZone.rayon && dy <= 52.0f) {
-                        sf::Vector2f pointImpact(m_hero.getPositionX(), m_hero.getPositionY() - 36.0f);
-                        if (m_hero.recevoirImpactProjectile(vientDeLaDroite, emissionZone.degats)) {
+                        sf::Vector2f pointImpact(m_heroCourant->getPositionX(), m_heroCourant->getPositionY() - 36.0f);
+                        if (m_heroCourant->recevoirImpactProjectile(vientDeLaDroite, emissionZone.degats)) {
                             m_particules.emettre(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite ? 1 : -1);
                             m_audio.jouerSon(IdSon::BlessureHero);
                             gererFinDeMancheSiNecessaire();
@@ -1646,11 +1696,11 @@ void Jeu::mettreAJour(float dt) {
             }
         }
 
-        if (m_adversaireCourant->estChampMagnetiqueActif() && !m_hero.estMort()) {
-            float dx = m_adversaireCourant->getPositionX() - m_hero.getPositionX();
-            float dy = m_adversaireCourant->getPositionY() - m_hero.getPositionY();
+        if (m_adversaireCourant->estChampMagnetiqueActif() && !m_heroCourant->estMort()) {
+            float dx = m_adversaireCourant->getPositionX() - m_heroCourant->getPositionX();
+            float dy = m_adversaireCourant->getPositionY() - m_heroCourant->getPositionY();
             if (std::sqrt(dx * dx + dy * dy) <= m_adversaireCourant->getRayonChampMagnetique()) {
-                m_hero.appliquerAttractionMagnetique(
+                m_heroCourant->appliquerAttractionMagnetique(
                     m_adversaireCourant->getPositionX(),
                     m_adversaireCourant->getForceChampMagnetique(),
                     dt
@@ -1711,15 +1761,15 @@ void Jeu::gererCollisions() {
     bool vieModifiee = false;
     std::vector<sf::FloatRect> hurtboxesEnnemi = m_adversaireCourant->getHurtboxes();
 
-    if (m_hero.peutEtourdirParRoulade() && !m_adversaireCourant->estMort()) {
-        sf::FloatRect hurtboxHero = m_hero.getHurtbox();
+    if (m_heroCourant->peutEtourdirParRoulade() && !m_adversaireCourant->estMort()) {
+        sf::FloatRect hurtboxHero = m_heroCourant->getHurtbox();
         for (const sf::FloatRect& hb : hurtboxesEnnemi) {
             sf::FloatRect zoneContact;
             if (hurtboxHero.intersects(hb, zoneContact)) {
-                m_hero.marquerImpactRouladeEffectue();
+                m_heroCourant->marquerImpactRouladeEffectue();
                 if (m_adversaireCourant->recevoirImpactRoulade(AppConstants::DUREE_STUN_ROULADE_SUR_WORM)) {
                     sf::Vector2f pointContact(zoneContact.left + zoneContact.width / 2.0f, zoneContact.top + zoneContact.height / 2.0f);
-                    int dirImpact = (pointContact.x >= m_hero.getPositionX()) ? 1 : -1;
+                    int dirImpact = (pointContact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
                     m_particules.emettre(pointContact, TypeImpactParticule::Etourdissement, dirImpact);
                     m_audio.jouerSon(IdSon::StunWormRoulade);
                 }
@@ -1728,19 +1778,19 @@ void Jeu::gererCollisions() {
         }
     }
 
-    if (m_hero.aUneAttaqueActive()) {
-        sf::FloatRect hitboxEpee = m_hero.getHitboxAttaque();
+    if (m_heroCourant->aUneAttaqueActive()) {
+        sf::FloatRect hitboxEpee = m_heroCourant->getHitboxAttaque();
         bool coupConsomme = false;
 
         if (!m_adversaireCourant->estMort()) {
             for (const sf::FloatRect& hb : hurtboxesEnnemi) {
                 sf::FloatRect zoneTouchee;
                 if (hitboxEpee.intersects(hb, zoneTouchee)) {
-                    int degats = m_hero.getDegatsAttaqueActive();
+                    int degats = m_heroCourant->getDegatsAttaqueActive();
                     int intensite = (degats >= AppConstants::DEGATS_ATTAQUE3) ? 3 : ((degats >= AppConstants::DEGATS_ATTAQUE2) ? 2 : 1);
                     float pitchImpact = (intensite == 3) ? 0.85f : ((intensite == 2) ? 0.96f : 1.08f);
                     sf::Vector2f pointImpact(zoneTouchee.left + zoneTouchee.width / 2.0f, zoneTouchee.top + zoneTouchee.height / 2.0f);
-                    int dirImpact = (pointImpact.x >= m_hero.getPositionX()) ? 1 : -1;
+                    int dirImpact = (pointImpact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
 
                     m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                     m_audio.jouerSon(IdSon::ImpactEpeeChair, pitchImpact);
@@ -1755,9 +1805,9 @@ void Jeu::gererCollisions() {
         if (m_chauveSouris.estActive()) {
             sf::FloatRect zoneToucheeBat;
             if (hitboxEpee.intersects(m_chauveSouris.getHurtbox(), zoneToucheeBat)) {
-                int degats = m_hero.getDegatsAttaqueActive();
+                int degats = m_heroCourant->getDegatsAttaqueActive();
                 sf::Vector2f pointImpact(zoneToucheeBat.left + zoneToucheeBat.width / 2.0f, zoneToucheeBat.top + zoneToucheeBat.height / 2.0f);
-                int dirImpact = (pointImpact.x >= m_hero.getPositionX()) ? 1 : -1;
+                int dirImpact = (pointImpact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
 
                 m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                 m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.18f);
@@ -1775,9 +1825,9 @@ void Jeu::gererCollisions() {
             }
             sf::FloatRect zoneToucheeSlime;
             if (hitboxEpee.intersects(slime->getHurtbox(), zoneToucheeSlime)) {
-                int degats = m_hero.getDegatsAttaqueActive();
+                int degats = m_heroCourant->getDegatsAttaqueActive();
                 sf::Vector2f pointImpact(zoneToucheeSlime.left + zoneToucheeSlime.width / 2.0f, zoneToucheeSlime.top + zoneToucheeSlime.height / 2.0f);
-                int dirImpact = (pointImpact.x >= m_hero.getPositionX()) ? 1 : -1;
+                int dirImpact = (pointImpact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
 
                 m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                 m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.24f);
@@ -1797,9 +1847,9 @@ void Jeu::gererCollisions() {
             }
             sf::FloatRect zoneToucheeRat;
             if (hitboxEpee.intersects(rat->getHurtbox(), zoneToucheeRat)) {
-                int degats = m_hero.getDegatsAttaqueActive();
+                int degats = m_heroCourant->getDegatsAttaqueActive();
                 sf::Vector2f pointImpact(zoneToucheeRat.left + zoneToucheeRat.width / 2.0f, zoneToucheeRat.top + zoneToucheeRat.height / 2.0f);
-                int dirImpact = (pointImpact.x >= m_hero.getPositionX()) ? 1 : -1;
+                int dirImpact = (pointImpact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
 
                 m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                 m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.28f);
@@ -1819,9 +1869,9 @@ void Jeu::gererCollisions() {
             }
             sf::FloatRect zoneToucheeMimic;
             if (hitboxEpee.intersects(mimic->getHurtbox(), zoneToucheeMimic)) {
-                int degats = m_hero.getDegatsAttaqueActive();
+                int degats = m_heroCourant->getDegatsAttaqueActive();
                 sf::Vector2f pointImpact(zoneToucheeMimic.left + zoneToucheeMimic.width / 2.0f, zoneToucheeMimic.top + zoneToucheeMimic.height / 2.0f);
-                int dirImpact = (pointImpact.x >= m_hero.getPositionX()) ? 1 : -1;
+                int dirImpact = (pointImpact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
 
                 m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                 m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.12f);
@@ -1836,22 +1886,22 @@ void Jeu::gererCollisions() {
         }
 
         if (coupConsomme) {
-            m_hero.marquerCoupPorte();
+            m_heroCourant->marquerCoupPorte();
         }
     }
 
-    if (m_adversaireCourant->aUneAttaqueMeleeActive() && !m_hero.estMort() && !m_hero.estEnRoulade()) {
+    if (m_adversaireCourant->aUneAttaqueMeleeActive() && !m_heroCourant->estMort() && !m_heroCourant->estEnRoulade()) {
         sf::FloatRect zoneImpact;
-        if (m_adversaireCourant->getHitboxMelee().intersects(m_hero.getHurtbox(), zoneImpact)) {
+        if (m_adversaireCourant->getHitboxMelee().intersects(m_heroCourant->getHurtbox(), zoneImpact)) {
             m_adversaireCourant->marquerMeleeDejaTouchee();
             sf::Vector2f pointImpact(zoneImpact.left + zoneImpact.width / 2.0f, zoneImpact.top + zoneImpact.height / 2.0f);
-            bool vientDeLaDroite = (m_adversaireCourant->getPositionX() >= m_hero.getPositionX());
+            bool vientDeLaDroite = (m_adversaireCourant->getPositionX() >= m_heroCourant->getPositionX());
             int dirImpact = vientDeLaDroite ? -1 : 1;
             TypeImpactParticule typeImpact = (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::EvilWizard2)
                 ? TypeImpactParticule::ParadeBouclier
                 : TypeImpactParticule::FeuVersHero;
 
-            if (m_hero.recevoirImpactProjectile(vientDeLaDroite, m_adversaireCourant->getDegatsMelee())) {
+            if (m_heroCourant->recevoirImpactProjectile(vientDeLaDroite, m_adversaireCourant->getDegatsMelee())) {
                 m_particules.emettre(pointImpact, typeImpact, dirImpact);
                 m_audio.jouerSon(IdSon::BlessureHero);
                 vieModifiee = true;
@@ -1863,14 +1913,14 @@ void Jeu::gererCollisions() {
         }
     }
 
-    if (m_chauveSouris.aUneAttaqueActive() && !m_hero.estMort() && !m_hero.estEnRoulade()) {
+    if (m_chauveSouris.aUneAttaqueActive() && !m_heroCourant->estMort() && !m_heroCourant->estEnRoulade()) {
         sf::FloatRect zoneImpact;
-        if (m_chauveSouris.getHitboxAttaque().intersects(m_hero.getHurtbox(), zoneImpact)) {
+        if (m_chauveSouris.getHitboxAttaque().intersects(m_heroCourant->getHurtbox(), zoneImpact)) {
             m_chauveSouris.marquerAttaqueCommeTouchee();
             sf::Vector2f pointImpact(zoneImpact.left + zoneImpact.width / 2.0f, zoneImpact.top + zoneImpact.height / 2.0f);
-            bool vientDeLaDroite = (m_chauveSouris.getPosition().x >= m_hero.getPositionX());
+            bool vientDeLaDroite = (m_chauveSouris.getPosition().x >= m_heroCourant->getPositionX());
 
-            if (m_hero.recevoirImpactProjectile(vientDeLaDroite, AppConstants::DEGATS_MORSURE_CHAUVE_SOURIS)) {
+            if (m_heroCourant->recevoirImpactProjectile(vientDeLaDroite, AppConstants::DEGATS_MORSURE_CHAUVE_SOURIS)) {
                 m_particules.emettre(pointImpact, TypeImpactParticule::FeuVersHero, vientDeLaDroite ? -1 : 1);
                 m_audio.jouerSon(IdSon::BlessureHero, 1.15f);
                 vieModifiee = true;
@@ -1882,18 +1932,18 @@ void Jeu::gererCollisions() {
         }
     }
 
-    if (!m_hero.estMort() && !m_hero.estEnRoulade()) {
+    if (!m_heroCourant->estMort() && !m_heroCourant->estEnRoulade()) {
         for (auto& slime : m_slimes) {
             if (!slime || !slime->aUneAttaqueActive() || !slime->estVivant()) {
                 continue;
             }
             sf::FloatRect zoneImpact;
-            if (slime->getHitboxAttaque().intersects(m_hero.getHurtbox(), zoneImpact)) {
+            if (slime->getHitboxAttaque().intersects(m_heroCourant->getHurtbox(), zoneImpact)) {
                 slime->marquerAttaqueCommeTouchee();
                 sf::Vector2f pointImpact(zoneImpact.left + zoneImpact.width / 2.0f, zoneImpact.top + zoneImpact.height / 2.0f);
-                bool vientDeLaDroite = (slime->getPosition().x >= m_hero.getPositionX());
+                bool vientDeLaDroite = (slime->getPosition().x >= m_heroCourant->getPositionX());
 
-                if (m_hero.recevoirImpactProjectile(vientDeLaDroite, AppConstants::DEGATS_ATTAQUE_SLIME)) {
+                if (m_heroCourant->recevoirImpactProjectile(vientDeLaDroite, AppConstants::DEGATS_ATTAQUE_SLIME)) {
                     m_particules.emettre(pointImpact, TypeImpactParticule::FeuVersHero, vientDeLaDroite ? -1 : 1);
                     m_audio.jouerSon(IdSon::BlessureHero, 1.12f);
                     vieModifiee = true;
@@ -1910,12 +1960,12 @@ void Jeu::gererCollisions() {
                 continue;
             }
             sf::FloatRect zoneImpact;
-            if (rat->getHitboxAttaque().intersects(m_hero.getHurtbox(), zoneImpact)) {
+            if (rat->getHitboxAttaque().intersects(m_heroCourant->getHurtbox(), zoneImpact)) {
                 rat->marquerAttaqueCommeTouchee();
                 sf::Vector2f pointImpact(zoneImpact.left + zoneImpact.width / 2.0f, zoneImpact.top + zoneImpact.height / 2.0f);
-                bool vientDeLaDroite = (rat->getPosition().x >= m_hero.getPositionX());
+                bool vientDeLaDroite = (rat->getPosition().x >= m_heroCourant->getPositionX());
 
-                if (m_hero.recevoirImpactProjectile(vientDeLaDroite, AppConstants::DEGATS_MORSURE_RAT)) {
+                if (m_heroCourant->recevoirImpactProjectile(vientDeLaDroite, AppConstants::DEGATS_MORSURE_RAT)) {
                     m_particules.emettre(pointImpact, TypeImpactParticule::FeuVersHero, vientDeLaDroite ? -1 : 1);
                     m_audio.jouerSon(IdSon::BlessureHero, 1.18f);
                     vieModifiee = true;
@@ -1932,12 +1982,12 @@ void Jeu::gererCollisions() {
                 continue;
             }
             sf::FloatRect zoneImpact;
-            if (mimic->getHitboxAttaque().intersects(m_hero.getHurtbox(), zoneImpact)) {
+            if (mimic->getHitboxAttaque().intersects(m_heroCourant->getHurtbox(), zoneImpact)) {
                 mimic->marquerAttaqueCommeTouchee();
                 sf::Vector2f pointImpact(zoneImpact.left + zoneImpact.width / 2.0f, zoneImpact.top + zoneImpact.height / 2.0f);
-                bool vientDeLaDroite = (mimic->getPosition().x >= m_hero.getPositionX());
+                bool vientDeLaDroite = (mimic->getPosition().x >= m_heroCourant->getPositionX());
 
-                if (m_hero.recevoirImpactProjectile(vientDeLaDroite, AppConstants::DEGATS_ATTAQUE_MIMIC)) {
+                if (m_heroCourant->recevoirImpactProjectile(vientDeLaDroite, AppConstants::DEGATS_ATTAQUE_MIMIC)) {
                     m_particules.emettre(pointImpact, TypeImpactParticule::FeuVersHero, vientDeLaDroite ? -1 : 1);
                     m_audio.jouerSon(IdSon::BlessureHero, 1.05f);
                     vieModifiee = true;
@@ -1949,7 +1999,7 @@ void Jeu::gererCollisions() {
             }
         }
 
-        sf::FloatRect hurtboxHero = m_hero.getHurtbox();
+        sf::FloatRect hurtboxHero = m_heroCourant->getHurtbox();
         for (auto& proj : m_projectiles) {
             sf::FloatRect zoneImpact;
             if (!proj.estEnExplosion() && proj.getHitbox().intersects(hurtboxHero, zoneImpact)) {
@@ -1962,7 +2012,7 @@ void Jeu::gererCollisions() {
                     ? TypeImpactParticule::ParadeBouclier
                     : TypeImpactParticule::FeuVersHero;
 
-                if (m_hero.recevoirImpactProjectile(vientDeLaDroite, proj.getDegats())) {
+                if (m_heroCourant->recevoirImpactProjectile(vientDeLaDroite, proj.getDegats())) {
                     m_particules.emettre(pointImpact, typeImpact, vientDeLaDroite ? -1 : 1);
                     m_audio.jouerSon(IdSon::BlessureHero);
                     vieModifiee = true;
@@ -1983,10 +2033,10 @@ void Jeu::gererCollisions() {
 void Jeu::dessinerEcranPreparation() {
     m_fenetre.draw(m_voileEcranTitre);
 
-    sf::RectangleShape panneau(sf::Vector2f(780.0f, 520.0f));
+    sf::RectangleShape panneau(sf::Vector2f(780.0f, 540.0f));
     panneau.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - 780.0f) / 2.0f,
-        92.0f
+        82.0f
     );
     panneau.setFillColor(sf::Color(16, 18, 28, 242));
     panneau.setOutlineThickness(2.0f);
@@ -2004,7 +2054,7 @@ void Jeu::dessinerEcranPreparation() {
     titre.setStyle(sf::Text::Bold);
     titre.setFillColor(sf::Color(255, 232, 130));
     titre.setString(estSolo ? "CONFIGURATION DU DUEL  -  JEU SOLO" : "CONFIGURATION DU DUEL  -  JEU 1C1 LOCAL");
-    titre.setPosition(gaucheContenu, panneau.getPosition().y + 22.0f);
+    titre.setPosition(gaucheContenu, panneau.getPosition().y + 20.0f);
     m_fenetre.draw(titre);
 
     sf::Text sousTitre;
@@ -2012,14 +2062,14 @@ void Jeu::dessinerEcranPreparation() {
     sousTitre.setCharacterSize(15);
     sousTitre.setFillColor(sf::Color(185, 195, 215));
     if (estSolo) {
-        sousTitre.setString("Verifiez ou modifiez les parametres de la partie avant d'entrer dans l'arene");
+        sousTitre.setString("Selectionnez votre Heros et vos parametres avant d'entrer dans l'arene");
     }
     else {
         std::string statutManettes = "Manette 1 : " + std::string(m_manette.estConnectee() ? "OK" : "Absente") +
             "  |  Manette 2 : " + std::string(m_manetteJ2.estConnectee() ? "OK" : "Absente");
-        sousTitre.setString("Reglages 1c1 (Best of 3 sur le meme Boss)  -  " + statutManettes);
+        sousTitre.setString("Selection du Heros J1 et du Boss J2 (3 manches)  -  " + statutManettes);
     }
-    sousTitre.setPosition(gaucheContenu, panneau.getPosition().y + 60.0f);
+    sousTitre.setPosition(gaucheContenu, panneau.getPosition().y + 56.0f);
     m_fenetre.draw(sousTitre);
 
     std::string texteMinion = (m_gameplay.modeMinion == ModeAttributionMinion::Aleatoire)
@@ -2032,6 +2082,7 @@ void Jeu::dessinerEcranPreparation() {
     if (estSolo) {
         std::string labelIa = m_gameplay.iaEnnemiActive ? "< Activee (ON) >" : "< Desactivee (OFF) >";
         lignes = {
+            "Heros Joueur 1       : < " + MenuPause::getLibelleChoixHeros(m_gameplay.choixHeros) + " >",
             "IA de l'Ennemi       : " + labelIa,
             "Attribution Minions  : < " + texteMinion + " >",
             "Max Minions a l'ecran: < " + std::to_string(m_gameplay.maxMinionsEcran) + " simultane(s) >",
@@ -2039,7 +2090,7 @@ void Jeu::dessinerEcranPreparation() {
             "VALIDER ET LANCER LE DUEL",
             "< Retour a l'ecran d'accueil"
         };
-        indexBoutonValider = 4;
+        indexBoutonValider = 5;
     }
     else {
         std::string labelControles1v1 = (m_manette.estConnectee() && m_manetteJ2.estConnectee())
@@ -2047,6 +2098,7 @@ void Jeu::dessinerEcranPreparation() {
             : ("[" + MenuPause::getLibelleModeJeu(m_gameplay.modeJeu) + "] (1 manette)");
 
         lignes = {
+            "Heros Joueur 1       : < " + MenuPause::getLibelleChoixHeros(m_gameplay.choixHeros) + " >",
             "Controles J1 / J2    : " + labelControles1v1,
             "Boss 1c1 (3 manches) : < " + MenuPause::getLibelleChoixBoss(m_gameplay.choixBoss1v1) + " >",
             "Attribution Minions  : < " + texteMinion + " >",
@@ -2055,18 +2107,18 @@ void Jeu::dessinerEcranPreparation() {
             "VALIDER ET LANCER LE DUEL 1C1",
             "< Retour a l'ecran d'accueil"
         };
-        indexBoutonValider = 5;
+        indexBoutonValider = 6;
     }
 
     m_zonesClicPreparation.clear();
-    float posY = panneau.getPosition().y + 98.0f;
-    float hauteurLigne = estSolo ? 48.0f : 44.0f;
+    float posY = panneau.getPosition().y + 92.0f;
+    float hauteurLigne = estSolo ? 45.0f : 42.0f;
 
     for (std::size_t i = 0; i < lignes.size(); ++i) {
         bool estSel = (i == m_indexSelectionPreparation);
         bool estBoutonLancer = (i == indexBoutonValider);
 
-        sf::RectangleShape fond(sf::Vector2f(largeurContenu, hauteurLigne - 5.0f));
+        sf::RectangleShape fond(sf::Vector2f(largeurContenu, hauteurLigne - 4.0f));
         fond.setPosition(gaucheContenu, posY);
 
         if (estBoutonLancer) {
@@ -2107,7 +2159,7 @@ void Jeu::dessinerEcranPreparation() {
     aide.setCharacterSize(14);
     aide.setFillColor(sf::Color(165, 175, 195));
     aide.setString("Haut/Bas : Choisir  |  Gauche/Droite : Modifier  |  Entree/Croix : Valider  |  Echap/Rond : Accueil");
-    aide.setPosition(gaucheContenu, panneau.getPosition().y + panneau.getSize().y - 30.0f);
+    aide.setPosition(gaucheContenu, panneau.getPosition().y + panneau.getSize().y - 28.0f);
     m_fenetre.draw(aide);
 }
 
@@ -2115,7 +2167,7 @@ void Jeu::rendre() {
     m_fenetre.clear(sf::Color(12, 14, 24));
 
     m_decor.dessiner(m_fenetre, m_afficherHitboxes);
-    m_hero.dessiner(m_fenetre, m_afficherHitboxes);
+    m_heroCourant->dessiner(m_fenetre, m_afficherHitboxes);
 
     m_adversaireCourant->dessiner(m_fenetre, m_afficherHitboxes);
     if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {

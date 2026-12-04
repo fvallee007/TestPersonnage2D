@@ -4,6 +4,7 @@
 #include "GestionnaireManette.h"
 #include "GestionnaireTrophees.h"
 #include "Minion.h"
+#include "Personnage.h"
 
 enum class ModeJeu {
     Solo = 0,
@@ -26,6 +27,7 @@ struct ParametresGameplay {
     int maxMinionsEcran = 2;
     int maxInvocationsManche = 4;
     ChoixBoss1v1 choixBoss1v1 = ChoixBoss1v1::Aleatoire;
+    TypeHeros choixHeros = TypeHeros::HeroKnight;
 };
 
 class GestionnaireConfig {

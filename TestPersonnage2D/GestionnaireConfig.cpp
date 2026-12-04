@@ -18,6 +18,7 @@ bool GestionnaireConfig::charger(
     outGameplay.maxMinionsEcran = AppConstants::DEFAUT_MAX_MINIONS_ECRAN;
     outGameplay.maxInvocationsManche = AppConstants::DEFAUT_MAX_INVOCATIONS_MANCHE;
     outGameplay.choixBoss1v1 = ChoixBoss1v1::Aleatoire;
+    outGameplay.choixHeros = TypeHeros::HeroKnight;
 
     std::ifstream fichier(cheminFichier);
     if (!fichier.is_open()) {
@@ -86,6 +87,10 @@ bool GestionnaireConfig::charger(
                 int valBoss = std::clamp(std::stoi(valeurStr), 0, 4);
                 outGameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(valBoss);
             }
+            else if (cle == AppConstants::CLE_CONFIG_CHOIX_HEROS) {
+                int valHeros = std::clamp(std::stoi(valeurStr), 0, 2);
+                outGameplay.choixHeros = static_cast<TypeHeros>(valHeros);
+            }
             else if (cle.rfind("balance_son_", 0) == 0) {
                 int indexSon = std::stoi(cle.substr(12));
                 if (indexSon >= 0 && indexSon < static_cast<int>(IdSon::NombreSons)) {
@@ -112,7 +117,6 @@ bool GestionnaireConfig::charger(
         }
     }
 
-    // Rétro-compatibilité : si le fichier vient d'avant l'ajout du trophée global, synchronise avec les espèces existantes
     if (!globalPresentDansFichier) {
         const Trophee* tBat = trophees.getTrophee(CategorieTrophee::ChauveSouris);
         const Trophee* tSlime = trophees.getTrophee(CategorieTrophee::Slime);
@@ -161,6 +165,7 @@ bool GestionnaireConfig::sauvegarder(
     fichier << AppConstants::CLE_CONFIG_MAX_MINIONS_ECRAN << "=" << gameplay.maxMinionsEcran << "\n";
     fichier << AppConstants::CLE_CONFIG_MAX_MINIONS_MANCHE << "=" << gameplay.maxInvocationsManche << "\n";
     fichier << AppConstants::CLE_CONFIG_CHOIX_BOSS_1V1 << "=" << static_cast<int>(gameplay.choixBoss1v1) << "\n";
+    fichier << AppConstants::CLE_CONFIG_CHOIX_HEROS << "=" << static_cast<int>(gameplay.choixHeros) << "\n";
 
     trophees.ecrireDansFluxConfig(fichier);
 

@@ -133,35 +133,39 @@ std::string MenuPause::getLibelleChoixBoss(ChoixBoss1v1 choix) {
     }
 }
 
+std::string MenuPause::getLibelleChoixHeros(TypeHeros heros) {
+    switch (heros) {
+    case TypeHeros::Guerrier:
+        return "Guerrier (Lance & Epee)";
+    case TypeHeros::Duelliste:
+        return "Duelliste (Lame Cyan)";
+    case TypeHeros::HeroKnight:
+    default:
+        return "Chevalier (Hero Knight)";
+    }
+}
+
 std::size_t MenuPause::getNombreOptionsPage() const {
     switch (m_pageActuelle) {
     case PageMenu::Principal:
         if (m_modeParametresTitre) {
-            // Mode de jeu, Reglages Gameplay, Reglages Audio, Reglages Manette, Retour ecran titre
             return 5;
         }
-        // Reprendre, Recommencer match, Gameplay, Trophees, Reglages Audio, Reglages Manette, Ecran Titre, Quitter
         return 8;
     case PageMenu::GameplayHub:
-        // Reglages Heros, Reglages Ennemi, Reglages Minions, Retour
         return 4;
     case PageMenu::GameplayHeros:
-        // Mode de jeu, Retour Gameplay
-        return 2;
+        // Choix Heros, Mode de jeu, Retour Gameplay
+        return 3;
     case PageMenu::GameplayEnnemi:
-        // Boss 1v1 (3 manches), IA Ennemi (Solo), Retour Gameplay
         return 3;
     case PageMenu::GameplayMinions:
-        // Attribution Minions, Max Minions Ecran, Max Invocations Manche, Retour Gameplay
         return 4;
     case PageMenu::Trophees:
-        // Retour au menu precedent
         return 1;
     case PageMenu::ReglagesAudio:
-        // Volume Musique, Volume SFX Global, Selection Son Equalizer, Balance Son, Retour
         return 5;
     case PageMenu::ReglagesManette:
-        // Les 7 actions remappables + Reinitialiser par defaut + Retour
         return m_actionsRemappables.size() + 2;
     default:
         return 1;
@@ -235,6 +239,14 @@ void MenuPause::ajusterValeurHorizontale(
 
     if (m_pageActuelle == PageMenu::GameplayHeros) {
         if (m_indexSelection == 0 && m_modeParametresTitre) {
+            int val = (static_cast<int>(gameplay.choixHeros) + direction) % 3;
+            if (val < 0) {
+                val += 3;
+            }
+            gameplay.choixHeros = static_cast<TypeHeros>(val);
+            audio.jouerSon(IdSon::ParadeBouclier);
+        }
+        else if (m_indexSelection == 1 && m_modeParametresTitre) {
             cyclerModeJeuDisponible(direction, audio, manette, manetteJ2, gameplay);
         }
         return;
@@ -388,7 +400,7 @@ ResultatMenuPause MenuPause::validerSelection(
         }
     }
     else if (m_pageActuelle == PageMenu::GameplayHeros) {
-        if (m_indexSelection == 0) {
+        if (m_indexSelection <= 1) {
             ajusterValeurHorizontale(1, audio, manette, manetteJ2, gameplay);
         }
         else {
@@ -679,8 +691,8 @@ void MenuPause::dessiner(
     else if (m_pageActuelle == PageMenu::GameplayHeros) {
         titre.setString("GAMEPLAY  -  REGLAGES HEROS");
         sousTitre.setString(m_modeParametresTitre
-            ? ("Configurez le Chevalier et le mode des joueurs  (" + etatManettes + ")")
-            : "En partie : les parametres de mode joueurs sont verrouilles");
+            ? ("Selection du Heros Joueur 1 et mode des joueurs  (" + etatManettes + ")")
+            : "En partie : le Heros actif et le mode sont verrouilles");
     }
     else if (m_pageActuelle == PageMenu::GameplayEnnemi) {
         titre.setString("GAMEPLAY  -  REGLAGES ENNEMI");
@@ -811,7 +823,7 @@ void MenuPause::dessiner(
     }
     else if (m_pageActuelle == PageMenu::GameplayHub) {
         lignes = {
-            "Reglages Heros    (" + getLibelleModeJeu(gameplay.modeJeu) + ")  >",
+            "Reglages Heros    (" + getLibelleChoixHeros(gameplay.choixHeros) + ")  >",
             "Reglages Ennemi   (Boss 1v1 : " + getLibelleChoixBoss(gameplay.choixBoss1v1) + ")  >",
             "Reglages Minions  (Max " + std::to_string(gameplay.maxMinionsEcran) + " ecran / " + std::to_string(gameplay.maxInvocationsManche) + " manche)  >",
             libelleRetourPrincipal
@@ -819,15 +831,21 @@ void MenuPause::dessiner(
         lignesVerrouillees.assign(lignes.size(), false);
     }
     else if (m_pageActuelle == PageMenu::GameplayHeros) {
+        std::string labelHeros = m_modeParametresTitre
+            ? ("< " + getLibelleChoixHeros(gameplay.choixHeros) + " >")
+            : ("[" + getLibelleChoixHeros(gameplay.choixHeros) + "] (Verrouille)");
+
         std::string labelMode = m_modeParametresTitre
             ? ("< " + getLibelleModeJeu(gameplay.modeJeu) + " >")
-            : ("[" + getLibelleModeJeu(gameplay.modeJeu) + "] (Verrouille en match)");
+            : ("[" + getLibelleModeJeu(gameplay.modeJeu) + "] (Verrouille)");
 
         lignes = {
+            "Heros Joueur 1         : " + labelHeros,
             "Mode de Jeu (J1 / 1v1) : " + labelMode,
             "< Retour aux Reglages Gameplay"
         };
         lignesVerrouillees = {
+            !m_modeParametresTitre,
             !m_modeParametresTitre || !manette.estConnectee(),
             false
         };

@@ -70,6 +70,14 @@ void EvilWizard::calculerPivotsVisibles(const std::string& cheminFichier, int nb
     }
 }
 
+float EvilWizard::getCentreCorpsX() const {
+    if (m_etat == EtatWizard::Attack) {
+        float direction = m_regardeADroite ? 1.0f : -1.0f;
+        return m_position.x - direction * 30.0f;
+    }
+    return m_position.x;
+}
+
 bool EvilWizard::initialiser(const sf::Font& police) {
     initialiserHudEnnemi(police);
 
@@ -671,7 +679,8 @@ bool EvilWizard::aUneAttaqueMeleeActive() const {
 sf::FloatRect EvilWizard::getHitboxMelee() const {
     float largeur = AppConstants::PORTEE_HITBOX_FLAMME_WIZARD;
     float hauteur = AppConstants::HAUTEUR_HITBOX_FLAMME_WIZARD;
-    float gauche = m_regardeADroite ? (m_position.x + 16.0f) : (m_position.x - 16.0f - largeur);
+    float centreCorpsX = getCentreCorpsX();
+    float gauche = m_regardeADroite ? (centreCorpsX + 16.0f) : (centreCorpsX - 16.0f - largeur);
     float haut = m_position.y - hauteur - 14.0f;
     return sf::FloatRect(gauche, haut, largeur, hauteur);
 }
@@ -690,7 +699,7 @@ std::vector<sf::FloatRect> EvilWizard::getHurtboxes() const {
 
 sf::FloatRect EvilWizard::getHurtbox() const {
     return sf::FloatRect(
-        m_position.x - AppConstants::HURTBOX_WIZARD_LARGEUR / 2.0f,
+        getCentreCorpsX() - AppConstants::HURTBOX_WIZARD_LARGEUR / 2.0f,
         m_position.y - AppConstants::HURTBOX_WIZARD_HAUTEUR,
         AppConstants::HURTBOX_WIZARD_LARGEUR,
         AppConstants::HURTBOX_WIZARD_HAUTEUR

@@ -72,6 +72,7 @@ private:
     void changerEtat(EtatWizard nouvelEtat);
     void mettreAJourIa(float dt, const ContexteCibleEnnemi& cible);
     void calculerPivotsVisibles(const std::string& cheminFichier, int nbPlans, bool ignorerJetFlammeAvant, std::vector<float>& outPivotsX);
+    float getCentreCorpsX() const;
     void mettreAJourSprite();
 
 private:
