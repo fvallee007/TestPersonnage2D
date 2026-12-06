@@ -111,6 +111,8 @@ std::string MenuPause::getLibelleModeJeu(ModeJeu mode) {
         return "1v1 Local (Clavier + Manette)";
     case ModeJeu::UnContreUnDeuxManettes:
         return "1v1 Local (Manette + Manette)";
+    case ModeJeu::EnLigneJcJ:
+        return "En Ligne JcJ (IP Directe)";
     case ModeJeu::Solo:
     default:
         return "Solo (vs IA)";
@@ -155,7 +157,6 @@ std::size_t MenuPause::getNombreOptionsPage() const {
     case PageMenu::GameplayHub:
         return 4;
     case PageMenu::GameplayHeros:
-        // Choix Heros, Mode de jeu, Retour Gameplay
         return 3;
     case PageMenu::GameplayEnnemi:
         return 3;
@@ -209,6 +210,9 @@ void MenuPause::cyclerModeJeuDisponible(
         };
 
     int courant = static_cast<int>(gameplay.modeJeu);
+    if (courant >= 3) {
+        courant = 0;
+    }
     for (int step = 1; step <= 3; ++step) {
         int suivant = (courant + direction * step) % 3;
         if (suivant < 0) {
@@ -856,7 +860,7 @@ void MenuPause::dessiner(
             : ("[" + getLibelleChoixBoss(gameplay.choixBoss1v1) + "] (Verrouille en match)");
 
         std::string labelIa = (gameplay.modeJeu != ModeJeu::Solo)
-            ? "[Desactivee en 1v1 Local]"
+            ? "[Desactivee en 1v1]"
             : (gameplay.iaEnnemiActive ? "< Activee (ON) >" : "< Desactivee (OFF) >");
 
         lignes = {

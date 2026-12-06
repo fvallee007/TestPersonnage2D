@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include <cstddef>
 #include "Animation.h"
 
 enum class TypeProjectile {
@@ -24,9 +25,15 @@ public:
     // Déclenche l'explosion au contact d'une cible
     void declencherExplosion();
 
+    // Synchronisation réseau côté client
+    void appliquerEtatReseau(const sf::Vector2f& position, const sf::Vector2f& direction, bool enExplosion);
+
     // Collisions et état
     sf::FloatRect getHitbox() const;
     TypeProjectile getType() const;
+    sf::Vector2f getPosition() const { return m_position; }
+    sf::Vector2f getDirection() const { return m_direction; }
+    std::size_t getIndexPlan() const;
     int getDegats() const;
     bool vaVersLaDroite() const;
     bool estEnExplosion() const;

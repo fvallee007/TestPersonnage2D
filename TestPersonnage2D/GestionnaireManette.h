@@ -27,26 +27,20 @@ class GestionnaireManette {
 public:
     GestionnaireManette();
 
-    // Détecte une manette PS4 connectée au démarrage (en ignorant éventuellement un port déjà attribué) et charge les touches par défaut
     void initialiser(int portExclu = -1);
-
-    // Restaure la configuration des boutons PS4 par défaut
     void reinitialiserBindingsParDefaut();
-
-    // Gère le branchement / débranchement à chaud (hot-plug)
     void traiterConnexion(const sf::Event& evenement, int portExclu = -1);
+    void setFenetreActive(bool active) { m_fenetreActive = active; }
+    bool estFenetreActive() const { return m_fenetreActive; }
 
-    // Traduit un appui de bouton manette en action ponctuelle de jeu
     ActionManette traduireBoutonPresse(const sf::Event& evenement) const;
 
-    // Gestion du remappage dynamique des boutons
     unsigned int getBoutonPourAction(ActionManette action) const;
     void assignerBoutonAction(ActionManette action, unsigned int bouton);
     void copierBindingsDepuis(const GestionnaireManette& autre);
     static std::string getNomBoutonPS4(unsigned int bouton);
     static std::string getNomAction(ActionManette action);
 
-    // État continu de la manette (stick gauche, D-pad, L2/R2)
     bool estConnectee() const;
     int getJoystickId() const;
     bool estGaucheMaintenu() const;
@@ -64,6 +58,7 @@ private:
 
 private:
     bool m_connectee;
+    bool m_fenetreActive;
     unsigned int m_joystickId;
     std::unordered_map<ActionManette, unsigned int> m_bindings;
 };

@@ -4,6 +4,8 @@
 #include <array>
 #include <memory>
 #include <random>
+#include <string>
+#include <cstdint>
 #include "DecorArene.h"
 #include "Personnage.h"
 #include "HeroKnight.h"
@@ -28,25 +30,8 @@
 #include "GestionnaireManette.h"
 #include "GestionnaireConfig.h"
 #include "GestionnaireTrophees.h"
-
-enum class EtatMatch {
-    EcranTitre,
-    PreparationSolo,
-    Preparation1v1,
-    EnCombat,
-    TransitionFinManche,
-    FinManche,
-    FonduFinMatch,
-    FinMatch,
-    EcranSortie
-};
-
-enum class TypeMinionAssignation {
-    ChauveSouris,
-    Slime,
-    Rat,
-    Mimic
-};
+#include "ProtocoleReseau.h"
+#include "GestionnaireReseau.h"
 
 class Jeu {
 public:
@@ -87,6 +72,23 @@ private:
     void validerOptionPreparation();
     void dessinerEcranPreparation();
 
+    // Salon & Combat JcJ en Ligne (Hôte / Client, 7 combattants sans doublon, minions distincts)
+    void ouvrirSalonEnLigne();
+    void fermerSalonEnLigneEtRetourTitre();
+    void traiterEvenementsSalonEnLigne(const sf::Event& evenement);
+    void ajusterOptionSalonEnLigne(int direction);
+    void validerOptionSalonEnLigne();
+    void dessinerSalonEnLigne();
+    void synchroniserReseau(float dt);
+    void tirerMinionsDistinctsEnLigne();
+    void demarrerMatchEnLigneAutoritaire();
+    bool invoquerMinionEnLignePourJoueur(bool estClient, const sf::Vector2f& positionSol, bool regardeADroite);
+    ProtocoleReseau::PaquetEntreesClient capturerEntreesLocalesPourClient();
+    ProtocoleReseau::SnapshotEtatJeu construireSnapshotHote();
+    void appliquerSnapshotClient(const ProtocoleReseau::SnapshotEtatJeu& snapshot);
+    static std::string getLibelleCombattantReseau(ProtocoleReseau::TypeCombattantReseau type);
+    static std::string getLibelleMinionCourt(TypeMinionAssignation type);
+
     void rendre();
 
     void initialiserHud();
@@ -122,6 +124,32 @@ private:
     GestionnaireManette m_manette;
     GestionnaireManette m_manetteJ2;
     GestionnaireTrophees m_trophees;
+
+    // État Réseau JcJ en Ligne
+    GestionnaireReseau m_reseau;
+    std::string m_ipSaisieSalon;
+    unsigned short m_portSaisiSalon;
+    bool m_saisieIpActive;
+    std::size_t m_indexSelectionSalon;
+    ProtocoleReseau::TypeCombattantReseau m_combattantHoteReseau;
+    ProtocoleReseau::TypeCombattantReseau m_combattantClientReseau;
+    TypeMinionAssignation m_minionHoteReseau;
+    TypeMinionAssignation m_minionClientReseau;
+    int m_invocationsHoteReseau;
+    int m_invocationsClientReseau;
+    bool m_enPauseReseauHote;
+    std::uint32_t m_tickReseau;
+    std::uint32_t m_sequenceEntreesClient;
+    float m_timerEnvoiReseau;
+    ProtocoleReseau::PaquetEntreesClient m_entreesClientCourantes;
+    ProtocoleReseau::PaquetEntreesClient m_entreesClientPrecedentes;
+    std::vector<ProtocoleReseau::EvenementVisuelReseau> m_evenementsVisuelsTick;
+    mutable std::vector<sf::FloatRect> m_zonesClicSalon;
+    std::string m_messageNotificationSalon;
+
+    // État miroir côté Client pour affichage JcJ
+    ProtocoleReseau::SnapshotEtatJeu m_dernierSnapshotRecu;
+    bool m_aSnapshotClientValide;
 
     EtatMatch m_etatMatch;
     std::mt19937 m_generateurAleatoire;

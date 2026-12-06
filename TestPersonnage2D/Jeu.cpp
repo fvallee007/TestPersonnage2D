@@ -3,13 +3,24 @@
 #include <iostream>
 #include <algorithm>
 #include <cmath>
+#include <cctype>
 
 namespace {
     constexpr float INTERVALLE_INVOCATION_MINION_BOSS = 6.50f;
     constexpr float DELAI_INITIAL_INVOCATION_BOSS = 2.60f;
-    constexpr std::size_t NOMBRE_OPTIONS_ECRAN_TITRE = 5;
+    constexpr std::size_t NOMBRE_OPTIONS_ECRAN_TITRE = 6;
     constexpr std::size_t NOMBRE_OPTIONS_PREP_SOLO = 7;
     constexpr std::size_t NOMBRE_OPTIONS_PREP_1V1 = 8;
+
+    const std::array<ProtocoleReseau::TypeCombattantReseau, 7> ROSTER_JCJ_COMPLET = {
+        ProtocoleReseau::TypeCombattantReseau::HeroKnight,
+        ProtocoleReseau::TypeCombattantReseau::Guerrier,
+        ProtocoleReseau::TypeCombattantReseau::Duelliste,
+        ProtocoleReseau::TypeCombattantReseau::FireWorm,
+        ProtocoleReseau::TypeCombattantReseau::EvilWizard,
+        ProtocoleReseau::TypeCombattantReseau::Sorciere,
+        ProtocoleReseau::TypeCombattantReseau::EvilWizard2
+    };
 }
 
 Jeu::Jeu()
@@ -19,6 +30,21 @@ Jeu::Jeu()
     , m_minionAssignationManche(TypeMinionAssignation::Slime)
     , m_invocationsMinionManche(0)
     , m_timerInvocationMinionAuto(DELAI_INITIAL_INVOCATION_BOSS)
+    , m_ipSaisieSalon("127.0.0.1")
+    , m_portSaisiSalon(ProtocoleReseau::PORT_DEFAUT_JCJ)
+    , m_saisieIpActive(false)
+    , m_indexSelectionSalon(0)
+    , m_combattantHoteReseau(ProtocoleReseau::TypeCombattantReseau::HeroKnight)
+    , m_combattantClientReseau(ProtocoleReseau::TypeCombattantReseau::FireWorm)
+    , m_minionHoteReseau(TypeMinionAssignation::Slime)
+    , m_minionClientReseau(TypeMinionAssignation::Rat)
+    , m_invocationsHoteReseau(0)
+    , m_invocationsClientReseau(0)
+    , m_enPauseReseauHote(false)
+    , m_tickReseau(0)
+    , m_sequenceEntreesClient(0)
+    , m_timerEnvoiReseau(0.0f)
+    , m_aSnapshotClientValide(false)
     , m_etatMatch(EtatMatch::EcranTitre)
     , m_generateurAleatoire(std::random_device{}())
     , m_mancheActuelle(1)
@@ -104,6 +130,13 @@ bool Jeu::initialiser() {
 }
 
 void Jeu::synchroniserDisponibiliteModeJeu() {
+    if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ) {
+        if (!m_reseau.estActif() && m_etatMatch != EtatMatch::SalonEnLigne) {
+            m_gameplay.modeJeu = ModeJeu::Solo;
+        }
+        return;
+    }
+
     if (!m_manette.estConnectee()) {
         m_gameplay.modeJeu = ModeJeu::Solo;
         if (m_etatMatch == EtatMatch::Preparation1v1) {
@@ -123,6 +156,29 @@ void Jeu::sauvegarderConfiguration() {
         m_trophees,
         m_gameplay
     );
+}
+
+std::string Jeu::getLibelleCombattantReseau(ProtocoleReseau::TypeCombattantReseau type) {
+    switch (type) {
+    case ProtocoleReseau::TypeCombattantReseau::HeroKnight:  return "Chevalier (Hero Knight)";
+    case ProtocoleReseau::TypeCombattantReseau::Guerrier:    return "Guerrier (Lance & Epee)";
+    case ProtocoleReseau::TypeCombattantReseau::Duelliste:   return "Duelliste (Lame Cyan)";
+    case ProtocoleReseau::TypeCombattantReseau::FireWorm:    return "Fire Worm (Boss)";
+    case ProtocoleReseau::TypeCombattantReseau::EvilWizard:  return "Evil Wizard (Boss)";
+    case ProtocoleReseau::TypeCombattantReseau::Sorciere:    return "Sorciere (Boss)";
+    case ProtocoleReseau::TypeCombattantReseau::EvilWizard2: return "Sorcier d'Ombre (Boss)";
+    default:                                                 return "Aucun";
+    }
+}
+
+std::string Jeu::getLibelleMinionCourt(TypeMinionAssignation type) {
+    switch (type) {
+    case TypeMinionAssignation::ChauveSouris: return "BAT";
+    case TypeMinionAssignation::Rat:          return "RAT";
+    case TypeMinionAssignation::Mimic:        return "MIMIC";
+    case TypeMinionAssignation::Slime:
+    default:                                  return "SLIME";
+    }
 }
 
 void Jeu::selectionnerHeros(TypeHeros type) {
@@ -198,9 +254,21 @@ void Jeu::resoudreAttributionMinionManche() {
     }
 }
 
+void Jeu::tirerMinionsDistinctsEnLigne() {
+    std::array<TypeMinionAssignation, 4> pool = {
+        TypeMinionAssignation::ChauveSouris,
+        TypeMinionAssignation::Slime,
+        TypeMinionAssignation::Rat,
+        TypeMinionAssignation::Mimic
+    };
+    std::shuffle(pool.begin(), pool.end(), m_generateurAleatoire);
+    m_minionHoteReseau = pool[0];
+    m_minionClientReseau = pool[1];
+}
+
 int Jeu::compterMinionsActifsEcran() const {
     int total = 0;
-    if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris && m_chauveSouris.estActive()) {
+    if (m_chauveSouris.estActive()) {
         total++;
     }
     for (const auto& s : m_slimes) {
@@ -215,7 +283,70 @@ int Jeu::compterMinionsActifsEcran() const {
     return total;
 }
 
+bool Jeu::invoquerMinionEnLignePourJoueur(bool estClient, const sf::Vector2f& positionSol, bool regardeADroite) {
+    TypeMinionAssignation espece = estClient ? m_minionClientReseau : m_minionHoteReseau;
+    int& compteurInvoc = estClient ? m_invocationsClientReseau : m_invocationsHoteReseau;
+
+    if (espece == TypeMinionAssignation::ChauveSouris) {
+        if (m_chauveSouris.estActive()) {
+            float cibleX = estClient ? m_heroCourant->getPositionX() : m_adversaireCourant->getPositionX();
+            float cibleY = estClient ? m_heroCourant->getPositionY() : m_adversaireCourant->getPositionY();
+            if (m_chauveSouris.lancerPique(cibleX, cibleY)) {
+                m_audio.jouerSon(IdSon::PiqueChauveSouris);
+            }
+            return false;
+        }
+
+        if (compteurInvoc >= m_gameplay.maxInvocationsManche || compterMinionsActifsEcran() >= m_gameplay.maxMinionsEcran) {
+            return false;
+        }
+
+        m_chauveSouris.invoquerEnVol(positionSol.x, regardeADroite);
+        compteurInvoc++;
+        m_audio.jouerSon(IdSon::OndePsychiqueExplosion, 1.15f);
+        return true;
+    }
+
+    if (compteurInvoc >= m_gameplay.maxInvocationsManche || compterMinionsActifsEcran() >= m_gameplay.maxMinionsEcran) {
+        return false;
+    }
+
+    if (espece == TypeMinionAssignation::Slime) {
+        auto nouveauSlime = std::make_unique<Slime>();
+        if (nouveauSlime->initialiser(&m_policeHud)) {
+            nouveauSlime->invoquerA(positionSol, regardeADroite);
+            m_slimes.push_back(std::move(nouveauSlime));
+            compteurInvoc++;
+            return true;
+        }
+    }
+    else if (espece == TypeMinionAssignation::Rat) {
+        auto nouveauRat = std::make_unique<Rat>();
+        if (nouveauRat->initialiser(&m_policeHud)) {
+            nouveauRat->faireApparaitreA(positionSol, regardeADroite);
+            m_rats.push_back(std::move(nouveauRat));
+            compteurInvoc++;
+            return true;
+        }
+    }
+    else if (espece == TypeMinionAssignation::Mimic) {
+        auto nouveauMimic = std::make_unique<Mimic>();
+        if (nouveauMimic->initialiser(&m_policeHud)) {
+            nouveauMimic->faireApparaitreA(positionSol, regardeADroite);
+            m_mimics.push_back(std::move(nouveauMimic));
+            compteurInvoc++;
+            return true;
+        }
+    }
+
+    return false;
+}
+
 bool Jeu::invoquerMinionAllie(const sf::Vector2f& positionSol, bool regardeADroite) {
+    if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ) {
+        return invoquerMinionEnLignePourJoueur(false, positionSol, regardeADroite);
+    }
+
     if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {
         if (m_chauveSouris.estActive()) {
             if (m_chauveSouris.lancerPique(m_heroCourant->getPositionX(), m_heroCourant->getPositionY())) {
@@ -322,10 +453,10 @@ void Jeu::initialiserEcranTitre() {
     ));
     m_voileEcranTitre.setFillColor(sf::Color(10, 12, 22, 165));
 
-    m_panneauEcranTitre.setSize(sf::Vector2f(780.0f, 510.0f));
+    m_panneauEcranTitre.setSize(sf::Vector2f(780.0f, 530.0f));
     m_panneauEcranTitre.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - 780.0f) / 2.0f,
-        96.0f
+        88.0f
     );
     m_panneauEcranTitre.setFillColor(sf::Color(16, 18, 28, 238));
     m_panneauEcranTitre.setOutlineThickness(2.0f);
@@ -340,7 +471,7 @@ void Jeu::initialiserEcranTitre() {
     sf::FloatRect bTitre = m_titrePrincipal.getLocalBounds();
     m_titrePrincipal.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - bTitre.width) / 2.0f,
-        122.0f
+        112.0f
     );
 
     m_sousTitrePrincipal.setFont(m_policeHud);
@@ -405,22 +536,35 @@ void Jeu::mettreAJourScoreHud() {
         return pastilles;
         };
 
-    std::string nomMinion = "SLIME";
-    if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) nomMinion = "BAT";
-    else if (m_minionAssignationManche == TypeMinionAssignation::Rat) nomMinion = "RAT";
-    else if (m_minionAssignationManche == TypeMinionAssignation::Mimic) nomMinion = "MIMIC";
+    std::string texteScore;
+    if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ) {
+        int restantsHote = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsHoteReseau);
+        int restantsClient = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsClientReseau);
+        std::string nomHote = getLibelleCombattantReseau(m_combattantHoteReseau) +
+            " + " + getLibelleMinionCourt(m_minionHoteReseau) + " (" + std::to_string(restantsHote) + ")";
+        std::string nomClient = getLibelleCombattantReseau(m_combattantClientReseau) +
+            " + " + getLibelleMinionCourt(m_minionClientReseau) + " (" + std::to_string(restantsClient) + ")";
 
-    int restants = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsMinionManche);
-    std::string nomCourtEnnemi = std::string(m_adversaireCourant->getNomAffichage()) +
-        " + " + nomMinion + " (" + std::to_string(restants) + "/" + std::to_string(m_gameplay.maxInvocationsManche) + ")";
+        texteScore =
+            "JCJ EN LIGNE  -  MANCHE " + std::to_string(m_mancheActuelle) + " / 3\n" +
+            nomHote + " " + construirePastilles(m_victoiresHero) + "  " +
+            std::to_string(m_victoiresHero) + " - " + std::to_string(m_victoiresAdversaire) +
+            "  " + construirePastilles(m_victoiresAdversaire) + " " + nomClient;
+    }
+    else {
+        std::string nomMinion = getLibelleMinionCourt(m_minionAssignationManche);
+        int restants = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsMinionManche);
+        std::string nomCourtEnnemi = std::string(m_adversaireCourant->getNomAffichage()) +
+            " + " + nomMinion + " (" + std::to_string(restants) + "/" + std::to_string(m_gameplay.maxInvocationsManche) + ")";
 
-    std::string nomHeroActif = m_heroCourant ? m_heroCourant->getNomAffichage() : "CHEVALIER";
+        std::string nomHeroActif = m_heroCourant ? m_heroCourant->getNomAffichage() : "CHEVALIER";
 
-    std::string texteScore =
-        "MANCHE " + std::to_string(m_mancheActuelle) + " / 3\n" +
-        nomHeroActif + " " + construirePastilles(m_victoiresHero) + "  " +
-        std::to_string(m_victoiresHero) + " - " + std::to_string(m_victoiresAdversaire) +
-        "  " + construirePastilles(m_victoiresAdversaire) + " " + nomCourtEnnemi;
+        texteScore =
+            "MANCHE " + std::to_string(m_mancheActuelle) + " / 3\n" +
+            nomHeroActif + " " + construirePastilles(m_victoiresHero) + "  " +
+            std::to_string(m_victoiresHero) + " - " + std::to_string(m_victoiresAdversaire) +
+            "  " + construirePastilles(m_victoiresAdversaire) + " " + nomCourtEnnemi;
+    }
 
     m_texteScoreMatch.setString(texteScore);
     sf::FloatRect bounds = m_texteScoreMatch.getLocalBounds();
@@ -447,7 +591,7 @@ void Jeu::mettreAJourTexteHud() {
     sf::FloatRect bSousTitre = m_sousTitrePrincipal.getLocalBounds();
     m_sousTitrePrincipal.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - bSousTitre.width) / 2.0f,
-        172.0f
+        158.0f
     );
 
     if (manetteActive) {
@@ -459,12 +603,21 @@ void Jeu::mettreAJourTexteHud() {
     sf::FloatRect bInvite = m_inviteDemarrerTitre.getLocalBounds();
     m_inviteDemarrerTitre.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - bInvite.width) / 2.0f,
-        566.0f
+        584.0f
     );
 
     std::string btnMinion = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::SubirDegatTest));
 
-    if (m_gameplay.modeJeu == ModeJeu::UnContreUnClavierManette) {
+    if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ) {
+        std::string roleStr = (m_reseau.getRole() == RoleReseauJcj::Hote) ? "HOTE (Pause autorisee)" : "CLIENT (Pause reservee a l'Hote)";
+        m_texteHud.setString(
+            "MODE EN LIGNE JCJ (IP DIRECTE)  -  " + roleStr + "\n"
+            "  Deplacement : A/D ou Fleches | Saut/Lev. : Espace | Esquive : E | Garde : C\n"
+            "  Attaques    : J/1, K/2, L/3   | Invoquer Minion : B / " + btnMinion + "\n"
+            "  Hitboxes : F1 | Pause (Hote) : Echap / P"
+        );
+    }
+    else if (m_gameplay.modeJeu == ModeJeu::UnContreUnClavierManette) {
         std::string statutM1 = manetteActive ? "Manette 1 connectee" : "Branchez Manette 1 pour J2";
         m_texteHud.setString(
             "MODE 1V1 LOCAL : CLAVIER (J1 : " + nomHero + ") VS MANETTE (J2)\n"
@@ -557,6 +710,668 @@ void Jeu::mettreAJourTexteHud() {
     m_fondHud.setSize(sf::Vector2f(limitesTexte.width + 28.0f, limitesTexte.height + 24.0f));
 }
 
+void Jeu::ouvrirSalonEnLigne() {
+    m_gameplay.modeJeu = ModeJeu::EnLigneJcJ;
+    m_indexSelectionSalon = 0;
+    m_saisieIpActive = false;
+    m_messageNotificationSalon = "Choisissez Hote ou Client, puis selectionnez un combattant distinct";
+    m_combattantHoteReseau = ProtocoleReseau::encoderHeros(m_gameplay.choixHeros);
+    m_combattantClientReseau = ProtocoleReseau::TypeCombattantReseau::FireWorm;
+    if (m_combattantClientReseau == m_combattantHoteReseau) {
+        m_combattantClientReseau = ProtocoleReseau::TypeCombattantReseau::Guerrier;
+    }
+    tirerMinionsDistinctsEnLigne();
+    m_enPauseReseauHote = false;
+    m_aSnapshotClientValide = false;
+    m_etatMatch = EtatMatch::SalonEnLigne;
+    m_audio.jouerSon(IdSon::ParadeBouclier);
+}
+
+void Jeu::fermerSalonEnLigneEtRetourTitre() {
+    m_reseau.fermerConnexion(true);
+    m_enPauseReseauHote = false;
+    m_saisieIpActive = false;
+    m_gameplay.modeJeu = ModeJeu::Solo;
+    synchroniserDisponibiliteModeJeu();
+    retournerEcranTitre();
+}
+
+void Jeu::demarrerMatchEnLigneAutoritaire() {
+    m_ecransMatch.fermerTout();
+    m_menuPause.fermer();
+    m_victoiresHero = 0;
+    m_victoiresAdversaire = 0;
+    m_mancheActuelle = 1;
+    m_invocationsHoteReseau = 0;
+    m_invocationsClientReseau = 0;
+    m_enPauseReseauHote = false;
+    m_tickReseau = 0;
+    m_sequenceEntreesClient = 0;
+    m_timerEnvoiReseau = 0.0f;
+    m_tempsTransitionFin = 0.0f;
+    m_voileFonduFinMatch.setFillColor(sf::Color(6, 8, 14, 0));
+
+    if (ProtocoleReseau::estCombattantHeros(m_combattantHoteReseau)) {
+        selectionnerHeros(ProtocoleReseau::decoderVersHeros(m_combattantHoteReseau));
+    }
+    else if (ProtocoleReseau::estCombattantHeros(m_combattantClientReseau)) {
+        selectionnerHeros(ProtocoleReseau::decoderVersHeros(m_combattantClientReseau));
+    }
+
+    if (!ProtocoleReseau::estCombattantHeros(m_combattantClientReseau)) {
+        selectionnerAdversaire(ProtocoleReseau::decoderVersAdversaire(m_combattantClientReseau));
+    }
+    else if (!ProtocoleReseau::estCombattantHeros(m_combattantHoteReseau)) {
+        selectionnerAdversaire(ProtocoleReseau::decoderVersAdversaire(m_combattantHoteReseau));
+    }
+
+    m_projectiles.clear();
+    m_slimes.clear();
+    m_rats.clear();
+    m_mimics.clear();
+    m_particules.vider();
+
+    for (auto& hero : m_heros) {
+        hero->reinitialiserCombat();
+    }
+    for (auto& ennemi : m_ennemis) {
+        ennemi->reinitialiserCombat();
+    }
+    m_chauveSouris.placerEnAttente();
+
+    m_etatMatch = EtatMatch::EnCombat;
+    mettreAJourScoreHud();
+    mettreAJourTexteHud();
+}
+
+void Jeu::ajusterOptionSalonEnLigne(int direction) {
+    bool estHote = (m_reseau.getRole() == RoleReseauJcj::Hote);
+    bool estClient = (m_reseau.getRole() == RoleReseauJcj::Client);
+
+    auto cyclerCombattantSansDoublon = [&](ProtocoleReseau::TypeCombattantReseau& cible, ProtocoleReseau::TypeCombattantReseau interdit) {
+        auto it = std::find(ROSTER_JCJ_COMPLET.begin(), ROSTER_JCJ_COMPLET.end(), cible);
+        int idx = (it != ROSTER_JCJ_COMPLET.end()) ? static_cast<int>(std::distance(ROSTER_JCJ_COMPLET.begin(), it)) : 0;
+        for (int step = 1; step <= 7; ++step) {
+            int suivant = (idx + direction * step) % 7;
+            if (suivant < 0) suivant += 7;
+            if (ROSTER_JCJ_COMPLET[suivant] != interdit) {
+                cible = ROSTER_JCJ_COMPLET[suivant];
+                break;
+            }
+        }
+        };
+
+    if (m_indexSelectionSalon == 2) {
+        if (estClient) {
+            cyclerCombattantSansDoublon(m_combattantClientReseau, m_combattantHoteReseau);
+            m_reseau.envoyerSelectionCombattant(m_combattantClientReseau);
+        }
+        else {
+            cyclerCombattantSansDoublon(m_combattantHoteReseau, m_combattantClientReseau);
+            if (estHote) {
+                m_reseau.envoyerSelectionCombattant(m_combattantHoteReseau);
+            }
+        }
+        m_audio.jouerSon(IdSon::ParadeBouclier);
+    }
+    else if (m_indexSelectionSalon == 3 && !estClient) {
+        tirerMinionsDistinctsEnLigne();
+        if (estHote) {
+            m_reseau.envoyerAttributionMinions(
+                m_minionHoteReseau,
+                m_minionClientReseau,
+                m_gameplay.maxMinionsEcran,
+                m_gameplay.maxInvocationsManche
+            );
+        }
+        m_audio.jouerSon(IdSon::ParadeBouclier);
+    }
+    else if (m_indexSelectionSalon == 4 && !estClient) {
+        m_gameplay.maxMinionsEcran = std::clamp(
+            m_gameplay.maxMinionsEcran + direction,
+            AppConstants::MIN_MINIONS_SIMULTANES,
+            AppConstants::MAX_MINIONS_SIMULTANES_CONFIG
+        );
+        if (estHote) {
+            m_reseau.envoyerAttributionMinions(
+                m_minionHoteReseau,
+                m_minionClientReseau,
+                m_gameplay.maxMinionsEcran,
+                m_gameplay.maxInvocationsManche
+            );
+        }
+        m_audio.jouerSon(IdSon::ParadeBouclier);
+    }
+    else if (m_indexSelectionSalon == 5 && !estClient) {
+        m_gameplay.maxInvocationsManche = std::clamp(
+            m_gameplay.maxInvocationsManche + direction,
+            AppConstants::MIN_INVOCATIONS_MANCHE,
+            AppConstants::MAX_INVOCATIONS_MANCHE
+        );
+        if (estHote) {
+            m_reseau.envoyerAttributionMinions(
+                m_minionHoteReseau,
+                m_minionClientReseau,
+                m_gameplay.maxMinionsEcran,
+                m_gameplay.maxInvocationsManche
+            );
+        }
+        m_audio.jouerSon(IdSon::ParadeBouclier);
+    }
+}
+
+void Jeu::validerOptionSalonEnLigne() {
+    if (m_indexSelectionSalon == 0) {
+        if (m_reseau.demarrerHote(m_portSaisiSalon)) {
+            tirerMinionsDistinctsEnLigne();
+            m_messageNotificationSalon = "Salon Hote ouvert sur " + GestionnaireReseau::getAdresseLocale() + ":" + std::to_string(m_portSaisiSalon);
+            m_audio.jouerSon(IdSon::ParadeBouclier);
+        }
+        else {
+            m_messageNotificationSalon = m_reseau.getDernierStatut();
+        }
+    }
+    else if (m_indexSelectionSalon == 1) {
+        if (m_reseau.connecterAuServeur(m_ipSaisieSalon, m_portSaisiSalon)) {
+            m_messageNotificationSalon = m_reseau.getDernierStatut();
+            m_reseau.envoyerSelectionCombattant(m_combattantClientReseau);
+            m_audio.jouerSon(IdSon::ParadeBouclier);
+        }
+        else {
+            m_messageNotificationSalon = m_reseau.getDernierStatut();
+        }
+    }
+    else if (m_indexSelectionSalon >= 2 && m_indexSelectionSalon <= 5) {
+        ajusterOptionSalonEnLigne(1);
+    }
+    else if (m_indexSelectionSalon == 6) {
+        if (m_reseau.getRole() == RoleReseauJcj::Hote && m_reseau.estPairConnecte()) {
+            tirerMinionsDistinctsEnLigne();
+            m_reseau.envoyerSelectionCombattant(m_combattantHoteReseau);
+            m_reseau.envoyerAttributionMinions(
+                m_minionHoteReseau,
+                m_minionClientReseau,
+                m_gameplay.maxMinionsEcran,
+                m_gameplay.maxInvocationsManche
+            );
+            m_reseau.envoyerDemarrerMatch();
+            demarrerMatchEnLigneAutoritaire();
+        }
+        else if (m_reseau.getRole() == RoleReseauJcj::Client) {
+            m_messageNotificationSalon = "En attente du lancement par l'Hote...";
+        }
+        else {
+            m_messageNotificationSalon = "Connectez d'abord les 2 joueurs (Hote + Client)";
+        }
+    }
+    else {
+        fermerSalonEnLigneEtRetourTitre();
+    }
+}
+
+void Jeu::traiterEvenementsSalonEnLigne(const sf::Event& evenement) {
+    constexpr std::size_t NB_OPTIONS_SALON = 8;
+
+    if (evenement.type == sf::Event::TextEntered && m_saisieIpActive) {
+        sf::Uint32 u = evenement.text.unicode;
+        if (u == 8) {
+            if (!m_ipSaisieSalon.empty()) {
+                m_ipSaisieSalon.pop_back();
+            }
+        }
+        else if ((u >= '0' && u <= '9') || u == '.') {
+            if (m_ipSaisieSalon.size() < 15) {
+                m_ipSaisieSalon.push_back(static_cast<char>(u));
+            }
+        }
+        return;
+    }
+
+    if (evenement.type == sf::Event::KeyPressed) {
+        if (m_saisieIpActive) {
+            if (evenement.key.code == sf::Keyboard::Enter || evenement.key.code == sf::Keyboard::Escape) {
+                m_saisieIpActive = false;
+            }
+            return;
+        }
+
+        if (evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
+            m_indexSelectionSalon = (m_indexSelectionSalon == 0) ? (NB_OPTIONS_SALON - 1) : (m_indexSelectionSalon - 1);
+        }
+        else if (evenement.key.code == sf::Keyboard::Down || evenement.key.code == sf::Keyboard::S) {
+            m_indexSelectionSalon = (m_indexSelectionSalon + 1) % NB_OPTIONS_SALON;
+        }
+        else if (evenement.key.code == sf::Keyboard::Left || evenement.key.code == sf::Keyboard::A) {
+            ajusterOptionSalonEnLigne(-1);
+        }
+        else if (evenement.key.code == sf::Keyboard::Right || evenement.key.code == sf::Keyboard::D) {
+            ajusterOptionSalonEnLigne(1);
+        }
+        else if (evenement.key.code == sf::Keyboard::Tab && m_indexSelectionSalon == 1) {
+            m_saisieIpActive = !m_saisieIpActive;
+        }
+        else if (evenement.key.code == sf::Keyboard::Enter || evenement.key.code == sf::Keyboard::Space) {
+            validerOptionSalonEnLigne();
+        }
+        else if (evenement.key.code == sf::Keyboard::Escape) {
+            fermerSalonEnLigneEtRetourTitre();
+        }
+    }
+    else if (evenement.type == sf::Event::JoystickButtonPressed) {
+        unsigned int btn = evenement.joystickButton.button;
+        if (btn == AppConstants::PS4_BOUTON_CROIX) {
+            validerOptionSalonEnLigne();
+        }
+        else if (btn == AppConstants::PS4_BOUTON_ROND) {
+            fermerSalonEnLigneEtRetourTitre();
+        }
+    }
+    else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
+        sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+        m_saisieIpActive = false;
+        for (std::size_t i = 0; i < m_zonesClicSalon.size(); ++i) {
+            if (m_zonesClicSalon[i].contains(posSouris)) {
+                m_indexSelectionSalon = i;
+                if (i == 1 && posSouris.x > m_zonesClicSalon[i].left + m_zonesClicSalon[i].width * 0.55f) {
+                    m_saisieIpActive = true;
+                }
+                else if (i >= 2 && i <= 5) {
+                    float milieuX = m_zonesClicSalon[i].left + m_zonesClicSalon[i].width * 0.65f;
+                    ajusterOptionSalonEnLigne(posSouris.x < milieuX ? -1 : 1);
+                }
+                else {
+                    validerOptionSalonEnLigne();
+                }
+                break;
+            }
+        }
+    }
+}
+
+void Jeu::dessinerSalonEnLigne() {
+    m_fenetre.draw(m_voileEcranTitre);
+
+    sf::RectangleShape panneau(sf::Vector2f(840.0f, 560.0f));
+    panneau.setPosition(
+        (static_cast<float>(AppConstants::LARGEUR_FENETRE) - 840.0f) / 2.0f,
+        74.0f
+    );
+    panneau.setFillColor(sf::Color(16, 18, 28, 244));
+    panneau.setOutlineThickness(2.0f);
+    panneau.setOutlineColor(sf::Color(95, 195, 255));
+    m_fenetre.draw(panneau);
+
+    float gaucheContenu = panneau.getPosition().x + 40.0f;
+    float largeurContenu = panneau.getSize().x - 80.0f;
+
+    sf::Text titre;
+    titre.setFont(m_policeHud);
+    titre.setCharacterSize(27);
+    titre.setStyle(sf::Text::Bold);
+    titre.setFillColor(sf::Color(145, 220, 255));
+    titre.setString("SALON EN LIGNE JCJ  -  IP DIRECTE (7 COMBATTANTS SANS DOUBLON)");
+    titre.setPosition(gaucheContenu, panneau.getPosition().y + 18.0f);
+    m_fenetre.draw(titre);
+
+    sf::Text statutReseau;
+    statutReseau.setFont(m_policeHud);
+    statutReseau.setCharacterSize(15);
+    statutReseau.setFillColor(m_reseau.estPairConnecte() ? sf::Color(140, 255, 165) : sf::Color(255, 215, 125));
+    statutReseau.setString("Statut : " + m_reseau.getDernierStatut() + "  |  " + m_messageNotificationSalon);
+    statutReseau.setPosition(gaucheContenu, panneau.getPosition().y + 52.0f);
+    m_fenetre.draw(statutReseau);
+
+    bool estClient = (m_reseau.getRole() == RoleReseauJcj::Client);
+    ProtocoleReseau::TypeCombattantReseau monCombattant = estClient ? m_combattantClientReseau : m_combattantHoteReseau;
+    ProtocoleReseau::TypeCombattantReseau autreCombattant = estClient ? m_combattantHoteReseau : m_combattantClientReseau;
+    TypeMinionAssignation monMinion = estClient ? m_minionClientReseau : m_minionHoteReseau;
+    TypeMinionAssignation autreMinion = estClient ? m_minionHoteReseau : m_minionClientReseau;
+
+    std::string ipAffichee = m_saisieIpActive ? (m_ipSaisieSalon + "_") : m_ipSaisieSalon;
+
+    std::vector<std::string> lignes = {
+        "1. CREER UNE PARTIE (HOTE)  [IP Locale : " + GestionnaireReseau::getAdresseLocale() + ":" + std::to_string(m_portSaisiSalon) + "]",
+        "2. REJOINDRE UNE PARTIE     [IP Hote : " + ipAffichee + "  (Tab/Clic pour editer)]",
+        "3. Mon Combattant           : < " + getLibelleCombattantReseau(monCombattant) + " >  (Adversaire : " + getLibelleCombattantReseau(autreCombattant) + ")",
+        "4. Minions Aleatoires       : Moi [" + getLibelleMinionCourt(monMinion) + "]  vs  Adversaire [" + getLibelleMinionCourt(autreMinion) + "]  (Sans doublon)",
+        "5. Max Minions a l'ecran    : < " + std::to_string(m_gameplay.maxMinionsEcran) + " simultane(s) >",
+        "6. Max Minions / manche     : < " + std::to_string(m_gameplay.maxInvocationsManche) + " par manche >",
+        estClient ? "7. EN ATTENTE DU LANCEMENT PAR L'HOTE..." : "7. LANCER LE MATCH JCJ EN LIGNE (BEST OF 3)",
+        "< Quitter le salon et revenir a l'accueil"
+    };
+
+    m_zonesClicSalon.clear();
+    float posY = panneau.getPosition().y + 88.0f;
+    float hauteurLigne = 44.0f;
+
+    for (std::size_t i = 0; i < lignes.size(); ++i) {
+        bool estSel = (i == m_indexSelectionSalon);
+        bool estBoutonLancer = (i == 6);
+
+        sf::RectangleShape fond(sf::Vector2f(largeurContenu, hauteurLigne - 4.0f));
+        fond.setPosition(gaucheContenu, posY);
+
+        if (estBoutonLancer) {
+            bool pret = (m_reseau.getRole() == RoleReseauJcj::Hote && m_reseau.estPairConnecte());
+            fond.setFillColor(pret ? sf::Color(48, 125, 82, 235) : sf::Color(35, 45, 62, 200));
+            fond.setOutlineThickness(estSel ? 2.0f : 1.2f);
+            fond.setOutlineColor(pret ? sf::Color(150, 255, 175) : sf::Color(110, 125, 150));
+        }
+        else if (estSel) {
+            fond.setFillColor(sf::Color(50, 78, 122, 230));
+            fond.setOutlineThickness(1.5f);
+            fond.setOutlineColor(sf::Color(145, 220, 255));
+        }
+        else {
+            fond.setFillColor(sf::Color(26, 30, 44, 180));
+        }
+        m_fenetre.draw(fond);
+
+        sf::Text txt;
+        txt.setFont(m_policeHud);
+        txt.setCharacterSize(16);
+        txt.setFillColor(estSel ? sf::Color(255, 245, 175) : sf::Color(220, 225, 235));
+        txt.setString((estSel ? "> " : "  ") + lignes[i]);
+        txt.setPosition(gaucheContenu + 14.0f, posY + 10.0f);
+        m_fenetre.draw(txt);
+
+        m_zonesClicSalon.push_back(fond.getGlobalBounds());
+        posY += hauteurLigne;
+    }
+
+    sf::Text aide;
+    aide.setFont(m_policeHud);
+    aide.setCharacterSize(14);
+    aide.setFillColor(sf::Color(165, 180, 200));
+    aide.setString("Haut/Bas : Naviguer | Gauche/Droite : Changer combattant | Tab : Saisir IP | Entree : Valider | Echap : Accueil");
+    aide.setPosition(gaucheContenu, panneau.getPosition().y + panneau.getSize().y - 28.0f);
+    m_fenetre.draw(aide);
+}
+
+ProtocoleReseau::PaquetEntreesClient Jeu::capturerEntreesLocalesPourClient() {
+    ProtocoleReseau::PaquetEntreesClient pkt;
+    pkt.sequence = ++m_sequenceEntreesClient;
+
+    if (!m_fenetre.hasFocus()) {
+        return pkt;
+    }
+
+    pkt.gauche = sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A) || m_manette.estGaucheMaintenu();
+    pkt.droite = sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D) || m_manette.estDroiteMaintenu();
+    pkt.haut = sf::Keyboard::isKeyPressed(sf::Keyboard::Up) || sf::Keyboard::isKeyPressed(sf::Keyboard::W) || m_manette.estHautMaintenu();
+    pkt.bas = sf::Keyboard::isKeyPressed(sf::Keyboard::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::S) || m_manette.estBasMaintenu();
+    pkt.courir = sf::Keyboard::isKeyPressed(sf::Keyboard::LShift) || sf::Keyboard::isKeyPressed(sf::Keyboard::RShift) || m_manette.estCourseMaintenue();
+    pkt.sauterPresse = sf::Keyboard::isKeyPressed(sf::Keyboard::Space) || sf::Keyboard::isKeyPressed(sf::Keyboard::Up) || sf::Keyboard::isKeyPressed(sf::Keyboard::W) ||
+        (m_manette.estConnectee() && sf::Joystick::isButtonPressed(m_manette.getJoystickId(), m_manette.getBoutonPourAction(ActionManette::Sauter)));
+    pkt.esquivePresse = sf::Keyboard::isKeyPressed(sf::Keyboard::E) || sf::Keyboard::isKeyPressed(sf::Keyboard::LControl) ||
+        (m_manette.estConnectee() && sf::Joystick::isButtonPressed(m_manette.getJoystickId(), m_manette.getBoutonPourAction(ActionManette::Roulade)));
+    pkt.gardeMaintenue = sf::Keyboard::isKeyPressed(sf::Keyboard::C) || sf::Mouse::isButtonPressed(sf::Mouse::Right) || m_manette.estGardeMaintenue();
+    pkt.attaque1Presse = sf::Keyboard::isKeyPressed(sf::Keyboard::J) || sf::Keyboard::isKeyPressed(sf::Keyboard::Num1) || sf::Keyboard::isKeyPressed(sf::Keyboard::Numpad1) ||
+        (m_manette.estConnectee() && sf::Joystick::isButtonPressed(m_manette.getJoystickId(), m_manette.getBoutonPourAction(ActionManette::Attaque1)));
+    pkt.attaque2Presse = sf::Keyboard::isKeyPressed(sf::Keyboard::K) || sf::Keyboard::isKeyPressed(sf::Keyboard::Num2) || sf::Keyboard::isKeyPressed(sf::Keyboard::Numpad2) ||
+        (m_manette.estConnectee() && sf::Joystick::isButtonPressed(m_manette.getJoystickId(), m_manette.getBoutonPourAction(ActionManette::Attaque2)));
+    pkt.attaque3Presse = sf::Keyboard::isKeyPressed(sf::Keyboard::L) || sf::Keyboard::isKeyPressed(sf::Keyboard::Num3) || sf::Keyboard::isKeyPressed(sf::Keyboard::Numpad3) ||
+        (m_manette.estConnectee() && sf::Joystick::isButtonPressed(m_manette.getJoystickId(), m_manette.getBoutonPourAction(ActionManette::Attaque3)));
+    pkt.invoquerMinionPresse = sf::Keyboard::isKeyPressed(sf::Keyboard::B) ||
+        (m_manette.estConnectee() && sf::Joystick::isButtonPressed(m_manette.getJoystickId(), m_manette.getBoutonPourAction(ActionManette::SubirDegatTest)));
+    return pkt;
+}
+
+ProtocoleReseau::SnapshotEtatJeu Jeu::construireSnapshotHote() {
+    ProtocoleReseau::SnapshotEtatJeu snap;
+    snap.tick = ++m_tickReseau;
+    snap.etatMatch = m_etatMatch;
+    snap.enPauseHote = m_enPauseReseauHote;
+    snap.mancheActuelle = m_mancheActuelle;
+    snap.victoiresHote = m_victoiresHero;
+    snap.victoiresClient = m_victoiresAdversaire;
+    snap.minionHote = m_minionHoteReseau;
+    snap.minionClient = m_minionClientReseau;
+    snap.invocationsRestantesHote = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsHoteReseau);
+    snap.invocationsRestantesClient = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsClientReseau);
+
+    snap.combattantHote.type = m_combattantHoteReseau;
+    snap.combattantHote.position = sf::Vector2f(m_heroCourant->getPositionX(), m_heroCourant->getPositionY());
+    snap.combattantHote.velocite = m_heroCourant->getVelocite();
+    snap.combattantHote.regardeADroite = m_heroCourant->getRegardeADroite();
+    snap.combattantHote.estAuSol = m_heroCourant->getEstAuSol();
+    snap.combattantHote.surPlateforme = m_heroCourant->estSurPlateforme();
+    snap.combattantHote.indexEtatAnim = static_cast<int>(m_heroCourant->getEtat());
+    snap.combattantHote.pointsDeVie = m_heroCourant->getPointsDeVie();
+    snap.combattantHote.pointsDeVieMax = m_heroCourant->getPointsDeVieMax();
+    snap.combattantHote.endurance = m_heroCourant->getEndurance();
+    snap.combattantHote.enduranceMax = m_heroCourant->getEnduranceMax();
+    snap.combattantHote.estMort = m_heroCourant->estMort();
+    snap.combattantHote.estEtourdi = m_heroCourant->estEtourdi();
+    snap.combattantHote.estEnGarde = m_heroCourant->estEnGardeActive();
+    snap.combattantHote.estEnRoulade = m_heroCourant->estEnRoulade();
+
+    snap.combattantClient.type = m_combattantClientReseau;
+    snap.combattantClient.position = sf::Vector2f(m_adversaireCourant->getPositionX(), m_adversaireCourant->getPositionY());
+    snap.combattantClient.velocite = m_adversaireCourant->getVelocite();
+    snap.combattantClient.regardeADroite = m_adversaireCourant->getRegardeADroite();
+    snap.combattantClient.pointsDeVie = m_adversaireCourant->getPointsDeVie();
+    snap.combattantClient.pointsDeVieMax = m_adversaireCourant->getPointsDeVieMax();
+    snap.combattantClient.estMort = m_adversaireCourant->estMort();
+    snap.combattantClient.estEtourdi = m_adversaireCourant->estEtourdi();
+    snap.combattantClient.champMagnetiqueActif = m_adversaireCourant->estChampMagnetiqueActif();
+
+    for (const auto& p : m_projectiles) {
+        if (!p.estDetruit()) {
+            ProtocoleReseau::EtatProjectileReseau ep;
+            ep.position = p.getPosition();
+            ep.direction = p.getDirection();
+            ep.estOrbeSorciere = (p.getType() == TypeProjectile::OrbeArcaniqueSorciere);
+            ep.enExplosion = p.estEnExplosion();
+            ep.indexPlan = p.getIndexPlan();
+            snap.projectiles.push_back(ep);
+        }
+    }
+
+    if (m_chauveSouris.estActive()) {
+        ProtocoleReseau::EtatMinionReseau em;
+        em.espece = TypeMinionAssignation::ChauveSouris;
+        em.appartientAuClient = (m_minionClientReseau == TypeMinionAssignation::ChauveSouris);
+        em.actif = true;
+        em.position = m_chauveSouris.getPosition();
+        em.pointsDeVie = m_chauveSouris.getPointsDeVie();
+        em.pointsDeVieMax = m_chauveSouris.getPointsDeVieMax();
+        snap.minions.push_back(em);
+    }
+
+    snap.evenements = m_evenementsVisuelsTick;
+    m_evenementsVisuelsTick.clear();
+    return snap;
+}
+
+void Jeu::appliquerSnapshotClient(const ProtocoleReseau::SnapshotEtatJeu& snapshot) {
+    m_dernierSnapshotRecu = snapshot;
+    m_aSnapshotClientValide = true;
+    m_enPauseReseauHote = snapshot.enPauseHote;
+    m_mancheActuelle = snapshot.mancheActuelle;
+    m_victoiresHero = snapshot.victoiresHote;
+    m_victoiresAdversaire = snapshot.victoiresClient;
+    m_minionHoteReseau = snapshot.minionHote;
+    m_minionClientReseau = snapshot.minionClient;
+    m_invocationsHoteReseau = std::max(0, m_gameplay.maxInvocationsManche - snapshot.invocationsRestantesHote);
+    m_invocationsClientReseau = std::max(0, m_gameplay.maxInvocationsManche - snapshot.invocationsRestantesClient);
+    m_combattantHoteReseau = snapshot.combattantHote.type;
+    m_combattantClientReseau = snapshot.combattantClient.type;
+
+    if (ProtocoleReseau::estCombattantHeros(m_combattantHoteReseau)) {
+        selectionnerHeros(ProtocoleReseau::decoderVersHeros(m_combattantHoteReseau));
+    }
+    if (!ProtocoleReseau::estCombattantHeros(m_combattantClientReseau)) {
+        selectionnerAdversaire(ProtocoleReseau::decoderVersAdversaire(m_combattantClientReseau));
+    }
+
+    if (m_heroCourant) {
+        m_heroCourant->appliquerEtatReseau(
+            snapshot.combattantHote.position,
+            snapshot.combattantHote.velocite,
+            snapshot.combattantHote.regardeADroite,
+            snapshot.combattantHote.estAuSol,
+            snapshot.combattantHote.surPlateforme,
+            snapshot.combattantHote.indexEtatAnim,
+            snapshot.combattantHote.pointsDeVie,
+            snapshot.combattantHote.pointsDeVieMax,
+            snapshot.combattantHote.endurance,
+            snapshot.combattantHote.enduranceMax,
+            ProtocoleReseau::INTERVALLE_ENVOI_UDP_SEC
+        );
+    }
+
+    if (m_adversaireCourant) {
+        m_adversaireCourant->appliquerEtatReseau(
+            snapshot.combattantClient.position,
+            snapshot.combattantClient.velocite,
+            snapshot.combattantClient.regardeADroite,
+            snapshot.combattantClient.pointsDeVie,
+            snapshot.combattantClient.pointsDeVieMax,
+            ProtocoleReseau::INTERVALLE_ENVOI_UDP_SEC
+        );
+    }
+
+    m_projectiles.clear();
+    for (const auto& ep : snapshot.projectiles) {
+        Projectile p;
+        TypeProjectile tProj = ep.estOrbeSorciere ? TypeProjectile::OrbeArcaniqueSorciere : TypeProjectile::BouleDeFeuWorm;
+        if (p.initialiser(ep.position, ep.direction, tProj)) {
+            p.appliquerEtatReseau(ep.position, ep.direction, ep.enExplosion);
+            m_projectiles.push_back(std::move(p));
+        }
+    }
+
+    for (const auto& ev : snapshot.evenements) {
+        if (ev.jouerSon) {
+            m_audio.jouerSon(ev.idSon, ev.pitchSon);
+        }
+        if (ev.emettreParticules) {
+            m_particules.emettre(ev.positionParticules, ev.typeParticule, ev.directionParticule);
+        }
+    }
+
+    mettreAJourScoreHud();
+}
+
+void Jeu::synchroniserReseau(float dt) {
+    if (!m_reseau.estActif()) {
+        return;
+    }
+
+    m_reseau.mettreAJourReseau(dt);
+
+    if (m_reseau.aDeconnexionRecente()) {
+        m_reseau.consommerDeconnexionRecente();
+        m_menuPause.fermer();
+        m_ecransMatch.fermerTout();
+        m_enPauseReseauHote = false;
+        m_messageNotificationSalon = m_reseau.getDernierStatut();
+        m_etatMatch = EtatMatch::SalonEnLigne;
+        return;
+    }
+
+    EvenementTcpRecu evtTcp;
+    while (m_reseau.recupererProchainEvenementTcp(evtTcp)) {
+        switch (evtTcp.type) {
+        case ProtocoleReseau::TypeMessageTcp::BonjourSalon:
+            m_messageNotificationSalon = "Les 2 joueurs sont dans le salon !";
+            if (m_reseau.getRole() == RoleReseauJcj::Hote) {
+                m_reseau.envoyerSelectionCombattant(m_combattantHoteReseau);
+                m_reseau.envoyerAttributionMinions(
+                    m_minionHoteReseau,
+                    m_minionClientReseau,
+                    m_gameplay.maxMinionsEcran,
+                    m_gameplay.maxInvocationsManche
+                );
+            }
+            break;
+
+        case ProtocoleReseau::TypeMessageTcp::SelectionCombattant:
+            if (m_reseau.getRole() == RoleReseauJcj::Hote) {
+                if (evtTcp.combattant != m_combattantHoteReseau) {
+                    m_combattantClientReseau = evtTcp.combattant;
+                }
+                else {
+                    ajusterOptionSalonEnLigne(1);
+                }
+            }
+            else if (m_reseau.getRole() == RoleReseauJcj::Client) {
+                m_combattantHoteReseau = evtTcp.combattant;
+                if (m_combattantClientReseau == m_combattantHoteReseau) {
+                    ajusterOptionSalonEnLigne(1);
+                }
+            }
+            break;
+
+        case ProtocoleReseau::TypeMessageTcp::AttributionMinions:
+            m_minionHoteReseau = evtTcp.minionHote;
+            m_minionClientReseau = evtTcp.minionClient;
+            m_gameplay.maxMinionsEcran = evtTcp.maxMinionsEcran;
+            m_gameplay.maxInvocationsManche = evtTcp.maxInvocationsManche;
+            break;
+
+        case ProtocoleReseau::TypeMessageTcp::DemarrerMatch:
+            demarrerMatchEnLigneAutoritaire();
+            break;
+
+        case ProtocoleReseau::TypeMessageTcp::EtatPauseHote:
+            m_enPauseReseauHote = evtTcp.booleenEtat;
+            break;
+
+        case ProtocoleReseau::TypeMessageTcp::RetourSalon:
+            m_menuPause.fermer();
+            m_ecransMatch.fermerTout();
+            m_enPauseReseauHote = false;
+            m_etatMatch = EtatMatch::SalonEnLigne;
+            break;
+
+        case ProtocoleReseau::TypeMessageTcp::DeconnexionVolontaire:
+            break;
+        }
+    }
+
+    if (m_etatMatch == EtatMatch::EnCombat || m_etatMatch == EtatMatch::TransitionFinManche || m_etatMatch == EtatMatch::FinManche) {
+        m_timerEnvoiReseau += dt;
+        if (m_reseau.getRole() == RoleReseauJcj::Client) {
+            if (m_timerEnvoiReseau >= ProtocoleReseau::INTERVALLE_ENVOI_UDP_SEC) {
+                m_timerEnvoiReseau = 0.0f;
+                ProtocoleReseau::PaquetEntreesClient pkt = capturerEntreesLocalesPourClient();
+                m_reseau.envoyerEntreesClient(pkt);
+            }
+            ProtocoleReseau::SnapshotEtatJeu snap;
+            if (m_reseau.recevoirDernierSnapshot(snap)) {
+                appliquerSnapshotClient(snap);
+            }
+        }
+        else if (m_reseau.getRole() == RoleReseauJcj::Hote) {
+            ProtocoleReseau::PaquetEntreesClient entreesRecues;
+            if (m_reseau.recevoirDernieresEntreesClient(entreesRecues)) {
+                m_entreesClientPrecedentes = m_entreesClientCourantes;
+                m_entreesClientCourantes = entreesRecues;
+
+                if (m_entreesClientCourantes.invoquerMinionPresse && !m_entreesClientPrecedentes.invoquerMinionPresse && !m_adversaireCourant->estMort()) {
+                    bool versDroite = (m_heroCourant->getPositionX() >= m_adversaireCourant->getPositionX());
+                    float dir = versDroite ? 1.0f : -1.0f;
+                    sf::Vector2f posSpawn(
+                        std::clamp(m_adversaireCourant->getPositionX() + dir * 72.0f, 80.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 80.0f),
+                        AppConstants::POSITION_SOL_Y
+                    );
+                    if (invoquerMinionEnLignePourJoueur(true, posSpawn, versDroite)) {
+                        mettreAJourScoreHud();
+                    }
+                }
+            }
+
+            if (m_timerEnvoiReseau >= ProtocoleReseau::INTERVALLE_ENVOI_UDP_SEC) {
+                m_timerEnvoiReseau = 0.0f;
+                ProtocoleReseau::SnapshotEtatJeu snap = construireSnapshotHote();
+                m_reseau.envoyerSnapshot(snap);
+            }
+        }
+    }
+}
+
 void Jeu::gererFinDeMancheSiNecessaire() {
     if (m_etatMatch != EtatMatch::EnCombat) {
         return;
@@ -621,6 +1436,21 @@ void Jeu::gererFinDeMancheSiNecessaire() {
 }
 
 void Jeu::demarrerNouveauMatch() {
+    if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ) {
+        if (m_reseau.getRole() == RoleReseauJcj::Hote) {
+            tirerMinionsDistinctsEnLigne();
+            m_reseau.envoyerAttributionMinions(
+                m_minionHoteReseau,
+                m_minionClientReseau,
+                m_gameplay.maxMinionsEcran,
+                m_gameplay.maxInvocationsManche
+            );
+            m_reseau.envoyerDemarrerMatch();
+            demarrerMatchEnLigneAutoritaire();
+        }
+        return;
+    }
+
     m_ecransMatch.fermerTout();
     m_victoiresHero = 0;
     m_victoiresAdversaire = 0;
@@ -656,14 +1486,29 @@ void Jeu::demarrerMancheSuivante() {
     m_ecransMatch.fermerTout();
     m_mancheActuelle++;
     m_invocationsMinionManche = 0;
+    m_invocationsHoteReseau = 0;
+    m_invocationsClientReseau = 0;
     m_tempsTransitionFin = 0.0f;
     m_timerInvocationMinionAuto = DELAI_INITIAL_INVOCATION_BOSS;
     m_etatMatch = EtatMatch::EnCombat;
 
-    if (m_gameplay.modeJeu == ModeJeu::Solo && m_heroGagneDerniereManche) {
-        choisirAdversaireAleatoire();
+    if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ) {
+        if (m_reseau.getRole() == RoleReseauJcj::Hote) {
+            tirerMinionsDistinctsEnLigne();
+            m_reseau.envoyerAttributionMinions(
+                m_minionHoteReseau,
+                m_minionClientReseau,
+                m_gameplay.maxMinionsEcran,
+                m_gameplay.maxInvocationsManche
+            );
+        }
     }
-    resoudreAttributionMinionManche();
+    else {
+        if (m_gameplay.modeJeu == ModeJeu::Solo && m_heroGagneDerniereManche) {
+            choisirAdversaireAleatoire();
+        }
+        resoudreAttributionMinionManche();
+    }
 
     m_projectiles.clear();
     m_slimes.clear();
@@ -680,6 +1525,10 @@ void Jeu::demarrerMancheSuivante() {
 }
 
 void Jeu::retournerEcranTitre() {
+    if (m_reseau.estActif()) {
+        m_reseau.fermerConnexion(true);
+    }
+    m_enPauseReseauHote = false;
     m_ecransMatch.fermerTout();
     m_menuPause.fermer();
     m_victoiresHero = 0;
@@ -713,6 +1562,10 @@ void Jeu::retournerEcranTitre() {
 void Jeu::declencherFermetureDouce() {
     if (m_etatMatch == EtatMatch::EcranSortie) {
         return;
+    }
+
+    if (m_reseau.estActif()) {
+        m_reseau.fermerConnexion(true);
     }
 
     sauvegarderConfiguration();
@@ -753,7 +1606,7 @@ void Jeu::ouvrirPreparation1v1() {
         return;
     }
 
-    if (m_gameplay.modeJeu == ModeJeu::Solo) {
+    if (m_gameplay.modeJeu == ModeJeu::Solo || m_gameplay.modeJeu == ModeJeu::EnLigneJcJ) {
         m_gameplay.modeJeu = m_manetteJ2.estConnectee()
             ? ModeJeu::UnContreUnDeuxManettes
             : ModeJeu::UnContreUnClavierManette;
@@ -901,9 +1754,12 @@ void Jeu::validerOptionMenuTitre() {
         ouvrirPreparation1v1();
     }
     else if (m_indexSelectionTitre == 2) {
-        m_menuPause.ouvrirTropheesTitre();
+        ouvrirSalonEnLigne();
     }
     else if (m_indexSelectionTitre == 3) {
+        m_menuPause.ouvrirTropheesTitre();
+    }
+    else if (m_indexSelectionTitre == 4) {
         m_menuPause.ouvrirParametresTitre();
     }
     else {
@@ -924,6 +1780,10 @@ void Jeu::executer() {
 }
 
 void Jeu::traiterEvenements() {
+    bool fenetreActive = m_fenetre.hasFocus();
+    m_manette.setFenetreActive(fenetreActive);
+    m_manetteJ2.setFenetreActive(fenetreActive);
+
     sf::Event evenement;
     while (m_fenetre.pollEvent(evenement)) {
         TypeAdversaire typeActif = m_adversaireCourant->getTypeAdversaire();
@@ -1047,10 +1907,18 @@ void Jeu::traiterEvenements() {
             }
 
             if (resultat == ResultatMenuPause::ReprendreDuel) {
+                if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ && m_reseau.getRole() == RoleReseauJcj::Hote) {
+                    m_enPauseReseauHote = false;
+                    m_reseau.envoyerEtatPauseHote(false);
+                }
                 sauvegarderConfiguration();
                 mettreAJourTexteHud();
             }
             else if (resultat == ResultatMenuPause::RecommencerDuel) {
+                if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ && m_reseau.getRole() == RoleReseauJcj::Hote) {
+                    m_enPauseReseauHote = false;
+                    m_reseau.envoyerEtatPauseHote(false);
+                }
                 sauvegarderConfiguration();
                 mettreAJourTexteHud();
                 demarrerNouveauMatch();
@@ -1069,6 +1937,11 @@ void Jeu::traiterEvenements() {
                 m_menuPause.fermer();
                 m_ecransMatch.ouvrirConfirmationQuitterMatch(typeActif);
             }
+            continue;
+        }
+
+        if (m_etatMatch == EtatMatch::SalonEnLigne) {
+            traiterEvenementsSalonEnLigne(evenement);
             continue;
         }
 
@@ -1162,53 +2035,85 @@ void Jeu::traiterEvenements() {
             continue;
         }
 
-        if (m_etatMatch != EtatMatch::EnCombat) {
+        if (m_etatMatch != EtatMatch::EnCombat || !fenetreActive) {
             continue;
         }
 
-        // Commandes globales pendant le combat (Pause, Reset, Hitboxes, IA/Tab en mode Solo)
-        if (evenement.type == sf::Event::JoystickButtonPressed) {
-            ActionManette actM1 = m_manette.traduireBoutonPresse(evenement);
-            ActionManette actM2 = m_manetteJ2.traduireBoutonPresse(evenement);
-            if (actM1 == ActionManette::Pause || actM2 == ActionManette::Pause) {
-                m_menuPause.ouvrir();
-                continue;
+        if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ) {
+            bool estHote = (m_reseau.getRole() == RoleReseauJcj::Hote);
+            if (evenement.type == sf::Event::KeyPressed) {
+                if (evenement.key.code == sf::Keyboard::Escape || evenement.key.code == sf::Keyboard::P) {
+                    if (estHote) {
+                        m_enPauseReseauHote = true;
+                        m_reseau.envoyerEtatPauseHote(true);
+                        m_menuPause.ouvrir();
+                    }
+                    continue;
+                }
+                if (evenement.key.code == sf::Keyboard::F1) {
+                    m_afficherHitboxes = !m_afficherHitboxes;
+                    continue;
+                }
             }
-            if (m_gameplay.modeJeu == ModeJeu::Solo && actM1 == ActionManette::ChangerPersonnage) {
-                m_controleHero = !m_controleHero;
-                mettreAJourTexteHud();
-                continue;
+            else if (evenement.type == sf::Event::JoystickButtonPressed) {
+                ActionManette actM1 = m_manette.traduireBoutonPresse(evenement);
+                if (actM1 == ActionManette::Pause && estHote) {
+                    m_enPauseReseauHote = true;
+                    m_reseau.envoyerEtatPauseHote(true);
+                    m_menuPause.ouvrir();
+                    continue;
+                }
             }
-        }
-        else if (evenement.type == sf::Event::KeyPressed) {
-            if (evenement.key.code == sf::Keyboard::Escape || evenement.key.code == sf::Keyboard::P) {
-                m_menuPause.ouvrir();
-                continue;
-            }
-            if (evenement.key.code == sf::Keyboard::R) {
-                demarrerNouveauMatch();
-                continue;
-            }
-            if (evenement.key.code == sf::Keyboard::F1) {
-                m_afficherHitboxes = !m_afficherHitboxes;
-                continue;
-            }
-            if (m_gameplay.modeJeu == ModeJeu::Solo && evenement.key.code == sf::Keyboard::I) {
-                m_gameplay.iaEnnemiActive = !m_gameplay.iaEnnemiActive;
-                sauvegarderConfiguration();
-                mettreAJourTexteHud();
-                continue;
-            }
-            if (m_gameplay.modeJeu == ModeJeu::Solo && evenement.key.code == sf::Keyboard::Tab) {
-                m_controleHero = !m_controleHero;
-                mettreAJourTexteHud();
+
+            if (!estHote) {
                 continue;
             }
         }
 
-        // Routage des actions ponctuelles selon le mode de jeu (Solo vs 1v1 Local)
-        bool heroPilotable = (m_gameplay.modeJeu != ModeJeu::Solo) || m_controleHero;
-        bool ennemiPilotable = (m_gameplay.modeJeu != ModeJeu::Solo) || !m_controleHero;
+        if (m_gameplay.modeJeu != ModeJeu::EnLigneJcJ) {
+            if (evenement.type == sf::Event::JoystickButtonPressed) {
+                ActionManette actM1 = m_manette.traduireBoutonPresse(evenement);
+                ActionManette actM2 = m_manetteJ2.traduireBoutonPresse(evenement);
+                if (actM1 == ActionManette::Pause || actM2 == ActionManette::Pause) {
+                    m_menuPause.ouvrir();
+                    continue;
+                }
+                if (m_gameplay.modeJeu == ModeJeu::Solo && actM1 == ActionManette::ChangerPersonnage) {
+                    m_controleHero = !m_controleHero;
+                    mettreAJourTexteHud();
+                    continue;
+                }
+            }
+            else if (evenement.type == sf::Event::KeyPressed) {
+                if (evenement.key.code == sf::Keyboard::Escape || evenement.key.code == sf::Keyboard::P) {
+                    m_menuPause.ouvrir();
+                    continue;
+                }
+                if (evenement.key.code == sf::Keyboard::R) {
+                    demarrerNouveauMatch();
+                    continue;
+                }
+                if (evenement.key.code == sf::Keyboard::F1) {
+                    m_afficherHitboxes = !m_afficherHitboxes;
+                    continue;
+                }
+                if (m_gameplay.modeJeu == ModeJeu::Solo && evenement.key.code == sf::Keyboard::I) {
+                    m_gameplay.iaEnnemiActive = !m_gameplay.iaEnnemiActive;
+                    sauvegarderConfiguration();
+                    mettreAJourTexteHud();
+                    continue;
+                }
+                if (m_gameplay.modeJeu == ModeJeu::Solo && evenement.key.code == sf::Keyboard::Tab) {
+                    m_controleHero = !m_controleHero;
+                    mettreAJourTexteHud();
+                    continue;
+                }
+            }
+        }
+
+        bool enLigneHote = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ && m_reseau.getRole() == RoleReseauJcj::Hote);
+        bool heroPilotable = (enLigneHote && fenetreActive) || (m_gameplay.modeJeu != ModeJeu::Solo) || m_controleHero;
+        bool ennemiPilotable = (!enLigneHote) && ((m_gameplay.modeJeu != ModeJeu::Solo) || !m_controleHero);
 
         SourceControle sourceHero = SourceControle::ClavierEtManette;
         SourceControle sourceEnnemi = SourceControle::ClavierEtManette;
@@ -1230,6 +2135,28 @@ void Jeu::traiterEvenements() {
         if (heroPilotable) {
             bool clavierHeroAutorise = (sourceHero != SourceControle::ManetteUniquement);
             bool manetteHeroAutorisee = (sourceHero != SourceControle::ClavierUniquement);
+
+            if (enLigneHote && !m_heroCourant->estMort()) {
+                bool demandeMinionHote = false;
+                if (clavierHeroAutorise && evenement.type == sf::Event::KeyPressed && evenement.key.code == sf::Keyboard::B) {
+                    demandeMinionHote = true;
+                }
+                else if (manetteHeroAutorisee && evenement.type == sf::Event::JoystickButtonPressed &&
+                    manetteHero->traduireBoutonPresse(evenement) == ActionManette::SubirDegatTest) {
+                    demandeMinionHote = true;
+                }
+                if (demandeMinionHote) {
+                    bool versDroite = (m_adversaireCourant->getPositionX() >= m_heroCourant->getPositionX());
+                    float dir = versDroite ? 1.0f : -1.0f;
+                    sf::Vector2f posSpawn(
+                        std::clamp(m_heroCourant->getPositionX() + dir * 72.0f, 80.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 80.0f),
+                        AppConstants::POSITION_SOL_Y
+                    );
+                    if (invoquerMinionEnLignePourJoueur(false, posSpawn, versDroite)) {
+                        mettreAJourScoreHud();
+                    }
+                }
+            }
 
             if (manetteHeroAutorisee && evenement.type == sf::Event::JoystickButtonPressed) {
                 ActionManette action = manetteHero->traduireBoutonPresse(evenement);
@@ -1347,12 +2274,21 @@ void Jeu::traiterEvenements() {
 }
 
 void Jeu::mettreAJour(float dt) {
+    bool fenetreActive = m_fenetre.hasFocus();
+    m_manette.setFenetreActive(fenetreActive);
+    m_manetteJ2.setFenetreActive(fenetreActive);
+
     m_trophees.mettreAJour(dt);
+    synchroniserReseau(dt);
 
     if (m_etatMatch == EtatMatch::EcranSortie) {
         if (m_ecranSortie.mettreAJour(dt, m_audio)) {
             m_fenetre.close();
         }
+        return;
+    }
+
+    if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ && m_enPauseReseauHote) {
         return;
     }
 
@@ -1416,6 +2352,11 @@ void Jeu::mettreAJour(float dt) {
         return;
     }
 
+    if (m_etatMatch == EtatMatch::SalonEnLigne) {
+        m_decor.mettreAJour(dt);
+        return;
+    }
+
     if (m_etatMatch == EtatMatch::PreparationSolo || m_etatMatch == EtatMatch::Preparation1v1) {
         std::size_t nbOpts = (m_etatMatch == EtatMatch::PreparationSolo) ? NOMBRE_OPTIONS_PREP_SOLO : NOMBRE_OPTIONS_PREP_1V1;
         if (m_cooldownNavTitreManette > 0.0f) {
@@ -1476,11 +2417,26 @@ void Jeu::mettreAJour(float dt) {
         return;
     }
 
+    // Côté Client JcJ en ligne : animation et mise à jour visuelle continues entre deux snapshots UDP
+    if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ && m_reseau.getRole() == RoleReseauJcj::Client) {
+        m_decor.mettreAJour(dt);
+        m_particules.mettreAJour(dt);
+        for (auto& proj : m_projectiles) {
+            proj.mettreAJour(dt);
+        }
+        ContexteCibleEnnemi cibleRepos;
+        cibleRepos.positionX = m_heroCourant->getPositionX();
+        cibleRepos.positionY = m_heroCourant->getPositionY();
+        m_adversaireCourant->mettreAJour(dt, false, cibleRepos, false, m_decor.getHitboxPlateformeRepli(), m_manette, m_audio);
+        return;
+    }
+
     bool combatInteractif = (m_etatMatch == EtatMatch::EnCombat);
-    bool modeUnContreUn = (m_gameplay.modeJeu != ModeJeu::Solo);
-    bool heroPilotable = modeUnContreUn || m_controleHero;
-    bool ennemiPilotable = modeUnContreUn || !m_controleHero;
-    bool iaEffective = (!modeUnContreUn) && m_gameplay.iaEnnemiActive;
+    bool enLigneHote = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ && m_reseau.getRole() == RoleReseauJcj::Hote);
+    bool modeUnContreUn = (m_gameplay.modeJeu != ModeJeu::Solo) && !enLigneHote;
+    bool heroPilotable = fenetreActive && (enLigneHote || modeUnContreUn || m_controleHero);
+    bool ennemiPilotable = fenetreActive && (!enLigneHote) && (modeUnContreUn || !m_controleHero);
+    bool iaEffective = (!modeUnContreUn) && (!enLigneHote) && m_gameplay.iaEnnemiActive;
 
     SourceControle sourceHero = SourceControle::ClavierEtManette;
     SourceControle sourceEnnemi = SourceControle::ClavierEtManette;
@@ -1526,6 +2482,62 @@ void Jeu::mettreAJour(float dt) {
     contexteCible.estEnGarde = m_heroCourant->estEnGardeActive();
     contexteCible.estSurPlateforme = m_heroCourant->estSurPlateforme();
 
+    if (enLigneHote && combatInteractif) {
+        EntreesReseauCombattant entClient;
+        entClient.actif = true;
+        entClient.gauche = m_entreesClientCourantes.gauche;
+        entClient.droite = m_entreesClientCourantes.droite;
+        entClient.haut = m_entreesClientCourantes.haut;
+        entClient.bas = m_entreesClientCourantes.bas;
+        entClient.courir = m_entreesClientCourantes.courir;
+        entClient.garde = m_entreesClientCourantes.gardeMaintenue;
+        m_adversaireCourant->definirEntreesReseau(entClient);
+
+        if (m_entreesClientCourantes.attaque1Presse && !m_entreesClientPrecedentes.attaque1Presse) {
+            sf::Event ev;
+            ev.type = sf::Event::KeyPressed;
+            ev.key.code = sf::Keyboard::Num1;
+            m_adversaireCourant->traiterEvenementControle(ev, contexteCible, m_manette, m_audio, SourceControle::ClavierUniquement);
+        }
+        if (m_entreesClientCourantes.attaque2Presse && !m_entreesClientPrecedentes.attaque2Presse) {
+            sf::Event ev;
+            ev.type = sf::Event::KeyPressed;
+            ev.key.code = sf::Keyboard::Num2;
+            m_adversaireCourant->traiterEvenementControle(ev, contexteCible, m_manette, m_audio, SourceControle::ClavierUniquement);
+        }
+        if (m_entreesClientCourantes.sauterPresse && !m_entreesClientPrecedentes.sauterPresse) {
+            sf::Event ev;
+            ev.type = sf::Event::KeyPressed;
+            ev.key.code = sf::Keyboard::Space;
+            m_adversaireCourant->traiterEvenementControle(ev, contexteCible, m_manette, m_audio, SourceControle::ClavierUniquement);
+        }
+
+        float dirDeplClient = 0.0f;
+        if (m_entreesClientCourantes.gauche && !m_entreesClientCourantes.droite) {
+            dirDeplClient = -1.0f;
+        }
+        else if (m_entreesClientCourantes.droite && !m_entreesClientCourantes.gauche) {
+            dirDeplClient = 1.0f;
+        }
+
+        if (dirDeplClient != 0.0f && !m_adversaireCourant->estMort() && !m_adversaireCourant->estEtourdi()) {
+            float vitesse = m_entreesClientCourantes.courir ? 280.0f : 185.0f;
+            sf::Vector2f posActuelle(m_adversaireCourant->getPositionX(), m_adversaireCourant->getPositionY());
+            posActuelle.x = std::clamp(posActuelle.x + dirDeplClient * vitesse * dt, 70.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 70.0f);
+            m_adversaireCourant->appliquerEtatReseau(
+                posActuelle,
+                sf::Vector2f(dirDeplClient * vitesse, m_adversaireCourant->getVelocite().y),
+                dirDeplClient > 0.0f,
+                m_adversaireCourant->getPointsDeVie(),
+                m_adversaireCourant->getPointsDeVieMax(),
+                dt
+            );
+        }
+    }
+    else {
+        m_adversaireCourant->definirEntreesReseau(EntreesReseauCombattant{});
+    }
+
     m_adversaireCourant->mettreAJour(
         dt,
         combatInteractif && ennemiPilotable,
@@ -1537,7 +2549,6 @@ void Jeu::mettreAJour(float dt) {
         sourceEnnemi
     );
 
-    // Gerbe et traînée de particules blanc, or et rouge sous l'Evil Wizard lors de sa lévitation
     if (auto* evilWizard = dynamic_cast<EvilWizard*>(m_adversaireCourant)) {
         sf::Vector2f posPiedsWizard(evilWizard->getPositionX(), evilWizard->getPositionY() - 6.0f);
         if (evilWizard->verifierEtConsommerImpulsionLevitation()) {
@@ -1548,8 +2559,11 @@ void Jeu::mettreAJour(float dt) {
         }
     }
 
-    // Les minions ont leur propre IA autonome pour attaquer d'eux-mêmes (même en 1v1)
-    if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {
+    bool chauveSourisActiveCeMatch = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ)
+        ? (m_minionHoteReseau == TypeMinionAssignation::ChauveSouris || m_minionClientReseau == TypeMinionAssignation::ChauveSouris)
+        : (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris);
+
+    if (chauveSourisActiveCeMatch) {
         bool batEnAttaqueAvant = m_chauveSouris.aUneAttaqueActive();
         bool bossEnCanalisationOuStun = m_adversaireCourant->estChampMagnetiqueActif() || m_adversaireCourant->estEtourdi();
         m_chauveSouris.mettreAJour(
@@ -1564,7 +2578,6 @@ void Jeu::mettreAJour(float dt) {
         }
     }
 
-    // Invocation automatique par l'IA uniquement lorsque l'IA contrôle le boss (pas en 1v1)
     if (combatInteractif && !m_adversaireCourant->estMort() && iaEffective && !ennemiPilotable) {
         bool invocationDeclenchee = false;
         sf::Vector2f posInvocation(m_adversaireCourant->getPositionX(), AppConstants::POSITION_SOL_Y);
@@ -2170,7 +3183,10 @@ void Jeu::rendre() {
     m_heroCourant->dessiner(m_fenetre, m_afficherHitboxes);
 
     m_adversaireCourant->dessiner(m_fenetre, m_afficherHitboxes);
-    if (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris) {
+    bool dessinerBat = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ)
+        ? (m_minionHoteReseau == TypeMinionAssignation::ChauveSouris || m_minionClientReseau == TypeMinionAssignation::ChauveSouris)
+        : (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris);
+    if (dessinerBat) {
         m_chauveSouris.dessiner(m_fenetre, m_afficherHitboxes);
     }
 
@@ -2219,7 +3235,10 @@ void Jeu::rendre() {
         return;
     }
 
-    if (m_etatMatch == EtatMatch::PreparationSolo || m_etatMatch == EtatMatch::Preparation1v1) {
+    if (m_etatMatch == EtatMatch::SalonEnLigne) {
+        dessinerSalonEnLigne();
+    }
+    else if (m_etatMatch == EtatMatch::PreparationSolo || m_etatMatch == EtatMatch::Preparation1v1) {
         dessinerEcranPreparation();
     }
     else if (m_etatMatch == EtatMatch::EcranTitre) {
@@ -2231,17 +3250,18 @@ void Jeu::rendre() {
         bool unContreUnDisponible = m_manette.estConnectee();
         const std::array<std::string, NOMBRE_OPTIONS_ECRAN_TITRE> optionsTitre = {
             "JEU SOLO",
-            unContreUnDisponible ? "JEU 1C1" : "JEU 1C1 [Manette requise]",
+            unContreUnDisponible ? "JEU 1C1 LOCAL" : "JEU 1C1 LOCAL [Manette requise]",
+            "JEU EN LIGNE (JCJ)",
             "TROPHEES & REUSSITES",
             "PARAMETRES",
             "QUITTER LE JEU"
         };
 
         m_zonesClicTitre.clear();
-        float largBtn = 460.0f;
-        float hautBtn = 44.0f;
+        float largBtn = 480.0f;
+        float hautBtn = 42.0f;
         float posXBtn = (static_cast<float>(AppConstants::LARGEUR_FENETRE) - largBtn) / 2.0f;
-        float posYBtn = 216.0f;
+        float posYBtn = 200.0f;
 
         for (std::size_t i = 0; i < optionsTitre.size(); ++i) {
             bool estSel = (i == m_indexSelectionTitre);
@@ -2268,12 +3288,12 @@ void Jeu::rendre() {
             sf::FloatRect bTxt = txt.getLocalBounds();
             txt.setPosition(
                 posXBtn + (largBtn - bTxt.width) / 2.0f - bTxt.left,
-                posYBtn + 10.0f
+                posYBtn + 9.0f
             );
             m_fenetre.draw(txt);
 
             m_zonesClicTitre.push_back(btn.getGlobalBounds());
-            posYBtn += 54.0f;
+            posYBtn += 50.0f;
         }
 
         m_fenetre.draw(m_inviteDemarrerTitre);
@@ -2284,6 +3304,25 @@ void Jeu::rendre() {
 
         m_fenetre.draw(m_fondScoreMatch);
         m_fenetre.draw(m_texteScoreMatch);
+
+        if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ && m_enPauseReseauHote && !m_menuPause.estOuvert()) {
+            sf::RectangleShape bandeauPause(sf::Vector2f(540.0f, 70.0f));
+            bandeauPause.setPosition((static_cast<float>(AppConstants::LARGEUR_FENETRE) - 540.0f) / 2.0f, 320.0f);
+            bandeauPause.setFillColor(sf::Color(16, 20, 32, 235));
+            bandeauPause.setOutlineThickness(2.0f);
+            bandeauPause.setOutlineColor(sf::Color(245, 210, 105));
+            m_fenetre.draw(bandeauPause);
+
+            sf::Text txtPause;
+            txtPause.setFont(m_policeHud);
+            txtPause.setCharacterSize(20);
+            txtPause.setStyle(sf::Text::Bold);
+            txtPause.setFillColor(sf::Color(255, 235, 145));
+            txtPause.setString("PARTIE MISE EN PAUSE PAR L'HOTE");
+            sf::FloatRect bp = txtPause.getLocalBounds();
+            txtPause.setPosition((static_cast<float>(AppConstants::LARGEUR_FENETRE) - bp.width) / 2.0f, 342.0f);
+            m_fenetre.draw(txtPause);
+        }
 
         if (m_etatMatch == EtatMatch::FonduFinMatch || m_etatMatch == EtatMatch::FinMatch) {
             m_fenetre.draw(m_voileFonduFinMatch);

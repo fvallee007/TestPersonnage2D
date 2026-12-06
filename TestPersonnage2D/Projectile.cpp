@@ -1,6 +1,7 @@
 #include "Projectile.h"
 #include "AppConstants.h"
 #include <cmath>
+#include <algorithm>
 
 Projectile::Projectile()
     : m_type(TypeProjectile::BouleDeFeuWorm)
@@ -51,7 +52,6 @@ bool Projectile::initialiser(const sf::Vector2f& positionDepart, const sf::Vecto
 
     m_versLaDroite = m_direction.x >= 0.0f;
 
-    // Calcul de l'angle de rotation relatif à l'orientation horizontale du sprite (droite ou gauche)
     constexpr float RAD_TO_DEG = 57.2957795f;
     float absX = std::max(0.001f, std::abs(m_direction.x));
     float angleElevation = std::atan2(m_direction.y, absX) * RAD_TO_DEG;
@@ -61,6 +61,21 @@ bool Projectile::initialiser(const sf::Vector2f& positionDepart, const sf::Vecto
     m_detruit = false;
     mettreAJourSprite();
     return true;
+}
+
+void Projectile::appliquerEtatReseau(const sf::Vector2f& position, const sf::Vector2f& direction, bool enExplosion) {
+    m_position = position;
+    m_direction = direction;
+    m_versLaDroite = m_direction.x >= 0.0f;
+    constexpr float RAD_TO_DEG = 57.2957795f;
+    float absX = std::max(0.001f, std::abs(m_direction.x));
+    float angleElevation = std::atan2(m_direction.y, absX) * RAD_TO_DEG;
+    m_angleDegres = m_versLaDroite ? angleElevation : -angleElevation;
+
+    if (enExplosion && !m_enExplosion) {
+        declencherExplosion();
+    }
+    mettreAJourSprite();
 }
 
 void Projectile::declencherExplosion() {
@@ -83,7 +98,6 @@ void Projectile::mettreAJour(float dt) {
         m_position += m_direction * (vitesse * dt);
         m_animDeplacement.mettreAJour(dt);
 
-        // Si le projectile touche le sol sur un tir descendant ou sort de l'écran
         if (m_position.y >= AppConstants::POSITION_SOL_Y - 12.0f) {
             m_position.y = AppConstants::POSITION_SOL_Y - 12.0f;
             declencherExplosion();
@@ -126,6 +140,10 @@ sf::FloatRect Projectile::getHitbox() const {
 
 TypeProjectile Projectile::getType() const {
     return m_type;
+}
+
+std::size_t Projectile::getIndexPlan() const {
+    return m_enExplosion ? m_animExplosion.getIndexActuel() : m_animDeplacement.getIndexActuel();
 }
 
 int Projectile::getDegats() const {

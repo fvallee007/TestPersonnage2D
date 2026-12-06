@@ -1,5 +1,6 @@
 #include "Animation.h"
 #include <iostream>
+#include <algorithm>
 
 Animation::Animation()
     : m_estPlancheUnique(false)
@@ -37,6 +38,10 @@ bool Animation::charger(const std::string& prefixeChemin, int nombrePlans, float
 }
 
 bool Animation::chargerPlanche(const std::string& cheminFichier, int nombrePlans, float dureeParPlan, bool enBoucle) {
+    return chargerGrille(cheminFichier, nombrePlans, 1, nombrePlans, dureeParPlan, enBoucle);
+}
+
+bool Animation::chargerGrille(const std::string& cheminFichier, int colonnes, int lignes, int nombrePlansActifs, float dureeParPlan, bool enBoucle) {
     m_textures.clear();
     m_rectangles.clear();
     m_estPlancheUnique = true;
@@ -44,7 +49,7 @@ bool Animation::chargerPlanche(const std::string& cheminFichier, int nombrePlans
     m_enBoucle = enBoucle;
     reinitialiser();
 
-    if (nombrePlans <= 0) {
+    if (colonnes <= 0 || lignes <= 0 || nombrePlansActifs <= 0) {
         return false;
     }
 
@@ -55,11 +60,14 @@ bool Animation::chargerPlanche(const std::string& cheminFichier, int nombrePlans
     }
 
     sf::Vector2u tailleTotale = texture->getSize();
-    int largeurPlan = static_cast<int>(tailleTotale.x) / nombrePlans;
-    int hauteurPlan = static_cast<int>(tailleTotale.y);
+    int largeurPlan = static_cast<int>(tailleTotale.x) / colonnes;
+    int hauteurPlan = static_cast<int>(tailleTotale.y) / lignes;
+    int totalMax = std::min(nombrePlansActifs, colonnes * lignes);
 
-    for (int i = 0; i < nombrePlans; ++i) {
-        m_rectangles.emplace_back(i * largeurPlan, 0, largeurPlan, hauteurPlan);
+    for (int i = 0; i < totalMax; ++i) {
+        int col = i % colonnes;
+        int lig = i / colonnes;
+        m_rectangles.emplace_back(col * largeurPlan, lig * hauteurPlan, largeurPlan, hauteurPlan);
     }
 
     m_textures.push_back(std::move(texture));

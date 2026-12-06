@@ -35,6 +35,16 @@ set_target_properties(sfml-window PROPERTIES
 list(APPEND _cmake_import_check_targets sfml-window )
 list(APPEND _cmake_import_check_files_for_sfml-window "${_IMPORT_PREFIX}/debug/lib/sfml-window-d.lib" "${_IMPORT_PREFIX}/debug/bin/sfml-window-d-2.dll" )
 
+# Import target "sfml-network" for configuration "Debug"
+set_property(TARGET sfml-network APPEND PROPERTY IMPORTED_CONFIGURATIONS DEBUG)
+set_target_properties(sfml-network PROPERTIES
+  IMPORTED_IMPLIB_DEBUG "${_IMPORT_PREFIX}/debug/lib/sfml-network-d.lib"
+  IMPORTED_LOCATION_DEBUG "${_IMPORT_PREFIX}/debug/bin/sfml-network-d-2.dll"
+  )
+
+list(APPEND _cmake_import_check_targets sfml-network )
+list(APPEND _cmake_import_check_files_for_sfml-network "${_IMPORT_PREFIX}/debug/lib/sfml-network-d.lib" "${_IMPORT_PREFIX}/debug/bin/sfml-network-d-2.dll" )
+
 # Import target "sfml-graphics" for configuration "Debug"
 set_property(TARGET sfml-graphics APPEND PROPERTY IMPORTED_CONFIGURATIONS DEBUG)
 set_target_properties(sfml-graphics PROPERTIES

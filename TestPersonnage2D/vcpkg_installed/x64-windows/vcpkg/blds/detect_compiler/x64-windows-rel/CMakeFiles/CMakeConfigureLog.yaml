@@ -1081,6 +1081,8 @@ events:
     search_context:
       CMAKE_PROGRAM_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2"
       CMAKE_PREFIX_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows"
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug"
@@ -1567,6 +1569,8 @@ events:
     search_context:
       CMAKE_PROGRAM_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2"
       CMAKE_PREFIX_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows"
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug"
@@ -2049,6 +2053,8 @@ events:
     search_context:
       CMAKE_PROGRAM_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2"
       CMAKE_PREFIX_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows"
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug"
@@ -2425,6 +2431,8 @@ events:
     search_context:
       CMAKE_PROGRAM_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2"
       CMAKE_PREFIX_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows"
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug"
@@ -2822,6 +2830,8 @@ events:
     search_context:
       CMAKE_PROGRAM_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2"
       CMAKE_PREFIX_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows"
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug"
@@ -3198,6 +3208,8 @@ events:
     search_context:
       CMAKE_PROGRAM_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2"
       CMAKE_PREFIX_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows"
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug"
@@ -3263,6 +3275,8 @@ events:
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/sbin/"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli/"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2/"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/VC/vcpackages/"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/TestWindow/"
@@ -3305,6 +3319,8 @@ events:
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/sbin/"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli/"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2/"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/VC/vcpackages/"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/TestWindow/"
@@ -3347,6 +3363,8 @@ events:
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/sbin/"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli/"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2/"
       - "C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/"
       - "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/VC/vcpackages/"
       - "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/TestWindow/"
@@ -3404,6 +3422,12 @@ events:
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/rc.com"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/rc.exe"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/rc"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli/rc.com"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli/rc.exe"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli/rc"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2/rc.com"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2/rc.exe"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2/rc"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/rc.com"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/rc.exe"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/rc"
@@ -3530,6 +3554,12 @@ events:
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/rc.com"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/rc.exe"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/rc"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli/rc.com"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli/rc.exe"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli/rc"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2/rc.com"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2/rc.exe"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2/rc"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/rc.com"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/rc.exe"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/rc"
@@ -3656,6 +3686,12 @@ events:
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/rc.com"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/rc.exe"
       - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/rc"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli/rc.com"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli/rc.exe"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli/rc"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2/rc.com"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2/rc.exe"
+      - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2/rc"
       - "C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/rc.com"
       - "C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/rc.exe"
       - "C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/rc"
@@ -3682,6 +3718,8 @@ events:
     search_context:
       CMAKE_PROGRAM_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2"
       CMAKE_PREFIX_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows"
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug"
@@ -3802,6 +3840,8 @@ events:
     search_context:
       CMAKE_PROGRAM_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2"
       CMAKE_PREFIX_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows"
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug"
@@ -4392,6 +4432,8 @@ events:
     search_context:
       CMAKE_PROGRAM_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/brotli"
+        - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/tools/bzip2"
       CMAKE_PREFIX_PATH:
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows"
         - "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/x64-windows/debug"

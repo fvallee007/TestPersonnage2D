@@ -511,7 +511,7 @@ namespace AppConstants {
     constexpr int NB_PLANS_WIZARD_DEATH = 5;
     constexpr float DUREE_PLAN_WIZARD_DEATH = 0.12f;
 
-    // Paramètres et Planches de Sprites de la Sorcière (Evil Wizard 3 : Distance + Contrôle de Zone)
+    // Paramètres et Planches de Sprites de la Sorcière (Evil Wizard 3 : Distance + Contrôle de Zone + VFX Arcaniques)
     constexpr float POSITION_DEPART_SORCIERE_X = 910.0f;
     constexpr float VITESSE_MARCHE_SORCIERE = 185.0f;
     constexpr float VITESSE_COURSE_SORCIERE = 340.0f;
@@ -527,6 +527,8 @@ namespace AppConstants {
     constexpr float RAYON_ZONE_FOUDRE_SORCIERE = 82.0f;
     constexpr float DECALAGE_TIR_SORCIERE_X = 96.0f;
     constexpr float DECALAGE_TIR_SORCIERE_Y = -95.0f;
+    constexpr float DECALAGE_STAFF_CRANE_SORCIERE_X = 44.0f;
+    constexpr float DECALAGE_STAFF_CRANE_SORCIERE_Y = -114.0f;
 
     const std::string CHEMIN_SORCIERE_IDLE = "assets/Evil Wizard 3/Sprites/Idle.png";
     constexpr int NB_PLANS_SORCIERE_IDLE = 10;
@@ -556,6 +558,26 @@ namespace AppConstants {
     const std::string CHEMIN_SORCIERE_DEATH = "assets/Evil Wizard 3/Sprites/Death.png";
     constexpr int NB_PLANS_SORCIERE_DEATH = 18;
     constexpr float DUREE_PLAN_SORCIERE_DEATH = 0.08f;
+
+    // VFX Arcaniques de la Sorcière (assets/Vfx/arcane-cast & arcane-rain)
+    const std::string CHEMIN_VFX_ARCANE_CAST = "assets/Vfx/arcane-cast/sprite-sheet.png";
+    constexpr int COLONNES_VFX_ARCANE_CAST = 8;
+    constexpr int LIGNES_VFX_ARCANE_CAST = 2;
+    constexpr int NB_PLANS_VFX_ARCANE_CAST = 12;
+    constexpr float DUREE_PLAN_VFX_ARCANE_CAST = 0.07f;
+    constexpr float PIVOT_VFX_ARCANE_CAST_X = 32.0f;
+    constexpr float PIVOT_VFX_ARCANE_CAST_Y = 34.0f;
+    constexpr float ECHELLE_VFX_ARCANE_CAST = 1.65f;
+
+    const std::string CHEMIN_VFX_ARCANE_RAIN = "assets/Vfx/arcane-rain/sprite-sheet.png";
+    constexpr int COLONNES_VFX_ARCANE_RAIN = 8;
+    constexpr int LIGNES_VFX_ARCANE_RAIN = 3;
+    constexpr int NB_PLANS_VFX_ARCANE_RAIN = 23;
+    constexpr float DUREE_PLAN_VFX_ARCANE_RAIN = 0.06f;
+    constexpr std::size_t PLAN_IMPACT_VFX_ARCANE_RAIN = 3;
+    constexpr float PIVOT_VFX_ARCANE_RAIN_X = 64.0f;
+    constexpr float PIVOT_VFX_ARCANE_RAIN_Y = 94.0f;
+    constexpr float ECHELLE_VFX_ARCANE_RAIN = 1.75f;
 
     // Paramètres et Planches de Sprites du Sorcier d'Ombre (Evil Wizard 2 : Harceleur mobile + Spectre + Faucheuse)
     constexpr float POSITION_DEPART_WIZARD2_X = 895.0f;

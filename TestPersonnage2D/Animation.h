@@ -14,6 +14,9 @@ public:
     // Méthode 2 : Charge une planche horizontale unique et la découpe en rectangles égaux
     bool chargerPlanche(const std::string& cheminFichier, int nombrePlans, float dureeParPlan, bool enBoucle);
 
+    // Méthode 3 : Charge une grille 2D (colonnes x lignes) en limitant éventuellement au nombre exact de plans actifs
+    bool chargerGrille(const std::string& cheminFichier, int colonnes, int lignes, int nombrePlansActifs, float dureeParPlan, bool enBoucle);
+
     // Met à jour le chronomètre et change de plan si nécessaire
     void mettreAJour(float dt);
 

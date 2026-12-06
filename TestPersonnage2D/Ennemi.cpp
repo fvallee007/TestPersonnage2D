@@ -19,6 +19,23 @@ Ennemi::Ennemi(int pointsDeVieMax, float offsetBarreVieY, sf::Color couleurBarre
 {
 }
 
+void Ennemi::appliquerEtatReseau(
+    const sf::Vector2f& position,
+    const sf::Vector2f& velocite,
+    bool regardeADroite,
+    int pointsDeVie,
+    int pointsDeVieMax,
+    float dt)
+{
+    m_position = position;
+    m_velocite = velocite;
+    m_regardeADroite = regardeADroite;
+    m_pointsDeVie = pointsDeVie;
+    m_pointsDeVieMax = std::max(1, pointsDeVieMax);
+    m_sprite.setPosition(m_position);
+    mettreAJourHudEnnemi(dt);
+}
+
 void Ennemi::initialiserHudEnnemi(const sf::Font& police) {
     m_police = police;
     m_texteNomAttaque.setFont(m_police);

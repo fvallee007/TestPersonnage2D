@@ -146,9 +146,65 @@ void Personnage::reinitialiserCombat() {
     m_regardeADroite = true;
     m_coupDejaPorte = false;
     m_rouladeDejaImpactee = false;
+    m_entreesReseau = EntreesReseauCombattant{};
     m_degatsFlottants.clear();
     m_timerNomAttaque = 0.0f;
     changerEtat(EtatPersonnage::Idle);
+    mettreAJourSprite();
+}
+
+void Personnage::appliquerEtatReseau(
+    const sf::Vector2f& position,
+    const sf::Vector2f& velocite,
+    bool regardeADroite,
+    bool estAuSol,
+    bool surPlateforme,
+    int indexEtatAnim,
+    int pointsDeVie,
+    int pointsDeVieMax,
+    float endurance,
+    float enduranceMax,
+    float dt)
+{
+    m_position = position;
+    m_velocite = velocite;
+    m_regardeADroite = regardeADroite;
+    m_estAuSol = estAuSol;
+    m_surPlateforme = surPlateforme;
+    m_pointsDeVie = pointsDeVie;
+    m_pointsDeVieMax = std::max(1, pointsDeVieMax);
+    m_endurance = endurance;
+    m_enduranceMax = std::max(1.0f, enduranceMax);
+
+    EtatPersonnage nouvelEtat = static_cast<EtatPersonnage>(indexEtatAnim);
+    changerEtat(nouvelEtat);
+
+    switch (m_etat) {
+    case EtatPersonnage::Idle:      m_animIdle.mettreAJour(dt);      break;
+    case EtatPersonnage::Walk:
+        m_animRun.setDureeParPlan(m_dureePlanMarche);
+        m_animRun.mettreAJour(dt);
+        break;
+    case EtatPersonnage::Run:
+        m_animRun.setDureeParPlan(m_dureePlanCourse);
+        m_animRun.mettreAJour(dt);
+        break;
+    case EtatPersonnage::Jump:      m_animJump.mettreAJour(dt);      break;
+    case EtatPersonnage::Fall:      m_animFall.mettreAJour(dt);      break;
+    case EtatPersonnage::Roll:
+        if (getDureeEsquive() > 0.0f) m_animRun.mettreAJour(dt);
+        else m_animRoll.mettreAJour(dt);
+        break;
+    case EtatPersonnage::Attack1:   m_animAttack1.mettreAJour(dt);   break;
+    case EtatPersonnage::Attack2:   m_animAttack2.mettreAJour(dt);   break;
+    case EtatPersonnage::Attack3:   m_animAttack3.mettreAJour(dt);   break;
+    case EtatPersonnage::Block:     m_animBlock.mettreAJour(dt);     break;
+    case EtatPersonnage::BlockIdle: m_animBlockIdle.mettreAJour(dt); break;
+    case EtatPersonnage::Hurt:      m_animHurt.mettreAJour(dt);      break;
+    case EtatPersonnage::Death:     m_animDeath.mettreAJour(dt);     break;
+    }
+
+    mettreAJourBarresEtTextes(dt);
     mettreAJourSprite();
 }
 
@@ -257,13 +313,22 @@ void Personnage::rouler(const GestionnaireManette& manette, SourceControle sourc
         return;
     }
 
-    bool clavierAutorise = (source != SourceControle::ManetteUniquement);
-    bool manetteAutorisee = (source != SourceControle::ClavierUniquement);
+    bool gauche = false;
+    bool droite = false;
 
-    bool gauche = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A)))
-        || (manetteAutorisee && manette.estGaucheMaintenu());
-    bool droite = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D)))
-        || (manetteAutorisee && manette.estDroiteMaintenu());
+    if (m_entreesReseau.actif) {
+        gauche = m_entreesReseau.gauche;
+        droite = m_entreesReseau.droite;
+    }
+    else {
+        bool clavierAutorise = (source != SourceControle::ManetteUniquement);
+        bool manetteAutorisee = (source != SourceControle::ClavierUniquement);
+
+        gauche = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A)))
+            || (manetteAutorisee && manette.estGaucheMaintenu());
+        droite = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D)))
+            || (manetteAutorisee && manette.estDroiteMaintenu());
+    }
 
     if (gauche) {
         m_regardeADroite = false;
@@ -576,29 +641,44 @@ void Personnage::mettreAJour(
         m_etat == EtatPersonnage::Attack3 || m_etat == EtatPersonnage::Hurt ||
         m_etat == EtatPersonnage::Roll);
 
-    bool clavierAutorise = (source != SourceControle::ManetteUniquement);
-    bool manetteAutorisee = (source != SourceControle::ClavierUniquement);
+    bool veutGauche = false;
+    bool veutDroite = false;
+    bool veutDescendrePlateforme = false;
+    bool veutCourir = false;
+    bool veutBloquer = false;
 
-    bool veutGauche = estControle && (
-        (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A))) ||
-        (manetteAutorisee && manette.estGaucheMaintenu())
-        );
-    bool veutDroite = estControle && (
-        (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D))) ||
-        (manetteAutorisee && manette.estDroiteMaintenu())
-        );
-    bool veutDescendrePlateforme = estControle && (
-        (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::S))) ||
-        (manetteAutorisee && manette.estBasMaintenu())
-        );
-    bool veutCourir = estControle && (
-        (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift) || sf::Keyboard::isKeyPressed(sf::Keyboard::RShift))) ||
-        (manetteAutorisee && manette.estCourseMaintenue())
-        );
-    bool veutBloquer = estControle && peutParer() && m_estAuSol && (m_timerStun <= 0.0f) && (
-        (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::C) || sf::Mouse::isButtonPressed(sf::Mouse::Right))) ||
-        (manetteAutorisee && manette.estGardeMaintenue())
-        );
+    if (m_entreesReseau.actif) {
+        veutGauche = estControle && m_entreesReseau.gauche;
+        veutDroite = estControle && m_entreesReseau.droite;
+        veutDescendrePlateforme = estControle && m_entreesReseau.bas;
+        veutCourir = estControle && m_entreesReseau.courir;
+        veutBloquer = estControle && peutParer() && m_estAuSol && (m_timerStun <= 0.0f) && m_entreesReseau.garde;
+    }
+    else {
+        bool clavierAutorise = (source != SourceControle::ManetteUniquement);
+        bool manetteAutorisee = (source != SourceControle::ClavierUniquement);
+
+        veutGauche = estControle && (
+            (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Left) || sf::Keyboard::isKeyPressed(sf::Keyboard::A))) ||
+            (manetteAutorisee && manette.estGaucheMaintenu())
+            );
+        veutDroite = estControle && (
+            (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Right) || sf::Keyboard::isKeyPressed(sf::Keyboard::D))) ||
+            (manetteAutorisee && manette.estDroiteMaintenu())
+            );
+        veutDescendrePlateforme = estControle && (
+            (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::S))) ||
+            (manetteAutorisee && manette.estBasMaintenu())
+            );
+        veutCourir = estControle && (
+            (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::LShift) || sf::Keyboard::isKeyPressed(sf::Keyboard::RShift))) ||
+            (manetteAutorisee && manette.estCourseMaintenue())
+            );
+        veutBloquer = estControle && peutParer() && m_estAuSol && (m_timerStun <= 0.0f) && (
+            (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::C) || sf::Mouse::isButtonPressed(sf::Mouse::Right))) ||
+            (manetteAutorisee && manette.estGardeMaintenue())
+            );
+    }
 
     if (m_etat == EtatPersonnage::Roll) {
         float vitesseEsq = getVitesseEsquive();
@@ -674,7 +754,6 @@ void Personnage::mettreAJour(
     }
 
     if (m_timerStun > 0.0f) {
-        // État déjà géré plus haut pendant la durée de l'étourdissement
     }
     else if (m_etat == EtatPersonnage::Roll) {
         if (getDureeEsquive() > 0.0f) {

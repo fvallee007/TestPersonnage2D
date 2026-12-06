@@ -4,6 +4,8 @@ x64-windows/bin/sfml-audio-2.dll
 x64-windows/bin/sfml-audio.pdb
 x64-windows/bin/sfml-graphics-2.dll
 x64-windows/bin/sfml-graphics.pdb
+x64-windows/bin/sfml-network-2.dll
+x64-windows/bin/sfml-network.pdb
 x64-windows/bin/sfml-system-2.dll
 x64-windows/bin/sfml-system.pdb
 x64-windows/bin/sfml-window-2.dll
@@ -14,6 +16,8 @@ x64-windows/debug/bin/sfml-audio-d-2.dll
 x64-windows/debug/bin/sfml-audio-d.pdb
 x64-windows/debug/bin/sfml-graphics-d-2.dll
 x64-windows/debug/bin/sfml-graphics-d.pdb
+x64-windows/debug/bin/sfml-network-d-2.dll
+x64-windows/debug/bin/sfml-network-d.pdb
 x64-windows/debug/bin/sfml-system-d-2.dll
 x64-windows/debug/bin/sfml-system-d.pdb
 x64-windows/debug/bin/sfml-window-d-2.dll
@@ -23,6 +27,7 @@ x64-windows/debug/lib/manual-link/
 x64-windows/debug/lib/manual-link/sfml-main-d.lib
 x64-windows/debug/lib/sfml-audio-d.lib
 x64-windows/debug/lib/sfml-graphics-d.lib
+x64-windows/debug/lib/sfml-network-d.lib
 x64-windows/debug/lib/sfml-system-d.lib
 x64-windows/debug/lib/sfml-window-d.lib
 x64-windows/include/
@@ -146,6 +151,7 @@ x64-windows/lib/manual-link/
 x64-windows/lib/manual-link/sfml-main.lib
 x64-windows/lib/sfml-audio.lib
 x64-windows/lib/sfml-graphics.lib
+x64-windows/lib/sfml-network.lib
 x64-windows/lib/sfml-system.lib
 x64-windows/lib/sfml-window.lib
 x64-windows/share/

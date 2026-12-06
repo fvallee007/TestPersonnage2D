@@ -198,7 +198,7 @@ Version: 2.6.2
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: c6d23f4bb3b18c420d53bad90a557eaeb1165620b1df86f1416987b43084b09f
+Abi: e2133b8cd643810f33d96380c1b68e09cdc21fb83c599bf76304e3131af8d18c
 Description: Simple and fast multimedia library
 Default-Features: audio, graphics, network, window
 Status: install ok installed
@@ -225,5 +225,12 @@ Depends: opengl
 Architecture: x64-windows
 Multi-Arch: same
 Description: Use sfml-window library
+Status: install ok installed
+
+Package: sfml
+Feature: network
+Architecture: x64-windows
+Multi-Arch: same
+Description: Use sfml-network library
 Status: install ok installed
 

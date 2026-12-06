@@ -61,10 +61,11 @@ public:
 
 private:
     void changerEtat(EtatSorciere nouvelEtat);
+    void declencherVfxIncantation();
+    void mettreAJourVfx(float dt);
     void mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const sf::FloatRect& hitboxPlateforme);
     void calculerPivotsVisibles(const std::string& cheminFichier, int nbPlans, bool ancrerSurCorpsAvantProjection, std::vector<float>& outPivotsX, std::vector<float>& outBasPiedsY);
     void mettreAJourSprite();
-    void dessinerZoneFoudrePreavis(sf::RenderWindow& fenetre) const;
 
 private:
     EtatSorciere m_etat;
@@ -76,6 +77,17 @@ private:
     Animation m_animAttack;
     Animation m_animGetHit;
     Animation m_animDeath;
+
+    // VFX PixelFX : incantation (arcane-cast) dans la main + pluie arcanique (arcane-rain) au sol
+    Animation m_animVfxCast;
+    sf::Sprite m_spriteVfxCast;
+    bool m_vfxCastActif;
+
+    Animation m_animVfxRain;
+    sf::Sprite m_spriteVfxRain;
+    bool m_zoneFoudreActive;
+    bool m_degatsZoneFoudreDeclenches;
+    sf::Vector2f m_centreZoneFoudre;
 
     std::vector<float> m_pivotsIdleX;
     std::vector<float> m_pivotsWalkX;
@@ -98,10 +110,6 @@ private:
     bool m_tirDejaEffectue;
 
     sf::Vector2f m_cibleMemorisee;
-
-    bool m_zoneFoudreActive;
-    sf::Vector2f m_centreZoneFoudre;
-    float m_timerZoneFoudre;
 
     float m_timerCooldownTirIa;
     float m_timerCooldownZoneFoudre;

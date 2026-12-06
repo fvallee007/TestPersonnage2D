@@ -162,6 +162,9 @@
     <ClInclude Include="GestionnaireConfig.h" />
     <ClInclude Include="GestionnaireManette.h" />
     <ClInclude Include="GestionnaireParticules.h" />
+    <ClInclude Include="GestionnaireReseau.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+    </ClInclude>
     <ClInclude Include="GestionnaireTrophees.h" />
     <ClInclude Include="Guerrier.h" />
     <ClInclude Include="HeroKnight.h" />
@@ -171,6 +174,9 @@
     <ClInclude Include="Minion.h" />
     <ClInclude Include="Personnage.h" />
     <ClInclude Include="Projectile.h" />
+    <ClInclude Include="ProtocoleReseau.h">
+      <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
+    </ClInclude>
     <ClInclude Include="Rat.h" />
     <ClInclude Include="Slime.h" />
     <ClInclude Include="Sorciere.h" />
@@ -193,6 +199,7 @@
     <ClCompile Include="GestionnaireConfig.cpp" />
     <ClCompile Include="GestionnaireManette.cpp" />
     <ClCompile Include="GestionnaireParticules.cpp" />
+    <ClCompile Include="GestionnaireReseau.cpp" />
     <ClCompile Include="GestionnaireTrophees.cpp" />
     <ClCompile Include="Guerrier.cpp" />
     <ClCompile Include="HeroKnight.cpp" />
@@ -205,6 +212,7 @@
     <ClCompile Include="Minion.cpp" />
     <ClCompile Include="Personnage.cpp" />
     <ClCompile Include="Projectile.cpp" />
+    <ClCompile Include="ProtocoleReseau.cpp" />
     <ClCompile Include="Rat.cpp" />
     <ClCompile Include="Slime.cpp" />
     <ClCompile Include="Sorciere.cpp" />

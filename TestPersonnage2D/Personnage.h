@@ -2,6 +2,7 @@
 #include <SFML/Graphics.hpp>
 #include <vector>
 #include <string>
+#include <cstddef>
 #include "Animation.h"
 #include "GestionnaireManette.h"
 
@@ -27,44 +28,56 @@ enum class EtatPersonnage {
     Death
 };
 
+struct EntreesReseauCombattant {
+    bool actif = false;
+    bool gauche = false;
+    bool droite = false;
+    bool haut = false;
+    bool bas = false;
+    bool courir = false;
+    bool garde = false;
+};
+
 class Personnage {
 public:
     Personnage(int pvMax, float enduranceMax, float vitesseMarche, float vitesseCourse, float echelleSprite);
     virtual ~Personnage() = default;
 
-    // Charge les animations propres à chaque héros
     virtual bool initialiser(const sf::Font& police) = 0;
     virtual TypeHeros getTypeHeros() const = 0;
     virtual std::string getNomAffichage() const = 0;
 
-    // Remet le héros debout avec tous ses PV et son endurance pour un nouveau duel
     void reinitialiserCombat();
 
-    // Déclenche une action ponctuelle (saut, esquive/roulade ou attaque 1/2/3)
     bool sauter();
     virtual void rouler(const GestionnaireManette& manette, SourceControle source = SourceControle::ClavierEtManette);
     virtual void attaquer(int numeroAttaque);
 
-    // Gestion des dégâts, de la garde et des impacts reçus
-    // Renvoie vrai si le héros a encaissé les dégâts, faux si l'attaque a été bloquée
     virtual bool recevoirImpactProjectile(bool vientDeLaDroite, int degats);
-
-    // Onde psychique : inflige des dégâts et étourdit si non bloquée
     virtual bool recevoirOndePsychique(float sourceX, int degats, float dureeStun);
-
-    // Champ magnétique attractif (Evil Wizard) : attire le héros vers sourceX (ignorable en esquive)
     void appliquerAttractionMagnetique(float sourceX, float forcePixelsSec, float dt);
 
     void subirDegat(int degats);
     void basculerMort();
-
-    // Empêche d'infliger plusieurs fois les dégâts d'un même coup
     void marquerCoupPorte();
-
-    // Empêche d'étourdir plusieurs fois le boss durant la même esquive
     void marquerImpactRouladeEffectue();
 
-    // Met à jour la physique, la plateforme, l'endurance, les barres flottantes et l'animation
+    void definirEntreesReseau(const EntreesReseauCombattant& entrees) { m_entreesReseau = entrees; }
+
+    void appliquerEtatReseau(
+        const sf::Vector2f& position,
+        const sf::Vector2f& velocite,
+        bool regardeADroite,
+        bool estAuSol,
+        bool surPlateforme,
+        int indexEtatAnim,
+        int pointsDeVie,
+        int pointsDeVieMax,
+        float endurance,
+        float enduranceMax,
+        float dt
+    );
+
     virtual void mettreAJour(
         float dt,
         bool estControle,
@@ -73,13 +86,18 @@ public:
         SourceControle source = SourceControle::ClavierEtManette
     );
 
-    // Dessine le héros, sa barre de vie, sa barre d'endurance, les dégâts flottants et (optionnel) les hitboxes
     void dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes = false) const;
 
-    // Accesseurs de combat et de position
     float getPositionX() const;
     float getPositionY() const;
+    sf::Vector2f getVelocite() const { return m_velocite; }
+    bool getRegardeADroite() const { return m_regardeADroite; }
+    bool getEstAuSol() const { return m_estAuSol; }
+    EtatPersonnage getEtat() const { return m_etat; }
     int getPointsDeVie() const;
+    int getPointsDeVieMax() const { return m_pointsDeVieMax; }
+    float getEndurance() const { return m_endurance; }
+    float getEnduranceMax() const { return m_enduranceMax; }
     bool estMort() const;
     bool estEtourdi() const;
     bool estEnRoulade() const;
@@ -167,6 +185,8 @@ protected:
     float m_timerStun;
     bool m_coupDejaPorte;
     bool m_rouladeDejaImpactee;
+
+    EntreesReseauCombattant m_entreesReseau;
 
     std::vector<TexteDegatFlottant> m_degatsFlottants;
     sf::Text m_texteNomAttaque;

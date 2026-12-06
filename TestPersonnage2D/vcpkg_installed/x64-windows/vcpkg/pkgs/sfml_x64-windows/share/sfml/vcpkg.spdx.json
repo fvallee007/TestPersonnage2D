@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/sfml-x64-windows-2.6.2-7b0dca94-d956-409c-ae1b-143402eb19d2",
-  "name": "sfml:x64-windows@2.6.2 c6d23f4bb3b18c420d53bad90a557eaeb1165620b1df86f1416987b43084b09f",
+  "documentNamespace": "https://spdx.org/spdxdocs/sfml-x64-windows-2.6.2-a9af0675-288a-4bd6-9c04-9c0f22407698",
+  "name": "sfml:x64-windows@2.6.2 e2133b8cd643810f33d96380c1b68e09cdc21fb83c599bf76304e3131af8d18c",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2026-09-26-51bf87ca6e9bf3e622d84ff323bd202ab1ca0c0b"
     ],
-    "created": "2026-11-29T16:16:17Z"
+    "created": "2026-12-04T05:21:18Z"
   },
   "relationships": [
     {
@@ -781,6 +781,36 @@
       "spdxElementId": "SPDXRef-binary",
       "relationshipType": "CONTAINS",
       "relatedSpdxElement": "SPDXRef-binary-file-146"
+    },
+    {
+      "spdxElementId": "SPDXRef-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-binary-file-147"
+    },
+    {
+      "spdxElementId": "SPDXRef-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-binary-file-148"
+    },
+    {
+      "spdxElementId": "SPDXRef-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-binary-file-149"
+    },
+    {
+      "spdxElementId": "SPDXRef-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-binary-file-150"
+    },
+    {
+      "spdxElementId": "SPDXRef-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-binary-file-151"
+    },
+    {
+      "spdxElementId": "SPDXRef-binary",
+      "relationshipType": "CONTAINS",
+      "relatedSpdxElement": "SPDXRef-binary-file-152"
     }
   ],
   "packages": [
@@ -811,7 +841,7 @@
     {
       "name": "sfml:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "c6d23f4bb3b18c420d53bad90a557eaeb1165620b1df86f1416987b43084b09f",
+      "versionInfo": "e2133b8cd643810f33d96380c1b68e09cdc21fb83c599bf76304e3131af8d18c",
       "downloadLocation": "NONE",
       "licenseConcluded": "Zlib",
       "licenseDeclared": "NOASSERTION",
@@ -900,7 +930,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "8d28d991ab259f202e8a614376dc2171a815a99c00bc8447e1bd1c55569d6755"
+          "checksumValue": "003b5c6436a6744d03aa2f013650a85984e1a3897a1f3232b0db3dbf76a3b75c"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -912,7 +942,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "4d9d2789f06cc1e71e46c59a7535342c6ad626d22ee558b0ef717edfe4abe924"
+          "checksumValue": "5f074970e5e7e370846698a8654189d300ebb46015980fb4b8b0d97c59606a1c"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -924,7 +954,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "1286289a810e0e63a7c293d17d1e7744233df292a4112ce0aa56e8da513db76d"
+          "checksumValue": "6a4fd3e430700004eae777bde9529d135e25d613442fa95b03a1d53fff5a5841"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -936,7 +966,31 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "15b7892445cd56b20664128f1b267c9e44dbf75a139e10de1b9df151c2eb1cdd"
+          "checksumValue": "722a7926ff060a6a21d7b2d52a787966952913684632cc81dddccb222d7e224b"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "fileName": "./bin/sfml-network-2.dll",
+      "SPDXID": "SPDXRef-binary-file-4",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "f9ef231f344868afb277cccfca5f9cfcf82393ef2c0bb528981410679af21241"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "fileName": "./bin/sfml-network.pdb",
+      "SPDXID": "SPDXRef-binary-file-5",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "cd1d58c8521fde5dc597b84a5576b7fa23c6a4e6ca3de95aec98ca07eccc0add"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -944,11 +998,11 @@
     },
     {
       "fileName": "./bin/sfml-system-2.dll",
-      "SPDXID": "SPDXRef-binary-file-4",
+      "SPDXID": "SPDXRef-binary-file-6",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "33ef2c65dd64e21f69b3c2329d65eb04302a6594b55b5db64c7be8b2e8c5c2c4"
+          "checksumValue": "a24eee7899aed50963c7b6a34c220c90469b0b757efdf8caa282f33156a38236"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -956,11 +1010,11 @@
     },
     {
       "fileName": "./bin/sfml-system.pdb",
-      "SPDXID": "SPDXRef-binary-file-5",
+      "SPDXID": "SPDXRef-binary-file-7",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "16c68fdad5833bbdaab1781c20b6b1c7cdaf141cb0a39d746b008ccbc5d030fa"
+          "checksumValue": "7c7228b281a369038a503ab31b0b87fe148cfdb245e4d0d28b4c78c7c97a20fb"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -968,11 +1022,11 @@
     },
     {
       "fileName": "./bin/sfml-window-2.dll",
-      "SPDXID": "SPDXRef-binary-file-6",
+      "SPDXID": "SPDXRef-binary-file-8",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9f221cef7b4639c7ed3190e7649cfc32d96dfeeba9c3c9f25a7df3baccd1854d"
+          "checksumValue": "ca62615fa96e97f34f33a186f15b9f1d812e71f9aa601f2a4db48edfc695a754"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -980,11 +1034,11 @@
     },
     {
       "fileName": "./bin/sfml-window.pdb",
-      "SPDXID": "SPDXRef-binary-file-7",
+      "SPDXID": "SPDXRef-binary-file-9",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "e6cc8ea39495214b3a894bb27afecd31abade8247da7a5ccb47e19a4c69a3fba"
+          "checksumValue": "49b333d9d4a29af098af38b6f85355300547a2b53eab45fe6a8caaae285b98b4"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -992,7 +1046,7 @@
     },
     {
       "fileName": "./BUILD_INFO",
-      "SPDXID": "SPDXRef-binary-file-8",
+      "SPDXID": "SPDXRef-binary-file-10",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1004,11 +1058,11 @@
     },
     {
       "fileName": "./debug/bin/sfml-audio-d-2.dll",
-      "SPDXID": "SPDXRef-binary-file-9",
+      "SPDXID": "SPDXRef-binary-file-11",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0a6df7f98988eddbc7ac774184cc37e0cd8a0c0eed117ed4896a687436b52cae"
+          "checksumValue": "8c1681df68c8902ae91717889eeccf26091daefe26addbc8ac031a4289743764"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -1016,11 +1070,11 @@
     },
     {
       "fileName": "./debug/bin/sfml-audio-d.pdb",
-      "SPDXID": "SPDXRef-binary-file-10",
+      "SPDXID": "SPDXRef-binary-file-12",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "9b1f584b42cf2dbc3ddd940c2765c42ccc7f5ef2d91999da87b3e96cd69c8116"
+          "checksumValue": "697b9e9d31525880719cceaacf48d47fcf534603e0a9b20863c26ca879237fb6"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -1028,11 +1082,11 @@
     },
     {
       "fileName": "./debug/bin/sfml-graphics-d-2.dll",
-      "SPDXID": "SPDXRef-binary-file-11",
+      "SPDXID": "SPDXRef-binary-file-13",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "51ab6e78e35a6e124d37d00f86d19cc75e53cde32e3a20dcd1cf3f6f47739963"
+          "checksumValue": "4777aa7784602685128f49470174be6c5761572d5a798b5f36e84fb718fc8964"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -1040,11 +1094,35 @@
     },
     {
       "fileName": "./debug/bin/sfml-graphics-d.pdb",
-      "SPDXID": "SPDXRef-binary-file-12",
+      "SPDXID": "SPDXRef-binary-file-14",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "c4fcfb9dd4ab920d36f484f1cbc36c2328048d4a782bda9277bdc1887a5819c5"
+          "checksumValue": "264ba1c4eb6c704107374ac2488f1f041b1bb380f176e9592ff50ec88f4eb3e5"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "fileName": "./debug/bin/sfml-network-d-2.dll",
+      "SPDXID": "SPDXRef-binary-file-15",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "b8d73f1b6e59102dc684d94e1b6818894262322fe926cfefd46669f0dca3cacf"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
+      "fileName": "./debug/bin/sfml-network-d.pdb",
+      "SPDXID": "SPDXRef-binary-file-16",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "7bf26d27099532a2bb6dba38eaa81b64c616b28b53fb4d5a0215c63ff45583ee"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -1052,11 +1130,11 @@
     },
     {
       "fileName": "./debug/bin/sfml-system-d-2.dll",
-      "SPDXID": "SPDXRef-binary-file-13",
+      "SPDXID": "SPDXRef-binary-file-17",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "51029f478ebd8cc77ea7fdaa5ee98ca55c34f434703d597dd44708c20f30631c"
+          "checksumValue": "6ee206a5c306c7e99a3464f38a6f6b5146bd2122547568587498cc12259e3c58"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -1064,11 +1142,11 @@
     },
     {
       "fileName": "./debug/bin/sfml-system-d.pdb",
-      "SPDXID": "SPDXRef-binary-file-14",
+      "SPDXID": "SPDXRef-binary-file-18",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2f2f62caa10227bfed343cb78d42a7c259e2f273d880bf6743156ab6a7b238dc"
+          "checksumValue": "480c503cf8b166c06a22d9a7a7166dc6a5030204dde4c80754f65c08c41df9b8"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -1076,11 +1154,11 @@
     },
     {
       "fileName": "./debug/bin/sfml-window-d-2.dll",
-      "SPDXID": "SPDXRef-binary-file-15",
+      "SPDXID": "SPDXRef-binary-file-19",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "861c5c30e1c3b300983bdfae2a1f252aeaab25b38abe8d928be9e8a75832f3e5"
+          "checksumValue": "cca221b2e8b80fd95815c100caf0d775d0e0c809b3ced97e5e751e156c51ca5b"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -1088,11 +1166,11 @@
     },
     {
       "fileName": "./debug/bin/sfml-window-d.pdb",
-      "SPDXID": "SPDXRef-binary-file-16",
+      "SPDXID": "SPDXRef-binary-file-20",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "5758a97fba9f47b25a77ad8e2ebe980032cc6061b853823b25352345b9b5be6b"
+          "checksumValue": "3b8b0f86f3fb606c5ba88bcee69ee03bad63a724a743c7afc63db853cd93de12"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -1100,11 +1178,11 @@
     },
     {
       "fileName": "./debug/lib/manual-link/sfml-main-d.lib",
-      "SPDXID": "SPDXRef-binary-file-17",
+      "SPDXID": "SPDXRef-binary-file-21",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "12e9c75a0c49267575e2f98d133b009ed212d32c17b41988042a2381d21dc4ea"
+          "checksumValue": "a3ca1556f8438b1da1c7b7eb66f64de2660761c78d16f2cd8547298169a3d062"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -1112,7 +1190,7 @@
     },
     {
       "fileName": "./debug/lib/sfml-audio-d.lib",
-      "SPDXID": "SPDXRef-binary-file-18",
+      "SPDXID": "SPDXRef-binary-file-22",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1124,7 +1202,7 @@
     },
     {
       "fileName": "./debug/lib/sfml-graphics-d.lib",
-      "SPDXID": "SPDXRef-binary-file-19",
+      "SPDXID": "SPDXRef-binary-file-23",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1135,8 +1213,20 @@
       "copyrightText": "NOASSERTION"
     },
     {
+      "fileName": "./debug/lib/sfml-network-d.lib",
+      "SPDXID": "SPDXRef-binary-file-24",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "54017e22fcbfc861df2e3fa17694c3f2c42a874e1adf592ae0cf7c753b931394"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
       "fileName": "./debug/lib/sfml-system-d.lib",
-      "SPDXID": "SPDXRef-binary-file-20",
+      "SPDXID": "SPDXRef-binary-file-25",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1148,7 +1238,7 @@
     },
     {
       "fileName": "./debug/lib/sfml-window-d.lib",
-      "SPDXID": "SPDXRef-binary-file-21",
+      "SPDXID": "SPDXRef-binary-file-26",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1160,7 +1250,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/AlResource.hpp",
-      "SPDXID": "SPDXRef-binary-file-22",
+      "SPDXID": "SPDXRef-binary-file-27",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1172,7 +1262,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/Export.hpp",
-      "SPDXID": "SPDXRef-binary-file-23",
+      "SPDXID": "SPDXRef-binary-file-28",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1184,7 +1274,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/InputSoundFile.hpp",
-      "SPDXID": "SPDXRef-binary-file-24",
+      "SPDXID": "SPDXRef-binary-file-29",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1196,7 +1286,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/Listener.hpp",
-      "SPDXID": "SPDXRef-binary-file-25",
+      "SPDXID": "SPDXRef-binary-file-30",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1208,7 +1298,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/Music.hpp",
-      "SPDXID": "SPDXRef-binary-file-26",
+      "SPDXID": "SPDXRef-binary-file-31",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1220,7 +1310,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/OutputSoundFile.hpp",
-      "SPDXID": "SPDXRef-binary-file-27",
+      "SPDXID": "SPDXRef-binary-file-32",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1232,7 +1322,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/Sound.hpp",
-      "SPDXID": "SPDXRef-binary-file-28",
+      "SPDXID": "SPDXRef-binary-file-33",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1244,7 +1334,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/SoundBuffer.hpp",
-      "SPDXID": "SPDXRef-binary-file-29",
+      "SPDXID": "SPDXRef-binary-file-34",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1256,7 +1346,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/SoundBufferRecorder.hpp",
-      "SPDXID": "SPDXRef-binary-file-30",
+      "SPDXID": "SPDXRef-binary-file-35",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1268,7 +1358,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/SoundFileFactory.hpp",
-      "SPDXID": "SPDXRef-binary-file-31",
+      "SPDXID": "SPDXRef-binary-file-36",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1280,7 +1370,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/SoundFileFactory.inl",
-      "SPDXID": "SPDXRef-binary-file-32",
+      "SPDXID": "SPDXRef-binary-file-37",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1292,7 +1382,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/SoundFileReader.hpp",
-      "SPDXID": "SPDXRef-binary-file-33",
+      "SPDXID": "SPDXRef-binary-file-38",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1304,7 +1394,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/SoundFileWriter.hpp",
-      "SPDXID": "SPDXRef-binary-file-34",
+      "SPDXID": "SPDXRef-binary-file-39",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1316,7 +1406,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/SoundRecorder.hpp",
-      "SPDXID": "SPDXRef-binary-file-35",
+      "SPDXID": "SPDXRef-binary-file-40",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1328,7 +1418,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/SoundSource.hpp",
-      "SPDXID": "SPDXRef-binary-file-36",
+      "SPDXID": "SPDXRef-binary-file-41",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1340,7 +1430,7 @@
     },
     {
       "fileName": "./include/SFML/Audio/SoundStream.hpp",
-      "SPDXID": "SPDXRef-binary-file-37",
+      "SPDXID": "SPDXRef-binary-file-42",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1352,7 +1442,7 @@
     },
     {
       "fileName": "./include/SFML/Audio.hpp",
-      "SPDXID": "SPDXRef-binary-file-38",
+      "SPDXID": "SPDXRef-binary-file-43",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1364,7 +1454,7 @@
     },
     {
       "fileName": "./include/SFML/Config.hpp",
-      "SPDXID": "SPDXRef-binary-file-39",
+      "SPDXID": "SPDXRef-binary-file-44",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1376,7 +1466,7 @@
     },
     {
       "fileName": "./include/SFML/GpuPreference.hpp",
-      "SPDXID": "SPDXRef-binary-file-40",
+      "SPDXID": "SPDXRef-binary-file-45",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1388,7 +1478,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/BlendMode.hpp",
-      "SPDXID": "SPDXRef-binary-file-41",
+      "SPDXID": "SPDXRef-binary-file-46",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1400,7 +1490,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/CircleShape.hpp",
-      "SPDXID": "SPDXRef-binary-file-42",
+      "SPDXID": "SPDXRef-binary-file-47",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1412,7 +1502,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Color.hpp",
-      "SPDXID": "SPDXRef-binary-file-43",
+      "SPDXID": "SPDXRef-binary-file-48",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1424,7 +1514,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/ConvexShape.hpp",
-      "SPDXID": "SPDXRef-binary-file-44",
+      "SPDXID": "SPDXRef-binary-file-49",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1436,7 +1526,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Drawable.hpp",
-      "SPDXID": "SPDXRef-binary-file-45",
+      "SPDXID": "SPDXRef-binary-file-50",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1448,7 +1538,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Export.hpp",
-      "SPDXID": "SPDXRef-binary-file-46",
+      "SPDXID": "SPDXRef-binary-file-51",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1460,7 +1550,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Font.hpp",
-      "SPDXID": "SPDXRef-binary-file-47",
+      "SPDXID": "SPDXRef-binary-file-52",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1472,7 +1562,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Glsl.hpp",
-      "SPDXID": "SPDXRef-binary-file-48",
+      "SPDXID": "SPDXRef-binary-file-53",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1484,7 +1574,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Glsl.inl",
-      "SPDXID": "SPDXRef-binary-file-49",
+      "SPDXID": "SPDXRef-binary-file-54",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1496,7 +1586,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Glyph.hpp",
-      "SPDXID": "SPDXRef-binary-file-50",
+      "SPDXID": "SPDXRef-binary-file-55",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1508,7 +1598,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Image.hpp",
-      "SPDXID": "SPDXRef-binary-file-51",
+      "SPDXID": "SPDXRef-binary-file-56",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1520,7 +1610,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/PrimitiveType.hpp",
-      "SPDXID": "SPDXRef-binary-file-52",
+      "SPDXID": "SPDXRef-binary-file-57",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1532,7 +1622,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Rect.hpp",
-      "SPDXID": "SPDXRef-binary-file-53",
+      "SPDXID": "SPDXRef-binary-file-58",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1544,7 +1634,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Rect.inl",
-      "SPDXID": "SPDXRef-binary-file-54",
+      "SPDXID": "SPDXRef-binary-file-59",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1556,7 +1646,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/RectangleShape.hpp",
-      "SPDXID": "SPDXRef-binary-file-55",
+      "SPDXID": "SPDXRef-binary-file-60",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1568,7 +1658,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/RenderStates.hpp",
-      "SPDXID": "SPDXRef-binary-file-56",
+      "SPDXID": "SPDXRef-binary-file-61",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1580,7 +1670,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/RenderTarget.hpp",
-      "SPDXID": "SPDXRef-binary-file-57",
+      "SPDXID": "SPDXRef-binary-file-62",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1592,7 +1682,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/RenderTexture.hpp",
-      "SPDXID": "SPDXRef-binary-file-58",
+      "SPDXID": "SPDXRef-binary-file-63",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1604,7 +1694,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/RenderWindow.hpp",
-      "SPDXID": "SPDXRef-binary-file-59",
+      "SPDXID": "SPDXRef-binary-file-64",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1616,7 +1706,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Shader.hpp",
-      "SPDXID": "SPDXRef-binary-file-60",
+      "SPDXID": "SPDXRef-binary-file-65",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1628,7 +1718,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Shape.hpp",
-      "SPDXID": "SPDXRef-binary-file-61",
+      "SPDXID": "SPDXRef-binary-file-66",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1640,7 +1730,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Sprite.hpp",
-      "SPDXID": "SPDXRef-binary-file-62",
+      "SPDXID": "SPDXRef-binary-file-67",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1652,7 +1742,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Text.hpp",
-      "SPDXID": "SPDXRef-binary-file-63",
+      "SPDXID": "SPDXRef-binary-file-68",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1664,7 +1754,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Texture.hpp",
-      "SPDXID": "SPDXRef-binary-file-64",
+      "SPDXID": "SPDXRef-binary-file-69",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1676,7 +1766,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Transform.hpp",
-      "SPDXID": "SPDXRef-binary-file-65",
+      "SPDXID": "SPDXRef-binary-file-70",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1688,7 +1778,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Transformable.hpp",
-      "SPDXID": "SPDXRef-binary-file-66",
+      "SPDXID": "SPDXRef-binary-file-71",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1700,7 +1790,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/Vertex.hpp",
-      "SPDXID": "SPDXRef-binary-file-67",
+      "SPDXID": "SPDXRef-binary-file-72",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1712,7 +1802,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/VertexArray.hpp",
-      "SPDXID": "SPDXRef-binary-file-68",
+      "SPDXID": "SPDXRef-binary-file-73",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1724,7 +1814,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/VertexBuffer.hpp",
-      "SPDXID": "SPDXRef-binary-file-69",
+      "SPDXID": "SPDXRef-binary-file-74",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1736,7 +1826,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics/View.hpp",
-      "SPDXID": "SPDXRef-binary-file-70",
+      "SPDXID": "SPDXRef-binary-file-75",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1748,7 +1838,7 @@
     },
     {
       "fileName": "./include/SFML/Graphics.hpp",
-      "SPDXID": "SPDXRef-binary-file-71",
+      "SPDXID": "SPDXRef-binary-file-76",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1760,7 +1850,7 @@
     },
     {
       "fileName": "./include/SFML/Main.hpp",
-      "SPDXID": "SPDXRef-binary-file-72",
+      "SPDXID": "SPDXRef-binary-file-77",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1772,7 +1862,7 @@
     },
     {
       "fileName": "./include/SFML/Network/Export.hpp",
-      "SPDXID": "SPDXRef-binary-file-73",
+      "SPDXID": "SPDXRef-binary-file-78",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1784,7 +1874,7 @@
     },
     {
       "fileName": "./include/SFML/Network/Ftp.hpp",
-      "SPDXID": "SPDXRef-binary-file-74",
+      "SPDXID": "SPDXRef-binary-file-79",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1796,7 +1886,7 @@
     },
     {
       "fileName": "./include/SFML/Network/Http.hpp",
-      "SPDXID": "SPDXRef-binary-file-75",
+      "SPDXID": "SPDXRef-binary-file-80",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1808,7 +1898,7 @@
     },
     {
       "fileName": "./include/SFML/Network/IpAddress.hpp",
-      "SPDXID": "SPDXRef-binary-file-76",
+      "SPDXID": "SPDXRef-binary-file-81",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1820,7 +1910,7 @@
     },
     {
       "fileName": "./include/SFML/Network/Packet.hpp",
-      "SPDXID": "SPDXRef-binary-file-77",
+      "SPDXID": "SPDXRef-binary-file-82",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1832,7 +1922,7 @@
     },
     {
       "fileName": "./include/SFML/Network/Socket.hpp",
-      "SPDXID": "SPDXRef-binary-file-78",
+      "SPDXID": "SPDXRef-binary-file-83",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1844,7 +1934,7 @@
     },
     {
       "fileName": "./include/SFML/Network/SocketHandle.hpp",
-      "SPDXID": "SPDXRef-binary-file-79",
+      "SPDXID": "SPDXRef-binary-file-84",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1856,7 +1946,7 @@
     },
     {
       "fileName": "./include/SFML/Network/SocketSelector.hpp",
-      "SPDXID": "SPDXRef-binary-file-80",
+      "SPDXID": "SPDXRef-binary-file-85",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1868,7 +1958,7 @@
     },
     {
       "fileName": "./include/SFML/Network/TcpListener.hpp",
-      "SPDXID": "SPDXRef-binary-file-81",
+      "SPDXID": "SPDXRef-binary-file-86",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1880,7 +1970,7 @@
     },
     {
       "fileName": "./include/SFML/Network/TcpSocket.hpp",
-      "SPDXID": "SPDXRef-binary-file-82",
+      "SPDXID": "SPDXRef-binary-file-87",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1892,7 +1982,7 @@
     },
     {
       "fileName": "./include/SFML/Network/UdpSocket.hpp",
-      "SPDXID": "SPDXRef-binary-file-83",
+      "SPDXID": "SPDXRef-binary-file-88",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1904,7 +1994,7 @@
     },
     {
       "fileName": "./include/SFML/Network.hpp",
-      "SPDXID": "SPDXRef-binary-file-84",
+      "SPDXID": "SPDXRef-binary-file-89",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1916,7 +2006,7 @@
     },
     {
       "fileName": "./include/SFML/OpenGL.hpp",
-      "SPDXID": "SPDXRef-binary-file-85",
+      "SPDXID": "SPDXRef-binary-file-90",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1928,7 +2018,7 @@
     },
     {
       "fileName": "./include/SFML/System/Clock.hpp",
-      "SPDXID": "SPDXRef-binary-file-86",
+      "SPDXID": "SPDXRef-binary-file-91",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1940,7 +2030,7 @@
     },
     {
       "fileName": "./include/SFML/System/Err.hpp",
-      "SPDXID": "SPDXRef-binary-file-87",
+      "SPDXID": "SPDXRef-binary-file-92",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1952,7 +2042,7 @@
     },
     {
       "fileName": "./include/SFML/System/Export.hpp",
-      "SPDXID": "SPDXRef-binary-file-88",
+      "SPDXID": "SPDXRef-binary-file-93",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1964,7 +2054,7 @@
     },
     {
       "fileName": "./include/SFML/System/FileInputStream.hpp",
-      "SPDXID": "SPDXRef-binary-file-89",
+      "SPDXID": "SPDXRef-binary-file-94",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1976,7 +2066,7 @@
     },
     {
       "fileName": "./include/SFML/System/InputStream.hpp",
-      "SPDXID": "SPDXRef-binary-file-90",
+      "SPDXID": "SPDXRef-binary-file-95",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -1988,7 +2078,7 @@
     },
     {
       "fileName": "./include/SFML/System/Lock.hpp",
-      "SPDXID": "SPDXRef-binary-file-91",
+      "SPDXID": "SPDXRef-binary-file-96",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2000,7 +2090,7 @@
     },
     {
       "fileName": "./include/SFML/System/MemoryInputStream.hpp",
-      "SPDXID": "SPDXRef-binary-file-92",
+      "SPDXID": "SPDXRef-binary-file-97",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2012,7 +2102,7 @@
     },
     {
       "fileName": "./include/SFML/System/Mutex.hpp",
-      "SPDXID": "SPDXRef-binary-file-93",
+      "SPDXID": "SPDXRef-binary-file-98",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2024,7 +2114,7 @@
     },
     {
       "fileName": "./include/SFML/System/NativeActivity.hpp",
-      "SPDXID": "SPDXRef-binary-file-94",
+      "SPDXID": "SPDXRef-binary-file-99",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2036,7 +2126,7 @@
     },
     {
       "fileName": "./include/SFML/System/NonCopyable.hpp",
-      "SPDXID": "SPDXRef-binary-file-95",
+      "SPDXID": "SPDXRef-binary-file-100",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2048,7 +2138,7 @@
     },
     {
       "fileName": "./include/SFML/System/Sleep.hpp",
-      "SPDXID": "SPDXRef-binary-file-96",
+      "SPDXID": "SPDXRef-binary-file-101",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2060,7 +2150,7 @@
     },
     {
       "fileName": "./include/SFML/System/String.hpp",
-      "SPDXID": "SPDXRef-binary-file-97",
+      "SPDXID": "SPDXRef-binary-file-102",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2072,7 +2162,7 @@
     },
     {
       "fileName": "./include/SFML/System/String.inl",
-      "SPDXID": "SPDXRef-binary-file-98",
+      "SPDXID": "SPDXRef-binary-file-103",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2084,7 +2174,7 @@
     },
     {
       "fileName": "./include/SFML/System/Thread.hpp",
-      "SPDXID": "SPDXRef-binary-file-99",
+      "SPDXID": "SPDXRef-binary-file-104",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2096,7 +2186,7 @@
     },
     {
       "fileName": "./include/SFML/System/Thread.inl",
-      "SPDXID": "SPDXRef-binary-file-100",
+      "SPDXID": "SPDXRef-binary-file-105",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2108,7 +2198,7 @@
     },
     {
       "fileName": "./include/SFML/System/ThreadLocal.hpp",
-      "SPDXID": "SPDXRef-binary-file-101",
+      "SPDXID": "SPDXRef-binary-file-106",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2120,7 +2210,7 @@
     },
     {
       "fileName": "./include/SFML/System/ThreadLocalPtr.hpp",
-      "SPDXID": "SPDXRef-binary-file-102",
+      "SPDXID": "SPDXRef-binary-file-107",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2132,7 +2222,7 @@
     },
     {
       "fileName": "./include/SFML/System/ThreadLocalPtr.inl",
-      "SPDXID": "SPDXRef-binary-file-103",
+      "SPDXID": "SPDXRef-binary-file-108",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2144,7 +2234,7 @@
     },
     {
       "fileName": "./include/SFML/System/Time.hpp",
-      "SPDXID": "SPDXRef-binary-file-104",
+      "SPDXID": "SPDXRef-binary-file-109",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2156,7 +2246,7 @@
     },
     {
       "fileName": "./include/SFML/System/Utf.hpp",
-      "SPDXID": "SPDXRef-binary-file-105",
+      "SPDXID": "SPDXRef-binary-file-110",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2168,7 +2258,7 @@
     },
     {
       "fileName": "./include/SFML/System/Utf.inl",
-      "SPDXID": "SPDXRef-binary-file-106",
+      "SPDXID": "SPDXRef-binary-file-111",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2180,7 +2270,7 @@
     },
     {
       "fileName": "./include/SFML/System/Vector2.hpp",
-      "SPDXID": "SPDXRef-binary-file-107",
+      "SPDXID": "SPDXRef-binary-file-112",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2192,7 +2282,7 @@
     },
     {
       "fileName": "./include/SFML/System/Vector2.inl",
-      "SPDXID": "SPDXRef-binary-file-108",
+      "SPDXID": "SPDXRef-binary-file-113",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2204,7 +2294,7 @@
     },
     {
       "fileName": "./include/SFML/System/Vector3.hpp",
-      "SPDXID": "SPDXRef-binary-file-109",
+      "SPDXID": "SPDXRef-binary-file-114",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2216,7 +2306,7 @@
     },
     {
       "fileName": "./include/SFML/System/Vector3.inl",
-      "SPDXID": "SPDXRef-binary-file-110",
+      "SPDXID": "SPDXRef-binary-file-115",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2228,7 +2318,7 @@
     },
     {
       "fileName": "./include/SFML/System.hpp",
-      "SPDXID": "SPDXRef-binary-file-111",
+      "SPDXID": "SPDXRef-binary-file-116",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2240,7 +2330,7 @@
     },
     {
       "fileName": "./include/SFML/Window/Clipboard.hpp",
-      "SPDXID": "SPDXRef-binary-file-112",
+      "SPDXID": "SPDXRef-binary-file-117",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2252,7 +2342,7 @@
     },
     {
       "fileName": "./include/SFML/Window/Context.hpp",
-      "SPDXID": "SPDXRef-binary-file-113",
+      "SPDXID": "SPDXRef-binary-file-118",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2264,7 +2354,7 @@
     },
     {
       "fileName": "./include/SFML/Window/ContextSettings.hpp",
-      "SPDXID": "SPDXRef-binary-file-114",
+      "SPDXID": "SPDXRef-binary-file-119",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2276,7 +2366,7 @@
     },
     {
       "fileName": "./include/SFML/Window/Cursor.hpp",
-      "SPDXID": "SPDXRef-binary-file-115",
+      "SPDXID": "SPDXRef-binary-file-120",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2288,7 +2378,7 @@
     },
     {
       "fileName": "./include/SFML/Window/Event.hpp",
-      "SPDXID": "SPDXRef-binary-file-116",
+      "SPDXID": "SPDXRef-binary-file-121",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2300,7 +2390,7 @@
     },
     {
       "fileName": "./include/SFML/Window/Export.hpp",
-      "SPDXID": "SPDXRef-binary-file-117",
+      "SPDXID": "SPDXRef-binary-file-122",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2312,7 +2402,7 @@
     },
     {
       "fileName": "./include/SFML/Window/GlResource.hpp",
-      "SPDXID": "SPDXRef-binary-file-118",
+      "SPDXID": "SPDXRef-binary-file-123",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2324,7 +2414,7 @@
     },
     {
       "fileName": "./include/SFML/Window/Joystick.hpp",
-      "SPDXID": "SPDXRef-binary-file-119",
+      "SPDXID": "SPDXRef-binary-file-124",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2336,7 +2426,7 @@
     },
     {
       "fileName": "./include/SFML/Window/Keyboard.hpp",
-      "SPDXID": "SPDXRef-binary-file-120",
+      "SPDXID": "SPDXRef-binary-file-125",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2348,7 +2438,7 @@
     },
     {
       "fileName": "./include/SFML/Window/Mouse.hpp",
-      "SPDXID": "SPDXRef-binary-file-121",
+      "SPDXID": "SPDXRef-binary-file-126",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2360,7 +2450,7 @@
     },
     {
       "fileName": "./include/SFML/Window/Sensor.hpp",
-      "SPDXID": "SPDXRef-binary-file-122",
+      "SPDXID": "SPDXRef-binary-file-127",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2372,7 +2462,7 @@
     },
     {
       "fileName": "./include/SFML/Window/Touch.hpp",
-      "SPDXID": "SPDXRef-binary-file-123",
+      "SPDXID": "SPDXRef-binary-file-128",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2384,7 +2474,7 @@
     },
     {
       "fileName": "./include/SFML/Window/VideoMode.hpp",
-      "SPDXID": "SPDXRef-binary-file-124",
+      "SPDXID": "SPDXRef-binary-file-129",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2396,7 +2486,7 @@
     },
     {
       "fileName": "./include/SFML/Window/Vulkan.hpp",
-      "SPDXID": "SPDXRef-binary-file-125",
+      "SPDXID": "SPDXRef-binary-file-130",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2408,7 +2498,7 @@
     },
     {
       "fileName": "./include/SFML/Window/Window.hpp",
-      "SPDXID": "SPDXRef-binary-file-126",
+      "SPDXID": "SPDXRef-binary-file-131",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2420,7 +2510,7 @@
     },
     {
       "fileName": "./include/SFML/Window/WindowBase.hpp",
-      "SPDXID": "SPDXRef-binary-file-127",
+      "SPDXID": "SPDXRef-binary-file-132",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2432,7 +2522,7 @@
     },
     {
       "fileName": "./include/SFML/Window/WindowHandle.hpp",
-      "SPDXID": "SPDXRef-binary-file-128",
+      "SPDXID": "SPDXRef-binary-file-133",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2444,7 +2534,7 @@
     },
     {
       "fileName": "./include/SFML/Window/WindowStyle.hpp",
-      "SPDXID": "SPDXRef-binary-file-129",
+      "SPDXID": "SPDXRef-binary-file-134",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2456,7 +2546,7 @@
     },
     {
       "fileName": "./include/SFML/Window.hpp",
-      "SPDXID": "SPDXRef-binary-file-130",
+      "SPDXID": "SPDXRef-binary-file-135",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2468,11 +2558,11 @@
     },
     {
       "fileName": "./lib/manual-link/sfml-main.lib",
-      "SPDXID": "SPDXRef-binary-file-131",
+      "SPDXID": "SPDXRef-binary-file-136",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "0a12b54877e062181d06e540f84e0e269c70129159b2f1d835599eb02888fb19"
+          "checksumValue": "3dc5ae51b0f754899153ad01703081d89e1aeed7a0a21c6c02a15d71168b78c1"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -2480,7 +2570,7 @@
     },
     {
       "fileName": "./lib/sfml-audio.lib",
-      "SPDXID": "SPDXRef-binary-file-132",
+      "SPDXID": "SPDXRef-binary-file-137",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2492,7 +2582,7 @@
     },
     {
       "fileName": "./lib/sfml-graphics.lib",
-      "SPDXID": "SPDXRef-binary-file-133",
+      "SPDXID": "SPDXRef-binary-file-138",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2503,8 +2593,20 @@
       "copyrightText": "NOASSERTION"
     },
     {
+      "fileName": "./lib/sfml-network.lib",
+      "SPDXID": "SPDXRef-binary-file-139",
+      "checksums": [
+        {
+          "algorithm": "SHA256",
+          "checksumValue": "1dc70b85cadaa7ef6226f483d750704f8ec7ffbf69aec28171d5729bacc22c59"
+        }
+      ],
+      "licenseConcluded": "NOASSERTION",
+      "copyrightText": "NOASSERTION"
+    },
+    {
       "fileName": "./lib/sfml-system.lib",
-      "SPDXID": "SPDXRef-binary-file-134",
+      "SPDXID": "SPDXRef-binary-file-140",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2516,7 +2618,7 @@
     },
     {
       "fileName": "./lib/sfml-window.lib",
-      "SPDXID": "SPDXRef-binary-file-135",
+      "SPDXID": "SPDXRef-binary-file-141",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2528,7 +2630,7 @@
     },
     {
       "fileName": "./share/doc/SFML/license.md",
-      "SPDXID": "SPDXRef-binary-file-136",
+      "SPDXID": "SPDXRef-binary-file-142",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2540,7 +2642,7 @@
     },
     {
       "fileName": "./share/doc/SFML/readme.md",
-      "SPDXID": "SPDXRef-binary-file-137",
+      "SPDXID": "SPDXRef-binary-file-143",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2552,7 +2654,7 @@
     },
     {
       "fileName": "./share/sfml/copyright",
-      "SPDXID": "SPDXRef-binary-file-138",
+      "SPDXID": "SPDXRef-binary-file-144",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2564,7 +2666,7 @@
     },
     {
       "fileName": "./share/sfml/SFMLConfig.cmake",
-      "SPDXID": "SPDXRef-binary-file-139",
+      "SPDXID": "SPDXRef-binary-file-145",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2576,7 +2678,7 @@
     },
     {
       "fileName": "./share/sfml/SFMLConfigDependencies.cmake",
-      "SPDXID": "SPDXRef-binary-file-140",
+      "SPDXID": "SPDXRef-binary-file-146",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2588,7 +2690,7 @@
     },
     {
       "fileName": "./share/sfml/SFMLConfigVersion.cmake",
-      "SPDXID": "SPDXRef-binary-file-141",
+      "SPDXID": "SPDXRef-binary-file-147",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2600,11 +2702,11 @@
     },
     {
       "fileName": "./share/sfml/SFMLSharedTargets-debug.cmake",
-      "SPDXID": "SPDXRef-binary-file-142",
+      "SPDXID": "SPDXRef-binary-file-148",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "fe6a2272f7095f8ddfab712205dc1cde0c6e664bc334dd1ee1da1d3c18e6e69b"
+          "checksumValue": "12cb4f6c9bd34e557bf20c462edb9add001c6b185159f806ebe2d975825fabd9"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -2612,11 +2714,11 @@
     },
     {
       "fileName": "./share/sfml/SFMLSharedTargets-release.cmake",
-      "SPDXID": "SPDXRef-binary-file-143",
+      "SPDXID": "SPDXRef-binary-file-149",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "f09f0aec0a32f4a6c38e37da674ef9fb42f554c2297356afdbfcee4d46138789"
+          "checksumValue": "08b2198b13ed8df90bd850a6ffbd1074d93439be2459d603b08cc61ea47ee815"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -2624,11 +2726,11 @@
     },
     {
       "fileName": "./share/sfml/SFMLSharedTargets.cmake",
-      "SPDXID": "SPDXRef-binary-file-144",
+      "SPDXID": "SPDXRef-binary-file-150",
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "d6b0f07a454750057cec1a919b861d841e587728d395d2f4134d5635942e9619"
+          "checksumValue": "584b0411f890a9c702f9897a6ebb65a68c35c046e1cfa4dbccc5612a6a1dc64f"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -2636,7 +2738,7 @@
     },
     {
       "fileName": "./share/sfml/usage",
-      "SPDXID": "SPDXRef-binary-file-145",
+      "SPDXID": "SPDXRef-binary-file-151",
       "checksums": [
         {
           "algorithm": "SHA256",
@@ -2648,7 +2750,7 @@
     },
     {
       "fileName": "./share/sfml/vcpkg-spdx-resources.json",
-      "SPDXID": "SPDXRef-binary-file-146",
+      "SPDXID": "SPDXRef-binary-file-152",
       "checksums": [
         {
           "algorithm": "SHA256",

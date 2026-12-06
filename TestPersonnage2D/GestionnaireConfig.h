@@ -9,7 +9,8 @@
 enum class ModeJeu {
     Solo = 0,
     UnContreUnClavierManette = 1,
-    UnContreUnDeuxManettes = 2
+    UnContreUnDeuxManettes = 2,
+    EnLigneJcJ = 3
 };
 
 enum class ChoixBoss1v1 {

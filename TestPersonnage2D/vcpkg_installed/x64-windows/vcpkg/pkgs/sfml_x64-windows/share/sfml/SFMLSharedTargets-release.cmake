@@ -35,6 +35,16 @@ set_target_properties(sfml-window PROPERTIES
 list(APPEND _cmake_import_check_targets sfml-window )
 list(APPEND _cmake_import_check_files_for_sfml-window "${_IMPORT_PREFIX}/lib/sfml-window.lib" "${_IMPORT_PREFIX}/bin/sfml-window-2.dll" )
 
+# Import target "sfml-network" for configuration "Release"
+set_property(TARGET sfml-network APPEND PROPERTY IMPORTED_CONFIGURATIONS RELEASE)
+set_target_properties(sfml-network PROPERTIES
+  IMPORTED_IMPLIB_RELEASE "${_IMPORT_PREFIX}/lib/sfml-network.lib"
+  IMPORTED_LOCATION_RELEASE "${_IMPORT_PREFIX}/bin/sfml-network-2.dll"
+  )
+
+list(APPEND _cmake_import_check_targets sfml-network )
+list(APPEND _cmake_import_check_files_for_sfml-network "${_IMPORT_PREFIX}/lib/sfml-network.lib" "${_IMPORT_PREFIX}/bin/sfml-network-2.dll" )
+
 # Import target "sfml-graphics" for configuration "Release"
 set_property(TARGET sfml-graphics APPEND PROPERTY IMPORTED_CONFIGURATIONS RELEASE)
 set_target_properties(sfml-graphics PROPERTIES

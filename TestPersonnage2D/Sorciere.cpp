@@ -7,13 +7,14 @@
 Sorciere::Sorciere()
     : Ennemi(AppConstants::PV_MAX_SORCIERE, AppConstants::OFFSET_BARRE_VIE_SORCIERE_Y, sf::Color(115, 155, 255))
     , m_etat(EtatSorciere::Idle)
+    , m_vfxCastActif(false)
+    , m_zoneFoudreActive(false)
+    , m_degatsZoneFoudreDeclenches(false)
+    , m_centreZoneFoudre(0.0f, AppConstants::POSITION_SOL_Y)
     , m_estAuSol(true)
     , m_surPlateforme(false)
     , m_tirDejaEffectue(false)
     , m_cibleMemorisee(AppConstants::POSITION_DEPART_HERO_X, AppConstants::POSITION_SOL_Y - 48.0f)
-    , m_zoneFoudreActive(false)
-    , m_centreZoneFoudre(0.0f, AppConstants::POSITION_SOL_Y)
-    , m_timerZoneFoudre(0.0f)
     , m_timerCooldownTirIa(0.85f)
     , m_timerCooldownZoneFoudre(2.40f)
     , m_timerCooldownSautIa(1.50f)
@@ -120,6 +121,26 @@ bool Sorciere::initialiser(const sf::Font& police) {
         return false;
     }
 
+    if (!m_animVfxCast.chargerGrille(
+        AppConstants::CHEMIN_VFX_ARCANE_CAST,
+        AppConstants::COLONNES_VFX_ARCANE_CAST,
+        AppConstants::LIGNES_VFX_ARCANE_CAST,
+        AppConstants::NB_PLANS_VFX_ARCANE_CAST,
+        AppConstants::DUREE_PLAN_VFX_ARCANE_CAST,
+        false)) {
+        return false;
+    }
+
+    if (!m_animVfxRain.chargerGrille(
+        AppConstants::CHEMIN_VFX_ARCANE_RAIN,
+        AppConstants::COLONNES_VFX_ARCANE_RAIN,
+        AppConstants::LIGNES_VFX_ARCANE_RAIN,
+        AppConstants::NB_PLANS_VFX_ARCANE_RAIN,
+        AppConstants::DUREE_PLAN_VFX_ARCANE_RAIN,
+        false)) {
+        return false;
+    }
+
     calculerPivotsVisibles(AppConstants::CHEMIN_SORCIERE_IDLE, AppConstants::NB_PLANS_SORCIERE_IDLE, false, m_pivotsIdleX, m_basIdleY);
     calculerPivotsVisibles(AppConstants::CHEMIN_SORCIERE_WALK, AppConstants::NB_PLANS_SORCIERE_WALK, false, m_pivotsWalkX, m_basWalkY);
     calculerPivotsVisibles(AppConstants::CHEMIN_SORCIERE_RUN, AppConstants::NB_PLANS_SORCIERE_RUN, false, m_pivotsRunX, m_basRunY);
@@ -129,6 +150,7 @@ bool Sorciere::initialiser(const sf::Font& police) {
     calculerPivotsVisibles(AppConstants::CHEMIN_SORCIERE_DEATH, AppConstants::NB_PLANS_SORCIERE_DEATH, false, m_pivotsDeathX, m_basDeathY);
 
     mettreAJourSprite();
+    mettreAJourVfx(0.0f);
     return true;
 }
 
@@ -143,8 +165,9 @@ void Sorciere::reinitialiserCombat() {
     m_surPlateforme = false;
     m_regardeADroite = false;
     m_tirDejaEffectue = false;
+    m_vfxCastActif = false;
     m_zoneFoudreActive = false;
-    m_timerZoneFoudre = 0.0f;
+    m_degatsZoneFoudreDeclenches = false;
     changerEtat(EtatSorciere::Idle);
     mettreAJourSprite();
 }
@@ -164,6 +187,52 @@ void Sorciere::changerEtat(EtatSorciere nouvelEtat) {
     case EtatSorciere::Attack: m_animAttack.reinitialiser(); break;
     case EtatSorciere::GetHit: m_animGetHit.reinitialiser(); break;
     case EtatSorciere::Death:  m_animDeath.reinitialiser();  break;
+    }
+}
+
+void Sorciere::declencherVfxIncantation() {
+    m_vfxCastActif = true;
+    m_animVfxCast.reinitialiser();
+    mettreAJourVfx(0.0f);
+}
+
+void Sorciere::mettreAJourVfx(float dt) {
+    if (m_vfxCastActif) {
+        if (dt > 0.0f) {
+            m_animVfxCast.mettreAJour(dt);
+        }
+        if (m_animVfxCast.estTerminee()) {
+            m_vfxCastActif = false;
+        }
+        else {
+            m_spriteVfxCast.setTexture(m_animVfxCast.getTextureActuelle(), true);
+            m_spriteVfxCast.setTextureRect(m_animVfxCast.getRectActuel());
+            m_spriteVfxCast.setOrigin(AppConstants::PIVOT_VFX_ARCANE_CAST_X, AppConstants::PIVOT_VFX_ARCANE_CAST_Y);
+
+            float signe = m_regardeADroite ? 1.0f : -1.0f;
+            float echelleX = m_regardeADroite ? AppConstants::ECHELLE_VFX_ARCANE_CAST : -AppConstants::ECHELLE_VFX_ARCANE_CAST;
+            m_spriteVfxCast.setScale(echelleX, AppConstants::ECHELLE_VFX_ARCANE_CAST);
+            m_spriteVfxCast.setPosition(
+                m_position.x + signe * AppConstants::DECALAGE_STAFF_CRANE_SORCIERE_X,
+                m_position.y + AppConstants::DECALAGE_STAFF_CRANE_SORCIERE_Y
+            );
+        }
+    }
+
+    if (m_zoneFoudreActive) {
+        if (dt > 0.0f) {
+            m_animVfxRain.mettreAJour(dt);
+        }
+        if (m_animVfxRain.estTerminee()) {
+            m_zoneFoudreActive = false;
+        }
+        else {
+            m_spriteVfxRain.setTexture(m_animVfxRain.getTextureActuelle(), true);
+            m_spriteVfxRain.setTextureRect(m_animVfxRain.getRectActuel());
+            m_spriteVfxRain.setOrigin(AppConstants::PIVOT_VFX_ARCANE_RAIN_X, AppConstants::PIVOT_VFX_ARCANE_RAIN_Y);
+            m_spriteVfxRain.setScale(AppConstants::ECHELLE_VFX_ARCANE_RAIN, AppConstants::ECHELLE_VFX_ARCANE_RAIN);
+            m_spriteVfxRain.setPosition(m_centreZoneFoudre.x, m_centreZoneFoudre.y);
+        }
     }
 }
 
@@ -190,6 +259,7 @@ bool Sorciere::attaquer() {
 
     m_tirDejaEffectue = false;
     m_velocite.x = 0.0f;
+    declencherVfxIncantation();
     afficherNomAttaqueFlottant("ORBE ARCANIQUE", sf::Color(180, 125, 255));
     changerEtat(EtatSorciere::Attack);
     return true;
@@ -215,8 +285,13 @@ bool Sorciere::invoquerZoneFoudre(float cibleX, float cibleY) {
         m_centreZoneFoudre.y = AppConstants::POSITION_SOL_Y;
     }
 
+    m_regardeADroite = (m_centreZoneFoudre.x >= m_position.x);
     m_zoneFoudreActive = true;
-    m_timerZoneFoudre = AppConstants::DUREE_PREAVIS_ZONE_FOUDRE;
+    m_degatsZoneFoudreDeclenches = false;
+    m_animVfxRain.reinitialiser();
+    declencherVfxIncantation();
+    mettreAJourVfx(0.0f);
+
     m_timerCooldownZoneFoudre = AppConstants::COOLDOWN_ZONE_FOUDRE_SORCIERE;
     afficherNomAttaqueFlottant("FAILLE ARCANIQUE", sf::Color(125, 215, 255));
     return true;
@@ -233,6 +308,7 @@ void Sorciere::subirDegat(int degats) {
 
     if (m_pointsDeVie == 0) {
         m_timerStun = 0.0f;
+        m_vfxCastActif = false;
         m_zoneFoudreActive = false;
         m_velocite.x = 0.0f;
         changerEtat(EtatSorciere::Death);
@@ -250,6 +326,7 @@ bool Sorciere::recevoirImpactRoulade(float dureeStun) {
 
     m_timerStun = dureeStun;
     m_timerImmuniteStun = AppConstants::DUREE_IMMUNITE_STUN_WORM;
+    m_vfxCastActif = false;
     m_velocite.x = 0.0f;
     afficherNomAttaqueFlottant("ETOURDIE !", sf::Color(135, 235, 255));
     changerEtat(EtatSorciere::GetHit);
@@ -407,9 +484,7 @@ void Sorciere::mettreAJour(
         m_timerImmuniteStun = std::max(0.0f, m_timerImmuniteStun - dt);
     }
 
-    if (m_zoneFoudreActive) {
-        m_timerZoneFoudre = std::max(0.0f, m_timerZoneFoudre - dt);
-    }
+    mettreAJourVfx(dt);
 
     if (m_etat == EtatSorciere::Death) {
         if (!m_estAuSol) {
@@ -545,6 +620,7 @@ void Sorciere::mettreAJour(
     }
 
     mettreAJourSprite();
+    mettreAJourVfx(0.0f);
 }
 
 bool Sorciere::verifierEtRecupererProjectile(EmissionProjectileEnnemi& outEmission) {
@@ -584,11 +660,15 @@ bool Sorciere::verifierEtRecupererProjectile(EmissionProjectileEnnemi& outEmissi
 }
 
 bool Sorciere::verifierEtRecupererZone(EmissionZoneEnnemi& outZone) {
-    if (!m_zoneFoudreActive || m_timerZoneFoudre > 0.0f) {
+    if (!m_zoneFoudreActive || m_degatsZoneFoudreDeclenches) {
         return false;
     }
 
-    m_zoneFoudreActive = false;
+    if (m_animVfxRain.getIndexActuel() < AppConstants::PLAN_IMPACT_VFX_ARCANE_RAIN) {
+        return false;
+    }
+
+    m_degatsZoneFoudreDeclenches = true;
     outZone.centre = m_centreZoneFoudre;
     outZone.rayon = AppConstants::RAYON_ZONE_FOUDRE_SORCIERE;
     outZone.degats = AppConstants::DEGATS_ZONE_FOUDRE_SORCIERE;
@@ -670,35 +750,17 @@ void Sorciere::mettreAJourSprite() {
     }
 }
 
-void Sorciere::dessinerZoneFoudrePreavis(sf::RenderWindow& fenetre) const {
-    if (!m_zoneFoudreActive) {
-        return;
+void Sorciere::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) const {
+    fenetre.draw(m_sprite);
+
+    if (m_vfxCastActif) {
+        fenetre.draw(m_spriteVfxCast);
     }
 
-    float progression = 1.0f - std::clamp(m_timerZoneFoudre / AppConstants::DUREE_PREAVIS_ZONE_FOUDRE, 0.0f, 1.0f);
-    float rayonMax = AppConstants::RAYON_ZONE_FOUDRE_SORCIERE;
-    float rayonInterieur = rayonMax * progression;
+    if (m_zoneFoudreActive) {
+        fenetre.draw(m_spriteVfxRain);
+    }
 
-    sf::CircleShape anneauExt(rayonMax);
-    anneauExt.setOrigin(rayonMax, rayonMax);
-    anneauExt.setScale(1.0f, 0.28f);
-    anneauExt.setPosition(m_centreZoneFoudre.x, m_centreZoneFoudre.y - 2.0f);
-    anneauExt.setFillColor(sf::Color(125, 75, 245, static_cast<sf::Uint8>(45 + 75 * progression)));
-    anneauExt.setOutlineThickness(2.5f);
-    anneauExt.setOutlineColor(sf::Color(165, 215, 255, 235));
-    fenetre.draw(anneauExt);
-
-    sf::CircleShape anneauCharge(std::max(6.0f, rayonInterieur));
-    anneauCharge.setOrigin(std::max(6.0f, rayonInterieur), std::max(6.0f, rayonInterieur));
-    anneauCharge.setScale(1.0f, 0.28f);
-    anneauCharge.setPosition(m_centreZoneFoudre.x, m_centreZoneFoudre.y - 2.0f);
-    anneauCharge.setFillColor(sf::Color(195, 130, 255, static_cast<sf::Uint8>(85 + 110 * progression)));
-    fenetre.draw(anneauCharge);
-}
-
-void Sorciere::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) const {
-    dessinerZoneFoudrePreavis(fenetre);
-    fenetre.draw(m_sprite);
     dessinerBarreVieEnnemi(fenetre);
 
     if (afficherHitboxes) {
@@ -717,7 +779,7 @@ bool Sorciere::estMort() const {
 }
 
 bool Sorciere::aUneZoneFoudreEnPreparation() const {
-    return m_zoneFoudreActive;
+    return m_zoneFoudreActive && !m_degatsZoneFoudreDeclenches;
 }
 
 std::vector<sf::FloatRect> Sorciere::getHurtboxes() const {

@@ -4,6 +4,7 @@
 
 GestionnaireManette::GestionnaireManette()
     : m_connectee(false)
+    , m_fenetreActive(true)
     , m_joystickId(0)
 {
     reinitialiserBindingsParDefaut();
@@ -61,7 +62,7 @@ void GestionnaireManette::traiterConnexion(const sf::Event& evenement, int portE
 }
 
 ActionManette GestionnaireManette::traduireBoutonPresse(const sf::Event& evenement) const {
-    if (evenement.type != sf::Event::JoystickButtonPressed || !estPortValide(evenement.joystickButton.joystickId)) {
+    if (!m_fenetreActive || evenement.type != sf::Event::JoystickButtonPressed || !estPortValide(evenement.joystickButton.joystickId)) {
         return ActionManette::Aucune;
     }
 
@@ -84,14 +85,12 @@ unsigned int GestionnaireManette::getBoutonPourAction(ActionManette action) cons
 }
 
 void GestionnaireManette::assignerBoutonAction(ActionManette action, unsigned int bouton) {
-    // Ne pas écraser le bouton dédié à l'ouverture de la Pause
     if (action == ActionManette::Pause || bouton == getBoutonPourAction(ActionManette::Pause)) {
         return;
     }
 
     unsigned int ancienBouton = getBoutonPourAction(action);
 
-    // Si une autre action utilisait déjà ce bouton, on échange les deux assignations pour éviter les doublons
     for (auto& paire : m_bindings) {
         if (paire.first != action && paire.second == bouton) {
             paire.second = ancienBouton;
@@ -149,7 +148,7 @@ int GestionnaireManette::getJoystickId() const {
 }
 
 bool GestionnaireManette::estGaucheMaintenu() const {
-    if (!estConnectee()) {
+    if (!m_fenetreActive || !estConnectee()) {
         return false;
     }
 
@@ -164,7 +163,7 @@ bool GestionnaireManette::estGaucheMaintenu() const {
 }
 
 bool GestionnaireManette::estDroiteMaintenu() const {
-    if (!estConnectee()) {
+    if (!m_fenetreActive || !estConnectee()) {
         return false;
     }
 
@@ -179,14 +178,13 @@ bool GestionnaireManette::estDroiteMaintenu() const {
 }
 
 bool GestionnaireManette::estBasMaintenu() const {
-    if (!estConnectee()) {
+    if (!m_fenetreActive || !estConnectee()) {
         return false;
     }
 
     float stickY = sf::Joystick::hasAxis(m_joystickId, sf::Joystick::Y)
         ? sf::Joystick::getAxisPosition(m_joystickId, sf::Joystick::Y)
         : 0.0f;
-    // Note : sous Windows SFML, PovY est négatif quand on appuie vers le bas sur la croix PS4
     float dpadY = sf::Joystick::hasAxis(m_joystickId, sf::Joystick::PovY)
         ? sf::Joystick::getAxisPosition(m_joystickId, sf::Joystick::PovY)
         : 0.0f;
@@ -195,7 +193,7 @@ bool GestionnaireManette::estBasMaintenu() const {
 }
 
 bool GestionnaireManette::estHautMaintenu() const {
-    if (!estConnectee()) {
+    if (!m_fenetreActive || !estConnectee()) {
         return false;
     }
 
@@ -210,16 +208,14 @@ bool GestionnaireManette::estHautMaintenu() const {
 }
 
 bool GestionnaireManette::estGachetteL2Active() const {
-    if (!estConnectee()) {
+    if (!m_fenetreActive || !estConnectee()) {
         return false;
     }
 
-    // Bouton numérique L2 (DirectInput Windows natif sur DualShock 4)
     if (sf::Joystick::isButtonPressed(m_joystickId, AppConstants::PS4_BOUTON_L2)) {
         return true;
     }
 
-    // Compatibilité émulation XInput (ex. DS4Windows : L2 sur axe Z > seuil, 0.0f au repos)
     if (sf::Joystick::hasAxis(m_joystickId, sf::Joystick::Z)) {
         float axeZ = sf::Joystick::getAxisPosition(m_joystickId, sf::Joystick::Z);
         if (axeZ > AppConstants::MANETTE_SEUIL_GACHETTE) {
@@ -231,16 +227,14 @@ bool GestionnaireManette::estGachetteL2Active() const {
 }
 
 bool GestionnaireManette::estGachetteR2Active() const {
-    if (!estConnectee()) {
+    if (!m_fenetreActive || !estConnectee()) {
         return false;
     }
 
-    // Bouton numérique R2 (DirectInput Windows natif sur DualShock 4)
     if (sf::Joystick::isButtonPressed(m_joystickId, AppConstants::PS4_BOUTON_R2)) {
         return true;
     }
 
-    // Compatibilité émulation XInput (ex. DS4Windows : R2 sur axe Z < -seuil, 0.0f au repos)
     if (sf::Joystick::hasAxis(m_joystickId, sf::Joystick::Z)) {
         float axeZ = sf::Joystick::getAxisPosition(m_joystickId, sf::Joystick::Z);
         if (axeZ < -AppConstants::MANETTE_SEUIL_GACHETTE) {
@@ -256,7 +250,7 @@ bool GestionnaireManette::estCourseMaintenue() const {
 }
 
 bool GestionnaireManette::estGardeMaintenue() const {
-    if (!estConnectee()) {
+    if (!m_fenetreActive || !estConnectee()) {
         return false;
     }
     return estGachetteL2Active() || sf::Joystick::isButtonPressed(m_joystickId, AppConstants::PS4_BOUTON_L1);
