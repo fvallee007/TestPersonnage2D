@@ -2,6 +2,64 @@
 #include <string>
 
 namespace AppConstants {
+    
+    
+    // --- Assets Interface Pixel Art (MenuUI & Font) ---
+    constexpr const char* UI_STONE_PANEL = "assets/MenuUI/Window/Stone/panel_48x48.png";
+    constexpr const char* UI_STONE_INSET_PANEL = "assets/MenuUI/Window/Stone/inset_panel_32x32.png";
+    constexpr const char* UI_STONE_BG_TILE = "assets/MenuUI/Window/Stone/bg_tile_16x16.png";
+    constexpr const char* UI_STONE_HEADER_RIBBON = "assets/MenuUI/Window/Stone/header_ribbon_98x24.png";
+    constexpr const char* UI_STONE_TITLE_BAR = "assets/MenuUI/Window/Stone/title_bar_80x16.png";
+    constexpr const char* UI_STONE_DIVIDER = "assets/MenuUI/Window/Stone/divider_64x7.png";
+    constexpr const char* UI_STONE_CORNER_1 = "assets/MenuUI/Window/Stone/corner_ornament_1_tl_16x16.png";
+    constexpr const char* UI_STONE_CORNER_2 = "assets/MenuUI/Window/Stone/corner_ornament_2_tl_16x16.png";
+
+    constexpr const char* UI_STONE_BTN_L_NORMAL = "assets/MenuUI/Buttons/Stone/button_L_normal.png";
+    constexpr const char* UI_STONE_BTN_L_HOVER = "assets/MenuUI/Buttons/Stone/button_L_hover.png";
+    constexpr const char* UI_STONE_BTN_L_FOCUSED = "assets/MenuUI/Buttons/Stone/button_L_focused.png";
+    constexpr const char* UI_STONE_BTN_L_PRESSED = "assets/MenuUI/Buttons/Stone/button_L_pressed.png";
+    constexpr const char* UI_STONE_BTN_L_DISABLED = "assets/MenuUI/Buttons/Stone/button_L_disabled.png";
+
+    constexpr const char* UI_STONE_TOGGLE_OFF_NORMAL = "assets/MenuUI/Buttons/Stone/toggle_off_normal_24x12.png";
+    constexpr const char* UI_STONE_TOGGLE_OFF_HOVER = "assets/MenuUI/Buttons/Stone/toggle_off_hover_24x12.png";
+    constexpr const char* UI_STONE_TOGGLE_OFF_DISABLED = "assets/MenuUI/Buttons/Stone/toggle_off_disabled_24x12.png";
+    constexpr const char* UI_STONE_TOGGLE_ON_NORMAL = "assets/MenuUI/Buttons/Stone/toggle_on_normal_24x12.png";
+    constexpr const char* UI_STONE_TOGGLE_ON_HOVER = "assets/MenuUI/Buttons/Stone/toggle_on_hover_24x12.png";
+    constexpr const char* UI_STONE_TOGGLE_ON_DISABLED = "assets/MenuUI/Buttons/Stone/toggle_on_disabled_24x12.png";
+
+    constexpr const char* UI_STONE_STEPPER_MINUS_NORMAL = "assets/MenuUI/Buttons/Stone/stepper_minus_normal_12x14.png";
+    constexpr const char* UI_STONE_STEPPER_MINUS_HOVER = "assets/MenuUI/Buttons/Stone/stepper_minus_hover_12x14.png";
+    constexpr const char* UI_STONE_STEPPER_MINUS_PRESSED = "assets/MenuUI/Buttons/Stone/stepper_minus_pressed_12x14.png";
+    constexpr const char* UI_STONE_STEPPER_MINUS_DISABLED = "assets/MenuUI/Buttons/Stone/stepper_minus_disabled_12x14.png";
+
+    constexpr const char* UI_STONE_STEPPER_PLUS_NORMAL = "assets/MenuUI/Buttons/Stone/stepper_plus_normal_12x14.png";
+    constexpr const char* UI_STONE_STEPPER_PLUS_HOVER = "assets/MenuUI/Buttons/Stone/stepper_plus_hover_12x14.png";
+    constexpr const char* UI_STONE_STEPPER_PLUS_PRESSED = "assets/MenuUI/Buttons/Stone/stepper_plus_pressed_12x14.png";
+    constexpr const char* UI_STONE_STEPPER_PLUS_DISABLED = "assets/MenuUI/Buttons/Stone/stepper_plus_disabled_12x14.png";
+
+    constexpr const char* UI_STONE_STEPPER_VALUE_BOX = "assets/MenuUI/Buttons/Stone/stepper_value_box_24x14.png";
+
+    constexpr const char* UI_STONE_TEXT_FIELD_EMPTY = "assets/MenuUI/Buttons/Stone/text_field_empty_80x16.png";
+    constexpr const char* UI_STONE_TEXT_FIELD_FOCUSED = "assets/MenuUI/Buttons/Stone/text_field_focused_80x16.png";
+    constexpr const char* UI_STONE_TEXT_FIELD_ERROR = "assets/MenuUI/Buttons/Stone/text_field_error_80x16.png";
+    constexpr const char* UI_STONE_TEXT_FIELD_DISABLED = "assets/MenuUI/Buttons/Stone/text_field_disabled_80x16.png";
+    constexpr const char* UI_STONE_TEXT_CARET = "assets/MenuUI/Buttons/Stone/text_caret_5x13_2f.png";
+
+    constexpr const char* UI_STONE_SLIDER_TRACK = "assets/MenuUI/Buttons/Stone/slider_track_64x8.png";
+    constexpr const char* UI_STONE_SLIDER_FILL = "assets/MenuUI/Buttons/Stone/slider_fill_64x8.png";
+    constexpr const char* UI_STONE_SLIDER_KNOB_NORMAL = "assets/MenuUI/Buttons/Stone/slider_knob_normal_8x12.png";
+    constexpr const char* UI_STONE_SLIDER_KNOB_HOVER = "assets/MenuUI/Buttons/Stone/slider_knob_hover_8x12.png";
+    constexpr const char* UI_STONE_SLIDER_KNOB_PRESSED = "assets/MenuUI/Buttons/Stone/slider_knob_pressed_8x12.png";
+    constexpr const char* UI_STONE_SLIDER_KNOB_DISABLED = "assets/MenuUI/Buttons/Stone/slider_knob_disabled_8x12.png";
+    constexpr const char* UI_STONE_ICON_TROPHY = "assets/MenuUI/Buttons/Stone/trophy_12x12.png";
+
+    constexpr const char* UI_PS4_ICONS_SHEET = "assets/MenuUI/Buttons/Ps4/PS4.png";
+
+    constexpr const char* FONT_PIXEL_TITLE_FNT = "assets/Font/title_bmfont.fnt";
+    constexpr const char* FONT_PIXEL_REGULAR_FNT = "assets/Font/regular_bmfont.fnt";
+    constexpr const char* FONT_PIXEL_SMALL_FNT = "assets/Font/small_bmfont.fnt";
+    
+    
     // Fenêtre et Rendu
     constexpr unsigned int LARGEUR_FENETRE = 1280;
     constexpr unsigned int HAUTEUR_FENETRE = 720;

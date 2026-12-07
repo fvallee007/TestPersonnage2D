@@ -168,6 +168,7 @@
     <ClInclude Include="GestionnaireTrophees.h" />
     <ClInclude Include="Guerrier.h" />
     <ClInclude Include="HeroKnight.h" />
+    <ClInclude Include="InterfacePixel.h" />
     <ClInclude Include="Jeu.h" />
     <ClInclude Include="MenuPause.h" />
     <ClInclude Include="Mimic.h" />
@@ -203,6 +204,7 @@
     <ClCompile Include="GestionnaireTrophees.cpp" />
     <ClCompile Include="Guerrier.cpp" />
     <ClCompile Include="HeroKnight.cpp" />
+    <ClCompile Include="InterfacePixel.cpp" />
     <ClCompile Include="Jeu.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>

@@ -5,6 +5,7 @@
 #include <string>
 #include "Animation.h"
 #include "GestionnaireManette.h"
+#include "InterfacePixel.h"
 
 enum class TypeAdversaire {
     FireWorm = 0,
@@ -27,7 +28,7 @@ public:
     EcransMatch();
 
     // Charge les animations Idle et Death du Chevalier et de tous les adversaires
-    bool initialiser(const sf::Font& police);
+    bool initialiser(const sf::Font& police, const InterfacePixel* kitUi = nullptr);
 
     // 1. Modale "Quitter l'application ?" sur l'écran d'accueil
     void ouvrirConfirmationQuitterAccueil();
@@ -83,6 +84,8 @@ private:
     TypeModal m_typeActif;
     TypeAdversaire m_adversaireAffiche;
     std::size_t m_indexSelection;
+    int m_indexSurvol;
+    bool m_clicMaintenu;
     float m_cooldownNavManette;
 
     bool m_heroGagneManche;
@@ -113,6 +116,7 @@ private:
     std::vector<ParticuleFinale> m_particulesFinales;
     std::mt19937 m_generateur;
 
+    const InterfacePixel* m_kitUi;
     sf::Font m_police;
     sf::RectangleShape m_voileFond;
     sf::RectangleShape m_panneau;

@@ -32,6 +32,7 @@
 #include "GestionnaireTrophees.h"
 #include "ProtocoleReseau.h"
 #include "GestionnaireReseau.h"
+#include "InterfacePixel.h"
 
 class Jeu {
 public:
@@ -124,6 +125,7 @@ private:
     GestionnaireManette m_manette;
     GestionnaireManette m_manetteJ2;
     GestionnaireTrophees m_trophees;
+    InterfacePixel m_kitUi;
 
     // État Réseau JcJ en Ligne
     GestionnaireReseau m_reseau;
@@ -131,6 +133,10 @@ private:
     unsigned short m_portSaisiSalon;
     bool m_saisieIpActive;
     std::size_t m_indexSelectionSalon;
+    int m_indexSurvolSalon;
+    bool m_clicMaintenuSalon;
+    sf::Vector2f m_posSourisSalon;
+    float m_horlogeUiSec;
     ProtocoleReseau::TypeCombattantReseau m_combattantHoteReseau;
     ProtocoleReseau::TypeCombattantReseau m_combattantClientReseau;
     TypeMinionAssignation m_minionHoteReseau;
@@ -145,6 +151,9 @@ private:
     ProtocoleReseau::PaquetEntreesClient m_entreesClientPrecedentes;
     std::vector<ProtocoleReseau::EvenementVisuelReseau> m_evenementsVisuelsTick;
     mutable std::vector<sf::FloatRect> m_zonesClicSalon;
+    mutable sf::FloatRect m_zoneChampIpSalon;
+    mutable ZonesClicStepper m_zonesStepperSalonMaxEcran;
+    mutable ZonesClicStepper m_zonesStepperSalonMaxManche;
     std::string m_messageNotificationSalon;
 
     // État miroir côté Client pour affichage JcJ
@@ -165,10 +174,19 @@ private:
     bool m_manetteJ2EtaitConnectee;
 
     std::size_t m_indexSelectionTitre;
+    int m_indexSurvolTitre;
+    bool m_clicMaintenuTitre;
+
     std::size_t m_indexSelectionPreparation;
+    int m_indexSurvolPreparation;
+    bool m_clicMaintenuPreparation;
+    sf::Vector2f m_posSourisPreparation;
+
     float m_cooldownNavTitreManette;
     mutable std::vector<sf::FloatRect> m_zonesClicTitre;
     mutable std::vector<sf::FloatRect> m_zonesClicPreparation;
+    mutable ZonesClicStepper m_zonesStepperMaxEcran;
+    mutable ZonesClicStepper m_zonesStepperMaxManche;
 
     sf::Font m_policeHud;
     sf::Text m_texteHud;

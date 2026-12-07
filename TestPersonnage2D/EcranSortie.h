@@ -6,6 +6,7 @@
 #include "GestionnaireAudio.h"
 #include "GestionnaireManette.h"
 #include "EcransMatch.h"
+#include "InterfacePixel.h"
 
 enum class IssueSortieMatch {
     AucunResultat,
@@ -18,7 +19,7 @@ public:
     EcranSortie();
 
     // Charge les animations Idle et Death des combattants et prépare les textes
-    bool initialiser(const sf::Font& police);
+    bool initialiser(const sf::Font& police, const InterfacePixel* kitUi = nullptr);
 
     // Déclenche l'écran de sortie selon l'adversaire actif et le résultat du match
     void demarrer(IssueSortieMatch issue, TypeAdversaire adversaireActif, float volumeMusiqueInitial);
@@ -43,6 +44,7 @@ private:
     float m_tempsEcoule;
     float m_dureeTotale;
     float m_volumeMusiqueInitial;
+    std::string m_texteBilanPixel;
 
     Animation m_animHeroIdle;
     Animation m_animHeroDeath;
@@ -63,6 +65,7 @@ private:
     sf::Sprite m_spriteHero;
     sf::Sprite m_spriteAdversaire;
 
+    const InterfacePixel* m_kitUi;
     sf::RectangleShape m_voileFond;
     sf::RectangleShape m_panneauCentral;
     sf::RectangleShape m_fondBarreProgression;

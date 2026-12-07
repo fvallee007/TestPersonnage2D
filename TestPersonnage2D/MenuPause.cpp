@@ -11,9 +11,14 @@ MenuPause::MenuPause()
     , m_accesDirectTropheesTitre(false)
     , m_pageActuelle(PageMenu::Principal)
     , m_indexSelection(0)
+    , m_indexSurvol(-1)
+    , m_clicMaintenu(false)
+    , m_indexSliderEnGlissement(-1)
+    , m_posSouris(-1.0f, -1.0f)
     , m_indexSonEqualizer(0)
     , m_enAttenteRemappage(false)
     , m_cooldownNavigationManette(0.0f)
+    , m_kitUi(nullptr)
 {
     m_actionsRemappables = {
         ActionManette::Sauter,
@@ -26,8 +31,9 @@ MenuPause::MenuPause()
     };
 }
 
-void MenuPause::initialiser(const sf::Font& police) {
+void MenuPause::initialiser(const sf::Font& police, const InterfacePixel* kitUi) {
     m_police = police;
+    m_kitUi = kitUi;
 
     m_voileFond.setSize(sf::Vector2f(
         static_cast<float>(AppConstants::LARGEUR_FENETRE),
@@ -63,6 +69,8 @@ void MenuPause::ouvrir() {
     m_modeParametresTitre = false;
     m_accesDirectTropheesTitre = false;
     m_enAttenteRemappage = false;
+    m_clicMaintenu = false;
+    m_indexSliderEnGlissement = -1;
     m_cooldownNavigationManette = 0.20f;
     changerPage(PageMenu::Principal);
 }
@@ -72,6 +80,8 @@ void MenuPause::ouvrirParametresTitre() {
     m_modeParametresTitre = true;
     m_accesDirectTropheesTitre = false;
     m_enAttenteRemappage = false;
+    m_clicMaintenu = false;
+    m_indexSliderEnGlissement = -1;
     m_cooldownNavigationManette = 0.20f;
     changerPage(PageMenu::Principal);
 }
@@ -81,6 +91,8 @@ void MenuPause::ouvrirTropheesTitre() {
     m_modeParametresTitre = true;
     m_accesDirectTropheesTitre = true;
     m_enAttenteRemappage = false;
+    m_clicMaintenu = false;
+    m_indexSliderEnGlissement = -1;
     m_cooldownNavigationManette = 0.20f;
     changerPage(PageMenu::Trophees);
 }
@@ -89,6 +101,8 @@ void MenuPause::fermer() {
     m_ouvert = false;
     m_accesDirectTropheesTitre = false;
     m_enAttenteRemappage = false;
+    m_clicMaintenu = false;
+    m_indexSliderEnGlissement = -1;
 }
 
 bool MenuPause::estOuvert() const {
@@ -102,6 +116,9 @@ bool MenuPause::estModeParametresTitre() const {
 void MenuPause::changerPage(PageMenu nouvellePage) {
     m_pageActuelle = nouvellePage;
     m_indexSelection = 0;
+    m_indexSurvol = -1;
+    m_clicMaintenu = false;
+    m_indexSliderEnGlissement = -1;
     m_enAttenteRemappage = false;
 }
 
@@ -126,19 +143,19 @@ std::string MenuPause::getLibelleChoixBoss(ChoixBoss1v1 choix) {
     case ChoixBoss1v1::EvilWizard:
         return "Evil Wizard";
     case ChoixBoss1v1::Sorciere:
-        return "Sorciere";
+        return "Sorcière";
     case ChoixBoss1v1::EvilWizard2:
         return "Sorcier d'Ombre";
     case ChoixBoss1v1::Aleatoire:
     default:
-        return "Aleatoire (Match)";
+        return "Aléatoire (Match)";
     }
 }
 
 std::string MenuPause::getLibelleChoixHeros(TypeHeros heros) {
     switch (heros) {
     case TypeHeros::Guerrier:
-        return "Guerrier (Lance & Epee)";
+        return "Guerrier (Lance & Épée)";
     case TypeHeros::Duelliste:
         return "Duelliste (Lame Cyan)";
     case TypeHeros::HeroKnight:
@@ -150,10 +167,7 @@ std::string MenuPause::getLibelleChoixHeros(TypeHeros heros) {
 std::size_t MenuPause::getNombreOptionsPage() const {
     switch (m_pageActuelle) {
     case PageMenu::Principal:
-        if (m_modeParametresTitre) {
-            return 5;
-        }
-        return 8;
+        return m_modeParametresTitre ? 5 : 8;
     case PageMenu::GameplayHub:
         return 4;
     case PageMenu::GameplayHeros:
@@ -183,6 +197,7 @@ void MenuPause::deplacerSelection(int delta) {
         nouvelIndex += static_cast<int>(nb);
     }
     m_indexSelection = static_cast<std::size_t>(nouvelIndex);
+    m_indexSurvol = -1;
 }
 
 void MenuPause::cyclerModeJeuDisponible(
@@ -326,6 +341,42 @@ void MenuPause::ajusterValeurHorizontale(
         float nouvelleBalance = audio.getBalanceSon(idSon) + direction * pasBalance;
         audio.setBalanceSon(idSon, nouvelleBalance);
         audio.jouerSon(idSon);
+    }
+}
+
+void MenuPause::appliquerGlissementSliderAudio(
+    float sourisX,
+    GestionnaireAudio& audio,
+    bool jouerApercuSon)
+{
+    auto calculerRatio = [](const sf::FloatRect& piste, float x) -> float {
+        if (piste.width <= 1.0f) {
+            return 0.0f;
+        }
+        return std::clamp((x - piste.left) / piste.width, 0.0f, 1.0f);
+        };
+
+    if (m_indexSliderEnGlissement == 0 && m_zoneSliderMusique.width > 0.0f) {
+        float r = calculerRatio(m_zoneSliderMusique, sourisX);
+        float vol = std::round((r * 100.0f) / 5.0f) * 5.0f;
+        audio.setVolumeMusique(vol);
+    }
+    else if (m_indexSliderEnGlissement == 1 && m_zoneSliderSfx.width > 0.0f) {
+        float r = calculerRatio(m_zoneSliderSfx, sourisX);
+        float vol = std::round((r * 100.0f) / 5.0f) * 5.0f;
+        audio.setVolumeSfxGlobal(vol);
+        if (jouerApercuSon) {
+            audio.jouerSon(static_cast<IdSon>(m_indexSonEqualizer));
+        }
+    }
+    else if (m_indexSliderEnGlissement == 3 && m_zoneSliderBalance.width > 0.0f) {
+        float r = calculerRatio(m_zoneSliderBalance, sourisX);
+        float bal = std::round((r * 1.5f) / 0.05f) * 0.05f;
+        IdSon idSon = static_cast<IdSon>(m_indexSonEqualizer);
+        audio.setBalanceSon(idSon, bal);
+        if (jouerApercuSon) {
+            audio.jouerSon(idSon);
+        }
     }
 }
 
@@ -546,17 +597,39 @@ ResultatMenuPause MenuPause::traiterEvenement(
             return revenirEnArriere();
         }
     }
-    else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
-        ResultatMenuPause res = ResultatMenuPause::Rien;
-        gererClicSouris(
-            sf::Vector2f(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y)),
-            audio,
-            manette,
-            manetteJ2,
-            gameplay,
-            res
+    else if (evenement.type == sf::Event::MouseMoved) {
+        m_posSouris = sf::Vector2f(
+            static_cast<float>(evenement.mouseMove.x),
+            static_cast<float>(evenement.mouseMove.y)
         );
+        if (m_indexSliderEnGlissement >= 0 && m_pageActuelle == PageMenu::ReglagesAudio) {
+            appliquerGlissementSliderAudio(m_posSouris.x, audio, false);
+            return ResultatMenuPause::Rien;
+        }
+
+        m_indexSurvol = -1;
+        for (std::size_t i = 0; i < m_zonesClicOptions.size(); ++i) {
+            if (m_zonesClicOptions[i].contains(m_posSouris)) {
+                m_indexSurvol = static_cast<int>(i);
+                m_indexSelection = i;
+                break;
+            }
+        }
+    }
+    else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
+        sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+        m_posSouris = posSouris;
+        m_clicMaintenu = true;
+        ResultatMenuPause res = ResultatMenuPause::Rien;
+        gererClicSouris(posSouris, audio, manette, manetteJ2, gameplay, res);
         return res;
+    }
+    else if (evenement.type == sf::Event::MouseButtonReleased && evenement.mouseButton.button == sf::Mouse::Left) {
+        if (m_indexSliderEnGlissement >= 0 && m_pageActuelle == PageMenu::ReglagesAudio) {
+            appliquerGlissementSliderAudio(static_cast<float>(evenement.mouseButton.x), audio, true);
+        }
+        m_clicMaintenu = false;
+        m_indexSliderEnGlissement = -1;
     }
 
     return ResultatMenuPause::Rien;
@@ -573,13 +646,40 @@ void MenuPause::gererClicSouris(
     for (std::size_t i = 0; i < m_zonesClicOptions.size(); ++i) {
         if (m_zonesClicOptions[i].contains(posSouris)) {
             m_indexSelection = i;
+            m_indexSurvol = static_cast<int>(i);
+
+            if (m_pageActuelle == PageMenu::GameplayMinions && (i == 1 || i == 2)) {
+                const ZonesClicStepper& zonesStp = (i == 1) ? m_zonesStepperMaxEcran : m_zonesStepperMaxManche;
+                if (zonesStp.zoneMoins.contains(posSouris)) {
+                    ajusterValeurHorizontale(-1, audio, manette, manetteJ2, gameplay);
+                }
+                else if (zonesStp.zonePlus.contains(posSouris)) {
+                    ajusterValeurHorizontale(1, audio, manette, manetteJ2, gameplay);
+                }
+                else {
+                    float milieuX = m_zonesClicOptions[i].left + m_zonesClicOptions[i].width * 0.65f;
+                    ajusterValeurHorizontale(posSouris.x < milieuX ? -1 : 1, audio, manette, manetteJ2, gameplay);
+                }
+                return;
+            }
+
             if (m_pageActuelle == PageMenu::ReglagesAudio && (i == 0 || i == 1 || i == 3)) {
-                float milieuX = m_zonesClicOptions[i].left + m_zonesClicOptions[i].width * 0.65f;
-                ajusterValeurHorizontale(posSouris.x < milieuX ? -1 : 1, audio, manette, manetteJ2, gameplay);
+                const sf::FloatRect& piste = (i == 0)
+                    ? m_zoneSliderMusique
+                    : ((i == 1) ? m_zoneSliderSfx : m_zoneSliderBalance);
+
+                if (piste.width > 0.0f && posSouris.x >= piste.left - 12.0f && posSouris.x <= piste.left + piste.width + 12.0f) {
+                    m_indexSliderEnGlissement = static_cast<int>(i);
+                    appliquerGlissementSliderAudio(posSouris.x, audio, true);
+                }
+                else {
+                    float milieuX = m_zonesClicOptions[i].left + m_zonesClicOptions[i].width * 0.65f;
+                    ajusterValeurHorizontale(posSouris.x < milieuX ? -1 : 1, audio, manette, manetteJ2, gameplay);
+                }
+                return;
             }
-            else {
-                outResultat = validerSelection(audio, manette, manetteJ2, gameplay);
-            }
+
+            outResultat = validerSelection(audio, manette, manetteJ2, gameplay);
             return;
         }
     }
@@ -647,6 +747,606 @@ void MenuPause::dessiner(
     }
 
     fenetre.draw(m_voileFond);
+
+    std::string titreStr;
+    std::string sousTitreStr;
+    sf::Color couleurSousTitre(205, 220, 240);
+
+    std::string libelleRetourPrincipal = m_modeParametresTitre ? "RETOUR AUX PARAMÈTRES" : "RETOUR AU MENU PAUSE";
+    std::string etatManettes = "Manette 1 : " + std::string(manette.estConnectee() ? "OK" : "Absente") +
+        "  |  Manette 2 : " + std::string(manetteJ2.estConnectee() ? "OK" : "Absente");
+
+    if (m_pageActuelle == PageMenu::Principal) {
+        if (m_modeParametresTitre) {
+            titreStr = "PARAMÈTRES DU JEU";
+            std::string infoDispo1v1 = !manette.estConnectee()
+                ? "  (1v1 verrouillé : aucune manette)"
+                : (!manetteJ2.estConnectee() ? "  (1v1 Clavier+Manette dispo)" : "  (Tous modes 1v1 dispo)");
+            sousTitreStr = etatManettes + infoDispo1v1;
+        }
+        else {
+            titreStr = "JEU EN PAUSE";
+            const Trophee* tGlobal = trophees.getTrophee(CategorieTrophee::MinionsGlobal);
+            if (tGlobal != nullptr) {
+                int prochain = tGlobal->getProchainPalier();
+                std::string resume = "Minions éliminés (Global) : " + std::to_string(tGlobal->getCompteur());
+                if (prochain > 0) {
+                    resume += " / " + std::to_string(prochain);
+                }
+                resume += "  [Rang : " + tGlobal->getNomNiveauActuel() + "]";
+                sousTitreStr = resume;
+                if (tGlobal->getPalierActuel() > 0) {
+                    couleurSousTitre = tGlobal->getCouleurNiveauActuel();
+                }
+            }
+            else {
+                sousTitreStr = "Consultez vos trophées ou ajustez vos réglages";
+            }
+        }
+    }
+    else if (m_pageActuelle == PageMenu::GameplayHub) {
+        titreStr = "RÉGLAGES GAMEPLAY";
+        sousTitreStr = "Choisissez la catégorie à configurer : Héros, Ennemi ou Minions";
+    }
+    else if (m_pageActuelle == PageMenu::GameplayHeros) {
+        titreStr = "GAMEPLAY  -  RÉGLAGES HÉROS";
+        sousTitreStr = m_modeParametresTitre
+            ? ("Sélection du Héros Joueur 1 et mode des joueurs  (" + etatManettes + ")")
+            : "En partie : le Héros actif et le mode sont verrouillés";
+    }
+    else if (m_pageActuelle == PageMenu::GameplayEnnemi) {
+        titreStr = "GAMEPLAY  -  RÉGLAGES ENNEMI";
+        sousTitreStr = m_modeParametresTitre
+            ? "Sélection du Boss en 1v1 (conservé sur 3 manches) et comportement IA"
+            : "En partie : le Boss actif est verrouillé jusqu'à la fin du match";
+    }
+    else if (m_pageActuelle == PageMenu::GameplayMinions) {
+        titreStr = "GAMEPLAY  -  RÉGLAGES MINIONS";
+        sousTitreStr = m_modeParametresTitre
+            ? "Mode d'attribution et quotas d'invocation des minions alliés"
+            : "En partie : quotas modifiables (Attribution verrouillée en match)";
+    }
+    else if (m_pageActuelle == PageMenu::Trophees) {
+        titreStr = "TROPHÉES & RÉUSSITES";
+        sousTitreStr = "Progression par espèce de minion, trophée global et exploits d'arène";
+    }
+    else if (m_pageActuelle == PageMenu::ReglagesAudio) {
+        titreStr = "RÉGLAGES AUDIO & ÉGALISEUR";
+        sousTitreStr = "Ajustez les volumes globaux et l'équilibre individuel de chaque son";
+    }
+    else {
+        titreStr = "RÉGLAGES MANETTE PS4";
+        std::string statutManette = manette.estConnectee() ? "Manette PS4 connectée" : "Aucune manette détectée (branchez votre PS4)";
+        sousTitreStr = statutManette + " - Validez une action pour la remapper";
+    }
+
+    std::string texteAideStr;
+    if (m_pageActuelle == PageMenu::Trophees) {
+        texteAideStr = "Entrée / Croix / Échap / Rond : Retour";
+    }
+    else if (m_pageActuelle == PageMenu::ReglagesAudio) {
+        texteAideStr = "Haut/Bas : Choisir | Gauche/Droite/Glisser : Régler | Entrée/Croix : Écouter | Échap/Rond : Retour";
+    }
+    else if (m_pageActuelle == PageMenu::ReglagesManette) {
+        texteAideStr = "Haut/Bas : Choisir | Entrée/Croix : Remapper le bouton | Échap/Rond : Retour";
+    }
+    else if (m_pageActuelle == PageMenu::GameplayHeros ||
+        m_pageActuelle == PageMenu::GameplayEnnemi ||
+        m_pageActuelle == PageMenu::GameplayMinions) {
+        texteAideStr = "Haut/Bas : Choisir | Gauche/Droite/Entrée : Ajuster | Échap/Rond : Retour";
+    }
+    else if (m_pageActuelle == PageMenu::GameplayHub) {
+        texteAideStr = "Haut/Bas : Choisir catégorie | Entrée/Croix : Ouvrir | Échap/Rond : Retour";
+    }
+    else if (m_modeParametresTitre) {
+        texteAideStr = "Haut/Bas : Choisir | Gauche/Droite : Mode de jeu | Entrée/Croix : Valider | Échap/Rond : Retour";
+    }
+    else {
+        texteAideStr = "Haut/Bas : Choisir | Entrée/Croix : Valider | Échap / P / Options : Reprendre";
+    }
+
+    // ========================================================================
+    // RENDU PIXEL ART STONE (InterfacePixel)
+    // ========================================================================
+    if (m_kitUi != nullptr && m_kitUi->estInitialisee()) {
+        const float centreX = static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f;
+        const sf::FloatRect zonePanneau(centreX - 430.0f, 52.0f, 860.0f, 616.0f);
+
+        m_kitUi->dessinerPanneauPierre(fenetre, zonePanneau, 3.0f, true);
+        m_kitUi->dessinerOrnementsCoins(fenetre, zonePanneau, 3.0f, 8.0f);
+
+        m_kitUi->dessinerRubanEntete(fenetre, centreX, 32.0f, 760.0f, 3.1f);
+        m_kitUi->getPoliceTitre().dessinerTexteCentre(
+            fenetre,
+            titreStr,
+            centreX,
+            46.0f,
+            1.85f,
+            sf::Color(255, 232, 135)
+        );
+
+        m_kitUi->dessinerSeparateur(fenetre, centreX, 118.0f, 700.0f, 2.5f);
+        m_kitUi->getPoliceReguliere().dessinerTexteCentre(
+            fenetre,
+            sousTitreStr,
+            centreX,
+            135.0f,
+            1.78f,
+            couleurSousTitre
+        );
+        m_kitUi->dessinerSeparateur(fenetre, centreX, 162.0f, 700.0f, 2.5f);
+
+        const float gaucheContenu = zonePanneau.left + 42.0f;
+        const float largeurContenu = zonePanneau.width - 84.0f;
+        const float droiteContenu = gaucheContenu + largeurContenu;
+
+        // --- PAGE TROPHÉES ---
+        if (m_pageActuelle == PageMenu::Trophees) {
+            m_zonesClicOptions.clear();
+            float posY = 176.0f;
+            const auto& listeTrophees = trophees.getTrophees();
+            const float hauteurCarte = (listeTrophees.size() > 4) ? 55.0f : 70.0f;
+            const float espacementCarte = (listeTrophees.size() > 4) ? 4.0f : 6.0f;
+
+            for (const auto& t : listeTrophees) {
+                sf::FloatRect zoneCarte(gaucheContenu, posY, largeurContenu, hauteurCarte);
+                bool debloque = (t.getPalierActuel() > 0);
+                sf::Color colPalier = t.getCouleurNiveauActuel();
+
+                sf::Color teinteCarte = debloque
+                    ? sf::Color(235, 240, 255, 248)
+                    : sf::Color(185, 190, 210, 215);
+                m_kitUi->dessinerPanneauEncastre(fenetre, zoneCarte, 2.0f, teinteCarte);
+
+                if (debloque) {
+                    sf::RectangleShape bordPalier(sf::Vector2f(largeurContenu - 4.0f, hauteurCarte - 4.0f));
+                    bordPalier.setPosition(gaucheContenu + 2.0f, posY + 2.0f);
+                    bordPalier.setFillColor(sf::Color(colPalier.r, colPalier.g, colPalier.b, 18));
+                    bordPalier.setOutlineThickness(1.4f);
+                    bordPalier.setOutlineColor(sf::Color(colPalier.r, colPalier.g, colPalier.b, 200));
+                    fenetre.draw(bordPalier);
+                }
+
+                // Icône trophée teintée à gauche
+                m_kitUi->dessinerIconeTrophee(
+                    fenetre,
+                    gaucheContenu + 28.0f,
+                    posY + hauteurCarte * 0.5f,
+                    colPalier,
+                    debloque,
+                    2.6f
+                );
+
+                int compteur = t.getCompteur();
+                int prochain = t.getProchainPalier();
+                std::string progStr = std::to_string(compteur) + (prochain > 0 ? (" / " + std::to_string(prochain)) : " (MAX)");
+
+                float texteX = gaucheContenu + 54.0f;
+                m_kitUi->getPoliceReguliere().dessinerTexte(
+                    fenetre,
+                    t.getTitre(),
+                    texteX,
+                    posY + 7.0f,
+                    1.85f,
+                    debloque ? colPalier : sf::Color(200, 208, 225)
+                );
+
+                m_kitUi->getPoliceReguliere().dessinerTexteDroite(
+                    fenetre,
+                    "[" + t.getNomNiveauActuel() + "]  " + progStr,
+                    droiteContenu - 16.0f,
+                    posY + 7.0f,
+                    1.75f,
+                    debloque ? colPalier : sf::Color(155, 165, 185)
+                );
+
+                m_kitUi->getPolicePetite().dessinerTexte(
+                    fenetre,
+                    t.getDescription(),
+                    texteX,
+                    posY + 32.0f,
+                    1.75f,
+                    sf::Color(195, 205, 225)
+                );
+
+                posY += hauteurCarte + espacementCarte;
+            }
+
+            std::string libelleRetourTrophees = m_accesDirectTropheesTitre
+                ? "RETOUR À L'ÉCRAN TITRE"
+                : libelleRetourPrincipal;
+
+            sf::FloatRect zoneBtnRetour(centreX - 240.0f, 560.0f, 480.0f, 42.0f);
+            bool estSurvol = (m_indexSurvol == 0);
+            EtatBoutonPierre etatBtn = (m_clicMaintenu && estSurvol)
+                ? EtatBoutonPierre::Pressed
+                : EtatBoutonPierre::Focused;
+
+            m_kitUi->dessinerBoutonLarge(
+                fenetre,
+                zoneBtnRetour,
+                "> " + libelleRetourTrophees + " <",
+                etatBtn,
+                2.8f,
+                1.20f
+            );
+            m_zonesClicOptions.push_back(zoneBtnRetour);
+
+            const sf::FloatRect zonePied(centreX - 380.0f, 616.0f, 760.0f, 36.0f);
+            m_kitUi->dessinerPanneauEncastre(fenetre, zonePied, 2.0f);
+            m_kitUi->getPolicePetite().dessinerTexteCentre(
+                fenetre,
+                texteAideStr,
+                centreX,
+                628.0f,
+                1.85f,
+                sf::Color(180, 195, 220)
+            );
+            return;
+        }
+
+        // --- AUTRES PAGES DU MENU PAUSE / PARAMÈTRES ---
+        m_zonesClicOptions.clear();
+        float posY = 178.0f;
+
+        auto dessinerCarteAction = [&](std::size_t idx, const std::string& libelle, const std::string& badgeDroite = "", bool verrouillee = false, sf::Color teinteSpeciale = sf::Color::White) {
+            bool estSel = (idx == m_indexSelection);
+            bool estSurvol = (static_cast<int>(idx) == m_indexSurvol);
+            float hLigne = (m_pageActuelle == PageMenu::ReglagesManette) ? 35.0f : 41.0f;
+            sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, hLigne);
+
+            m_kitUi->dessinerLigneOption(fenetre, zoneLigne, estSel, estSurvol, 2.0f, teinteSpeciale);
+
+            float echelleTxt = (m_pageActuelle == PageMenu::ReglagesManette) ? 1.75f : 1.85f;
+            float posYTexte = posY + (hLigne - 14.0f * echelleTxt) * 0.5f;
+
+            sf::Color colGauche = verrouillee
+                ? (estSel ? sf::Color(175, 170, 150) : sf::Color(135, 142, 160))
+                : (estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240));
+
+            m_kitUi->getPoliceReguliere().dessinerTexte(
+                fenetre,
+                (estSel ? "> " : "  ") + libelle,
+                gaucheContenu + 16.0f,
+                posYTexte,
+                echelleTxt,
+                colGauche
+            );
+
+            if (!badgeDroite.empty()) {
+                sf::Color colDroite = verrouillee
+                    ? sf::Color(135, 142, 160)
+                    : (estSel ? sf::Color(150, 235, 255) : sf::Color(190, 205, 230));
+                m_kitUi->getPoliceReguliere().dessinerTexteDroite(
+                    fenetre,
+                    badgeDroite,
+                    droiteContenu - 18.0f,
+                    posYTexte,
+                    echelleTxt,
+                    colDroite
+                );
+            }
+
+            m_zonesClicOptions.push_back(zoneLigne);
+            posY += hLigne + ((m_pageActuelle == PageMenu::ReglagesManette) ? 3.0f : 4.0f);
+            };
+
+        auto dessinerBoutonRetourBas = [&](std::size_t idxRetour, const std::string& libelleRetour) {
+            bool estSel = (idxRetour == m_indexSelection);
+            bool estSurvol = (static_cast<int>(idxRetour) == m_indexSurvol);
+            sf::FloatRect zoneBtn(centreX - 250.0f, 558.0f, 500.0f, 42.0f);
+
+            EtatBoutonPierre etatBtn = EtatBoutonPierre::Normal;
+            if (estSel && m_clicMaintenu && estSurvol) etatBtn = EtatBoutonPierre::Pressed;
+            else if (estSurvol && !estSel) etatBtn = EtatBoutonPierre::Hover;
+            else if (estSel) etatBtn = EtatBoutonPierre::Focused;
+
+            std::string texteBtn = estSel ? ("> " + libelleRetour + " <") : libelleRetour;
+            m_kitUi->dessinerBoutonLarge(fenetre, zoneBtn, texteBtn, etatBtn, 2.8f, 1.15f);
+            m_zonesClicOptions.push_back(zoneBtn);
+            };
+
+        if (m_pageActuelle == PageMenu::Principal) {
+            if (m_modeParametresTitre) {
+                std::string suffixeMode = !manette.estConnectee() ? " [Manette requise]" : "";
+                dessinerCarteAction(0, "Mode de Jeu", "< " + getLibelleModeJeu(gameplay.modeJeu) + " >" + suffixeMode, !manette.estConnectee());
+                dessinerCarteAction(1, "Réglages Gameplay (Héros / Ennemi / Minions)", ">");
+                dessinerCarteAction(2, "Réglages Audio & Égaliseur", ">");
+                dessinerCarteAction(3, "Réglages Manette PS4", ">");
+                dessinerBoutonRetourBas(4, "RETOUR À L'ÉCRAN TITRE");
+            }
+            else {
+                dessinerCarteAction(0, "Reprendre le duel", "", false, sf::Color(200, 255, 215, 240));
+                dessinerCarteAction(1, "Recommencer le match (Best of 3)");
+                dessinerCarteAction(2, "Réglages Gameplay (Héros / Ennemi / Minions)", ">");
+                dessinerCarteAction(3, "Trophées & Réussites", ">");
+                dessinerCarteAction(4, "Réglages Audio & Égaliseur", ">");
+                dessinerCarteAction(5, "Réglages Manette PS4", ">");
+                dessinerCarteAction(6, "Retour à l'écran titre");
+                dessinerCarteAction(7, "Quitter le jeu", "", false, sf::Color(255, 195, 195, 235));
+            }
+        }
+        else if (m_pageActuelle == PageMenu::GameplayHub) {
+            dessinerCarteAction(0, "Réglages Héros", getLibelleChoixHeros(gameplay.choixHeros) + "  >");
+            dessinerCarteAction(1, "Réglages Ennemi", "Boss 1v1 : " + getLibelleChoixBoss(gameplay.choixBoss1v1) + "  >");
+            dessinerCarteAction(2, "Réglages Minions", "Max " + std::to_string(gameplay.maxMinionsEcran) + " écran / " + std::to_string(gameplay.maxInvocationsManche) + " manche  >");
+            dessinerBoutonRetourBas(3, libelleRetourPrincipal);
+        }
+        else if (m_pageActuelle == PageMenu::GameplayHeros) {
+            std::string labelHeros = m_modeParametresTitre
+                ? ("< " + getLibelleChoixHeros(gameplay.choixHeros) + " >")
+                : ("[" + getLibelleChoixHeros(gameplay.choixHeros) + "] (Verrouillé)");
+            std::string labelMode = m_modeParametresTitre
+                ? ("< " + getLibelleModeJeu(gameplay.modeJeu) + " >")
+                : ("[" + getLibelleModeJeu(gameplay.modeJeu) + "] (Verrouillé)");
+
+            dessinerCarteAction(0, "Héros Joueur 1", labelHeros, !m_modeParametresTitre);
+            dessinerCarteAction(1, "Mode de Jeu (J1 / 1v1)", labelMode, !m_modeParametresTitre || !manette.estConnectee());
+            dessinerBoutonRetourBas(2, "RETOUR AUX RÉGLAGES GAMEPLAY");
+        }
+        else if (m_pageActuelle == PageMenu::GameplayEnnemi) {
+            std::string labelBoss = m_modeParametresTitre
+                ? ("< " + getLibelleChoixBoss(gameplay.choixBoss1v1) + " >")
+                : ("[" + getLibelleChoixBoss(gameplay.choixBoss1v1) + "] (Verrouillé en match)");
+            dessinerCarteAction(0, "Boss 1v1 (3 manches)", labelBoss, !m_modeParametresTitre);
+
+            // Ligne 1 : Toggle IA Ennemi (Solo)
+            bool estSel = (m_indexSelection == 1);
+            bool estSurvol = (m_indexSurvol == 1);
+            bool verrouilleIa = (gameplay.modeJeu != ModeJeu::Solo);
+            sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, 41.0f);
+            m_kitUi->dessinerLigneOption(fenetre, zoneLigne, estSel, estSurvol, 2.0f);
+
+            float posYTexte = posY + (41.0f - 14.0f * 1.85f) * 0.5f;
+            m_kitUi->getPoliceReguliere().dessinerTexte(
+                fenetre,
+                (estSel ? "> " : "  ") + std::string("IA Ennemi (Solo)"),
+                gaucheContenu + 16.0f,
+                posYTexte,
+                1.85f,
+                verrouilleIa ? sf::Color(135, 142, 160) : (estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240))
+            );
+
+            sf::FloatRect zoneToggle = m_kitUi->dessinerToggle(
+                fenetre,
+                droiteContenu - 18.0f,
+                posY + 20.5f,
+                gameplay.iaEnnemiActive && !verrouilleIa,
+                estSurvol || estSel,
+                verrouilleIa,
+                2.4f
+            );
+
+            std::string etatIaTxt = verrouilleIa ? "DÉSACTIVÉE EN 1V1" : (gameplay.iaEnnemiActive ? "ACTIVÉE" : "DÉSACTIVÉE");
+            m_kitUi->getPoliceReguliere().dessinerTexteDroite(
+                fenetre,
+                etatIaTxt,
+                zoneToggle.left - 14.0f,
+                posYTexte,
+                1.8f,
+                verrouilleIa ? sf::Color(135, 142, 160) : (gameplay.iaEnnemiActive ? sf::Color(145, 245, 185) : sf::Color(175, 180, 195))
+            );
+            m_zonesClicOptions.push_back(zoneLigne);
+            posY += 45.0f;
+
+            dessinerBoutonRetourBas(2, "RETOUR AUX RÉGLAGES GAMEPLAY");
+        }
+        else if (m_pageActuelle == PageMenu::GameplayMinions) {
+            std::string texteMinion = (gameplay.modeMinion == ModeAttributionMinion::Aleatoire)
+                ? "Aléatoire (Manche/Boss)"
+                : "Fixe (Par Boss)";
+            std::string labelMinion = m_modeParametresTitre
+                ? ("< " + texteMinion + " >")
+                : ("[" + texteMinion + "] (Verrouillé en match)");
+            dessinerCarteAction(0, "Attribution Minions", labelMinion, !m_modeParametresTitre);
+
+            // Ligne 1 : Stepper Max Minions à l'écran
+            {
+                bool estSel = (m_indexSelection == 1);
+                bool estSurvol = (m_indexSurvol == 1);
+                sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, 41.0f);
+                m_kitUi->dessinerLigneOption(fenetre, zoneLigne, estSel, estSurvol, 2.0f);
+
+                float posYTexte = posY + (41.0f - 14.0f * 1.85f) * 0.5f;
+                m_kitUi->getPoliceReguliere().dessinerTexte(
+                    fenetre,
+                    (estSel ? "> " : "  ") + std::string("Max Minions à l'écran"),
+                    gaucheContenu + 16.0f,
+                    posYTexte,
+                    1.85f,
+                    estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
+                );
+
+                bool survolMoins = estSurvol && m_zonesStepperMaxEcran.zoneMoins.contains(m_posSouris);
+                bool survolPlus = estSurvol && m_zonesStepperMaxEcran.zonePlus.contains(m_posSouris);
+
+                m_zonesStepperMaxEcran = m_kitUi->dessinerStepper(
+                    fenetre,
+                    droiteContenu - 18.0f,
+                    posY + 20.5f,
+                    gameplay.maxMinionsEcran,
+                    AppConstants::MIN_MINIONS_SIMULTANES,
+                    AppConstants::MAX_MINIONS_SIMULTANES_CONFIG,
+                    survolMoins,
+                    survolPlus,
+                    m_clicMaintenu && survolMoins,
+                    m_clicMaintenu && survolPlus,
+                    2.2f
+                );
+
+                m_zonesClicOptions.push_back(zoneLigne);
+                posY += 45.0f;
+            }
+
+            // Ligne 2 : Stepper Max Minions / manche
+            {
+                bool estSel = (m_indexSelection == 2);
+                bool estSurvol = (m_indexSurvol == 2);
+                sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, 41.0f);
+                m_kitUi->dessinerLigneOption(fenetre, zoneLigne, estSel, estSurvol, 2.0f);
+
+                float posYTexte = posY + (41.0f - 14.0f * 1.85f) * 0.5f;
+                m_kitUi->getPoliceReguliere().dessinerTexte(
+                    fenetre,
+                    (estSel ? "> " : "  ") + std::string("Max Minions / manche"),
+                    gaucheContenu + 16.0f,
+                    posYTexte,
+                    1.85f,
+                    estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
+                );
+
+                bool survolMoins = estSurvol && m_zonesStepperMaxManche.zoneMoins.contains(m_posSouris);
+                bool survolPlus = estSurvol && m_zonesStepperMaxManche.zonePlus.contains(m_posSouris);
+
+                m_zonesStepperMaxManche = m_kitUi->dessinerStepper(
+                    fenetre,
+                    droiteContenu - 18.0f,
+                    posY + 20.5f,
+                    gameplay.maxInvocationsManche,
+                    AppConstants::MIN_INVOCATIONS_MANCHE,
+                    AppConstants::MAX_INVOCATIONS_MANCHE,
+                    survolMoins,
+                    survolPlus,
+                    m_clicMaintenu && survolMoins,
+                    m_clicMaintenu && survolPlus,
+                    2.2f
+                );
+
+                m_zonesClicOptions.push_back(zoneLigne);
+                posY += 45.0f;
+            }
+
+            dessinerBoutonRetourBas(3, "RETOUR AUX RÉGLAGES GAMEPLAY");
+        }
+        else if (m_pageActuelle == PageMenu::ReglagesAudio) {
+            int volMus = static_cast<int>(std::round(audio.getVolumeMusique()));
+            int volSfx = static_cast<int>(std::round(audio.getVolumeSfxGlobal()));
+            IdSon sonSel = static_cast<IdSon>(m_indexSonEqualizer);
+            float bal = audio.getBalanceSon(sonSel);
+            int balPct = static_cast<int>(std::round(bal * 100.0f));
+
+            auto dessinerLigneSlider = [&](std::size_t idx, const std::string& libelle, float ratio, const std::string& valeurTxt, sf::FloatRect& outPiste) {
+                bool estSel = (m_indexSelection == idx);
+                bool estSurvol = (m_indexSurvol == static_cast<int>(idx));
+                bool enGlissement = (m_indexSliderEnGlissement == static_cast<int>(idx));
+                sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, 44.0f);
+                m_kitUi->dessinerLigneOption(fenetre, zoneLigne, estSel, estSurvol, 2.0f);
+
+                float posYTexte = posY + (44.0f - 14.0f * 1.85f) * 0.5f;
+                m_kitUi->getPoliceReguliere().dessinerTexte(
+                    fenetre,
+                    (estSel ? "> " : "  ") + libelle,
+                    gaucheContenu + 16.0f,
+                    posYTexte,
+                    1.85f,
+                    estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
+                );
+
+                m_kitUi->getPoliceReguliere().dessinerTexteDroite(
+                    fenetre,
+                    valeurTxt,
+                    droiteContenu - 16.0f,
+                    posYTexte,
+                    1.85f,
+                    estSel ? sf::Color(150, 235, 255) : sf::Color(200, 212, 235)
+                );
+
+                outPiste = m_kitUi->dessinerSlider(
+                    fenetre,
+                    droiteContenu - 86.0f,
+                    posY + 22.0f,
+                    250.0f,
+                    ratio,
+                    estSurvol || estSel,
+                    enGlissement,
+                    false,
+                    2.4f
+                );
+
+                m_zonesClicOptions.push_back(zoneLigne);
+                posY += 49.0f;
+                };
+
+            dessinerLigneSlider(0, "Volume Musique", volMus / 100.0f, std::to_string(volMus) + "%", m_zoneSliderMusique);
+            dessinerLigneSlider(1, "Volume SFX Global", volSfx / 100.0f, std::to_string(volSfx) + "%", m_zoneSliderSfx);
+            dessinerCarteAction(2, "Effet Sonore", "< " + GestionnaireAudio::getNomSon(sonSel) + " >");
+            dessinerLigneSlider(3, "Balance Equalizer", bal / 1.5f, std::to_string(balPct) + "%", m_zoneSliderBalance);
+            dessinerBoutonRetourBas(4, libelleRetourPrincipal);
+        }
+        else {
+            for (std::size_t i = 0; i < m_actionsRemappables.size(); ++i) {
+                ActionManette act = m_actionsRemappables[i];
+                std::string nomAction = GestionnaireManette::getNomAction(act);
+                bool estSel = (i == m_indexSelection);
+                bool estSurvol = (static_cast<int>(i) == m_indexSurvol);
+                const float hLigne = 35.0f;
+                sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, hLigne);
+
+                sf::Color teinteLigne = (m_enAttenteRemappage && estSel)
+                    ? sf::Color(235, 175, 255, 255)
+                    : sf::Color::White;
+                m_kitUi->dessinerLigneOption(fenetre, zoneLigne, estSel, estSurvol, 2.0f, teinteLigne);
+
+                const float echelleTxt = 1.75f;
+                float posYTexte = posY + (hLigne - 14.0f * echelleTxt) * 0.5f;
+                sf::Color colGauche = estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240);
+
+                m_kitUi->getPoliceReguliere().dessinerTexte(
+                    fenetre,
+                    (estSel ? "> " : "  ") + nomAction,
+                    gaucheContenu + 16.0f,
+                    posYTexte,
+                    echelleTxt,
+                    colGauche
+                );
+
+                if (m_enAttenteRemappage && estSel) {
+                    m_kitUi->getPoliceReguliere().dessinerTexteDroite(
+                        fenetre,
+                        "[ Appuyez sur un bouton PS4... ]",
+                        droiteContenu - 18.0f,
+                        posYTexte,
+                        echelleTxt,
+                        sf::Color(245, 195, 255)
+                    );
+                }
+                else {
+                    unsigned int btn = manette.getBoutonPourAction(act);
+                    if (!m_kitUi->dessinerIconeBoutonPS4(fenetre, droiteContenu - 20.0f, posY + hLigne * 0.5f, btn, 1.85f)) {
+                        m_kitUi->getPoliceReguliere().dessinerTexteDroite(
+                            fenetre,
+                            "[ " + GestionnaireManette::getNomBoutonPS4(btn) + " ]",
+                            droiteContenu - 18.0f,
+                            posYTexte,
+                            echelleTxt,
+                            estSel ? sf::Color(150, 235, 255) : sf::Color(190, 205, 230)
+                        );
+                    }
+                }
+
+                m_zonesClicOptions.push_back(zoneLigne);
+                posY += hLigne + 3.0f;
+            }
+            std::size_t idxReset = m_actionsRemappables.size();
+            dessinerCarteAction(idxReset, "Réinitialiser les boutons PS4 par défaut");
+            dessinerBoutonRetourBas(idxReset + 1, libelleRetourPrincipal);
+            }
+        const sf::FloatRect zonePied(centreX - 380.0f, 616.0f, 760.0f, 36.0f);
+        m_kitUi->dessinerPanneauEncastre(fenetre, zonePied, 2.0f);
+        m_kitUi->getPolicePetite().dessinerTexteCentre(
+            fenetre,
+            texteAideStr,
+            centreX,
+            628.0f,
+            1.8f,
+            sf::Color(180, 195, 220)
+        );
+        return;
+    }
+
+    // ========================================================================
+    // RENDU DE SECOURS (si les textures pixel art ne sont pas chargées)
+    // ========================================================================
     fenetre.draw(m_panneauPrincipal);
 
     sf::FloatRect boundsPanneau = m_panneauPrincipal.getGlobalBounds();
@@ -655,75 +1355,9 @@ void MenuPause::dessiner(
 
     sf::Text titre = m_titreMenu;
     sf::Text sousTitre = m_sousTitreMenu;
-
-    std::string libelleRetourPrincipal = m_modeParametresTitre ? "< Retour aux Parametres" : "< Retour au menu Pause";
-    std::string etatManettes = "Manette 1 : " + std::string(manette.estConnectee() ? "OK" : "Absente") +
-        "  |  Manette 2 : " + std::string(manetteJ2.estConnectee() ? "OK" : "Absente");
-
-    if (m_pageActuelle == PageMenu::Principal) {
-        if (m_modeParametresTitre) {
-            titre.setString("PARAMETRES DU JEU");
-            std::string infoDispo1v1 = !manette.estConnectee()
-                ? "  (1v1 verrouille : aucune manette)"
-                : (!manetteJ2.estConnectee() ? "  (1v1 Clavier+Manette dispo)" : "  (Tous modes 1v1 dispo)");
-            sousTitre.setString(etatManettes + infoDispo1v1);
-        }
-        else {
-            titre.setString("JEU EN PAUSE");
-            const Trophee* tGlobal = trophees.getTrophee(CategorieTrophee::MinionsGlobal);
-            if (tGlobal != nullptr) {
-                int prochain = tGlobal->getProchainPalier();
-                std::string resume = "Minions elimines (Global) : " + std::to_string(tGlobal->getCompteur());
-                if (prochain > 0) {
-                    resume += " / " + std::to_string(prochain);
-                }
-                resume += "  [Rang : " + tGlobal->getNomNiveauActuel() + "]";
-                sousTitre.setString(resume);
-                if (tGlobal->getPalierActuel() > 0) {
-                    sousTitre.setFillColor(tGlobal->getCouleurNiveauActuel());
-                }
-            }
-            else {
-                sousTitre.setString("Consultez vos trophees ou ajustez vos reglages");
-            }
-        }
-    }
-    else if (m_pageActuelle == PageMenu::GameplayHub) {
-        titre.setString("REGLAGES GAMEPLAY");
-        sousTitre.setString("Choisissez la categorie a configurer : Heros, Ennemi ou Minions");
-    }
-    else if (m_pageActuelle == PageMenu::GameplayHeros) {
-        titre.setString("GAMEPLAY  -  REGLAGES HEROS");
-        sousTitre.setString(m_modeParametresTitre
-            ? ("Selection du Heros Joueur 1 et mode des joueurs  (" + etatManettes + ")")
-            : "En partie : le Heros actif et le mode sont verrouilles");
-    }
-    else if (m_pageActuelle == PageMenu::GameplayEnnemi) {
-        titre.setString("GAMEPLAY  -  REGLAGES ENNEMI");
-        sousTitre.setString(m_modeParametresTitre
-            ? "Selection du Boss en 1v1 (conserve sur 3 manches) et comportement IA"
-            : "En partie : le Boss actif est verrouille jusqu'a la fin du match");
-    }
-    else if (m_pageActuelle == PageMenu::GameplayMinions) {
-        titre.setString("GAMEPLAY  -  REGLAGES MINIONS");
-        sousTitre.setString(m_modeParametresTitre
-            ? "Mode d'attribution et quotas d'invocation des minions allies"
-            : "En partie : quotas modifiables (Attribution verrouillee en match)");
-    }
-    else if (m_pageActuelle == PageMenu::Trophees) {
-        titre.setString("TROPHEES & REUSSITES");
-        sousTitre.setString("Progression par espece de minion, trophee global et exploits d'arene");
-    }
-    else if (m_pageActuelle == PageMenu::ReglagesAudio) {
-        titre.setString("REGLAGES AUDIO & EGALISEUR");
-        sousTitre.setString("Ajustez les volumes globaux et l'equilibre individuel de chaque son");
-    }
-    else {
-        titre.setString("REGLAGES MANETTE PS4");
-        std::string statutManette = manette.estConnectee() ? "Manette PS4 connectee" : "Aucune manette detectee (branchez votre PS4)";
-        sousTitre.setString(statutManette + " - Validez une action pour la remapper");
-    }
-
+    titre.setString(titreStr);
+    sousTitre.setString(sousTitreStr);
+    sousTitre.setFillColor(couleurSousTitre);
     titre.setPosition(gaucheContenu, boundsPanneau.top + 22.0f);
     sousTitre.setPosition(gaucheContenu, boundsPanneau.top + 60.0f);
     fenetre.draw(titre);
@@ -790,7 +1424,7 @@ void MenuPause::dessiner(
         m_zonesClicOptions.push_back(fondRetour.getGlobalBounds());
 
         sf::Text aide = m_aideNavigation;
-        aide.setString("Entree / Croix / Echap / Rond : Retour");
+        aide.setString(texteAideStr);
         aide.setPosition(gaucheContenu, boundsPanneau.top + boundsPanneau.height - 30.0f);
         fenetre.draw(aide);
         return;
@@ -882,13 +1516,10 @@ void MenuPause::dessiner(
             ? ("< " + texteMinion + " >")
             : ("[" + texteMinion + "] (Verrouille en match)");
 
-        std::string labelMaxEcran = "< " + std::to_string(gameplay.maxMinionsEcran) + " simultane(s) >";
-        std::string labelMaxManche = "< " + std::to_string(gameplay.maxInvocationsManche) + " par manche >";
-
         lignes = {
             "Attribution Minions  : " + labelMinion,
-            "Max Minions a l'ecran: " + labelMaxEcran,
-            "Max Minions / manche : " + labelMaxManche,
+            "Max Minions a l'ecran: < " + std::to_string(gameplay.maxMinionsEcran) + " simultane(s) >",
+            "Max Minions / manche : < " + std::to_string(gameplay.maxInvocationsManche) + " par manche >",
             "< Retour aux Reglages Gameplay"
         };
         lignesVerrouillees = {
@@ -973,26 +1604,7 @@ void MenuPause::dessiner(
     }
 
     sf::Text aide = m_aideNavigation;
-    if (m_pageActuelle == PageMenu::ReglagesAudio) {
-        aide.setString("Haut/Bas : Choisir | Gauche/Droite : Regler / Changer son | Entree/Croix : Ecouter | Echap/Rond : Retour");
-    }
-    else if (m_pageActuelle == PageMenu::ReglagesManette) {
-        aide.setString("Haut/Bas : Choisir | Entree/Croix : Remapper le bouton | Echap/Rond : Retour");
-    }
-    else if (m_pageActuelle == PageMenu::GameplayHeros ||
-        m_pageActuelle == PageMenu::GameplayEnnemi ||
-        m_pageActuelle == PageMenu::GameplayMinions) {
-        aide.setString("Haut/Bas : Choisir | Gauche/Droite/Entree : Ajuster | Echap/Rond : Retour");
-    }
-    else if (m_pageActuelle == PageMenu::GameplayHub) {
-        aide.setString("Haut/Bas : Choisir categorie | Entree/Croix : Ouvrir | Echap/Rond : Retour");
-    }
-    else if (m_modeParametresTitre) {
-        aide.setString("Haut/Bas : Choisir | Gauche/Droite : Mode de jeu | Entree/Croix : Valider | Echap/Rond : Retour");
-    }
-    else {
-        aide.setString("Haut/Bas : Choisir | Entree/Croix : Valider | Echap / P / Options : Reprendre");
-    }
+    aide.setString(texteAideStr);
     aide.setPosition(gaucheContenu, boundsPanneau.top + boundsPanneau.height - 30.0f);
     fenetre.draw(aide);
 }

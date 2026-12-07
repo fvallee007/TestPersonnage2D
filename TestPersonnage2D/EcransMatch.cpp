@@ -7,6 +7,8 @@ EcransMatch::EcransMatch()
     : m_typeActif(TypeModal::Aucun)
     , m_adversaireAffiche(TypeAdversaire::FireWorm)
     , m_indexSelection(0)
+    , m_indexSurvol(-1)
+    , m_clicMaintenu(false)
     , m_cooldownNavManette(0.0f)
     , m_heroGagneManche(true)
     , m_heroVainqueurMatch(true)
@@ -14,6 +16,7 @@ EcransMatch::EcransMatch()
     , m_victoiresHero(0)
     , m_victoiresWorm(0)
     , m_generateur(std::random_device{}())
+    , m_kitUi(nullptr)
 {
 }
 
@@ -87,8 +90,9 @@ void EcransMatch::calculerPivotsPieds(const std::string& cheminFichier, int nbPl
     }
 }
 
-bool EcransMatch::initialiser(const sf::Font& police) {
+bool EcransMatch::initialiser(const sf::Font& police, const InterfacePixel* kitUi) {
     m_police = police;
+    m_kitUi = kitUi;
 
     if (!m_animHeroIdle.charger(
         AppConstants::CHEMIN_IDLE, AppConstants::NB_PLANS_IDLE, AppConstants::DUREE_PLAN_IDLE, true)) {
@@ -169,12 +173,16 @@ bool EcransMatch::initialiser(const sf::Font& police) {
 
 void EcransMatch::fermerTout() {
     m_typeActif = TypeModal::Aucun;
+    m_indexSurvol = -1;
+    m_clicMaintenu = false;
     m_particulesFinales.clear();
 }
 
 void EcransMatch::ouvrirConfirmationQuitterAccueil() {
     m_typeActif = TypeModal::QuitterAccueil;
     m_indexSelection = 1;
+    m_indexSurvol = -1;
+    m_clicMaintenu = false;
     m_cooldownNavManette = 0.18f;
 }
 
@@ -186,6 +194,8 @@ void EcransMatch::ouvrirConfirmationQuitterMatch(TypeAdversaire adversaireActif)
     m_typeActif = TypeModal::QuitterMatch;
     m_adversaireAffiche = adversaireActif;
     m_indexSelection = 1;
+    m_indexSurvol = -1;
+    m_clicMaintenu = false;
     m_cooldownNavManette = 0.18f;
     m_animHeroIdle.reinitialiser();
     m_animWormIdle.reinitialiser();
@@ -203,6 +213,8 @@ void EcransMatch::ouvrirPanneauInterManche(TypeAdversaire adversaireManche, bool
     m_typeActif = TypeModal::InterManche;
     m_adversaireAffiche = adversaireManche;
     m_indexSelection = 0;
+    m_indexSurvol = -1;
+    m_clicMaintenu = false;
     m_cooldownNavManette = 0.25f;
     m_heroGagneManche = heroGagneManche;
     m_mancheTerminee = mancheTerminee;
@@ -230,6 +242,8 @@ void EcransMatch::ouvrirPanneauFinMatch(TypeAdversaire dernierAdversaire, bool h
     m_typeActif = TypeModal::FinMatch;
     m_adversaireAffiche = dernierAdversaire;
     m_indexSelection = 0;
+    m_indexSurvol = -1;
+    m_clicMaintenu = false;
     m_cooldownNavManette = 0.25f;
     m_heroVainqueurMatch = heroVainqueurMatch;
     m_victoiresHero = victoiresHero;
@@ -348,6 +362,7 @@ ActionModal EcransMatch::traiterEvenement(const sf::Event& evenement, const Gest
             evenement.key.code == sf::Keyboard::Right || evenement.key.code == sf::Keyboard::D ||
             evenement.key.code == sf::Keyboard::Down || evenement.key.code == sf::Keyboard::S)) {
             m_indexSelection = (m_indexSelection == 0) ? 1 : 0;
+            m_indexSurvol = -1;
         }
         else if (evenement.key.code == sf::Keyboard::Enter || evenement.key.code == sf::Keyboard::Space) {
             return validerChoixActuel();
@@ -364,12 +379,37 @@ ActionModal EcransMatch::traiterEvenement(const sf::Event& evenement, const Gest
             }
         }
     }
+    else if (evenement.type == sf::Event::MouseMoved) {
+        sf::Vector2f posSouris(static_cast<float>(evenement.mouseMove.x), static_cast<float>(evenement.mouseMove.y));
+        m_indexSurvol = -1;
+        for (std::size_t i = 0; i < m_zonesClicBoutons.size(); ++i) {
+            if (m_zonesClicBoutons[i].contains(posSouris)) {
+                m_indexSurvol = static_cast<int>(i);
+                m_indexSelection = i;
+                break;
+            }
+        }
+    }
     else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
         sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
         for (std::size_t i = 0; i < m_zonesClicBoutons.size(); ++i) {
             if (m_zonesClicBoutons[i].contains(posSouris)) {
                 m_indexSelection = i;
-                return validerChoixActuel();
+                m_indexSurvol = static_cast<int>(i);
+                m_clicMaintenu = true;
+                break;
+            }
+        }
+    }
+    else if (evenement.type == sf::Event::MouseButtonReleased && evenement.mouseButton.button == sf::Mouse::Left) {
+        bool etaitMaintenu = m_clicMaintenu;
+        m_clicMaintenu = false;
+        if (etaitMaintenu) {
+            sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+            for (std::size_t i = 0; i < m_zonesClicBoutons.size(); ++i) {
+                if (m_zonesClicBoutons[i].contains(posSouris) && i == m_indexSelection) {
+                    return validerChoixActuel();
+                }
             }
         }
     }
@@ -389,6 +429,7 @@ void EcransMatch::mettreAJour(float dt, const GestionnaireManette& manette) {
         if (manette.estGaucheMaintenu() || manette.estDroiteMaintenu() ||
             manette.estHautMaintenu() || manette.estBasMaintenu()) {
             m_indexSelection = (m_indexSelection == 0) ? 1 : 0;
+            m_indexSurvol = -1;
             m_cooldownNavManette = 0.20f;
         }
     }
@@ -529,21 +570,73 @@ void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette&
         return;
     }
 
-    float largeurFenetre = static_cast<float>(AppConstants::LARGEUR_FENETRE);
-    float hauteurFenetre = static_cast<float>(AppConstants::HAUTEUR_FENETRE);
+    const float largeurFenetre = static_cast<float>(AppConstants::LARGEUR_FENETRE);
+    const float hauteurFenetre = static_cast<float>(AppConstants::HAUTEUR_FENETRE);
+    const float centreX = largeurFenetre * 0.5f;
+    const bool uiPixelActive = (m_kitUi != nullptr && m_kitUi->estInitialisee());
 
     sf::RectangleShape voile = m_voileFond;
-    sf::RectangleShape panneau = m_panneau;
 
+    // ========================================================================
+    // 1. MODALE "QUITTER L'APPLICATION ?" (ACCUEIL)
+    // ========================================================================
     if (m_typeActif == TypeModal::QuitterAccueil) {
         voile.setFillColor(sf::Color(6, 8, 14, 185));
         fenetre.draw(voile);
 
-        float larg = 520.0f;
-        float haut = 220.0f;
-        float gauche = (largeurFenetre - larg) / 2.0f;
-        float top = (hauteurFenetre - haut) / 2.0f;
+        const float larg = 560.0f;
+        const float haut = 236.0f;
+        const float gauche = centreX - larg * 0.5f;
+        const float top = (hauteurFenetre - haut) * 0.5f;
 
+        if (uiPixelActive) {
+            const sf::FloatRect zonePanneau(gauche, top, larg, haut);
+            m_kitUi->dessinerPanneauPierre(fenetre, zonePanneau, 3.0f, true);
+            m_kitUi->dessinerOrnementsCoins(fenetre, zonePanneau, 2.8f, 8.0f);
+
+            m_kitUi->dessinerRubanEntete(fenetre, centreX, top - 16.0f, 470.0f, 2.8f);
+            m_kitUi->getPoliceTitre().dessinerTexteCentre(
+                fenetre,
+                "QUITTER L'APPLICATION ?",
+                centreX,
+                top - 4.0f,
+                1.65f,
+                sf::Color(255, 232, 135)
+            );
+
+            m_kitUi->getPoliceReguliere().dessinerTexteCentre(
+                fenetre,
+                "Voulez-vous vraiment fermer le jeu ?",
+                centreX,
+                top + 66.0f,
+                1.9f,
+                sf::Color(215, 224, 240)
+            );
+
+            m_kitUi->dessinerSeparateur(fenetre, centreX, top + 104.0f, 440.0f, 2.3f);
+
+            const std::vector<std::string> libelles = { "OUI, QUITTER", "NON, RESTER" };
+            m_zonesClicBoutons.clear();
+            for (std::size_t i = 0; i < libelles.size(); ++i) {
+                bool sel = (i == m_indexSelection);
+                bool survol = (static_cast<int>(i) == m_indexSurvol);
+                sf::FloatRect zoneBtn(gauche + 44.0f + static_cast<float>(i) * 246.0f, top + 128.0f, 226.0f, 48.0f);
+
+                EtatBoutonPierre etatBtn = EtatBoutonPierre::Normal;
+                if (sel && m_clicMaintenu && survol) etatBtn = EtatBoutonPierre::Pressed;
+                else if (survol && !sel) etatBtn = EtatBoutonPierre::Hover;
+                else if (sel) etatBtn = EtatBoutonPierre::Focused;
+
+                sf::Color teinteBtn = (i == 0) ? sf::Color(255, 195, 195) : sf::Color(195, 255, 215);
+                std::string texteBtn = sel ? ("> " + libelles[i] + " <") : libelles[i];
+                m_kitUi->dessinerBoutonLarge(fenetre, zoneBtn, texteBtn, etatBtn, 2.8f, 1.22f, teinteBtn);
+                m_zonesClicBoutons.push_back(zoneBtn);
+            }
+            return;
+        }
+
+        // Secours
+        sf::RectangleShape panneau = m_panneau;
         panneau.setSize(sf::Vector2f(larg, haut));
         panneau.setPosition(gauche, top);
         fenetre.draw(panneau);
@@ -590,16 +683,186 @@ void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette&
         return;
     }
 
+    // ========================================================================
+    // 2. PANNEAUX QUITTER MATCH / INTER-MANCHE / FIN DE MATCH
+    // ========================================================================
     if (m_typeActif != TypeModal::FinMatch) {
         voile.setFillColor(sf::Color(8, 10, 18, 195));
         fenetre.draw(voile);
     }
 
-    float larg = 780.0f;
-    float haut = 390.0f;
-    float gauche = (largeurFenetre - larg) / 2.0f;
-    float top = 165.0f;
+    const float larg = 820.0f;
+    const float haut = 415.0f;
+    const float gauche = centreX - larg * 0.5f;
+    const float top = 152.0f;
 
+    std::string nomEnnemi = "LE FIRE WORM";
+    if (m_adversaireAffiche == TypeAdversaire::EvilWizard) {
+        nomEnnemi = "L'EVIL WIZARD";
+    }
+    else if (m_adversaireAffiche == TypeAdversaire::Sorciere) {
+        nomEnnemi = "LA SORCIÈRE";
+    }
+    else if (m_adversaireAffiche == TypeAdversaire::EvilWizard2) {
+        nomEnnemi = "LE SORCIER D'OMBRE";
+    }
+
+    std::string titreStr;
+    std::string sousStr;
+    sf::Color couleurTitre(255, 232, 135);
+    std::vector<std::string> libellesBoutons;
+
+    if (m_typeActif == TypeModal::QuitterMatch) {
+        titreStr = "MATCH EN COURS";
+        sousStr = "Souhaitez-vous vraiment quitter la partie en cours ?";
+        libellesBoutons = { "OUI, QUITTER", "NON, REPRENDRE" };
+    }
+    else if (m_typeActif == TypeModal::InterManche) {
+        std::string vainqueur = m_heroGagneManche ? "LE CHEVALIER" : nomEnnemi;
+        std::string score = std::to_string(m_victoiresHero) + " - " + std::to_string(m_victoiresWorm);
+        titreStr = "MANCHE " + std::to_string(m_mancheTerminee) + " REMPORTÉE PAR " + vainqueur;
+        sousStr = "Score actuel du Best of 3 :  Chevalier  " + score + "  Arène";
+        libellesBoutons = { "LANCER LA MANCHE " + std::to_string(m_mancheTerminee + 1) };
+    }
+    else if (m_typeActif == TypeModal::FinMatch) {
+        std::string score = std::to_string(m_victoiresHero) + " - " + std::to_string(m_victoiresWorm);
+        if (m_heroVainqueurMatch) {
+            titreStr = "VICTOIRE DU CHEVALIER ! (" + score + ")";
+            sousStr = "L'arène s'incline devant son champion !";
+        }
+        else {
+            couleurTitre = sf::Color(245, 115, 115);
+            titreStr = "DEFAITE DU CHEVALIER... (" + score + ")";
+            sousStr = "Les forces de l'arène l'emportent...";
+        }
+        libellesBoutons = { "REJOUER IMMÉDIATEMENT", "RETOUR À L'ACCUEIL" };
+    }
+
+    std::string aideStr = manette.estConnectee()
+        ? "Gauche/Droite : Choisir   |   Croix / Entrée : Valider"
+        : "Gauche/Droite : Choisir   |   Entrée / Espace : Valider";
+
+    if (uiPixelActive) {
+        const sf::FloatRect zonePanneau(gauche, top, larg, haut);
+        m_kitUi->dessinerPanneauPierre(fenetre, zonePanneau, 3.0f, true);
+        m_kitUi->dessinerOrnementsCoins(fenetre, zonePanneau, 3.0f, 8.0f);
+
+        // Cartouche encastré derrière les combattants pour bien détacher les sprites
+        const sf::FloatRect zoneAreneSprites(centreX - 280.0f, top + 114.0f, 560.0f, 166.0f);
+        m_kitUi->dessinerPanneauEncastre(fenetre, zoneAreneSprites, 2.0f, sf::Color(165, 175, 200, 210));
+
+        // Sprites & particules conservés à leurs coordonnées exactes
+        if (m_typeActif == TypeModal::QuitterMatch || m_typeActif == TypeModal::InterManche) {
+            fenetre.draw(m_spriteHero);
+            fenetre.draw(m_spriteAdversaire);
+        }
+        else if (m_typeActif == TypeModal::FinMatch) {
+            fenetre.draw(m_spriteHero);
+
+            for (const auto& p : m_particulesFinales) {
+                if (p.estPluie) {
+                    sf::RectangleShape goutte(sf::Vector2f(2.0f, p.taille));
+                    goutte.setRotation(8.0f);
+                    goutte.setPosition(p.position);
+                    goutte.setFillColor(sf::Color(145, 190, 245, static_cast<sf::Uint8>(p.alpha)));
+                    fenetre.draw(goutte);
+                }
+                else {
+                    sf::CircleShape etincelle(p.taille * 0.5f);
+                    etincelle.setOrigin(p.taille * 0.5f, p.taille * 0.5f);
+                    etincelle.setPosition(p.position);
+                    etincelle.setFillColor(sf::Color(255, 225, 115, static_cast<sf::Uint8>(p.alpha)));
+                    fenetre.draw(etincelle);
+                }
+            }
+        }
+
+        // Ruban d'en-tête + Sous-titre + Séparateurs
+        m_kitUi->dessinerRubanEntete(fenetre, centreX, top - 18.0f, 760.0f, 3.0f);
+        m_kitUi->getPoliceTitre().dessinerTexteCentre(
+            fenetre,
+            titreStr,
+            centreX,
+            top - 5.0f,
+            1.72f,
+            couleurTitre
+        );
+
+        m_kitUi->getPoliceReguliere().dessinerTexteCentre(
+            fenetre,
+            sousStr,
+            centreX,
+            top + 68.0f,
+            1.9f,
+            sf::Color(215, 224, 240)
+        );
+
+        m_kitUi->dessinerSeparateur(fenetre, centreX, top + 98.0f, 680.0f, 2.4f);
+
+        // Boutons Stone
+        m_zonesClicBoutons.clear();
+        if (libellesBoutons.size() == 1) {
+            sf::FloatRect zoneBtn(centreX - 210.0f, top + 294.0f, 420.0f, 48.0f);
+            bool survol = (m_indexSurvol == 0);
+            EtatBoutonPierre etatBtn = (m_clicMaintenu && survol)
+                ? EtatBoutonPierre::Pressed
+                : EtatBoutonPierre::Focused;
+
+            m_kitUi->dessinerBoutonLarge(
+                fenetre,
+                zoneBtn,
+                "> " + libellesBoutons[0] + " <",
+                etatBtn,
+                3.0f,
+                1.32f,
+                sf::Color(185, 255, 205)
+            );
+            m_zonesClicBoutons.push_back(zoneBtn);
+        }
+        else if (libellesBoutons.size() == 2) {
+            const float largBtn = 330.0f;
+            const float espacement = 32.0f;
+            const float departX = centreX - (largBtn * 2.0f + espacement) * 0.5f;
+
+            for (std::size_t i = 0; i < 2; ++i) {
+                bool sel = (i == m_indexSelection);
+                bool survol = (static_cast<int>(i) == m_indexSurvol);
+                sf::FloatRect zoneBtn(departX + static_cast<float>(i) * (largBtn + espacement), top + 294.0f, largBtn, 48.0f);
+
+                EtatBoutonPierre etatBtn = EtatBoutonPierre::Normal;
+                if (sel && m_clicMaintenu && survol) etatBtn = EtatBoutonPierre::Pressed;
+                else if (survol && !sel) etatBtn = EtatBoutonPierre::Hover;
+                else if (sel) etatBtn = EtatBoutonPierre::Focused;
+
+                sf::Color teinteBtn = sf::Color::White;
+                if (m_typeActif == TypeModal::QuitterMatch) {
+                    teinteBtn = (i == 0) ? sf::Color(255, 195, 195) : sf::Color(195, 255, 215);
+                }
+                else if (m_typeActif == TypeModal::FinMatch && i == 0) {
+                    teinteBtn = sf::Color(185, 255, 205);
+                }
+
+                std::string texteBtn = sel ? ("> " + libellesBoutons[i] + " <") : libellesBoutons[i];
+                m_kitUi->dessinerBoutonLarge(fenetre, zoneBtn, texteBtn, etatBtn, 3.0f, 1.25f, teinteBtn);
+                m_zonesClicBoutons.push_back(zoneBtn);
+            }
+        }
+
+        const sf::FloatRect zonePied(centreX - 310.0f, top + haut - 54.0f, 620.0f, 34.0f);
+        m_kitUi->dessinerPanneauEncastre(fenetre, zonePied, 2.0f);
+        m_kitUi->getPolicePetite().dessinerTexteCentre(
+            fenetre,
+            aideStr,
+            centreX,
+            top + haut - 43.0f,
+            1.85f,
+            sf::Color(180, 195, 220)
+        );
+        return;
+    }
+
+    // Secours si InterfacePixel non initialisée
+    sf::RectangleShape panneau = m_panneau;
     panneau.setSize(sf::Vector2f(larg, haut));
     panneau.setPosition(gauche, top);
     fenetre.draw(panneau);
@@ -633,44 +896,9 @@ void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette&
     sf::Text sous = m_sousTitre;
     titre.setCharacterSize(28);
     sous.setCharacterSize(17);
-
-    std::string nomEnnemi = "LE FIRE WORM";
-    if (m_adversaireAffiche == TypeAdversaire::EvilWizard) {
-        nomEnnemi = "L'EVIL WIZARD";
-    }
-    else if (m_adversaireAffiche == TypeAdversaire::Sorciere) {
-        nomEnnemi = "LA SORCIERE";
-    }
-    else if (m_adversaireAffiche == TypeAdversaire::EvilWizard2) {
-        nomEnnemi = "LE SORCIER D'OMBRE";
-    }
-    std::vector<std::string> libellesBoutons;
-
-    if (m_typeActif == TypeModal::QuitterMatch) {
-        titre.setString("MATCH EN COURS");
-        sous.setString("Souhaitez-vous vraiment quitter la partie en cours ?");
-        libellesBoutons = { "OUI, QUITTER", "NON, REPRENDRE" };
-    }
-    else if (m_typeActif == TypeModal::InterManche) {
-        std::string vainqueur = m_heroGagneManche ? "LE CHEVALIER" : nomEnnemi;
-        std::string score = std::to_string(m_victoiresHero) + " - " + std::to_string(m_victoiresWorm);
-        titre.setString("MANCHE " + std::to_string(m_mancheTerminee) + " REMPORTEE PAR " + vainqueur);
-        sous.setString("Score actuel du Best of 3 :  Chevalier  " + score + "  Arene");
-        libellesBoutons = { "LANCER LA MANCHE " + std::to_string(m_mancheTerminee + 1) };
-    }
-    else if (m_typeActif == TypeModal::FinMatch) {
-        std::string score = std::to_string(m_victoiresHero) + " - " + std::to_string(m_victoiresWorm);
-        if (m_heroVainqueurMatch) {
-            titre.setString("VICTOIRE DU CHEVALIER ! (" + score + ")");
-            sous.setString("L'arene s'incline devant son champion !");
-        }
-        else {
-            titre.setFillColor(sf::Color(235, 115, 115));
-            titre.setString("DEFAITE DU CHEVALIER... (" + score + ")");
-            sous.setString("Les forces de l'arene l'emportent...");
-        }
-        libellesBoutons = { "REJOUER IMMEDIATEMENT", "RETOUR A L'ACCUEIL" };
-    }
+    titre.setFillColor(couleurTitre);
+    titre.setString(titreStr);
+    sous.setString(sousStr);
 
     sf::FloatRect bTitre = titre.getLocalBounds();
     titre.setPosition((largeurFenetre - bTitre.width) / 2.0f, top + 24.0f);
@@ -735,9 +963,7 @@ void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette&
     }
 
     sf::Text aide = m_aide;
-    aide.setString(manette.estConnectee()
-        ? "Gauche/Droite : Choisir   |   Croix / Entree : Valider"
-        : "Gauche/Droite : Choisir   |   Entree / Espace : Valider");
+    aide.setString(aideStr);
     sf::FloatRect bAide = aide.getLocalBounds();
     aide.setPosition((largeurFenetre - bAide.width) / 2.0f, top + haut - 32.0f);
     fenetre.draw(aide);

@@ -10,6 +10,7 @@ EcranSortie::EcranSortie()
     , m_tempsEcoule(0.0f)
     , m_dureeTotale(AppConstants::DUREE_ECRAN_SORTIE)
     , m_volumeMusiqueInitial(AppConstants::VOLUME_MUSIQUE_DEFAUT)
+    , m_kitUi(nullptr)
 {
 }
 
@@ -83,7 +84,9 @@ void EcranSortie::calculerPivotsPieds(const std::string& cheminFichier, int nbPl
     }
 }
 
-bool EcranSortie::initialiser(const sf::Font& police) {
+bool EcranSortie::initialiser(const sf::Font& police, const InterfacePixel* kitUi) {
+    m_kitUi = kitUi;
+
     if (!m_animHeroIdle.charger(
         AppConstants::CHEMIN_IDLE, AppConstants::NB_PLANS_IDLE, AppConstants::DUREE_PLAN_IDLE, true)) {
         return false;
@@ -230,24 +233,31 @@ void EcranSortie::demarrer(IssueSortieMatch issue, TypeAdversaire adversaireActi
 
     sf::FloatRect boundsPanneau = m_panneauCentral.getGlobalBounds();
     std::string nomAdversaire = "Le Fire Worm";
+    std::string nomAdversaireAccent = "Le Fire Worm";
     if (m_adversaire == TypeAdversaire::EvilWizard) {
         nomAdversaire = "Le Evil Wizard";
+        nomAdversaireAccent = "Le Evil Wizard";
     }
     else if (m_adversaire == TypeAdversaire::Sorciere) {
         nomAdversaire = "La Sorciere";
+        nomAdversaireAccent = "La Sorcière";
     }
     else if (m_adversaire == TypeAdversaire::EvilWizard2) {
         nomAdversaire = "Le Sorcier d'Ombre";
+        nomAdversaireAccent = "Le Sorcier d'Ombre";
     }
 
     if (m_issue == IssueSortieMatch::VictoireHero) {
         m_sousTitreBilan.setString("Le Chevalier quitte l'arene victorieux !");
+        m_texteBilanPixel = "Le Chevalier quitte l'arène victorieux !";
     }
     else if (m_issue == IssueSortieMatch::VictoireAdversaire) {
         m_sousTitreBilan.setString(nomAdversaire + " regne sur l'arene !");
+        m_texteBilanPixel = nomAdversaireAccent + " règne sur l'arène !";
     }
     else {
         m_sousTitreBilan.setString("Treve dans l'arene - A bientot pour un prochain duel !");
+        m_texteBilanPixel = "Trêve dans l'arène - À bientôt pour un prochain duel !";
     }
 
     sf::FloatRect bSousTitre = m_sousTitreBilan.getLocalBounds();
@@ -415,6 +425,79 @@ void EcranSortie::dessiner(sf::RenderWindow& fenetre) const {
     }
 
     fenetre.draw(m_voileFond);
+
+    if (m_kitUi != nullptr && m_kitUi->estInitialisee()) {
+        const float centreX = static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f;
+        sf::FloatRect boundsPanneau = m_panneauCentral.getGlobalBounds();
+        const sf::FloatRect zonePanneau(centreX - 400.0f, boundsPanneau.top - 12.0f, 800.0f, 386.0f);
+
+        m_kitUi->dessinerPanneauPierre(fenetre, zonePanneau, 3.0f, true);
+        m_kitUi->dessinerOrnementsCoins(fenetre, zonePanneau, 3.0f, 8.0f);
+
+        // Cartouche encastré pour la scène des deux combattants
+        const sf::FloatRect zoneSprites(centreX - 270.0f, boundsPanneau.top + 106.0f, 540.0f, 154.0f);
+        m_kitUi->dessinerPanneauEncastre(fenetre, zoneSprites, 2.0f, sf::Color(165, 175, 200, 210));
+
+        fenetre.draw(m_spriteHero);
+        fenetre.draw(m_spriteAdversaire);
+
+        // Ruban d'en-tête + sous-titre + séparateur
+        m_kitUi->dessinerRubanEntete(fenetre, centreX, zonePanneau.top - 18.0f, 680.0f, 3.0f);
+        m_kitUi->getPoliceTitre().dessinerTexteCentre(
+            fenetre,
+            "MERCI D'AVOIR JOUÉ !",
+            centreX,
+            zonePanneau.top - 5.0f,
+            1.82f,
+            sf::Color(255, 232, 135)
+        );
+
+        m_kitUi->getPoliceReguliere().dessinerTexteCentre(
+            fenetre,
+            m_texteBilanPixel,
+            centreX,
+            boundsPanneau.top + 64.0f,
+            1.88f,
+            sf::Color(215, 224, 240)
+        );
+
+        m_kitUi->dessinerSeparateur(fenetre, centreX, boundsPanneau.top + 92.0f, 640.0f, 2.4f);
+
+        // Message de sauvegarde + jauge Stone de progression
+        m_kitUi->getPoliceReguliere().dessinerTexteCentre(
+            fenetre,
+            "Réglages audio et manette sauvegardés dans config.cfg",
+            centreX,
+            boundsPanneau.top + 270.0f,
+            1.75f,
+            sf::Color(145, 235, 175)
+        );
+
+        float progression = std::clamp(m_tempsEcoule / m_dureeTotale, 0.0f, 1.0f);
+        m_kitUi->dessinerSlider(
+            fenetre,
+            centreX + 240.0f,
+            boundsPanneau.top + 312.0f,
+            480.0f,
+            progression,
+            false,
+            false,
+            false,
+            2.2f
+        );
+
+        m_kitUi->getPolicePetite().dessinerTexteCentre(
+            fenetre,
+            "Entrée / Croix : Fermer immédiatement",
+            centreX,
+            boundsPanneau.top + 338.0f,
+            1.85f,
+            sf::Color(175, 185, 210)
+        );
+        return;
+    }
+
+    // Secours si InterfacePixel non initialisée
     fenetre.draw(m_panneauCentral);
 
     fenetre.draw(m_spriteHero);
@@ -426,4 +509,4 @@ void EcranSortie::dessiner(sf::RenderWindow& fenetre) const {
     fenetre.draw(m_fondBarreProgression);
     fenetre.draw(m_barreProgression);
     fenetre.draw(m_textePasser);
-} 
+}

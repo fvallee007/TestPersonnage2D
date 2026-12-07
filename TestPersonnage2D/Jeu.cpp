@@ -34,6 +34,10 @@ Jeu::Jeu()
     , m_portSaisiSalon(ProtocoleReseau::PORT_DEFAUT_JCJ)
     , m_saisieIpActive(false)
     , m_indexSelectionSalon(0)
+    , m_indexSurvolSalon(-1)
+    , m_clicMaintenuSalon(false)
+    , m_posSourisSalon(-1.0f, -1.0f)
+    , m_horlogeUiSec(0.0f)
     , m_combattantHoteReseau(ProtocoleReseau::TypeCombattantReseau::HeroKnight)
     , m_combattantClientReseau(ProtocoleReseau::TypeCombattantReseau::FireWorm)
     , m_minionHoteReseau(TypeMinionAssignation::Slime)
@@ -57,7 +61,12 @@ Jeu::Jeu()
     , m_manetteEtaitConnectee(false)
     , m_manetteJ2EtaitConnectee(false)
     , m_indexSelectionTitre(0)
+    , m_indexSurvolTitre(-1)
+    , m_clicMaintenuTitre(false)
     , m_indexSelectionPreparation(0)
+    , m_indexSurvolPreparation(-1)
+    , m_clicMaintenuPreparation(false)
+    , m_posSourisPreparation(-1.0f, -1.0f)
     , m_cooldownNavTitreManette(0.0f)
 {
     m_fenetre.setFramerateLimit(AppConstants::FPS_LIMITE);
@@ -85,8 +94,9 @@ bool Jeu::initialiser() {
     m_manetteJ2EtaitConnectee = m_manetteJ2.estConnectee();
 
     initialiserHud();
+    m_kitUi.initialiser();      
     initialiserEcranTitre();
-    m_menuPause.initialiser(m_policeHud);
+    m_menuPause.initialiser(m_policeHud, &m_kitUi);
     m_trophees.initialiser(m_policeHud);
     m_audio.initialiser();
 
@@ -100,8 +110,8 @@ bool Jeu::initialiser() {
     m_manetteJ2.copierBindingsDepuis(m_manette);
     synchroniserDisponibiliteModeJeu();
 
-    if (!m_ecranSortie.initialiser(m_policeHud) ||
-        !m_ecransMatch.initialiser(m_policeHud) ||
+    if (!m_ecranSortie.initialiser(m_policeHud, &m_kitUi) ||
+        !m_ecransMatch.initialiser(m_policeHud, &m_kitUi) ||
         !m_decor.initialiser() ||
         !m_chauveSouris.initialiser(m_policeHud)) {
         return false;
@@ -713,6 +723,8 @@ void Jeu::mettreAJourTexteHud() {
 void Jeu::ouvrirSalonEnLigne() {
     m_gameplay.modeJeu = ModeJeu::EnLigneJcJ;
     m_indexSelectionSalon = 0;
+    m_indexSurvolSalon = -1;
+    m_clicMaintenuSalon = false;
     m_saisieIpActive = false;
     m_messageNotificationSalon = "Choisissez Hote ou Client, puis selectionnez un combattant distinct";
     m_combattantHoteReseau = ProtocoleReseau::encoderHeros(m_gameplay.choixHeros);
@@ -861,10 +873,11 @@ void Jeu::ajusterOptionSalonEnLigne(int direction) {
 }
 
 void Jeu::validerOptionSalonEnLigne() {
+    m_clicMaintenuSalon = false;
     if (m_indexSelectionSalon == 0) {
         if (m_reseau.demarrerHote(m_portSaisiSalon)) {
             tirerMinionsDistinctsEnLigne();
-            m_messageNotificationSalon = "Salon Hote ouvert sur " + GestionnaireReseau::getAdresseLocale() + ":" + std::to_string(m_portSaisiSalon);
+            m_messageNotificationSalon = "Salon Hôte ouvert sur " + GestionnaireReseau::getAdresseLocale() + ":" + std::to_string(m_portSaisiSalon);
             m_audio.jouerSon(IdSon::ParadeBouclier);
         }
         else {
@@ -898,10 +911,10 @@ void Jeu::validerOptionSalonEnLigne() {
             demarrerMatchEnLigneAutoritaire();
         }
         else if (m_reseau.getRole() == RoleReseauJcj::Client) {
-            m_messageNotificationSalon = "En attente du lancement par l'Hote...";
+            m_messageNotificationSalon = "En attente du lancement par l'Hôte...";
         }
         else {
-            m_messageNotificationSalon = "Connectez d'abord les 2 joueurs (Hote + Client)";
+            m_messageNotificationSalon = "Connectez d'abord les 2 joueurs (Hôte + Client)";
         }
     }
     else {
@@ -937,9 +950,11 @@ void Jeu::traiterEvenementsSalonEnLigne(const sf::Event& evenement) {
 
         if (evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
             m_indexSelectionSalon = (m_indexSelectionSalon == 0) ? (NB_OPTIONS_SALON - 1) : (m_indexSelectionSalon - 1);
+            m_indexSurvolSalon = -1;
         }
         else if (evenement.key.code == sf::Keyboard::Down || evenement.key.code == sf::Keyboard::S) {
             m_indexSelectionSalon = (m_indexSelectionSalon + 1) % NB_OPTIONS_SALON;
+            m_indexSurvolSalon = -1;
         }
         else if (evenement.key.code == sf::Keyboard::Left || evenement.key.code == sf::Keyboard::A) {
             ajusterOptionSalonEnLigne(-1);
@@ -966,23 +981,80 @@ void Jeu::traiterEvenementsSalonEnLigne(const sf::Event& evenement) {
             fermerSalonEnLigneEtRetourTitre();
         }
     }
+    else if (evenement.type == sf::Event::MouseMoved) {
+        m_posSourisSalon = sf::Vector2f(
+            static_cast<float>(evenement.mouseMove.x),
+            static_cast<float>(evenement.mouseMove.y)
+        );
+        m_indexSurvolSalon = -1;
+        for (std::size_t i = 0; i < m_zonesClicSalon.size(); ++i) {
+            if (m_zonesClicSalon[i].contains(m_posSourisSalon)) {
+                m_indexSurvolSalon = static_cast<int>(i);
+                if (!m_saisieIpActive) {
+                    m_indexSelectionSalon = i;
+                }
+                break;
+            }
+        }
+    }
     else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
         sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+        m_posSourisSalon = posSouris;
         m_saisieIpActive = false;
+
         for (std::size_t i = 0; i < m_zonesClicSalon.size(); ++i) {
             if (m_zonesClicSalon[i].contains(posSouris)) {
                 m_indexSelectionSalon = i;
-                if (i == 1 && posSouris.x > m_zonesClicSalon[i].left + m_zonesClicSalon[i].width * 0.55f) {
-                    m_saisieIpActive = true;
+                m_indexSurvolSalon = static_cast<int>(i);
+                m_clicMaintenuSalon = true;
+
+                if (i == 1) {
+                    if (m_zoneChampIpSalon.contains(posSouris)) {
+                        m_saisieIpActive = true;
+                        m_clicMaintenuSalon = false;
+                    }
                 }
-                else if (i >= 2 && i <= 5) {
+                else if (i == 4) {
+                    if (m_zonesStepperSalonMaxEcran.zoneMoins.contains(posSouris)) {
+                        ajusterOptionSalonEnLigne(-1);
+                    }
+                    else if (m_zonesStepperSalonMaxEcran.zonePlus.contains(posSouris)) {
+                        ajusterOptionSalonEnLigne(1);
+                    }
+                    else {
+                        float milieuX = m_zonesClicSalon[i].left + m_zonesClicSalon[i].width * 0.65f;
+                        ajusterOptionSalonEnLigne(posSouris.x < milieuX ? -1 : 1);
+                    }
+                }
+                else if (i == 5) {
+                    if (m_zonesStepperSalonMaxManche.zoneMoins.contains(posSouris)) {
+                        ajusterOptionSalonEnLigne(-1);
+                    }
+                    else if (m_zonesStepperSalonMaxManche.zonePlus.contains(posSouris)) {
+                        ajusterOptionSalonEnLigne(1);
+                    }
+                    else {
+                        float milieuX = m_zonesClicSalon[i].left + m_zonesClicSalon[i].width * 0.65f;
+                        ajusterOptionSalonEnLigne(posSouris.x < milieuX ? -1 : 1);
+                    }
+                }
+                else if (i == 2 || i == 3) {
                     float milieuX = m_zonesClicSalon[i].left + m_zonesClicSalon[i].width * 0.65f;
                     ajusterOptionSalonEnLigne(posSouris.x < milieuX ? -1 : 1);
                 }
-                else {
-                    validerOptionSalonEnLigne();
-                }
                 break;
+            }
+        }
+    }
+    else if (evenement.type == sf::Event::MouseButtonReleased && evenement.mouseButton.button == sf::Mouse::Left) {
+        bool etaitMaintenu = m_clicMaintenuSalon;
+        m_clicMaintenuSalon = false;
+        if (etaitMaintenu) {
+            sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+            if ((m_indexSelectionSalon == 0 || m_indexSelectionSalon == 1 || m_indexSelectionSalon >= 6) &&
+                m_indexSelectionSalon < m_zonesClicSalon.size() &&
+                m_zonesClicSalon[m_indexSelectionSalon].contains(posSouris)) {
+                validerOptionSalonEnLigne();
             }
         }
     }
@@ -991,6 +1063,336 @@ void Jeu::traiterEvenementsSalonEnLigne(const sf::Event& evenement) {
 void Jeu::dessinerSalonEnLigne() {
     m_fenetre.draw(m_voileEcranTitre);
 
+    const float centreX = static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f;
+
+    if (m_kitUi.estInitialisee()) {
+        const sf::FloatRect zonePanneau(centreX - 455.0f, 52.0f, 910.0f, 616.0f);
+        m_kitUi.dessinerPanneauPierre(m_fenetre, zonePanneau, 3.0f, true);
+        m_kitUi.dessinerOrnementsCoins(m_fenetre, zonePanneau, 3.0f, 8.0f);
+
+        m_kitUi.dessinerRubanEntete(m_fenetre, centreX, 32.0f, 820.0f, 3.1f);
+        m_kitUi.getPoliceTitre().dessinerTexteCentre(
+            m_fenetre,
+            "SALON EN LIGNE JCJ  -  IP DIRECTE",
+            centreX,
+            46.0f,
+            1.85f,
+            sf::Color(145, 225, 255)
+        );
+
+        m_kitUi.dessinerSeparateur(m_fenetre, centreX, 118.0f, 760.0f, 2.5f);
+
+        std::string texteStatut = "Statut : " + m_reseau.getDernierStatut() + "  |  " + m_messageNotificationSalon;
+        m_kitUi.getPoliceReguliere().dessinerTexteCentre(
+            m_fenetre,
+            texteStatut,
+            centreX,
+            135.0f,
+            1.75f,
+            m_reseau.estPairConnecte() ? sf::Color(140, 255, 165) : sf::Color(255, 215, 125)
+        );
+
+        m_kitUi.dessinerSeparateur(m_fenetre, centreX, 162.0f, 760.0f, 2.5f);
+
+        bool estClient = (m_reseau.getRole() == RoleReseauJcj::Client);
+        ProtocoleReseau::TypeCombattantReseau monCombattant = estClient ? m_combattantClientReseau : m_combattantHoteReseau;
+        ProtocoleReseau::TypeCombattantReseau autreCombattant = estClient ? m_combattantHoteReseau : m_combattantClientReseau;
+        TypeMinionAssignation monMinion = estClient ? m_minionClientReseau : m_minionHoteReseau;
+        TypeMinionAssignation autreMinion = estClient ? m_minionHoteReseau : m_minionClientReseau;
+
+        m_zonesClicSalon.clear();
+        const float gaucheContenu = zonePanneau.left + 42.0f;
+        const float largeurContenu = zonePanneau.width - 84.0f;
+        const float droiteContenu = gaucheContenu + largeurContenu;
+        float posY = 178.0f;
+        const float hauteurLigne = 41.0f;
+        const float espacementLigne = 4.0f;
+
+        // 0. Créer une partie (Hôte)
+        {
+            bool estSel = (m_indexSelectionSalon == 0);
+            bool estSurvol = (m_indexSurvolSalon == 0);
+            sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, hauteurLigne);
+            m_kitUi.dessinerLigneOption(m_fenetre, zoneLigne, estSel, estSurvol, 2.0f);
+
+            float posYTexte = posY + (hauteurLigne - 14.0f * 1.85f) * 0.5f;
+            m_kitUi.getPoliceReguliere().dessinerTexte(
+                m_fenetre,
+                (estSel ? "> " : "  ") + std::string("1. Créer une partie (Hôte)"),
+                gaucheContenu + 16.0f,
+                posYTexte,
+                1.85f,
+                estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
+            );
+
+            std::string ipLocaleStr = "IP Locale : " + GestionnaireReseau::getAdresseLocale() + ":" + std::to_string(m_portSaisiSalon);
+            m_kitUi.getPoliceReguliere().dessinerTexteDroite(
+                m_fenetre,
+                ipLocaleStr,
+                droiteContenu - 18.0f,
+                posYTexte,
+                1.8f,
+                sf::Color(145, 225, 255)
+            );
+
+            m_zonesClicSalon.push_back(zoneLigne);
+            posY += hauteurLigne + espacementLigne;
+        }
+
+        // 1. Rejoindre une partie + Champ IP éditable
+        {
+            bool estSel = (m_indexSelectionSalon == 1);
+            bool estSurvol = (m_indexSurvolSalon == 1);
+            sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, hauteurLigne);
+            m_kitUi.dessinerLigneOption(m_fenetre, zoneLigne, estSel, estSurvol, 2.0f);
+
+            float posYTexte = posY + (hauteurLigne - 14.0f * 1.85f) * 0.5f;
+            m_kitUi.getPoliceReguliere().dessinerTexte(
+                m_fenetre,
+                (estSel ? "> " : "  ") + std::string("2. Rejoindre une partie"),
+                gaucheContenu + 16.0f,
+                posYTexte,
+                1.85f,
+                estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
+            );
+
+            m_zoneChampIpSalon = m_kitUi.dessinerChampTexte(
+                m_fenetre,
+                droiteContenu - 16.0f,
+                posY + hauteurLigne * 0.5f,
+                235.0f,
+                32.0f,
+                m_ipSaisieSalon,
+                m_saisieIpActive,
+                false,
+                false,
+                m_horlogeUiSec,
+                2.0f
+            );
+
+            m_kitUi.getPolicePetite().dessinerTexteDroite(
+                m_fenetre,
+                m_saisieIpActive ? "Entrée : valider IP" : "IP Hôte (Tab/Clic) :",
+                m_zoneChampIpSalon.left - 12.0f,
+                posY + (hauteurLigne - 11.0f * 1.75f) * 0.5f,
+                1.75f,
+                m_saisieIpActive ? sf::Color(150, 240, 255) : sf::Color(175, 190, 215)
+            );
+
+            m_zonesClicSalon.push_back(zoneLigne);
+            posY += hauteurLigne + espacementLigne;
+        }
+
+        // 2. Mon Combattant
+        {
+            bool estSel = (m_indexSelectionSalon == 2);
+            bool estSurvol = (m_indexSurvolSalon == 2);
+            sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, hauteurLigne);
+            m_kitUi.dessinerLigneOption(m_fenetre, zoneLigne, estSel, estSurvol, 2.0f);
+
+            float posYTexte = posY + (hauteurLigne - 14.0f * 1.85f) * 0.5f;
+            m_kitUi.getPoliceReguliere().dessinerTexte(
+                m_fenetre,
+                (estSel ? "> " : "  ") + std::string("3. Mon Combattant"),
+                gaucheContenu + 16.0f,
+                posYTexte,
+                1.85f,
+                estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
+            );
+
+            std::string valeurCombattant = "< " + getLibelleCombattantReseau(monCombattant) + " >  (vs " + getLibelleCombattantReseau(autreCombattant) + ")";
+            m_kitUi.getPoliceReguliere().dessinerTexteDroite(
+                m_fenetre,
+                valeurCombattant,
+                droiteContenu - 18.0f,
+                posYTexte,
+                1.75f,
+                estSel ? sf::Color(150, 235, 255) : sf::Color(190, 205, 230)
+            );
+
+            m_zonesClicSalon.push_back(zoneLigne);
+            posY += hauteurLigne + espacementLigne;
+        }
+
+        // 3. Minions Aléatoires
+        {
+            bool estSel = (m_indexSelectionSalon == 3);
+            bool estSurvol = (m_indexSurvolSalon == 3);
+            sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, hauteurLigne);
+            m_kitUi.dessinerLigneOption(m_fenetre, zoneLigne, estSel, estSurvol, 2.0f);
+
+            float posYTexte = posY + (hauteurLigne - 14.0f * 1.85f) * 0.5f;
+            m_kitUi.getPoliceReguliere().dessinerTexte(
+                m_fenetre,
+                (estSel ? "> " : "  ") + std::string("4. Minions Aléatoires"),
+                gaucheContenu + 16.0f,
+                posYTexte,
+                1.85f,
+                estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
+            );
+
+            std::string valeurMinions = "Moi [" + getLibelleMinionCourt(monMinion) + "]  vs  Adversaire [" + getLibelleMinionCourt(autreMinion) + "]";
+            m_kitUi.getPoliceReguliere().dessinerTexteDroite(
+                m_fenetre,
+                valeurMinions,
+                droiteContenu - 18.0f,
+                posYTexte,
+                1.8f,
+                estSel ? sf::Color(150, 235, 255) : sf::Color(190, 205, 230)
+            );
+
+            m_zonesClicSalon.push_back(zoneLigne);
+            posY += hauteurLigne + espacementLigne;
+        }
+
+        // 4. Max Minions à l'écran (Stepper)
+        {
+            bool estSel = (m_indexSelectionSalon == 4);
+            bool estSurvol = (m_indexSurvolSalon == 4);
+            sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, hauteurLigne);
+            m_kitUi.dessinerLigneOption(m_fenetre, zoneLigne, estSel, estSurvol, 2.0f);
+
+            float posYTexte = posY + (hauteurLigne - 14.0f * 1.85f) * 0.5f;
+            m_kitUi.getPoliceReguliere().dessinerTexte(
+                m_fenetre,
+                (estSel ? "> " : "  ") + std::string("5. Max Minions à l'écran"),
+                gaucheContenu + 16.0f,
+                posYTexte,
+                1.85f,
+                estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
+            );
+
+            bool survolMoins = estSurvol && m_zonesStepperSalonMaxEcran.zoneMoins.contains(m_posSourisSalon);
+            bool survolPlus = estSurvol && m_zonesStepperSalonMaxEcran.zonePlus.contains(m_posSourisSalon);
+
+            m_zonesStepperSalonMaxEcran = m_kitUi.dessinerStepper(
+                m_fenetre,
+                droiteContenu - 18.0f,
+                posY + hauteurLigne * 0.5f,
+                m_gameplay.maxMinionsEcran,
+                AppConstants::MIN_MINIONS_SIMULTANES,
+                AppConstants::MAX_MINIONS_SIMULTANES_CONFIG,
+                survolMoins,
+                survolPlus,
+                m_clicMaintenuSalon && survolMoins,
+                m_clicMaintenuSalon && survolPlus,
+                2.2f
+            );
+
+            m_zonesClicSalon.push_back(zoneLigne);
+            posY += hauteurLigne + espacementLigne;
+        }
+
+        // 5. Max Minions / manche (Stepper)
+        {
+            bool estSel = (m_indexSelectionSalon == 5);
+            bool estSurvol = (m_indexSurvolSalon == 5);
+            sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, hauteurLigne);
+            m_kitUi.dessinerLigneOption(m_fenetre, zoneLigne, estSel, estSurvol, 2.0f);
+
+            float posYTexte = posY + (hauteurLigne - 14.0f * 1.85f) * 0.5f;
+            m_kitUi.getPoliceReguliere().dessinerTexte(
+                m_fenetre,
+                (estSel ? "> " : "  ") + std::string("6. Max Minions / manche"),
+                gaucheContenu + 16.0f,
+                posYTexte,
+                1.85f,
+                estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
+            );
+
+            bool survolMoins = estSurvol && m_zonesStepperSalonMaxManche.zoneMoins.contains(m_posSourisSalon);
+            bool survolPlus = estSurvol && m_zonesStepperSalonMaxManche.zonePlus.contains(m_posSourisSalon);
+
+            m_zonesStepperSalonMaxManche = m_kitUi.dessinerStepper(
+                m_fenetre,
+                droiteContenu - 18.0f,
+                posY + hauteurLigne * 0.5f,
+                m_gameplay.maxInvocationsManche,
+                AppConstants::MIN_INVOCATIONS_MANCHE,
+                AppConstants::MAX_INVOCATIONS_MANCHE,
+                survolMoins,
+                survolPlus,
+                m_clicMaintenuSalon && survolMoins,
+                m_clicMaintenuSalon && survolPlus,
+                2.2f
+            );
+
+            m_zonesClicSalon.push_back(zoneLigne);
+            posY += hauteurLigne + espacementLigne;
+        }
+
+        posY += 4.0f;
+
+        // 6. Bouton Lancer le match JcJ en ligne
+        {
+            bool estSel = (m_indexSelectionSalon == 6);
+            bool estSurvol = (m_indexSurvolSalon == 6);
+            bool pret = (m_reseau.getRole() == RoleReseauJcj::Hote && m_reseau.estPairConnecte());
+            sf::FloatRect zoneBtnLancer(centreX - 310.0f, posY, 620.0f, 44.0f);
+
+            EtatBoutonPierre etatBtn = EtatBoutonPierre::Normal;
+            if (!pret && estClient) etatBtn = EtatBoutonPierre::Disabled;
+            else if (estSel && m_clicMaintenuSalon && estSurvol) etatBtn = EtatBoutonPierre::Pressed;
+            else if (estSurvol && !estSel) etatBtn = EtatBoutonPierre::Hover;
+            else if (estSel) etatBtn = EtatBoutonPierre::Focused;
+
+            std::string libelleLancer = estClient
+                ? "EN ATTENTE DU LANCEMENT PAR L'HÔTE..."
+                : "LANCER LE MATCH JCJ EN LIGNE (BEST OF 3)";
+            if (estSel && !estClient) {
+                libelleLancer = "> " + libelleLancer + " <";
+            }
+
+            m_kitUi.dessinerBoutonLarge(
+                m_fenetre,
+                zoneBtnLancer,
+                libelleLancer,
+                etatBtn,
+                3.0f,
+                1.30f,
+                pret ? sf::Color(175, 255, 200) : sf::Color::White
+            );
+            m_zonesClicSalon.push_back(zoneBtnLancer);
+            posY += 50.0f;
+        }
+
+        // 7. Bouton Quitter le salon
+        {
+            bool estSel = (m_indexSelectionSalon == 7);
+            bool estSurvol = (m_indexSurvolSalon == 7);
+            sf::FloatRect zoneBtnRetour(centreX - 240.0f, posY, 480.0f, 38.0f);
+
+            EtatBoutonPierre etatBtn = EtatBoutonPierre::Normal;
+            if (estSel && m_clicMaintenuSalon && estSurvol) etatBtn = EtatBoutonPierre::Pressed;
+            else if (estSurvol && !estSel) etatBtn = EtatBoutonPierre::Hover;
+            else if (estSel) etatBtn = EtatBoutonPierre::Focused;
+
+            std::string libelleRetour = estSel ? "> QUITTER LE SALON ET REVENIR À L'ACCUEIL <" : "QUITTER LE SALON ET REVENIR À L'ACCUEIL";
+            m_kitUi.dessinerBoutonLarge(
+                m_fenetre,
+                zoneBtnRetour,
+                libelleRetour,
+                etatBtn,
+                2.5f,
+                1.12f
+            );
+            m_zonesClicSalon.push_back(zoneBtnRetour);
+        }
+
+        const sf::FloatRect zonePied(centreX - 390.0f, 616.0f, 780.0f, 36.0f);
+        m_kitUi.dessinerPanneauEncastre(m_fenetre, zonePied, 2.0f);
+        m_kitUi.getPolicePetite().dessinerTexteCentre(
+            m_fenetre,
+            "Haut/Bas : Naviguer | Gauche/Droite : Changer | Tab : Saisir IP | Entrée : Valider | Échap : Accueil",
+            centreX,
+            628.0f,
+            1.85f,
+            sf::Color(180, 195, 220)
+        );
+        return;
+    }
+
+    // Secours si les assets pixel art ne sont pas chargés
     sf::RectangleShape panneau(sf::Vector2f(840.0f, 560.0f));
     panneau.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - 840.0f) / 2.0f,
@@ -1594,6 +1996,8 @@ void Jeu::declencherFermetureDouce() {
 void Jeu::ouvrirPreparationSolo() {
     m_gameplay.modeJeu = ModeJeu::Solo;
     m_indexSelectionPreparation = 0;
+    m_indexSurvolPreparation = -1;
+    m_clicMaintenuPreparation = false;
     m_cooldownNavTitreManette = 0.18f;
     m_etatMatch = EtatMatch::PreparationSolo;
     selectionnerHeros(m_gameplay.choixHeros);
@@ -1616,6 +2020,8 @@ void Jeu::ouvrirPreparation1v1() {
     }
 
     m_indexSelectionPreparation = 0;
+    m_indexSurvolPreparation = -1;
+    m_clicMaintenuPreparation = false;
     m_cooldownNavTitreManette = 0.18f;
     m_etatMatch = EtatMatch::Preparation1v1;
     selectionnerHeros(m_gameplay.choixHeros);
@@ -1720,6 +2126,7 @@ void Jeu::ajusterOptionPreparation(int direction) {
 }
 
 void Jeu::validerOptionPreparation() {
+    m_clicMaintenuPreparation = false;
     if (m_etatMatch == EtatMatch::PreparationSolo) {
         if (m_indexSelectionPreparation <= 4) {
             ajusterOptionPreparation(1);
@@ -1747,6 +2154,7 @@ void Jeu::validerOptionPreparation() {
 }
 
 void Jeu::validerOptionMenuTitre() {
+    m_clicMaintenuTitre = false;
     if (m_indexSelectionTitre == 0) {
         ouvrirPreparationSolo();
     }
@@ -1946,13 +2354,20 @@ void Jeu::traiterEvenements() {
         }
 
         if (m_etatMatch == EtatMatch::PreparationSolo || m_etatMatch == EtatMatch::Preparation1v1) {
-            std::size_t nbOpts = (m_etatMatch == EtatMatch::PreparationSolo) ? NOMBRE_OPTIONS_PREP_SOLO : NOMBRE_OPTIONS_PREP_1V1;
+            bool estSolo = (m_etatMatch == EtatMatch::PreparationSolo);
+            std::size_t nbOpts = estSolo ? NOMBRE_OPTIONS_PREP_SOLO : NOMBRE_OPTIONS_PREP_1V1;
+            std::size_t idxMaxEcran = estSolo ? 3 : 4;
+            std::size_t idxMaxManche = estSolo ? 4 : 5;
+            std::size_t idxValider = estSolo ? 5 : 6;
+
             if (evenement.type == sf::Event::KeyPressed) {
                 if (evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
                     m_indexSelectionPreparation = (m_indexSelectionPreparation == 0) ? (nbOpts - 1) : (m_indexSelectionPreparation - 1);
+                    m_indexSurvolPreparation = -1;
                 }
                 else if (evenement.key.code == sf::Keyboard::Down || evenement.key.code == sf::Keyboard::S) {
                     m_indexSelectionPreparation = (m_indexSelectionPreparation + 1) % nbOpts;
+                    m_indexSurvolPreparation = -1;
                 }
                 else if (evenement.key.code == sf::Keyboard::Left || evenement.key.code == sf::Keyboard::A) {
                     ajusterOptionPreparation(-1);
@@ -1976,20 +2391,70 @@ void Jeu::traiterEvenements() {
                     m_etatMatch = EtatMatch::EcranTitre;
                 }
             }
+            else if (evenement.type == sf::Event::MouseMoved) {
+                m_posSourisPreparation = sf::Vector2f(
+                    static_cast<float>(evenement.mouseMove.x),
+                    static_cast<float>(evenement.mouseMove.y)
+                );
+                m_indexSurvolPreparation = -1;
+                for (std::size_t i = 0; i < m_zonesClicPreparation.size(); ++i) {
+                    if (m_zonesClicPreparation[i].contains(m_posSourisPreparation)) {
+                        m_indexSurvolPreparation = static_cast<int>(i);
+                        m_indexSelectionPreparation = i;
+                        break;
+                    }
+                }
+            }
             else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
                 sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+                m_posSourisPreparation = posSouris;
                 for (std::size_t i = 0; i < m_zonesClicPreparation.size(); ++i) {
                     if (m_zonesClicPreparation[i].contains(posSouris)) {
                         m_indexSelectionPreparation = i;
-                        std::size_t idxValider = (m_etatMatch == EtatMatch::PreparationSolo) ? 5 : 6;
-                        if (i < idxValider) {
+                        m_indexSurvolPreparation = static_cast<int>(i);
+                        m_clicMaintenuPreparation = true;
+
+                        if (i == idxMaxEcran) {
+                            if (m_zonesStepperMaxEcran.zoneMoins.contains(posSouris)) {
+                                ajusterOptionPreparation(-1);
+                            }
+                            else if (m_zonesStepperMaxEcran.zonePlus.contains(posSouris)) {
+                                ajusterOptionPreparation(1);
+                            }
+                            else {
+                                float milieuX = m_zonesClicPreparation[i].left + m_zonesClicPreparation[i].width * 0.65f;
+                                ajusterOptionPreparation(posSouris.x < milieuX ? -1 : 1);
+                            }
+                        }
+                        else if (i == idxMaxManche) {
+                            if (m_zonesStepperMaxManche.zoneMoins.contains(posSouris)) {
+                                ajusterOptionPreparation(-1);
+                            }
+                            else if (m_zonesStepperMaxManche.zonePlus.contains(posSouris)) {
+                                ajusterOptionPreparation(1);
+                            }
+                            else {
+                                float milieuX = m_zonesClicPreparation[i].left + m_zonesClicPreparation[i].width * 0.65f;
+                                ajusterOptionPreparation(posSouris.x < milieuX ? -1 : 1);
+                            }
+                        }
+                        else if (i < idxValider) {
                             float milieuX = m_zonesClicPreparation[i].left + m_zonesClicPreparation[i].width * 0.65f;
                             ajusterOptionPreparation(posSouris.x < milieuX ? -1 : 1);
                         }
-                        else {
-                            validerOptionPreparation();
-                        }
                         break;
+                    }
+                }
+            }
+            else if (evenement.type == sf::Event::MouseButtonReleased && evenement.mouseButton.button == sf::Mouse::Left) {
+                bool etaitMaintenu = m_clicMaintenuPreparation;
+                m_clicMaintenuPreparation = false;
+                if (etaitMaintenu) {
+                    sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+                    if (m_indexSelectionPreparation >= idxValider &&
+                        m_indexSelectionPreparation < m_zonesClicPreparation.size() &&
+                        m_zonesClicPreparation[m_indexSelectionPreparation].contains(posSouris)) {
+                        validerOptionPreparation();
                     }
                 }
             }
@@ -2002,9 +2467,11 @@ void Jeu::traiterEvenements() {
                     m_indexSelectionTitre = (m_indexSelectionTitre == 0)
                         ? (NOMBRE_OPTIONS_ECRAN_TITRE - 1)
                         : (m_indexSelectionTitre - 1);
+                    m_indexSurvolTitre = -1;
                 }
                 else if (evenement.key.code == sf::Keyboard::Down || evenement.key.code == sf::Keyboard::S) {
                     m_indexSelectionTitre = (m_indexSelectionTitre + 1) % NOMBRE_OPTIONS_ECRAN_TITRE;
+                    m_indexSurvolTitre = -1;
                 }
                 else if (evenement.key.code == sf::Keyboard::Enter || evenement.key.code == sf::Keyboard::Space) {
                     validerOptionMenuTitre();
@@ -2022,13 +2489,38 @@ void Jeu::traiterEvenements() {
                     m_ecransMatch.ouvrirConfirmationQuitterAccueil();
                 }
             }
+            else if (evenement.type == sf::Event::MouseMoved) {
+                sf::Vector2f posSouris(static_cast<float>(evenement.mouseMove.x), static_cast<float>(evenement.mouseMove.y));
+                m_indexSurvolTitre = -1;
+                for (std::size_t i = 0; i < m_zonesClicTitre.size(); ++i) {
+                    if (m_zonesClicTitre[i].contains(posSouris)) {
+                        m_indexSurvolTitre = static_cast<int>(i);
+                        m_indexSelectionTitre = i;
+                        break;
+                    }
+                }
+            }
             else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
                 sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
                 for (std::size_t i = 0; i < m_zonesClicTitre.size(); ++i) {
                     if (m_zonesClicTitre[i].contains(posSouris)) {
                         m_indexSelectionTitre = i;
-                        validerOptionMenuTitre();
+                        m_indexSurvolTitre = static_cast<int>(i);
+                        m_clicMaintenuTitre = true;
                         break;
+                    }
+                }
+            }
+            else if (evenement.type == sf::Event::MouseButtonReleased && evenement.mouseButton.button == sf::Mouse::Left) {
+                bool etaitMaintenu = m_clicMaintenuTitre;
+                m_clicMaintenuTitre = false;
+                if (etaitMaintenu) {
+                    sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+                    for (std::size_t i = 0; i < m_zonesClicTitre.size(); ++i) {
+                        if (m_zonesClicTitre[i].contains(posSouris) && i == m_indexSelectionTitre) {
+                            validerOptionMenuTitre();
+                            break;
+                        }
                     }
                 }
             }
@@ -2274,6 +2766,8 @@ void Jeu::traiterEvenements() {
 }
 
 void Jeu::mettreAJour(float dt) {
+    m_horlogeUiSec += dt;
+
     bool fenetreActive = m_fenetre.hasFocus();
     m_manette.setFenetreActive(fenetreActive);
     m_manetteJ2.setFenetreActive(fenetreActive);
@@ -2365,10 +2859,12 @@ void Jeu::mettreAJour(float dt) {
         else if (m_manette.estConnectee()) {
             if (m_manette.estHautMaintenu()) {
                 m_indexSelectionPreparation = (m_indexSelectionPreparation == 0) ? (nbOpts - 1) : (m_indexSelectionPreparation - 1);
+                m_indexSurvolPreparation = -1;
                 m_cooldownNavTitreManette = 0.17f;
             }
             else if (m_manette.estBasMaintenu()) {
                 m_indexSelectionPreparation = (m_indexSelectionPreparation + 1) % nbOpts;
+                m_indexSurvolPreparation = -1;
                 m_cooldownNavTitreManette = 0.17f;
             }
             else if (m_manette.estGaucheMaintenu()) {
@@ -2399,10 +2895,12 @@ void Jeu::mettreAJour(float dt) {
                 m_indexSelectionTitre = (m_indexSelectionTitre == 0)
                     ? (NOMBRE_OPTIONS_ECRAN_TITRE - 1)
                     : (m_indexSelectionTitre - 1);
+                m_indexSurvolTitre = -1;
                 m_cooldownNavTitreManette = 0.18f;
             }
             else if (m_manette.estBasMaintenu()) {
                 m_indexSelectionTitre = (m_indexSelectionTitre + 1) % NOMBRE_OPTIONS_ECRAN_TITRE;
+                m_indexSurvolTitre = -1;
                 m_cooldownNavTitreManette = 0.18f;
             }
         }
@@ -3046,6 +3544,289 @@ void Jeu::gererCollisions() {
 void Jeu::dessinerEcranPreparation() {
     m_fenetre.draw(m_voileEcranTitre);
 
+    bool estSolo = (m_etatMatch == EtatMatch::PreparationSolo);
+    const float centreX = static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f;
+
+    if (m_kitUi.estInitialisee()) {
+        const sf::FloatRect zonePanneau(centreX - 420.0f, 56.0f, 840.0f, 608.0f);
+        m_kitUi.dessinerPanneauPierre(m_fenetre, zonePanneau, 3.0f, true);
+        m_kitUi.dessinerOrnementsCoins(m_fenetre, zonePanneau, 3.0f, 8.0f);
+
+        m_kitUi.dessinerRubanEntete(m_fenetre, centreX, 36.0f, 740.0f, 3.1f);
+        m_kitUi.getPoliceTitre().dessinerTexteCentre(
+            m_fenetre,
+            estSolo ? "DUEL SOLO  -  PRÉPARATION" : "DUEL 1C1 LOCAL  -  PRÉPARATION",
+            centreX,
+            50.0f,
+            1.9f,
+            sf::Color(255, 232, 130)
+        );
+
+        m_kitUi.dessinerSeparateur(m_fenetre, centreX, 122.0f, 680.0f, 2.5f);
+
+        std::string texteSousTitre;
+        if (estSolo) {
+            texteSousTitre = "Configurez votre Héros et vos paramètres avant d'entrer dans l'arène";
+        }
+        else {
+            texteSousTitre = "Héros J1 vs Boss J2 (3 manches)   |   Manette 1 : " +
+                std::string(m_manette.estConnectee() ? "OK" : "Absente") +
+                "   |   Manette 2 : " +
+                std::string(m_manetteJ2.estConnectee() ? "OK" : "Absente");
+        }
+        m_kitUi.getPoliceReguliere().dessinerTexteCentre(
+            m_fenetre,
+            texteSousTitre,
+            centreX,
+            140.0f,
+            1.85f,
+            sf::Color(205, 220, 240)
+        );
+
+        m_kitUi.dessinerSeparateur(m_fenetre, centreX, 168.0f, 680.0f, 2.5f);
+
+        std::string texteMinion = (m_gameplay.modeMinion == ModeAttributionMinion::Aleatoire)
+            ? "Aléatoire (Manche/Boss)"
+            : "Fixe (Par Boss)";
+
+        m_zonesClicPreparation.clear();
+        const float gaucheContenu = zonePanneau.left + 44.0f;
+        const float largeurContenu = zonePanneau.width - 88.0f;
+        const float droiteContenu = gaucheContenu + largeurContenu;
+        float posY = 186.0f;
+        const float hauteurLigne = estSolo ? 46.0f : 41.0f;
+        const float espacementLigne = estSolo ? 6.0f : 4.0f;
+
+        auto dessinerOptionCyclique = [&](std::size_t idx, const std::string& libelle, const std::string& valeur) {
+            bool estSel = (idx == m_indexSelectionPreparation);
+            bool estSurvol = (static_cast<int>(idx) == m_indexSurvolPreparation);
+            sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, hauteurLigne);
+
+            m_kitUi.dessinerLigneOption(m_fenetre, zoneLigne, estSel, estSurvol, 2.0f);
+
+            float posYTexte = posY + (hauteurLigne - 14.0f * 1.9f) * 0.5f;
+            m_kitUi.getPoliceReguliere().dessinerTexte(
+                m_fenetre,
+                (estSel ? "> " : "  ") + libelle,
+                gaucheContenu + 16.0f,
+                posYTexte,
+                1.9f,
+                estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
+            );
+
+            m_kitUi.getPoliceReguliere().dessinerTexteDroite(
+                m_fenetre,
+                "< " + valeur + " >",
+                droiteContenu - 18.0f,
+                posYTexte,
+                1.9f,
+                estSel ? sf::Color(150, 235, 255) : sf::Color(190, 205, 230)
+            );
+
+            m_zonesClicPreparation.push_back(zoneLigne);
+            posY += hauteurLigne + espacementLigne;
+            };
+
+        auto dessinerOptionToggle = [&](std::size_t idx, const std::string& libelle, bool etatActif) {
+            bool estSel = (idx == m_indexSelectionPreparation);
+            bool estSurvol = (static_cast<int>(idx) == m_indexSurvolPreparation);
+            sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, hauteurLigne);
+
+            m_kitUi.dessinerLigneOption(m_fenetre, zoneLigne, estSel, estSurvol, 2.0f);
+
+            float posYTexte = posY + (hauteurLigne - 14.0f * 1.9f) * 0.5f;
+            m_kitUi.getPoliceReguliere().dessinerTexte(
+                m_fenetre,
+                (estSel ? "> " : "  ") + libelle,
+                gaucheContenu + 16.0f,
+                posYTexte,
+                1.9f,
+                estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
+            );
+
+            sf::FloatRect zoneToggle = m_kitUi.dessinerToggle(
+                m_fenetre,
+                droiteContenu - 18.0f,
+                posY + hauteurLigne * 0.5f,
+                etatActif,
+                estSurvol || estSel,
+                false,
+                2.4f
+            );
+
+            m_kitUi.getPoliceReguliere().dessinerTexteDroite(
+                m_fenetre,
+                etatActif ? "ACTIVÉE" : "DÉSACTIVÉE",
+                zoneToggle.left - 14.0f,
+                posYTexte,
+                1.85f,
+                etatActif ? sf::Color(145, 245, 185) : sf::Color(175, 180, 195)
+            );
+
+            m_zonesClicPreparation.push_back(zoneLigne);
+            posY += hauteurLigne + espacementLigne;
+            };
+
+        auto dessinerOptionStepper = [&](std::size_t idx, const std::string& libelle, int valeur, int valMin, int valMax, ZonesClicStepper& outZones) {
+            bool estSel = (idx == m_indexSelectionPreparation);
+            bool estSurvol = (static_cast<int>(idx) == m_indexSurvolPreparation);
+            sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, hauteurLigne);
+
+            m_kitUi.dessinerLigneOption(m_fenetre, zoneLigne, estSel, estSurvol, 2.0f);
+
+            float posYTexte = posY + (hauteurLigne - 14.0f * 1.9f) * 0.5f;
+            m_kitUi.getPoliceReguliere().dessinerTexte(
+                m_fenetre,
+                (estSel ? "> " : "  ") + libelle,
+                gaucheContenu + 16.0f,
+                posYTexte,
+                1.9f,
+                estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
+            );
+
+            bool survolMoins = estSurvol && m_zonesStepperMaxEcran.zoneMoins.contains(m_posSourisPreparation);
+            bool survolPlus = estSurvol && m_zonesStepperMaxEcran.zonePlus.contains(m_posSourisPreparation);
+            if (&outZones == &m_zonesStepperMaxManche) {
+                survolMoins = estSurvol && m_zonesStepperMaxManche.zoneMoins.contains(m_posSourisPreparation);
+                survolPlus = estSurvol && m_zonesStepperMaxManche.zonePlus.contains(m_posSourisPreparation);
+            }
+
+            outZones = m_kitUi.dessinerStepper(
+                m_fenetre,
+                droiteContenu - 18.0f,
+                posY + hauteurLigne * 0.5f,
+                valeur,
+                valMin,
+                valMax,
+                survolMoins,
+                survolPlus,
+                m_clicMaintenuPreparation && survolMoins,
+                m_clicMaintenuPreparation && survolPlus,
+                2.2f
+            );
+
+            m_zonesClicPreparation.push_back(zoneLigne);
+            posY += hauteurLigne + espacementLigne;
+            };
+
+        std::size_t idxValider = estSolo ? 5 : 6;
+        std::size_t idxRetour = estSolo ? 6 : 7;
+
+        if (estSolo) {
+            dessinerOptionCyclique(0, "Héros Joueur 1", MenuPause::getLibelleChoixHeros(m_gameplay.choixHeros));
+            dessinerOptionToggle(1, "IA de l'Ennemi", m_gameplay.iaEnnemiActive);
+            dessinerOptionCyclique(2, "Attribution Minions", texteMinion);
+            dessinerOptionStepper(
+                3,
+                "Max Minions à l'écran",
+                m_gameplay.maxMinionsEcran,
+                AppConstants::MIN_MINIONS_SIMULTANES,
+                AppConstants::MAX_MINIONS_SIMULTANES_CONFIG,
+                m_zonesStepperMaxEcran
+            );
+            dessinerOptionStepper(
+                4,
+                "Max Minions / manche",
+                m_gameplay.maxInvocationsManche,
+                AppConstants::MIN_INVOCATIONS_MANCHE,
+                AppConstants::MAX_INVOCATIONS_MANCHE,
+                m_zonesStepperMaxManche
+            );
+        }
+        else {
+            std::string labelControles1v1 = (m_manette.estConnectee() && m_manetteJ2.estConnectee())
+                ? MenuPause::getLibelleModeJeu(m_gameplay.modeJeu)
+                : (MenuPause::getLibelleModeJeu(m_gameplay.modeJeu) + " (1 manette)");
+
+            dessinerOptionCyclique(0, "Héros Joueur 1", MenuPause::getLibelleChoixHeros(m_gameplay.choixHeros));
+            dessinerOptionCyclique(1, "Contrôles J1 / J2", labelControles1v1);
+            dessinerOptionCyclique(2, "Boss 1c1 (3 manches)", MenuPause::getLibelleChoixBoss(m_gameplay.choixBoss1v1));
+            dessinerOptionCyclique(3, "Attribution Minions", texteMinion);
+            dessinerOptionStepper(
+                4,
+                "Max Minions à l'écran",
+                m_gameplay.maxMinionsEcran,
+                AppConstants::MIN_MINIONS_SIMULTANES,
+                AppConstants::MAX_MINIONS_SIMULTANES_CONFIG,
+                m_zonesStepperMaxEcran
+            );
+            dessinerOptionStepper(
+                5,
+                "Max Minions / manche",
+                m_gameplay.maxInvocationsManche,
+                AppConstants::MIN_INVOCATIONS_MANCHE,
+                AppConstants::MAX_INVOCATIONS_MANCHE,
+                m_zonesStepperMaxManche
+            );
+        }
+
+        posY += 4.0f;
+
+        // Bouton Valider et Lancer le Duel
+        {
+            bool estSel = (idxValider == m_indexSelectionPreparation);
+            bool estSurvol = (static_cast<int>(idxValider) == m_indexSurvolPreparation);
+            sf::FloatRect zoneBtnValider(centreX - 270.0f, posY, 540.0f, 44.0f);
+
+            EtatBoutonPierre etatBtn = EtatBoutonPierre::Normal;
+            if (estSel && m_clicMaintenuPreparation && estSurvol) etatBtn = EtatBoutonPierre::Pressed;
+            else if (estSurvol && !estSel) etatBtn = EtatBoutonPierre::Hover;
+            else if (estSel) etatBtn = EtatBoutonPierre::Focused;
+
+            std::string libelleLancer = estSolo ? "VALIDER ET LANCER LE DUEL" : "VALIDER ET LANCER LE DUEL 1C1";
+            if (estSel) {
+                libelleLancer = "> " + libelleLancer + " <";
+            }
+            m_kitUi.dessinerBoutonLarge(
+                m_fenetre,
+                zoneBtnValider,
+                libelleLancer,
+                etatBtn,
+                3.0f,
+                1.35f,
+                sf::Color(185, 255, 205)
+            );
+            m_zonesClicPreparation.push_back(zoneBtnValider);
+            posY += 50.0f;
+        }
+
+        // Bouton Retour à l'accueil
+        {
+            bool estSel = (idxRetour == m_indexSelectionPreparation);
+            bool estSurvol = (static_cast<int>(idxRetour) == m_indexSurvolPreparation);
+            sf::FloatRect zoneBtnRetour(centreX - 230.0f, posY, 460.0f, 38.0f);
+
+            EtatBoutonPierre etatBtn = EtatBoutonPierre::Normal;
+            if (estSel && m_clicMaintenuPreparation && estSurvol) etatBtn = EtatBoutonPierre::Pressed;
+            else if (estSurvol && !estSel) etatBtn = EtatBoutonPierre::Hover;
+            else if (estSel) etatBtn = EtatBoutonPierre::Focused;
+
+            std::string libelleRetour = estSel ? "> RETOUR À L'ÉCRAN D'ACCUEIL <" : "RETOUR À L'ÉCRAN D'ACCUEIL";
+            m_kitUi.dessinerBoutonLarge(
+                m_fenetre,
+                zoneBtnRetour,
+                libelleRetour,
+                etatBtn,
+                2.5f,
+                1.15f
+            );
+            m_zonesClicPreparation.push_back(zoneBtnRetour);
+        }
+
+        const sf::FloatRect zonePied(centreX - 360.0f, 608.0f, 720.0f, 36.0f);
+        m_kitUi.dessinerPanneauEncastre(m_fenetre, zonePied, 2.0f);
+        m_kitUi.getPolicePetite().dessinerTexteCentre(
+            m_fenetre,
+            "Haut/Bas : Choisir  |  Gauche/Droite : Modifier  |  Entrée/Croix : Valider  |  Échap/Rond : Accueil",
+            centreX,
+            620.0f,
+            1.9f,
+            sf::Color(180, 195, 220)
+        );
+        return;
+    }
+
+    // Secours si les assets pixel art ne sont pas chargés
     sf::RectangleShape panneau(sf::Vector2f(780.0f, 540.0f));
     panneau.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - 780.0f) / 2.0f,
@@ -3058,8 +3839,6 @@ void Jeu::dessinerEcranPreparation() {
 
     float gaucheContenu = panneau.getPosition().x + 44.0f;
     float largeurContenu = panneau.getSize().x - 88.0f;
-
-    bool estSolo = (m_etatMatch == EtatMatch::PreparationSolo);
 
     sf::Text titre;
     titre.setFont(m_policeHud);
@@ -3243,60 +4022,165 @@ void Jeu::rendre() {
     }
     else if (m_etatMatch == EtatMatch::EcranTitre) {
         m_fenetre.draw(m_voileEcranTitre);
-        m_fenetre.draw(m_panneauEcranTitre);
-        m_fenetre.draw(m_titrePrincipal);
-        m_fenetre.draw(m_sousTitrePrincipal);
 
-        bool unContreUnDisponible = m_manette.estConnectee();
-        const std::array<std::string, NOMBRE_OPTIONS_ECRAN_TITRE> optionsTitre = {
-            "JEU SOLO",
-            unContreUnDisponible ? "JEU 1C1 LOCAL" : "JEU 1C1 LOCAL [Manette requise]",
-            "JEU EN LIGNE (JCJ)",
-            "TROPHEES & REUSSITES",
-            "PARAMETRES",
-            "QUITTER LE JEU"
-        };
+        const float centreX = static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f;
+        const sf::FloatRect zonePanneau(
+            centreX - 410.0f,
+            66.0f,
+            820.0f,
+            584.0f
+        );
 
-        m_zonesClicTitre.clear();
-        float largBtn = 480.0f;
-        float hautBtn = 42.0f;
-        float posXBtn = (static_cast<float>(AppConstants::LARGEUR_FENETRE) - largBtn) / 2.0f;
-        float posYBtn = 200.0f;
+        if (m_kitUi.estInitialisee()) {
+            m_kitUi.dessinerPanneauPierre(m_fenetre, zonePanneau, 3.0f, true);
+            m_kitUi.dessinerOrnementsCoins(m_fenetre, zonePanneau, 3.0f, 8.0f);
 
-        for (std::size_t i = 0; i < optionsTitre.size(); ++i) {
-            bool estSel = (i == m_indexSelectionTitre);
-            bool estVerrouille = (i == 1 && !unContreUnDisponible);
-
-            sf::RectangleShape btn(sf::Vector2f(largBtn, hautBtn));
-            btn.setPosition(posXBtn, posYBtn);
-            btn.setFillColor(estSel ? sf::Color(65, 85, 130, 235) : sf::Color(26, 30, 44, 210));
-            btn.setOutlineThickness(estSel ? 2.0f : 1.0f);
-            btn.setOutlineColor(estSel ? sf::Color(245, 210, 105) : sf::Color(90, 95, 115));
-            m_fenetre.draw(btn);
-
-            sf::Text txt;
-            txt.setFont(m_policeHud);
-            txt.setCharacterSize(17);
-            txt.setStyle(sf::Text::Bold);
-            if (estVerrouille) {
-                txt.setFillColor(estSel ? sf::Color(175, 170, 150) : sf::Color(135, 140, 155));
-            }
-            else {
-                txt.setFillColor(estSel ? sf::Color(255, 240, 165) : sf::Color(210, 215, 230));
-            }
-            txt.setString((estSel ? "> " : "  ") + optionsTitre[i]);
-            sf::FloatRect bTxt = txt.getLocalBounds();
-            txt.setPosition(
-                posXBtn + (largBtn - bTxt.width) / 2.0f - bTxt.left,
-                posYBtn + 9.0f
+            m_kitUi.dessinerRubanEntete(m_fenetre, centreX, 46.0f, 700.0f, 3.2f);
+            m_kitUi.getPoliceTitre().dessinerTexteCentre(
+                m_fenetre,
+                "HERO KNIGHT  -  DÉFI DE L'ARÈNE",
+                centreX,
+                60.0f,
+                2.0f,
+                sf::Color(255, 232, 130)
             );
-            m_fenetre.draw(txt);
 
-            m_zonesClicTitre.push_back(btn.getGlobalBounds());
-            posYBtn += 50.0f;
+            m_kitUi.dessinerSeparateur(m_fenetre, centreX, 134.0f, 640.0f, 2.5f);
+
+            bool manetteActive = m_manette.estConnectee();
+            bool manetteJ2Active = m_manetteJ2.estConnectee();
+            std::string texteStatutManettes = "BEST OF 3   |   Manette 1 : " +
+                std::string(manetteActive ? "OK" : "Absente") +
+                "   |   Manette 2 : " +
+                std::string(manetteJ2Active ? "OK" : "Absente");
+
+            m_kitUi.getPoliceReguliere().dessinerTexteCentre(
+                m_fenetre,
+                texteStatutManettes,
+                centreX,
+                156.0f,
+                2.0f,
+                sf::Color(205, 220, 240)
+            );
+
+            m_kitUi.dessinerSeparateur(m_fenetre, centreX, 186.0f, 640.0f, 2.5f);
+
+            bool unContreUnDisponible = manetteActive;
+            const std::array<std::string, NOMBRE_OPTIONS_ECRAN_TITRE> optionsTitre = {
+                "JEU SOLO",
+                unContreUnDisponible ? "JEU 1C1 LOCAL" : "JEU 1C1 LOCAL [Manette requise]",
+                "JEU EN LIGNE (JCJ)",
+                "TROPHÉES & RÉUSSITES",
+                "PARAMÈTRES",
+                "QUITTER LE JEU"
+            };
+
+            m_zonesClicTitre.clear();
+            const float largBtn = 540.0f;
+            const float hautBtn = 48.0f;
+            const float posXBtn = centreX - largBtn * 0.5f;
+            float posYBtn = 212.0f;
+
+            for (std::size_t i = 0; i < optionsTitre.size(); ++i) {
+                bool estSel = (i == m_indexSelectionTitre);
+                bool estSurvol = (static_cast<int>(i) == m_indexSurvolTitre);
+                bool estVerrouille = (i == 1 && !unContreUnDisponible);
+
+                sf::FloatRect zoneBtn(posXBtn, posYBtn, largBtn, hautBtn);
+                EtatBoutonPierre etatBtn = EtatBoutonPierre::Normal;
+
+                if (estVerrouille) {
+                    etatBtn = EtatBoutonPierre::Disabled;
+                }
+                else if (estSel && m_clicMaintenuTitre && estSurvol) {
+                    etatBtn = EtatBoutonPierre::Pressed;
+                }
+                else if (estSurvol && !estSel) {
+                    etatBtn = EtatBoutonPierre::Hover;
+                }
+                else if (estSel) {
+                    etatBtn = EtatBoutonPierre::Focused;
+                }
+
+                std::string libelleBtn = estSel ? ("> " + optionsTitre[i] + " <") : optionsTitre[i];
+                m_kitUi.dessinerBoutonLarge(m_fenetre, zoneBtn, libelleBtn, etatBtn, 3.0f, 1.45f);
+
+                m_zonesClicTitre.push_back(zoneBtn);
+                posYBtn += 56.0f;
+            }
+
+            const sf::FloatRect zonePied(centreX - 350.0f, 562.0f, 700.0f, 44.0f);
+            m_kitUi.dessinerPanneauEncastre(m_fenetre, zonePied, 2.0f);
+
+            std::string texteAide = manetteActive
+                ? "Haut/Bas : Choisir   |   Croix / Entrée : Valider   |   Rond / Échap : Quitter"
+                : "Haut/Bas : Choisir   |   Entrée / Espace : Valider   |   Échap : Quitter";
+
+            m_kitUi.getPolicePetite().dessinerTexteCentre(
+                m_fenetre,
+                texteAide,
+                centreX,
+                577.0f,
+                2.0f,
+                sf::Color(180, 195, 220)
+            );
         }
+        else {
+            m_fenetre.draw(m_panneauEcranTitre);
+            m_fenetre.draw(m_titrePrincipal);
+            m_fenetre.draw(m_sousTitrePrincipal);
 
-        m_fenetre.draw(m_inviteDemarrerTitre);
+            bool unContreUnDisponible = m_manette.estConnectee();
+            const std::array<std::string, NOMBRE_OPTIONS_ECRAN_TITRE> optionsTitre = {
+                "JEU SOLO",
+                unContreUnDisponible ? "JEU 1C1 LOCAL" : "JEU 1C1 LOCAL [Manette requise]",
+                "JEU EN LIGNE (JCJ)",
+                "TROPHEES & REUSSITES",
+                "PARAMETRES",
+                "QUITTER LE JEU"
+            };
+
+            m_zonesClicTitre.clear();
+            float largBtn = 480.0f;
+            float hautBtn = 42.0f;
+            float posXBtn = (static_cast<float>(AppConstants::LARGEUR_FENETRE) - largBtn) / 2.0f;
+            float posYBtn = 200.0f;
+
+            for (std::size_t i = 0; i < optionsTitre.size(); ++i) {
+                bool estSel = (i == m_indexSelectionTitre);
+                bool estVerrouille = (i == 1 && !unContreUnDisponible);
+
+                sf::RectangleShape btn(sf::Vector2f(largBtn, hautBtn));
+                btn.setPosition(posXBtn, posYBtn);
+                btn.setFillColor(estSel ? sf::Color(65, 85, 130, 235) : sf::Color(26, 30, 44, 210));
+                btn.setOutlineThickness(estSel ? 2.0f : 1.0f);
+                btn.setOutlineColor(estSel ? sf::Color(245, 210, 105) : sf::Color(90, 95, 115));
+                m_fenetre.draw(btn);
+
+                sf::Text txt;
+                txt.setFont(m_policeHud);
+                txt.setCharacterSize(17);
+                txt.setStyle(sf::Text::Bold);
+                if (estVerrouille) {
+                    txt.setFillColor(estSel ? sf::Color(175, 170, 150) : sf::Color(135, 140, 155));
+                }
+                else {
+                    txt.setFillColor(estSel ? sf::Color(255, 240, 165) : sf::Color(210, 215, 230));
+                }
+                txt.setString((estSel ? "> " : "  ") + optionsTitre[i]);
+                sf::FloatRect bTxt = txt.getLocalBounds();
+                txt.setPosition(
+                    posXBtn + (largBtn - bTxt.width) / 2.0f - bTxt.left,
+                    posYBtn + 9.0f
+                );
+                m_fenetre.draw(txt);
+
+                m_zonesClicTitre.push_back(btn.getGlobalBounds());
+                posYBtn += 50.0f;
+            }
+
+            m_fenetre.draw(m_inviteDemarrerTitre);
+        }
     }
     else {
         m_fenetre.draw(m_fondHud);

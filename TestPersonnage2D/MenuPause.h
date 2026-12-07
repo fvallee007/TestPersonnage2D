@@ -7,6 +7,7 @@
 #include "GestionnaireConfig.h"
 #include "GestionnaireTrophees.h"
 #include "Minion.h"
+#include "InterfacePixel.h"
 
 enum class ResultatMenuPause {
     Rien = 0,
@@ -20,7 +21,7 @@ class MenuPause {
 public:
     MenuPause();
 
-    void initialiser(const sf::Font& police);
+    void initialiser(const sf::Font& police, const InterfacePixel* kitUi = nullptr);
     void ouvrir();
     void ouvrirParametresTitre();
     void ouvrirTropheesTitre();
@@ -100,6 +101,11 @@ private:
         ParametresGameplay& gameplay,
         ResultatMenuPause& outResultat
     );
+    void appliquerGlissementSliderAudio(
+        float sourisX,
+        GestionnaireAudio& audio,
+        bool jouerApercuSon
+    );
     std::string construireBarreVisuelle(float ratio, int largeurSegments = 16) const;
 
 private:
@@ -108,12 +114,17 @@ private:
     bool m_accesDirectTropheesTitre;
     PageMenu m_pageActuelle;
     std::size_t m_indexSelection;
+    int m_indexSurvol;
+    bool m_clicMaintenu;
+    int m_indexSliderEnGlissement;
+    sf::Vector2f m_posSouris;
 
     std::size_t m_indexSonEqualizer;
     bool m_enAttenteRemappage;
     std::vector<ActionManette> m_actionsRemappables;
     float m_cooldownNavigationManette;
 
+    const InterfacePixel* m_kitUi;
     sf::Font m_police;
     sf::RectangleShape m_voileFond;
     sf::RectangleShape m_panneauPrincipal;
@@ -121,4 +132,9 @@ private:
     sf::Text m_sousTitreMenu;
     sf::Text m_aideNavigation;
     mutable std::vector<sf::FloatRect> m_zonesClicOptions;
+    mutable sf::FloatRect m_zoneSliderMusique;
+    mutable sf::FloatRect m_zoneSliderSfx;
+    mutable sf::FloatRect m_zoneSliderBalance;
+    mutable ZonesClicStepper m_zonesStepperMaxEcran;
+    mutable ZonesClicStepper m_zonesStepperMaxManche;
 };
