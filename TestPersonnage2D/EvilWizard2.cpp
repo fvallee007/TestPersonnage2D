@@ -336,7 +336,7 @@ void EvilWizard2::traiterEvenementControle(
     }
 }
 
-void EvilWizard2::mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const sf::FloatRect& hitboxPlateforme) {
+void EvilWizard2::mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const std::vector<sf::FloatRect>& plateformes) {
     if (cible.estMort) {
         m_velocite.x = 0.0f;
         return;
@@ -359,12 +359,17 @@ void EvilWizard2::mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, cons
     float distanceY = std::abs(cible.positionY - m_position.y);
     m_regardeADroite = (dx >= 0.0f);
 
-    if (cible.estSurPlateforme && !m_surPlateforme && m_estAuSol && m_timerCooldownSautIa <= 0.0f) {
-        float centrePlateformeX = hitboxPlateforme.left + hitboxPlateforme.width * 0.5f;
-        if (std::abs(m_position.x - centrePlateformeX) <= 190.0f) {
-            m_timerCooldownSautIa = 2.10f;
-            sauter();
-            return;
+    if (cible.positionY < m_position.y - 25.0f && m_estAuSol && m_timerCooldownSautIa <= 0.0f) {
+        for (const auto& plat : plateformes) {
+            // Cible une plateforme située au-dessus de lui à portée de saut
+            if (plat.top < m_position.y - 20.0f && plat.top >= m_position.y - 165.0f) {
+                float centrePlatX = plat.left + plat.width * 0.5f;
+                if (std::abs(m_position.x - centrePlatX) <= 190.0f) {
+                    m_timerCooldownSautIa = 1.85f;
+                    sauter();
+                    return;
+                }
+            }
         }
     }
 
@@ -401,7 +406,7 @@ void EvilWizard2::mettreAJour(
     bool estControle,
     const ContexteCibleEnnemi& cible,
     bool iaActive,
-    const sf::FloatRect& hitboxPlateforme,
+    const std::vector<sf::FloatRect>& plateformes,
     const GestionnaireManette& manette,
     GestionnaireAudio& audio,
     SourceControle source)
@@ -475,7 +480,7 @@ void EvilWizard2::mettreAJour(
         }
     }
     else if (iaActive) {
-        mettreAJourIa(dt, cible, hitboxPlateforme);
+        mettreAJourIa(dt, cible, plateformes);
         if (etatAvant != EtatWizard2::Attack1 && m_etat == EtatWizard2::Attack1) {
             audio.jouerSon(IdSon::OrbeArcaniqueSorciere, 0.90f);
         }
@@ -498,23 +503,29 @@ void EvilWizard2::mettreAJour(
     m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_FENETRE) - margeBord);
 
     m_surPlateforme = false;
-    if (m_velocite.y >= 0.0f &&
-        ancienY <= hitboxPlateforme.top + 6.0f &&
-        m_position.y >= hitboxPlateforme.top &&
-        m_position.x >= hitboxPlateforme.left &&
-        m_position.x <= hitboxPlateforme.left + hitboxPlateforme.width) {
-        m_position.y = hitboxPlateforme.top;
-        m_velocite.y = 0.0f;
-        m_estAuSol = true;
-        m_surPlateforme = true;
+    for (const auto& plat : plateformes) {
+        if (m_velocite.y >= 0.0f &&
+            ancienY <= plat.top + 6.0f &&
+            m_position.y >= plat.top &&
+            m_position.x >= plat.left &&
+            m_position.x <= plat.left + plat.width) {
+            m_position.y = plat.top;
+            m_velocite.y = 0.0f;
+            m_estAuSol = true;
+            m_surPlateforme = true;
+            break;
+        }
     }
-    else if (m_position.y >= AppConstants::POSITION_SOL_Y) {
-        m_position.y = AppConstants::POSITION_SOL_Y;
-        m_velocite.y = 0.0f;
-        m_estAuSol = true;
-    }
-    else {
-        m_estAuSol = false;
+
+    if (!m_surPlateforme) {
+        if (m_position.y >= AppConstants::POSITION_SOL_Y) {
+            m_position.y = AppConstants::POSITION_SOL_Y;
+            m_velocite.y = 0.0f;
+            m_estAuSol = true;
+        }
+        else {
+            m_estAuSol = false;
+        }
     }
 
     if (m_etat == EtatWizard2::Attack1) {

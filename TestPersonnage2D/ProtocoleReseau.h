@@ -6,6 +6,7 @@
 #include <cstdint>
 #include "Personnage.h"
 #include "Ennemi.h"
+#include "DecorArene.h"
 #include "GestionnaireAudio.h"
 #include "GestionnaireParticules.h"
 
@@ -140,6 +141,7 @@ namespace ProtocoleReseau {
         TypeMinionAssignation minionClient = TypeMinionAssignation::Rat;
         int invocationsRestantesHote = 0;
         int invocationsRestantesClient = 0;
+        TypeArene typeArene = TypeArene::RempartsCite;
 
         EtatCombattantReseau combattantHote;
         EtatCombattantReseau combattantClient;

@@ -21,6 +21,13 @@ enum class ChoixBoss1v1 {
     EvilWizard2 = 4
 };
 
+enum class ChoixArene {
+    ProgressionManche = 0,
+    Aleatoire = 1,
+    RempartsCite = 2,
+    CrypteDonjon = 3
+};
+
 struct ParametresGameplay {
     ModeAttributionMinion modeMinion = ModeAttributionMinion::Fixe;
     ModeJeu modeJeu = ModeJeu::Solo;
@@ -29,6 +36,7 @@ struct ParametresGameplay {
     int maxInvocationsManche = 4;
     ChoixBoss1v1 choixBoss1v1 = ChoixBoss1v1::Aleatoire;
     TypeHeros choixHeros = TypeHeros::HeroKnight;
+    ChoixArene choixArene = ChoixArene::ProgressionManche;
 };
 
 class GestionnaireConfig {

@@ -51,6 +51,7 @@ private:
     void gererFinDeMancheSiNecessaire();
     void demarrerNouveauMatch();
     void demarrerMancheSuivante();
+    void appliquerArenePourManche(int numeroManche);
     void retournerEcranTitre();
     void declencherFermetureDouce();
     void selectionnerHeros(TypeHeros type);

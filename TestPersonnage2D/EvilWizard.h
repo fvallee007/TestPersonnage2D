@@ -41,7 +41,7 @@ public:
         bool estControle,
         const ContexteCibleEnnemi& cible,
         bool iaActive,
-        const sf::FloatRect& hitboxPlateforme,
+        const std::vector<sf::FloatRect>& plateformes,
         const GestionnaireManette& manette,
         GestionnaireAudio& audio,
         SourceControle source = SourceControle::ClavierEtManette
@@ -70,7 +70,7 @@ public:
 
 private:
     void changerEtat(EtatWizard nouvelEtat);
-    void mettreAJourIa(float dt, const ContexteCibleEnnemi& cible);
+    void mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const std::vector<sf::FloatRect>& plateformes);
     void calculerPivotsVisibles(const std::string& cheminFichier, int nbPlans, bool ignorerJetFlammeAvant, std::vector<float>& outPivotsX);
     float getCentreCorpsX() const;
     void mettreAJourSprite();

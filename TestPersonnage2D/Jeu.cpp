@@ -9,8 +9,8 @@ namespace {
     constexpr float INTERVALLE_INVOCATION_MINION_BOSS = 6.50f;
     constexpr float DELAI_INITIAL_INVOCATION_BOSS = 2.60f;
     constexpr std::size_t NOMBRE_OPTIONS_ECRAN_TITRE = 6;
-    constexpr std::size_t NOMBRE_OPTIONS_PREP_SOLO = 7;
-    constexpr std::size_t NOMBRE_OPTIONS_PREP_1V1 = 8;
+    constexpr std::size_t NOMBRE_OPTIONS_PREP_SOLO = 8;
+    constexpr std::size_t NOMBRE_OPTIONS_PREP_1V1 = 9;
 
     const std::array<ProtocoleReseau::TypeCombattantReseau, 7> ROSTER_JCJ_COMPLET = {
         ProtocoleReseau::TypeCombattantReseau::HeroKnight,
@@ -94,7 +94,7 @@ bool Jeu::initialiser() {
     m_manetteJ2EtaitConnectee = m_manetteJ2.estConnectee();
 
     initialiserHud();
-    m_kitUi.initialiser();      
+    m_kitUi.initialiser();
     initialiserEcranTitre();
     m_menuPause.initialiser(m_policeHud, &m_kitUi);
     m_trophees.initialiser(m_policeHud);
@@ -121,12 +121,14 @@ bool Jeu::initialiser() {
         if (!hero->initialiser(m_policeHud)) {
             return false;
         }
+        hero->definirKitUi(&m_kitUi);
     }
 
     for (auto& ennemi : m_ennemis) {
         if (!ennemi->initialiser(m_policeHud)) {
             return false;
         }
+        ennemi->definirKitUi(&m_kitUi);
     }
 
     selectionnerHeros(m_gameplay.choixHeros);
@@ -748,6 +750,38 @@ void Jeu::fermerSalonEnLigneEtRetourTitre() {
     retournerEcranTitre();
 }
 
+void Jeu::appliquerArenePourManche(int numeroManche) {
+    TypeArene areneCible = TypeArene::RempartsCite;
+
+    if (m_gameplay.choixArene == ChoixArene::RempartsCite) {
+        areneCible = TypeArene::RempartsCite;
+    }
+    else if (m_gameplay.choixArene == ChoixArene::CrypteDonjon) {
+        areneCible = TypeArene::CrypteDonjon;
+    }
+    else if (m_gameplay.choixArene == ChoixArene::Aleatoire) {
+        std::uniform_int_distribution<int> dist(0, 1);
+        areneCible = (dist(m_generateurAleatoire) == 0) ? TypeArene::RempartsCite : TypeArene::CrypteDonjon;
+    }
+    else {
+        // ProgressionManche : Manche 1 -> Remparts de la Cité, Manche 2 -> Crypte du Donjon, Manche 3 -> Aléatoire
+        if (numeroManche == 1) {
+            areneCible = TypeArene::RempartsCite;
+        }
+        else if (numeroManche == 2) {
+            areneCible = TypeArene::CrypteDonjon;
+        }
+        else {
+            std::uniform_int_distribution<int> dist(0, 1);
+            areneCible = (dist(m_generateurAleatoire) == 0) ? TypeArene::RempartsCite : TypeArene::CrypteDonjon;
+        }
+    }
+
+    if (m_decor.getTypeAreneActive() != areneCible) {
+        m_decor.chargerArene(areneCible);
+    }
+}
+
 void Jeu::demarrerMatchEnLigneAutoritaire() {
     m_ecransMatch.fermerTout();
     m_menuPause.fermer();
@@ -762,6 +796,8 @@ void Jeu::demarrerMatchEnLigneAutoritaire() {
     m_timerEnvoiReseau = 0.0f;
     m_tempsTransitionFin = 0.0f;
     m_voileFonduFinMatch.setFillColor(sf::Color(6, 8, 14, 0));
+
+    appliquerArenePourManche(1);
 
     if (ProtocoleReseau::estCombattantHeros(m_combattantHoteReseau)) {
         selectionnerHeros(ProtocoleReseau::decoderVersHeros(m_combattantHoteReseau));
@@ -1069,6 +1105,10 @@ void Jeu::dessinerSalonEnLigne() {
         const sf::FloatRect zonePanneau(centreX - 455.0f, 52.0f, 910.0f, 616.0f);
         m_kitUi.dessinerPanneauPierre(m_fenetre, zonePanneau, 3.0f, true);
         m_kitUi.dessinerOrnementsCoins(m_fenetre, zonePanneau, 3.0f, 8.0f);
+
+        if (!m_reseau.estPairConnecte() || m_reseau.getRole() == RoleReseauJcj::Client) {
+            m_kitUi.dessinerBanniereHud(m_fenetre, TypeBanniereHud::Loading, centreX, 16.0f, 1.85f);
+        }
 
         m_kitUi.dessinerRubanEntete(m_fenetre, centreX, 32.0f, 820.0f, 3.1f);
         m_kitUi.getPoliceTitre().dessinerTexteCentre(
@@ -1531,6 +1571,7 @@ ProtocoleReseau::SnapshotEtatJeu Jeu::construireSnapshotHote() {
     snap.minionClient = m_minionClientReseau;
     snap.invocationsRestantesHote = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsHoteReseau);
     snap.invocationsRestantesClient = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsClientReseau);
+    snap.typeArene = m_decor.getTypeAreneActive();
 
     snap.combattantHote.type = m_combattantHoteReseau;
     snap.combattantHote.position = sf::Vector2f(m_heroCourant->getPositionX(), m_heroCourant->getPositionY());
@@ -1599,6 +1640,10 @@ void Jeu::appliquerSnapshotClient(const ProtocoleReseau::SnapshotEtatJeu& snapsh
     m_invocationsClientReseau = std::max(0, m_gameplay.maxInvocationsManche - snapshot.invocationsRestantesClient);
     m_combattantHoteReseau = snapshot.combattantHote.type;
     m_combattantClientReseau = snapshot.combattantClient.type;
+
+    if (m_decor.getTypeAreneActive() != snapshot.typeArene) {
+        m_decor.chargerArene(snapshot.typeArene);
+    }
 
     if (ProtocoleReseau::estCombattantHeros(m_combattantHoteReseau)) {
         selectionnerHeros(ProtocoleReseau::decoderVersHeros(m_combattantHoteReseau));
@@ -1863,6 +1908,8 @@ void Jeu::demarrerNouveauMatch() {
     m_voileFonduFinMatch.setFillColor(sf::Color(6, 8, 14, 0));
     m_etatMatch = EtatMatch::EnCombat;
 
+    appliquerArenePourManche(1);
+
     selectionnerHeros(m_gameplay.choixHeros);
     m_ennemisElimines.clear();
     selectionnerAdversaireDebutMatch();
@@ -1893,6 +1940,8 @@ void Jeu::demarrerMancheSuivante() {
     m_tempsTransitionFin = 0.0f;
     m_timerInvocationMinionAuto = DELAI_INITIAL_INVOCATION_BOSS;
     m_etatMatch = EtatMatch::EnCombat;
+
+    appliquerArenePourManche(m_mancheActuelle);
 
     if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ) {
         if (m_reseau.getRole() == RoleReseauJcj::Hote) {
@@ -1941,6 +1990,9 @@ void Jeu::retournerEcranTitre() {
     m_timerInvocationMinionAuto = DELAI_INITIAL_INVOCATION_BOSS;
     m_voileFonduFinMatch.setFillColor(sf::Color(6, 8, 14, 0));
     m_ennemisElimines.clear();
+    if (m_decor.getTypeAreneActive() != TypeArene::RempartsCite) {
+        m_decor.chargerArene(TypeArene::RempartsCite);
+    }
     selectionnerHeros(m_gameplay.choixHeros);
     selectionnerAdversaire(TypeAdversaire::FireWorm);
     resoudreAttributionMinionManche();
@@ -2040,21 +2092,28 @@ void Jeu::ajusterOptionPreparation(int direction) {
             selectionnerHeros(m_gameplay.choixHeros);
         }
         else if (m_indexSelectionPreparation == 1) {
-            m_gameplay.iaEnnemiActive = !m_gameplay.iaEnnemiActive;
+            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 4;
+            if (val < 0) {
+                val += 4;
+            }
+            m_gameplay.choixArene = static_cast<ChoixArene>(val);
         }
         else if (m_indexSelectionPreparation == 2) {
+            m_gameplay.iaEnnemiActive = !m_gameplay.iaEnnemiActive;
+        }
+        else if (m_indexSelectionPreparation == 3) {
             m_gameplay.modeMinion = (m_gameplay.modeMinion == ModeAttributionMinion::Fixe)
                 ? ModeAttributionMinion::Aleatoire
                 : ModeAttributionMinion::Fixe;
         }
-        else if (m_indexSelectionPreparation == 3) {
+        else if (m_indexSelectionPreparation == 4) {
             m_gameplay.maxMinionsEcran = std::clamp(
                 m_gameplay.maxMinionsEcran + direction,
                 AppConstants::MIN_MINIONS_SIMULTANES,
                 AppConstants::MAX_MINIONS_SIMULTANES_CONFIG
             );
         }
-        else if (m_indexSelectionPreparation == 4) {
+        else if (m_indexSelectionPreparation == 5) {
             m_gameplay.maxInvocationsManche = std::clamp(
                 m_gameplay.maxInvocationsManche + direction,
                 AppConstants::MIN_INVOCATIONS_MANCHE,
@@ -2092,18 +2151,25 @@ void Jeu::ajusterOptionPreparation(int direction) {
             m_gameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(val);
         }
         else if (m_indexSelectionPreparation == 3) {
+            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 4;
+            if (val < 0) {
+                val += 4;
+            }
+            m_gameplay.choixArene = static_cast<ChoixArene>(val);
+        }
+        else if (m_indexSelectionPreparation == 4) {
             m_gameplay.modeMinion = (m_gameplay.modeMinion == ModeAttributionMinion::Fixe)
                 ? ModeAttributionMinion::Aleatoire
                 : ModeAttributionMinion::Fixe;
         }
-        else if (m_indexSelectionPreparation == 4) {
+        else if (m_indexSelectionPreparation == 5) {
             m_gameplay.maxMinionsEcran = std::clamp(
                 m_gameplay.maxMinionsEcran + direction,
                 AppConstants::MIN_MINIONS_SIMULTANES,
                 AppConstants::MAX_MINIONS_SIMULTANES_CONFIG
             );
         }
-        else if (m_indexSelectionPreparation == 5) {
+        else if (m_indexSelectionPreparation == 6) {
             m_gameplay.maxInvocationsManche = std::clamp(
                 m_gameplay.maxInvocationsManche + direction,
                 AppConstants::MIN_INVOCATIONS_MANCHE,
@@ -2128,10 +2194,10 @@ void Jeu::ajusterOptionPreparation(int direction) {
 void Jeu::validerOptionPreparation() {
     m_clicMaintenuPreparation = false;
     if (m_etatMatch == EtatMatch::PreparationSolo) {
-        if (m_indexSelectionPreparation <= 4) {
+        if (m_indexSelectionPreparation <= 5) {
             ajusterOptionPreparation(1);
         }
-        else if (m_indexSelectionPreparation == 5) {
+        else if (m_indexSelectionPreparation == 6) {
             sauvegarderConfiguration();
             demarrerNouveauMatch();
         }
@@ -2140,10 +2206,10 @@ void Jeu::validerOptionPreparation() {
         }
     }
     else if (m_etatMatch == EtatMatch::Preparation1v1) {
-        if (m_indexSelectionPreparation <= 5) {
+        if (m_indexSelectionPreparation <= 6) {
             ajusterOptionPreparation(1);
         }
-        else if (m_indexSelectionPreparation == 6) {
+        else if (m_indexSelectionPreparation == 7) {
             sauvegarderConfiguration();
             demarrerNouveauMatch();
         }
@@ -2283,6 +2349,7 @@ void Jeu::traiterEvenements() {
             int maxMancheAvant = m_gameplay.maxInvocationsManche;
             ChoixBoss1v1 bossAvant = m_gameplay.choixBoss1v1;
             TypeHeros herosAvant = m_gameplay.choixHeros;
+            ChoixArene areneAvant = m_gameplay.choixArene;
             bool etaitParametresTitre = m_menuPause.estModeParametresTitre();
 
             ResultatMenuPause resultat = m_menuPause.traiterEvenement(
@@ -2300,7 +2367,8 @@ void Jeu::traiterEvenements() {
                 (m_gameplay.maxMinionsEcran != maxEcranAvant) ||
                 (m_gameplay.maxInvocationsManche != maxMancheAvant) ||
                 (m_gameplay.choixBoss1v1 != bossAvant) ||
-                (m_gameplay.choixHeros != herosAvant);
+                (m_gameplay.choixHeros != herosAvant) ||
+                (m_gameplay.choixArene != areneAvant);
 
             if (modifie) {
                 if (m_gameplay.choixHeros != herosAvant && etaitParametresTitre) {
@@ -2356,9 +2424,9 @@ void Jeu::traiterEvenements() {
         if (m_etatMatch == EtatMatch::PreparationSolo || m_etatMatch == EtatMatch::Preparation1v1) {
             bool estSolo = (m_etatMatch == EtatMatch::PreparationSolo);
             std::size_t nbOpts = estSolo ? NOMBRE_OPTIONS_PREP_SOLO : NOMBRE_OPTIONS_PREP_1V1;
-            std::size_t idxMaxEcran = estSolo ? 3 : 4;
-            std::size_t idxMaxManche = estSolo ? 4 : 5;
-            std::size_t idxValider = estSolo ? 5 : 6;
+            std::size_t idxMaxEcran = estSolo ? 4 : 5;
+            std::size_t idxMaxManche = estSolo ? 5 : 6;
+            std::size_t idxValider = estSolo ? 6 : 7;
 
             if (evenement.type == sf::Event::KeyPressed) {
                 if (evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
@@ -2807,6 +2875,7 @@ void Jeu::mettreAJour(float dt) {
         int maxMancheAvant = m_gameplay.maxInvocationsManche;
         ChoixBoss1v1 bossAvant = m_gameplay.choixBoss1v1;
         TypeHeros herosAvant = m_gameplay.choixHeros;
+        ChoixArene areneAvant = m_gameplay.choixArene;
 
         m_menuPause.mettreAJour(
             dt,
@@ -2823,7 +2892,8 @@ void Jeu::mettreAJour(float dt) {
             (m_gameplay.maxMinionsEcran != maxEcranAvant) ||
             (m_gameplay.maxInvocationsManche != maxMancheAvant) ||
             (m_gameplay.choixBoss1v1 != bossAvant) ||
-            (m_gameplay.choixHeros != herosAvant);
+            (m_gameplay.choixHeros != herosAvant) ||
+            (m_gameplay.choixArene != areneAvant);
 
         if (modifie) {
             if (m_gameplay.choixHeros != herosAvant && m_menuPause.estModeParametresTitre()) {
@@ -2881,8 +2951,8 @@ void Jeu::mettreAJour(float dt) {
         ContexteCibleEnnemi cibleRepos;
         cibleRepos.positionX = m_heroCourant->getPositionX();
         cibleRepos.positionY = m_heroCourant->getPositionY();
-        m_heroCourant->mettreAJour(dt, false, m_decor.getHitboxPlateformeRepli(), m_manette);
-        m_adversaireCourant->mettreAJour(dt, false, cibleRepos, false, m_decor.getHitboxPlateformeRepli(), m_manette, m_audio);
+        m_heroCourant->mettreAJour(dt, false, m_decor.getPlateformes(), m_manette);
+        m_adversaireCourant->mettreAJour(dt, false, cibleRepos, false, m_decor.getPlateformes(), m_manette, m_audio);
         return;
     }
 
@@ -2910,8 +2980,8 @@ void Jeu::mettreAJour(float dt) {
         ContexteCibleEnnemi cibleRepos;
         cibleRepos.positionX = m_heroCourant->getPositionX();
         cibleRepos.positionY = m_heroCourant->getPositionY();
-        m_heroCourant->mettreAJour(dt, false, m_decor.getHitboxPlateformeRepli(), m_manette);
-        m_adversaireCourant->mettreAJour(dt, false, cibleRepos, false, m_decor.getHitboxPlateformeRepli(), m_manette, m_audio);
+        m_heroCourant->mettreAJour(dt, false, m_decor.getPlateformes(), m_manette);
+        m_adversaireCourant->mettreAJour(dt, false, cibleRepos, false, m_decor.getPlateformes(), m_manette, m_audio);
         return;
     }
 
@@ -2925,7 +2995,7 @@ void Jeu::mettreAJour(float dt) {
         ContexteCibleEnnemi cibleRepos;
         cibleRepos.positionX = m_heroCourant->getPositionX();
         cibleRepos.positionY = m_heroCourant->getPositionY();
-        m_adversaireCourant->mettreAJour(dt, false, cibleRepos, false, m_decor.getHitboxPlateformeRepli(), m_manette, m_audio);
+        m_adversaireCourant->mettreAJour(dt, false, cibleRepos, false, m_decor.getPlateformes(), m_manette, m_audio);
         return;
     }
 
@@ -2960,7 +3030,7 @@ void Jeu::mettreAJour(float dt) {
     m_heroCourant->mettreAJour(
         dt,
         combatInteractif && heroPilotable,
-        m_decor.getHitboxPlateformeRepli(),
+        m_decor.getPlateformes(),
         *manetteHero,
         sourceHero
     );
@@ -3041,7 +3111,7 @@ void Jeu::mettreAJour(float dt) {
         combatInteractif && ennemiPilotable,
         contexteCible,
         combatInteractif && iaEffective,
-        m_decor.getHitboxPlateformeRepli(),
+        m_decor.getPlateformes(),
         *manetteEnnemi,
         m_audio,
         sourceEnnemi
@@ -3548,25 +3618,25 @@ void Jeu::dessinerEcranPreparation() {
     const float centreX = static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f;
 
     if (m_kitUi.estInitialisee()) {
-        const sf::FloatRect zonePanneau(centreX - 420.0f, 56.0f, 840.0f, 608.0f);
+        const sf::FloatRect zonePanneau(centreX - 420.0f, 44.0f, 840.0f, 632.0f);
         m_kitUi.dessinerPanneauPierre(m_fenetre, zonePanneau, 3.0f, true);
         m_kitUi.dessinerOrnementsCoins(m_fenetre, zonePanneau, 3.0f, 8.0f);
 
-        m_kitUi.dessinerRubanEntete(m_fenetre, centreX, 36.0f, 740.0f, 3.1f);
+        m_kitUi.dessinerRubanEntete(m_fenetre, centreX, 24.0f, 740.0f, 3.1f);
         m_kitUi.getPoliceTitre().dessinerTexteCentre(
             m_fenetre,
             estSolo ? "DUEL SOLO  -  PRÉPARATION" : "DUEL 1C1 LOCAL  -  PRÉPARATION",
             centreX,
-            50.0f,
+            38.0f,
             1.9f,
             sf::Color(255, 232, 130)
         );
 
-        m_kitUi.dessinerSeparateur(m_fenetre, centreX, 122.0f, 680.0f, 2.5f);
+        m_kitUi.dessinerSeparateur(m_fenetre, centreX, 110.0f, 680.0f, 2.5f);
 
         std::string texteSousTitre;
         if (estSolo) {
-            texteSousTitre = "Configurez votre Héros et vos paramètres avant d'entrer dans l'arène";
+            texteSousTitre = "Configurez votre Héros, l'Arène et vos paramètres avant le combat";
         }
         else {
             texteSousTitre = "Héros J1 vs Boss J2 (3 manches)   |   Manette 1 : " +
@@ -3578,12 +3648,12 @@ void Jeu::dessinerEcranPreparation() {
             m_fenetre,
             texteSousTitre,
             centreX,
-            140.0f,
-            1.85f,
+            126.0f,
+            1.80f,
             sf::Color(205, 220, 240)
         );
 
-        m_kitUi.dessinerSeparateur(m_fenetre, centreX, 168.0f, 680.0f, 2.5f);
+        m_kitUi.dessinerSeparateur(m_fenetre, centreX, 152.0f, 680.0f, 2.5f);
 
         std::string texteMinion = (m_gameplay.modeMinion == ModeAttributionMinion::Aleatoire)
             ? "Aléatoire (Manche/Boss)"
@@ -3593,9 +3663,9 @@ void Jeu::dessinerEcranPreparation() {
         const float gaucheContenu = zonePanneau.left + 44.0f;
         const float largeurContenu = zonePanneau.width - 88.0f;
         const float droiteContenu = gaucheContenu + largeurContenu;
-        float posY = 186.0f;
-        const float hauteurLigne = estSolo ? 46.0f : 41.0f;
-        const float espacementLigne = estSolo ? 6.0f : 4.0f;
+        float posY = 166.0f;
+        const float hauteurLigne = estSolo ? 41.0f : 37.0f;
+        const float espacementLigne = estSolo ? 5.0f : 3.0f;
 
         auto dessinerOptionCyclique = [&](std::size_t idx, const std::string& libelle, const std::string& valeur) {
             bool estSel = (idx == m_indexSelectionPreparation);
@@ -3604,13 +3674,13 @@ void Jeu::dessinerEcranPreparation() {
 
             m_kitUi.dessinerLigneOption(m_fenetre, zoneLigne, estSel, estSurvol, 2.0f);
 
-            float posYTexte = posY + (hauteurLigne - 14.0f * 1.9f) * 0.5f;
+            float posYTexte = posY + (hauteurLigne - 14.0f * 1.85f) * 0.5f;
             m_kitUi.getPoliceReguliere().dessinerTexte(
                 m_fenetre,
                 (estSel ? "> " : "  ") + libelle,
                 gaucheContenu + 16.0f,
                 posYTexte,
-                1.9f,
+                1.85f,
                 estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
             );
 
@@ -3619,7 +3689,7 @@ void Jeu::dessinerEcranPreparation() {
                 "< " + valeur + " >",
                 droiteContenu - 18.0f,
                 posYTexte,
-                1.9f,
+                1.85f,
                 estSel ? sf::Color(150, 235, 255) : sf::Color(190, 205, 230)
             );
 
@@ -3634,13 +3704,13 @@ void Jeu::dessinerEcranPreparation() {
 
             m_kitUi.dessinerLigneOption(m_fenetre, zoneLigne, estSel, estSurvol, 2.0f);
 
-            float posYTexte = posY + (hauteurLigne - 14.0f * 1.9f) * 0.5f;
+            float posYTexte = posY + (hauteurLigne - 14.0f * 1.85f) * 0.5f;
             m_kitUi.getPoliceReguliere().dessinerTexte(
                 m_fenetre,
                 (estSel ? "> " : "  ") + libelle,
                 gaucheContenu + 16.0f,
                 posYTexte,
-                1.9f,
+                1.85f,
                 estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
             );
 
@@ -3651,7 +3721,7 @@ void Jeu::dessinerEcranPreparation() {
                 etatActif,
                 estSurvol || estSel,
                 false,
-                2.4f
+                2.3f
             );
 
             m_kitUi.getPoliceReguliere().dessinerTexteDroite(
@@ -3659,7 +3729,7 @@ void Jeu::dessinerEcranPreparation() {
                 etatActif ? "ACTIVÉE" : "DÉSACTIVÉE",
                 zoneToggle.left - 14.0f,
                 posYTexte,
-                1.85f,
+                1.80f,
                 etatActif ? sf::Color(145, 245, 185) : sf::Color(175, 180, 195)
             );
 
@@ -3674,13 +3744,13 @@ void Jeu::dessinerEcranPreparation() {
 
             m_kitUi.dessinerLigneOption(m_fenetre, zoneLigne, estSel, estSurvol, 2.0f);
 
-            float posYTexte = posY + (hauteurLigne - 14.0f * 1.9f) * 0.5f;
+            float posYTexte = posY + (hauteurLigne - 14.0f * 1.85f) * 0.5f;
             m_kitUi.getPoliceReguliere().dessinerTexte(
                 m_fenetre,
                 (estSel ? "> " : "  ") + libelle,
                 gaucheContenu + 16.0f,
                 posYTexte,
-                1.9f,
+                1.85f,
                 estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
             );
 
@@ -3702,45 +3772,20 @@ void Jeu::dessinerEcranPreparation() {
                 survolPlus,
                 m_clicMaintenuPreparation && survolMoins,
                 m_clicMaintenuPreparation && survolPlus,
-                2.2f
+                2.1f
             );
 
             m_zonesClicPreparation.push_back(zoneLigne);
             posY += hauteurLigne + espacementLigne;
             };
 
-        std::size_t idxValider = estSolo ? 5 : 6;
-        std::size_t idxRetour = estSolo ? 6 : 7;
+        std::size_t idxValider = estSolo ? 6 : 7;
+        std::size_t idxRetour = estSolo ? 7 : 8;
 
         if (estSolo) {
             dessinerOptionCyclique(0, "Héros Joueur 1", MenuPause::getLibelleChoixHeros(m_gameplay.choixHeros));
-            dessinerOptionToggle(1, "IA de l'Ennemi", m_gameplay.iaEnnemiActive);
-            dessinerOptionCyclique(2, "Attribution Minions", texteMinion);
-            dessinerOptionStepper(
-                3,
-                "Max Minions à l'écran",
-                m_gameplay.maxMinionsEcran,
-                AppConstants::MIN_MINIONS_SIMULTANES,
-                AppConstants::MAX_MINIONS_SIMULTANES_CONFIG,
-                m_zonesStepperMaxEcran
-            );
-            dessinerOptionStepper(
-                4,
-                "Max Minions / manche",
-                m_gameplay.maxInvocationsManche,
-                AppConstants::MIN_INVOCATIONS_MANCHE,
-                AppConstants::MAX_INVOCATIONS_MANCHE,
-                m_zonesStepperMaxManche
-            );
-        }
-        else {
-            std::string labelControles1v1 = (m_manette.estConnectee() && m_manetteJ2.estConnectee())
-                ? MenuPause::getLibelleModeJeu(m_gameplay.modeJeu)
-                : (MenuPause::getLibelleModeJeu(m_gameplay.modeJeu) + " (1 manette)");
-
-            dessinerOptionCyclique(0, "Héros Joueur 1", MenuPause::getLibelleChoixHeros(m_gameplay.choixHeros));
-            dessinerOptionCyclique(1, "Contrôles J1 / J2", labelControles1v1);
-            dessinerOptionCyclique(2, "Boss 1c1 (3 manches)", MenuPause::getLibelleChoixBoss(m_gameplay.choixBoss1v1));
+            dessinerOptionCyclique(1, "Arène du Duel", MenuPause::getLibelleChoixArene(m_gameplay.choixArene));
+            dessinerOptionToggle(2, "IA de l'Ennemi", m_gameplay.iaEnnemiActive);
             dessinerOptionCyclique(3, "Attribution Minions", texteMinion);
             dessinerOptionStepper(
                 4,
@@ -3759,6 +3804,33 @@ void Jeu::dessinerEcranPreparation() {
                 m_zonesStepperMaxManche
             );
         }
+        else {
+            std::string labelControles1v1 = (m_manette.estConnectee() && m_manetteJ2.estConnectee())
+                ? MenuPause::getLibelleModeJeu(m_gameplay.modeJeu)
+                : (MenuPause::getLibelleModeJeu(m_gameplay.modeJeu) + " (1 manette)");
+
+            dessinerOptionCyclique(0, "Héros Joueur 1", MenuPause::getLibelleChoixHeros(m_gameplay.choixHeros));
+            dessinerOptionCyclique(1, "Contrôles J1 / J2", labelControles1v1);
+            dessinerOptionCyclique(2, "Boss 1c1 (3 manches)", MenuPause::getLibelleChoixBoss(m_gameplay.choixBoss1v1));
+            dessinerOptionCyclique(3, "Arène du Duel", MenuPause::getLibelleChoixArene(m_gameplay.choixArene));
+            dessinerOptionCyclique(4, "Attribution Minions", texteMinion);
+            dessinerOptionStepper(
+                5,
+                "Max Minions à l'écran",
+                m_gameplay.maxMinionsEcran,
+                AppConstants::MIN_MINIONS_SIMULTANES,
+                AppConstants::MAX_MINIONS_SIMULTANES_CONFIG,
+                m_zonesStepperMaxEcran
+            );
+            dessinerOptionStepper(
+                6,
+                "Max Minions / manche",
+                m_gameplay.maxInvocationsManche,
+                AppConstants::MIN_INVOCATIONS_MANCHE,
+                AppConstants::MAX_INVOCATIONS_MANCHE,
+                m_zonesStepperMaxManche
+            );
+        }
 
         posY += 4.0f;
 
@@ -3766,7 +3838,7 @@ void Jeu::dessinerEcranPreparation() {
         {
             bool estSel = (idxValider == m_indexSelectionPreparation);
             bool estSurvol = (static_cast<int>(idxValider) == m_indexSurvolPreparation);
-            sf::FloatRect zoneBtnValider(centreX - 270.0f, posY, 540.0f, 44.0f);
+            sf::FloatRect zoneBtnValider(centreX - 270.0f, posY, 540.0f, 42.0f);
 
             EtatBoutonPierre etatBtn = EtatBoutonPierre::Normal;
             if (estSel && m_clicMaintenuPreparation && estSurvol) etatBtn = EtatBoutonPierre::Pressed;
@@ -3783,18 +3855,18 @@ void Jeu::dessinerEcranPreparation() {
                 libelleLancer,
                 etatBtn,
                 3.0f,
-                1.35f,
+                1.32f,
                 sf::Color(185, 255, 205)
             );
             m_zonesClicPreparation.push_back(zoneBtnValider);
-            posY += 50.0f;
+            posY += 46.0f;
         }
 
         // Bouton Retour à l'accueil
         {
             bool estSel = (idxRetour == m_indexSelectionPreparation);
             bool estSurvol = (static_cast<int>(idxRetour) == m_indexSurvolPreparation);
-            sf::FloatRect zoneBtnRetour(centreX - 230.0f, posY, 460.0f, 38.0f);
+            sf::FloatRect zoneBtnRetour(centreX - 230.0f, posY, 460.0f, 36.0f);
 
             EtatBoutonPierre etatBtn = EtatBoutonPierre::Normal;
             if (estSel && m_clicMaintenuPreparation && estSurvol) etatBtn = EtatBoutonPierre::Pressed;
@@ -3808,29 +3880,29 @@ void Jeu::dessinerEcranPreparation() {
                 libelleRetour,
                 etatBtn,
                 2.5f,
-                1.15f
+                1.12f
             );
             m_zonesClicPreparation.push_back(zoneBtnRetour);
         }
 
-        const sf::FloatRect zonePied(centreX - 360.0f, 608.0f, 720.0f, 36.0f);
+        const sf::FloatRect zonePied(centreX - 360.0f, 622.0f, 720.0f, 34.0f);
         m_kitUi.dessinerPanneauEncastre(m_fenetre, zonePied, 2.0f);
         m_kitUi.getPolicePetite().dessinerTexteCentre(
             m_fenetre,
             "Haut/Bas : Choisir  |  Gauche/Droite : Modifier  |  Entrée/Croix : Valider  |  Échap/Rond : Accueil",
             centreX,
-            620.0f,
-            1.9f,
+            633.0f,
+            1.85f,
             sf::Color(180, 195, 220)
         );
         return;
     }
 
     // Secours si les assets pixel art ne sont pas chargés
-    sf::RectangleShape panneau(sf::Vector2f(780.0f, 540.0f));
+    sf::RectangleShape panneau(sf::Vector2f(780.0f, 560.0f));
     panneau.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - 780.0f) / 2.0f,
-        82.0f
+        74.0f
     );
     panneau.setFillColor(sf::Color(16, 18, 28, 242));
     panneau.setOutlineThickness(2.0f);
@@ -3854,7 +3926,7 @@ void Jeu::dessinerEcranPreparation() {
     sousTitre.setCharacterSize(15);
     sousTitre.setFillColor(sf::Color(185, 195, 215));
     if (estSolo) {
-        sousTitre.setString("Selectionnez votre Heros et vos parametres avant d'entrer dans l'arene");
+        sousTitre.setString("Selectionnez votre Heros, l'Arene et vos parametres avant d'entrer dans le combat");
     }
     else {
         std::string statutManettes = "Manette 1 : " + std::string(m_manette.estConnectee() ? "OK" : "Absente") +
@@ -3875,6 +3947,7 @@ void Jeu::dessinerEcranPreparation() {
         std::string labelIa = m_gameplay.iaEnnemiActive ? "< Activee (ON) >" : "< Desactivee (OFF) >";
         lignes = {
             "Heros Joueur 1       : < " + MenuPause::getLibelleChoixHeros(m_gameplay.choixHeros) + " >",
+            "Arene du Duel        : < " + MenuPause::getLibelleChoixArene(m_gameplay.choixArene) + " >",
             "IA de l'Ennemi       : " + labelIa,
             "Attribution Minions  : < " + texteMinion + " >",
             "Max Minions a l'ecran: < " + std::to_string(m_gameplay.maxMinionsEcran) + " simultane(s) >",
@@ -3882,7 +3955,7 @@ void Jeu::dessinerEcranPreparation() {
             "VALIDER ET LANCER LE DUEL",
             "< Retour a l'ecran d'accueil"
         };
-        indexBoutonValider = 5;
+        indexBoutonValider = 6;
     }
     else {
         std::string labelControles1v1 = (m_manette.estConnectee() && m_manetteJ2.estConnectee())
@@ -3893,18 +3966,19 @@ void Jeu::dessinerEcranPreparation() {
             "Heros Joueur 1       : < " + MenuPause::getLibelleChoixHeros(m_gameplay.choixHeros) + " >",
             "Controles J1 / J2    : " + labelControles1v1,
             "Boss 1c1 (3 manches) : < " + MenuPause::getLibelleChoixBoss(m_gameplay.choixBoss1v1) + " >",
+            "Arene du Duel        : < " + MenuPause::getLibelleChoixArene(m_gameplay.choixArene) + " >",
             "Attribution Minions  : < " + texteMinion + " >",
             "Max Minions a l'ecran: < " + std::to_string(m_gameplay.maxMinionsEcran) + " simultane(s) >",
             "Max Minions / manche : < " + std::to_string(m_gameplay.maxInvocationsManche) + " par manche >",
             "VALIDER ET LANCER LE DUEL 1C1",
             "< Retour a l'ecran d'accueil"
         };
-        indexBoutonValider = 6;
+        indexBoutonValider = 7;
     }
 
     m_zonesClicPreparation.clear();
     float posY = panneau.getPosition().y + 92.0f;
-    float hauteurLigne = estSolo ? 45.0f : 42.0f;
+    float hauteurLigne = estSolo ? 42.0f : 39.0f;
 
     for (std::size_t i = 0; i < lignes.size(); ++i) {
         bool estSel = (i == m_indexSelectionPreparation);
@@ -4035,7 +4109,7 @@ void Jeu::rendre() {
             m_kitUi.dessinerPanneauPierre(m_fenetre, zonePanneau, 3.0f, true);
             m_kitUi.dessinerOrnementsCoins(m_fenetre, zonePanneau, 3.0f, 8.0f);
 
-            m_kitUi.dessinerRubanEntete(m_fenetre, centreX, 46.0f, 700.0f, 3.2f);
+            m_kitUi.dessinerCadreTitrePierre(m_fenetre, centreX, 34.0f, 720.0f, 78.0f);
             m_kitUi.getPoliceTitre().dessinerTexteCentre(
                 m_fenetre,
                 "HERO KNIGHT  -  DÉFI DE L'ARÈNE",
@@ -4124,6 +4198,15 @@ void Jeu::rendre() {
                 2.0f,
                 sf::Color(180, 195, 220)
             );
+
+            m_kitUi.dessinerInviteClignotanteTitre(
+                m_fenetre,
+                centreX,
+                628.0f,
+                m_horlogeUiSec,
+                manetteActive,
+                2.0f
+            );
         }
         else {
             m_fenetre.draw(m_panneauEcranTitre);
@@ -4183,29 +4266,118 @@ void Jeu::rendre() {
         }
     }
     else {
-        m_fenetre.draw(m_fondHud);
-        m_fenetre.draw(m_texteHud);
+        if (m_kitUi.estInitialisee()) {
+            // 1. Cartouche commandes en haut à gauche (panneau encastré Stone)
+            sf::FloatRect rectHud = m_fondHud.getGlobalBounds();
+            sf::FloatRect zoneCmds(12.0f, 10.0f, rectHud.width + 26.0f, rectHud.height + 10.0f);
+            m_kitUi.dessinerPanneauEncastre(m_fenetre, zoneCmds, 2.0f, sf::Color(185, 195, 220, 220));
+            m_kitUi.getPolicePetite().dessinerTexte(
+                m_fenetre,
+                m_texteHud.getString().toAnsiString(),
+                22.0f,
+                18.0f,
+                1.48f,
+                sf::Color(225, 232, 245)
+            );
 
-        m_fenetre.draw(m_fondScoreMatch);
-        m_fenetre.draw(m_texteScoreMatch);
+            // 2. Cartouche score & manches en haut à droite (panneau Stone + chiffres or/blanc)
+            const float largeurFenetre = static_cast<float>(AppConstants::LARGEUR_FENETRE);
+            const float largScore = 360.0f;
+            const float hautScore = 88.0f;
+            const sf::FloatRect zoneScore(largeurFenetre - largScore - 14.0f, 10.0f, largScore, hautScore);
+            const float centreScoreX = zoneScore.left + zoneScore.width * 0.5f;
+
+            m_kitUi.dessinerPanneauPierre(m_fenetre, zoneScore, 2.2f, true);
+
+            std::string titreManche = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ)
+                ? ("JCJ EN LIGNE  -  MANCHE " + std::to_string(m_mancheActuelle) + " / 3")
+                : ("MANCHE " + std::to_string(m_mancheActuelle) + " / 3");
+
+            m_kitUi.getPoliceReguliere().dessinerTexteCentre(
+                m_fenetre,
+                titreManche,
+                centreScoreX,
+                zoneScore.top + 12.0f,
+                1.55f,
+                sf::Color(255, 232, 135)
+            );
+
+            // Score central en grands chiffres dorés (Lot 4 : hud_digits_gold_8x11)
+            std::string scoreChiffres = std::to_string(m_victoiresHero) + "-" + std::to_string(m_victoiresAdversaire);
+            m_kitUi.dessinerChiffresHud(
+                m_fenetre,
+                scoreChiffres,
+                centreScoreX,
+                zoneScore.top + 48.0f,
+                CouleurChiffresHud::Or,
+                2.1f
+            );
+
+            std::string nomGauche = m_heroCourant ? m_heroCourant->getNomAffichage() : "CHEVALIER";
+            int restants = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsMinionManche);
+            std::string nomDroite = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ)
+                ? getLibelleMinionCourt(m_minionClientReseau)
+                : (getLibelleMinionCourt(m_minionAssignationManche) + " x" + std::to_string(restants));
+
+            m_kitUi.getPolicePetite().dessinerTexte(
+                m_fenetre,
+                nomGauche,
+                zoneScore.left + 16.0f,
+                zoneScore.top + 40.0f,
+                1.45f,
+                sf::Color(150, 235, 185)
+            );
+            m_kitUi.getPolicePetite().dessinerTexteDroite(
+                m_fenetre,
+                nomDroite,
+                zoneScore.left + zoneScore.width - 16.0f,
+                zoneScore.top + 40.0f,
+                1.45f,
+                sf::Color(245, 165, 145)
+            );
+        }
+        else {
+            m_fenetre.draw(m_fondHud);
+            m_fenetre.draw(m_texteHud);
+
+            m_fenetre.draw(m_fondScoreMatch);
+            m_fenetre.draw(m_texteScoreMatch);
+        }
 
         if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ && m_enPauseReseauHote && !m_menuPause.estOuvert()) {
-            sf::RectangleShape bandeauPause(sf::Vector2f(540.0f, 70.0f));
-            bandeauPause.setPosition((static_cast<float>(AppConstants::LARGEUR_FENETRE) - 540.0f) / 2.0f, 320.0f);
-            bandeauPause.setFillColor(sf::Color(16, 20, 32, 235));
-            bandeauPause.setOutlineThickness(2.0f);
-            bandeauPause.setOutlineColor(sf::Color(245, 210, 105));
-            m_fenetre.draw(bandeauPause);
+            const float centreX = static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f;
+            if (m_kitUi.estInitialisee()) {
+                sf::FloatRect bandeauPause(centreX - 280.0f, 315.0f, 560.0f, 82.0f);
+                m_kitUi.dessinerPanneauPierre(m_fenetre, bandeauPause, 3.0f, true);
+                m_kitUi.dessinerOrnementsCoins(m_fenetre, bandeauPause, 2.8f, 8.0f);
+                m_kitUi.dessinerBanniereHud(m_fenetre, TypeBanniereHud::Paused, centreX, 302.0f, 2.1f);
+                m_kitUi.getPoliceTitre().dessinerTexteCentre(
+                    m_fenetre,
+                    "PARTIE MISE EN PAUSE PAR L'HÔTE",
+                    centreX,
+                    346.0f,
+                    1.5f,
+                    sf::Color(255, 235, 145)
+                );
+            }
+            else {
+                sf::RectangleShape bandeauPause(sf::Vector2f(540.0f, 70.0f));
+                bandeauPause.setPosition((static_cast<float>(AppConstants::LARGEUR_FENETRE) - 540.0f) / 2.0f, 320.0f);
+                bandeauPause.setFillColor(sf::Color(16, 20, 32, 235));
+                bandeauPause.setOutlineThickness(2.0f);
+                bandeauPause.setOutlineColor(sf::Color(245, 210, 105));
+                m_fenetre.draw(bandeauPause);
 
-            sf::Text txtPause;
-            txtPause.setFont(m_policeHud);
-            txtPause.setCharacterSize(20);
-            txtPause.setStyle(sf::Text::Bold);
-            txtPause.setFillColor(sf::Color(255, 235, 145));
-            txtPause.setString("PARTIE MISE EN PAUSE PAR L'HOTE");
-            sf::FloatRect bp = txtPause.getLocalBounds();
-            txtPause.setPosition((static_cast<float>(AppConstants::LARGEUR_FENETRE) - bp.width) / 2.0f, 342.0f);
-            m_fenetre.draw(txtPause);
+                sf::Text txtPause;
+                txtPause.setFont(m_policeHud);
+                txtPause.setCharacterSize(20);
+                txtPause.setStyle(sf::Text::Bold);
+                txtPause.setFillColor(sf::Color(255, 235, 145));
+                txtPause.setString("PARTIE MISE EN PAUSE PAR L'HOTE");
+                sf::FloatRect bp = txtPause.getLocalBounds();
+                txtPause.setPosition((static_cast<float>(AppConstants::LARGEUR_FENETRE) - bp.width) / 2.0f, 342.0f);
+                m_fenetre.draw(txtPause);
+            }
         }
 
         if (m_etatMatch == EtatMatch::FonduFinMatch || m_etatMatch == EtatMatch::FinMatch) {

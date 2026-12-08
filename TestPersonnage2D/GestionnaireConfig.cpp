@@ -19,6 +19,7 @@ bool GestionnaireConfig::charger(
     outGameplay.maxInvocationsManche = AppConstants::DEFAUT_MAX_INVOCATIONS_MANCHE;
     outGameplay.choixBoss1v1 = ChoixBoss1v1::Aleatoire;
     outGameplay.choixHeros = TypeHeros::HeroKnight;
+    outGameplay.choixArene = ChoixArene::ProgressionManche;
 
     std::ifstream fichier(cheminFichier);
     if (!fichier.is_open()) {
@@ -90,6 +91,10 @@ bool GestionnaireConfig::charger(
             else if (cle == AppConstants::CLE_CONFIG_CHOIX_HEROS) {
                 int valHeros = std::clamp(std::stoi(valeurStr), 0, 2);
                 outGameplay.choixHeros = static_cast<TypeHeros>(valHeros);
+            }
+            else if (cle == AppConstants::CLE_CONFIG_CHOIX_ARENE) {
+                int valArene = std::clamp(std::stoi(valeurStr), 0, 3);
+                outGameplay.choixArene = static_cast<ChoixArene>(valArene);
             }
             else if (cle.rfind("balance_son_", 0) == 0) {
                 int indexSon = std::stoi(cle.substr(12));
@@ -166,6 +171,7 @@ bool GestionnaireConfig::sauvegarder(
     fichier << AppConstants::CLE_CONFIG_MAX_MINIONS_MANCHE << "=" << gameplay.maxInvocationsManche << "\n";
     fichier << AppConstants::CLE_CONFIG_CHOIX_BOSS_1V1 << "=" << static_cast<int>(gameplay.choixBoss1v1) << "\n";
     fichier << AppConstants::CLE_CONFIG_CHOIX_HEROS << "=" << static_cast<int>(gameplay.choixHeros) << "\n";
+    fichier << AppConstants::CLE_CONFIG_CHOIX_ARENE << "=" << static_cast<int>(gameplay.choixArene) << "\n";
 
     trophees.ecrireDansFluxConfig(fichier);
 

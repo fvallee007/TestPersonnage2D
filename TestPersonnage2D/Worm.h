@@ -77,7 +77,7 @@ public:
         bool estControle,
         const ContexteCibleEnnemi& cible,
         bool iaActive,
-        const sf::FloatRect& hitboxPlateforme,
+        const std::vector<sf::FloatRect>& plateformes,
         const GestionnaireManette& manette,
         GestionnaireAudio& audio,
         SourceControle source = SourceControle::ClavierEtManette

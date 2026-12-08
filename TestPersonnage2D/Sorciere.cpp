@@ -163,7 +163,6 @@ void Sorciere::reinitialiserCombat() {
     m_velocite = sf::Vector2f(0.0f, 0.0f);
     m_estAuSol = true;
     m_surPlateforme = false;
-    m_regardeADroite = false;
     m_tirDejaEffectue = false;
     m_vfxCastActif = false;
     m_zoneFoudreActive = false;
@@ -276,13 +275,16 @@ bool Sorciere::invoquerZoneFoudre(float cibleX, float cibleY) {
 
     float marge = AppConstants::RAYON_ZONE_FOUDRE_SORCIERE + 24.0f;
     m_centreZoneFoudre.x = std::clamp(cibleX, marge, static_cast<float>(AppConstants::LARGEUR_FENETRE) - marge);
-    if (cibleY <= AppConstants::PLATEFORME_REPLI_Y + 8.0f &&
-        m_centreZoneFoudre.x >= AppConstants::PLATEFORME_REPLI_X &&
-        m_centreZoneFoudre.x <= AppConstants::PLATEFORME_REPLI_X + AppConstants::PLATEFORME_REPLI_LARGEUR) {
-        m_centreZoneFoudre.y = AppConstants::PLATEFORME_REPLI_Y;
-    }
-    else {
-        m_centreZoneFoudre.y = AppConstants::POSITION_SOL_Y;
+    m_centreZoneFoudre.y = AppConstants::POSITION_SOL_Y;
+
+    for (const auto& plat : m_plateformesCourantes) {
+        if (cibleY <= plat.top + 8.0f &&
+            m_centreZoneFoudre.x >= plat.left &&
+            m_centreZoneFoudre.x <= plat.left + plat.width) {
+            if (plat.top < m_centreZoneFoudre.y) {
+                m_centreZoneFoudre.y = plat.top;
+            }
+        }
     }
 
     m_regardeADroite = (m_centreZoneFoudre.x >= m_position.x);
@@ -388,7 +390,7 @@ void Sorciere::traiterEvenementControle(
     }
 }
 
-void Sorciere::mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const sf::FloatRect& hitboxPlateforme) {
+void Sorciere::mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const std::vector<sf::FloatRect>& plateformes) {
     if (cible.estMort) {
         m_velocite.x = 0.0f;
         return;
@@ -440,12 +442,14 @@ void Sorciere::mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const s
         }
     }
 
-    if (!cible.estSurPlateforme && !m_surPlateforme && m_estAuSol && m_timerCooldownSautIa <= 0.0f &&
-        m_position.x >= hitboxPlateforme.left - 35.0f &&
-        m_position.x <= hitboxPlateforme.left + hitboxPlateforme.width + 35.0f &&
-        distanceX < 340.0f) {
-        m_timerCooldownSautIa = 3.20f;
-        sauter();
+    if (!cible.estSurPlateforme && !m_surPlateforme && m_estAuSol && m_timerCooldownSautIa <= 0.0f && distanceX < 340.0f) {
+        for (const auto& plat : plateformes) {
+            if (m_position.x >= plat.left - 35.0f && m_position.x <= plat.left + plat.width + 35.0f) {
+                m_timerCooldownSautIa = 3.20f;
+                sauter();
+                break;
+            }
+        }
     }
 
     if (distanceX > AppConstants::DISTANCE_OPTIMALE_SORCIERE + 150.0f) {
@@ -468,12 +472,13 @@ void Sorciere::mettreAJour(
     bool estControle,
     const ContexteCibleEnnemi& cible,
     bool iaActive,
-    const sf::FloatRect& hitboxPlateforme,
+    const std::vector<sf::FloatRect>& plateformes,
     const GestionnaireManette& manette,
     GestionnaireAudio& audio,
     SourceControle source)
 {
     (void)audio;
+    m_plateformesCourantes = plateformes;
     mettreAJourHudEnnemi(dt);
     m_cibleMemorisee = sf::Vector2f(cible.positionX, cible.centreHurtboxY);
 
@@ -551,7 +556,7 @@ void Sorciere::mettreAJour(
         }
     }
     else if (iaActive) {
-        mettreAJourIa(dt, cible, hitboxPlateforme);
+        mettreAJourIa(dt, cible, plateformes);
         courtActif = (std::abs(m_velocite.x) > AppConstants::VITESSE_MARCHE_SORCIERE + 15.0f);
     }
     else {
@@ -566,23 +571,29 @@ void Sorciere::mettreAJour(
     m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_FENETRE) - margeBord);
 
     m_surPlateforme = false;
-    if (m_velocite.y >= 0.0f &&
-        ancienY <= hitboxPlateforme.top + 6.0f &&
-        m_position.y >= hitboxPlateforme.top &&
-        m_position.x >= hitboxPlateforme.left &&
-        m_position.x <= hitboxPlateforme.left + hitboxPlateforme.width) {
-        m_position.y = hitboxPlateforme.top;
-        m_velocite.y = 0.0f;
-        m_estAuSol = true;
-        m_surPlateforme = true;
+    for (const auto& plat : plateformes) {
+        if (m_velocite.y >= 0.0f &&
+            ancienY <= plat.top + 6.0f &&
+            m_position.y >= plat.top &&
+            m_position.x >= plat.left &&
+            m_position.x <= plat.left + plat.width) {
+            m_position.y = plat.top;
+            m_velocite.y = 0.0f;
+            m_estAuSol = true;
+            m_surPlateforme = true;
+            break;
+        }
     }
-    else if (m_position.y >= AppConstants::POSITION_SOL_Y) {
-        m_position.y = AppConstants::POSITION_SOL_Y;
-        m_velocite.y = 0.0f;
-        m_estAuSol = true;
-    }
-    else {
-        m_estAuSol = false;
+
+    if (!m_surPlateforme) {
+        if (m_position.y >= AppConstants::POSITION_SOL_Y) {
+            m_position.y = AppConstants::POSITION_SOL_Y;
+            m_velocite.y = 0.0f;
+            m_estAuSol = true;
+        }
+        else {
+            m_estAuSol = false;
+        }
     }
 
     if (m_etat == EtatSorciere::Attack) {

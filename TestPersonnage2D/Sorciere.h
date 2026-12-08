@@ -43,7 +43,7 @@ public:
         bool estControle,
         const ContexteCibleEnnemi& cible,
         bool iaActive,
-        const sf::FloatRect& hitboxPlateforme,
+        const std::vector<sf::FloatRect>& plateformes,
         const GestionnaireManette& manette,
         GestionnaireAudio& audio,
         SourceControle source = SourceControle::ClavierEtManette
@@ -63,7 +63,7 @@ private:
     void changerEtat(EtatSorciere nouvelEtat);
     void declencherVfxIncantation();
     void mettreAJourVfx(float dt);
-    void mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const sf::FloatRect& hitboxPlateforme);
+    void mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const std::vector<sf::FloatRect>& plateformes);
     void calculerPivotsVisibles(const std::string& cheminFichier, int nbPlans, bool ancrerSurCorpsAvantProjection, std::vector<float>& outPivotsX, std::vector<float>& outBasPiedsY);
     void mettreAJourSprite();
 
@@ -110,6 +110,7 @@ private:
     bool m_tirDejaEffectue;
 
     sf::Vector2f m_cibleMemorisee;
+    std::vector<sf::FloatRect> m_plateformesCourantes;
 
     float m_timerCooldownTirIa;
     float m_timerCooldownZoneFoudre;

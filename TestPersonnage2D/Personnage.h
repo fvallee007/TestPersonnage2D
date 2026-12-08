@@ -5,6 +5,7 @@
 #include <cstddef>
 #include "Animation.h"
 #include "GestionnaireManette.h"
+#include "InterfacePixel.h"
 
 enum class TypeHeros {
     HeroKnight = 0,
@@ -48,6 +49,7 @@ public:
     virtual std::string getNomAffichage() const = 0;
 
     void reinitialiserCombat();
+    void definirKitUi(const InterfacePixel* kitUi) { m_kitUi = kitUi; }
 
     bool sauter();
     virtual void rouler(const GestionnaireManette& manette, SourceControle source = SourceControle::ClavierEtManette);
@@ -81,7 +83,7 @@ public:
     virtual void mettreAJour(
         float dt,
         bool estControle,
-        const sf::FloatRect& hitboxPlateforme,
+        const std::vector<sf::FloatRect>& plateformes,
         const GestionnaireManette& manette,
         SourceControle source = SourceControle::ClavierEtManette
     );
@@ -112,8 +114,9 @@ public:
 protected:
     struct TexteDegatFlottant {
         sf::Text texte;
-        float tempsRestant;
+        float tempsRestant = 0.0f;
     };
+
 
     void initialiserPoliceEtTextes(const sf::Font& police);
     void calculerPivotsVisibles(const std::string& cheminFichier, int nbPlans, std::vector<float>& outPivotsX);
@@ -139,6 +142,8 @@ protected:
     EtatPersonnage m_etat;
     sf::Sprite m_sprite;
     sf::Font m_police;
+
+    const InterfacePixel* m_kitUi = nullptr;
 
     Animation m_animIdle;
     Animation m_animRun;

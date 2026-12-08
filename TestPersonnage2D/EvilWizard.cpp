@@ -298,7 +298,7 @@ void EvilWizard::traiterEvenementControle(
     }
 }
 
-void EvilWizard::mettreAJourIa(float dt, const ContexteCibleEnnemi& cible) {
+void EvilWizard::mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const std::vector<sf::FloatRect>& plateformes) {
     if (cible.estMort) {
         m_velocite = sf::Vector2f(0.0f, 0.0f);
         m_hauteurCibleLevitation = AppConstants::POSITION_SOL_Y;
@@ -310,7 +310,16 @@ void EvilWizard::mettreAJourIa(float dt, const ContexteCibleEnnemi& cible) {
     }
 
     if (cible.estSurPlateforme) {
-        m_hauteurCibleLevitation = AppConstants::PLATEFORME_REPLI_Y;
+        float hauteurPlat = AppConstants::PLATEFORME_REPLI_Y;
+        float meilleurEcartY = 9999.0f;
+        for (const auto& plat : plateformes) {
+            float ecart = std::abs(cible.positionY - plat.top);
+            if (ecart < meilleurEcartY) {
+                meilleurEcartY = ecart;
+                hauteurPlat = plat.top;
+            }
+        }
+        m_hauteurCibleLevitation = hauteurPlat;
     }
     else {
         m_hauteurCibleLevitation = AppConstants::POSITION_SOL_Y;
@@ -377,7 +386,7 @@ void EvilWizard::mettreAJour(
     bool estControle,
     const ContexteCibleEnnemi& cible,
     bool iaActive,
-    const sf::FloatRect& hitboxPlateforme,
+    const std::vector<sf::FloatRect>& plateformes,
     const GestionnaireManette& manette,
     GestionnaireAudio& audio,
     SourceControle source)
@@ -441,7 +450,7 @@ void EvilWizard::mettreAJour(
         }
         m_hautMaintenuPrecedent = hautMaintenu;
 
-        // Descendre volontairement de la plateforme de repli avec Bas
+        // Descendre volontairement d'une plateforme avec Bas
         bool veutDescendrePlateforme = (clavierAutorise && (sf::Keyboard::isKeyPressed(sf::Keyboard::Down) || sf::Keyboard::isKeyPressed(sf::Keyboard::S)))
             || (manetteAutorisee && manette.estBasMaintenu());
         if (veutDescendrePlateforme && m_surPlateforme) {
@@ -467,7 +476,7 @@ void EvilWizard::mettreAJour(
             m_velocite.x = 0.0f;
         }
 
-        // Gravité naturelle jusqu'au sol ou au plancher de la plateforme
+        // Gravité naturelle jusqu'au sol ou au plancher d'une plateforme
         float ancienY = m_position.y;
         m_velocite.y += AppConstants::GRAVITE * dt;
         m_position += m_velocite * dt;
@@ -476,28 +485,34 @@ void EvilWizard::mettreAJour(
         m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_FENETRE) - margeBord);
 
         m_surPlateforme = false;
-        if (m_velocite.y >= 0.0f &&
-            ancienY <= hitboxPlateforme.top + 6.0f &&
-            m_position.y >= hitboxPlateforme.top &&
-            m_position.x >= hitboxPlateforme.left &&
-            m_position.x <= hitboxPlateforme.left + hitboxPlateforme.width) {
-            m_position.y = hitboxPlateforme.top;
-            m_velocite.y = 0.0f;
-            m_estAuSol = true;
-            m_surPlateforme = true;
+        for (const auto& plat : plateformes) {
+            if (m_velocite.y >= 0.0f &&
+                ancienY <= plat.top + 6.0f &&
+                m_position.y >= plat.top &&
+                m_position.x >= plat.left &&
+                m_position.x <= plat.left + plat.width) {
+                m_position.y = plat.top;
+                m_velocite.y = 0.0f;
+                m_estAuSol = true;
+                m_surPlateforme = true;
+                break;
+            }
         }
-        else if (m_position.y >= AppConstants::POSITION_SOL_Y) {
-            m_position.y = AppConstants::POSITION_SOL_Y;
-            m_velocite.y = 0.0f;
-            m_estAuSol = true;
-        }
-        else {
-            m_estAuSol = false;
+
+        if (!m_surPlateforme) {
+            if (m_position.y >= AppConstants::POSITION_SOL_Y) {
+                m_position.y = AppConstants::POSITION_SOL_Y;
+                m_velocite.y = 0.0f;
+                m_estAuSol = true;
+            }
+            else {
+                m_estAuSol = false;
+            }
         }
     }
     else if (iaActive) {
         m_hautMaintenuPrecedent = false;
-        mettreAJourIa(dt, cible);
+        mettreAJourIa(dt, cible, plateformes);
         if (!etaitAttaqueActive && aUneAttaqueMeleeActive()) {
             audio.jouerSon(IdSon::TorrentFlammeWizard);
         }
@@ -505,10 +520,15 @@ void EvilWizard::mettreAJour(
             audio.jouerSon(IdSon::ChampMagnetiqueWizard);
         }
 
+        float plafondMinY = AppConstants::PLATEFORME_REPLI_Y - 15.0f;
+        for (const auto& plat : plateformes) {
+            plafondMinY = std::min(plafondMinY, plat.top - 15.0f);
+        }
+
         m_position += m_velocite * dt;
         float margeBord = 75.0f;
         m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_FENETRE) - margeBord);
-        m_position.y = std::clamp(m_position.y, AppConstants::PLATEFORME_REPLI_Y - 15.0f, AppConstants::POSITION_SOL_Y);
+        m_position.y = std::clamp(m_position.y, plafondMinY, AppConstants::POSITION_SOL_Y);
         m_estAuSol = (m_position.y >= AppConstants::POSITION_SOL_Y - 0.5f);
         m_surPlateforme = false;
 

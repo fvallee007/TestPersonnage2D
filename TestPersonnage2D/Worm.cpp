@@ -188,12 +188,12 @@ void Worm::mettreAJour(
     bool estControle,
     const ContexteCibleEnnemi& cible,
     bool iaActive,
-    const sf::FloatRect& hitboxPlateforme,
+    const std::vector<sf::FloatRect>& plateformes,
     const GestionnaireManette& manette,
     GestionnaireAudio& audio,
     SourceControle source)
 {
-    (void)hitboxPlateforme;
+    (void)plateformes;
 
     m_iaActive = iaActive;
 
@@ -383,7 +383,7 @@ void Worm::mettreAJour(
             return;
         }
 
-        // 2. Tir de Fire Ball à distance (horizontal au sol, ou diagonal vers la plateforme de repli / cible en hauteur)
+        // 2. Tir de Fire Ball à distance (horizontal au sol, ou diagonal vers les plateformes / cible en hauteur)
         float hauteurHeroAuDessusSol = AppConstants::POSITION_SOL_Y - cible.positionY;
         bool heroSurPlateforme = cible.estSurPlateforme || (hauteurHeroAuDessusSol > 55.0f);
 

@@ -57,6 +57,7 @@ public:
     static std::string getLibelleModeJeu(ModeJeu mode);
     static std::string getLibelleChoixBoss(ChoixBoss1v1 choix);
     static std::string getLibelleChoixHeros(TypeHeros heros);
+    static std::string getLibelleChoixArene(ChoixArene arene);
 
 private:
     enum class PageMenu {

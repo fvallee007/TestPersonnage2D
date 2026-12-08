@@ -92,7 +92,8 @@ namespace ProtocoleReseau {
             << static_cast<std::uint8_t>(snapshot.minionHote)
             << static_cast<std::uint8_t>(snapshot.minionClient)
             << static_cast<sf::Int32>(snapshot.invocationsRestantesHote)
-            << static_cast<sf::Int32>(snapshot.invocationsRestantesClient);
+            << static_cast<sf::Int32>(snapshot.invocationsRestantesClient)
+            << static_cast<std::uint8_t>(snapshot.typeArene);
 
         const auto ecrireCombattant = [&paquet](const EtatCombattantReseau& c) {
             paquet << static_cast<std::uint8_t>(c.type)
@@ -167,6 +168,7 @@ namespace ProtocoleReseau {
         std::uint8_t minionClientRaw = 0;
         sf::Int32 invHoteRaw = 0;
         sf::Int32 invClientRaw = 0;
+        std::uint8_t areneRaw = 0;
 
         if (!(paquet >> outSnapshot.tick
             >> etatRaw
@@ -177,7 +179,8 @@ namespace ProtocoleReseau {
             >> minionHoteRaw
             >> minionClientRaw
             >> invHoteRaw
-            >> invClientRaw)) {
+            >> invClientRaw
+            >> areneRaw)) {
             return false;
         }
 
@@ -189,6 +192,7 @@ namespace ProtocoleReseau {
         outSnapshot.minionClient = static_cast<TypeMinionAssignation>(minionClientRaw);
         outSnapshot.invocationsRestantesHote = invHoteRaw;
         outSnapshot.invocationsRestantesClient = invClientRaw;
+        outSnapshot.typeArene = static_cast<TypeArene>(areneRaw);
 
         const auto lireCombattant = [&paquet](EtatCombattantReseau& c) -> bool {
             std::uint8_t typeRaw = 0;

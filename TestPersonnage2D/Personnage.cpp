@@ -616,7 +616,7 @@ void Personnage::mettreAJourBarresEtTextes(float dt) {
 void Personnage::mettreAJour(
     float dt,
     bool estControle,
-    const sf::FloatRect& hitboxPlateforme,
+    const std::vector<sf::FloatRect>& plateformes,
     const GestionnaireManette& manette,
     SourceControle source)
 {
@@ -725,32 +725,40 @@ void Personnage::mettreAJour(
     float margeBord = 60.0f;
     m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_FENETRE) - margeBord);
 
-    bool dansLaLargeurPlateforme = (m_position.x >= hitboxPlateforme.left + 12.0f) &&
-        (m_position.x <= hitboxPlateforme.left + hitboxPlateforme.width - 12.0f);
+    bool surUnePlateforme = false;
+    for (const auto& plat : plateformes) {
+        bool dansLaLargeurPlateforme = (m_position.x >= plat.left + 12.0f) &&
+            (m_position.x <= plat.left + plat.width - 12.0f);
 
-    if (m_surPlateforme) {
-        if (veutDescendrePlateforme || !dansLaLargeurPlateforme) {
-            m_surPlateforme = false;
-            m_estAuSol = false;
+        if (m_surPlateforme && std::abs(ancienY - plat.top) <= 6.0f) {
+            if (!veutDescendrePlateforme && dansLaLargeurPlateforme) {
+                m_position.y = plat.top;
+                m_velocite.y = 0.0f;
+                m_estAuSol = true;
+                surUnePlateforme = true;
+                break;
+            }
         }
-        else {
-            m_position.y = hitboxPlateforme.top;
+        else if (m_velocite.y >= 0.0f && dansLaLargeurPlateforme &&
+            ancienY <= plat.top + 6.0f && m_position.y >= plat.top) {
+            m_position.y = plat.top;
+            m_velocite.y = 0.0f;
+            m_estAuSol = true;
+            surUnePlateforme = true;
+            break;
+        }
+    }
+
+    m_surPlateforme = surUnePlateforme;
+    if (!m_surPlateforme) {
+        if (m_position.y >= AppConstants::POSITION_SOL_Y) {
+            m_position.y = AppConstants::POSITION_SOL_Y;
             m_velocite.y = 0.0f;
             m_estAuSol = true;
         }
-    }
-    else if (m_velocite.y >= 0.0f && dansLaLargeurPlateforme &&
-        ancienY <= hitboxPlateforme.top + 6.0f && m_position.y >= hitboxPlateforme.top) {
-        m_position.y = hitboxPlateforme.top;
-        m_velocite.y = 0.0f;
-        m_estAuSol = true;
-        m_surPlateforme = true;
-    }
-    else if (m_position.y >= AppConstants::POSITION_SOL_Y) {
-        m_position.y = AppConstants::POSITION_SOL_Y;
-        m_velocite.y = 0.0f;
-        m_estAuSol = true;
-        m_surPlateforme = false;
+        else if (m_velocite.y != 0.0f || ancienY < AppConstants::POSITION_SOL_Y - 1.0f) {
+            m_estAuSol = false;
+        }
     }
 
     if (m_timerStun > 0.0f) {
@@ -856,60 +864,103 @@ void Personnage::dessinerBarreVie(sf::RenderWindow& fenetre) const {
     float hautVie = m_position.y - getOffsetBarreVieY();
     const sf::Color couleurBarreVieHero(55, 215, 95);
 
-    sf::RectangleShape fondVie(sf::Vector2f(largeur + 4.0f, hauteurVie + 4.0f));
-    fondVie.setPosition(gauche - 2.0f, hautVie - 2.0f);
-    fondVie.setFillColor(sf::Color(12, 12, 18, 215));
-    fondVie.setOutlineThickness(1.0f);
-    fondVie.setOutlineColor(sf::Color(200, 185, 130, 210));
-    fenetre.draw(fondVie);
-
     float ratioRetardVie = std::clamp(m_vieAfficheeRetard / static_cast<float>(m_pointsDeVieMax), 0.0f, 1.0f);
-    if (ratioRetardVie > 0.0f) {
-        sf::RectangleShape barreRetard(sf::Vector2f(largeur * ratioRetardVie, hauteurVie));
-        barreRetard.setPosition(gauche, hautVie);
-        barreRetard.setFillColor(sf::Color(215, 45, 45, 235));
-        fenetre.draw(barreRetard);
-    }
-
     float ratioVie = std::clamp(static_cast<float>(m_pointsDeVie) / static_cast<float>(m_pointsDeVieMax), 0.0f, 1.0f);
-    if (ratioVie > 0.0f) {
-        sf::RectangleShape barreVie(sf::Vector2f(largeur * ratioVie, hauteurVie));
-        barreVie.setPosition(gauche, hautVie);
-        barreVie.setFillColor(couleurBarreVieHero);
-        fenetre.draw(barreVie);
-    }
-
-    if (!estMort()) {
-        sf::Text textePv(std::to_string(m_pointsDeVie), m_police, 13);
-        textePv.setStyle(sf::Text::Bold);
-        textePv.setFillColor(couleurBarreVieHero);
-        sf::FloatRect rectPv = textePv.getLocalBounds();
-        textePv.setPosition(m_position.x - rectPv.width / 2.0f, hautVie - 18.0f);
-        fenetre.draw(textePv);
-    }
-
-    float hautEndurance = hautVie + hauteurVie + AppConstants::ESPACEMENT_BARRES_HERO_Y + 2.0f;
-    sf::RectangleShape fondEndurance(sf::Vector2f(largeur + 4.0f, hauteurEndurance + 3.0f));
-    fondEndurance.setPosition(gauche - 2.0f, hautEndurance - 1.5f);
-    fondEndurance.setFillColor(sf::Color(12, 14, 22, 210));
-    fondEndurance.setOutlineThickness(1.0f);
-    fondEndurance.setOutlineColor(sf::Color(110, 155, 205, 190));
-    fenetre.draw(fondEndurance);
-
     float ratioRetardEndurance = std::clamp(m_enduranceAfficheeRetard / m_enduranceMax, 0.0f, 1.0f);
-    if (ratioRetardEndurance > 0.0f) {
-        sf::RectangleShape barreRetardEnd(sf::Vector2f(largeur * ratioRetardEndurance, hauteurEndurance));
-        barreRetardEnd.setPosition(gauche, hautEndurance);
-        barreRetardEnd.setFillColor(sf::Color(235, 140, 45, 220));
-        fenetre.draw(barreRetardEnd);
-    }
-
     float ratioEndurance = std::clamp(m_endurance / m_enduranceMax, 0.0f, 1.0f);
-    if (ratioEndurance > 0.0f) {
-        sf::RectangleShape barreEndurance(sf::Vector2f(largeur * ratioEndurance, hauteurEndurance));
-        barreEndurance.setPosition(gauche, hautEndurance);
-        barreEndurance.setFillColor(m_courseEpuisee ? sf::Color(235, 95, 75) : sf::Color(65, 185, 255));
-        fenetre.draw(barreEndurance);
+
+    float hautEndurance = hautVie + hauteurVie + AppConstants::ESPACEMENT_BARRES_HERO_Y + 3.0f;
+
+    if (m_kitUi != nullptr && m_kitUi->estHudCombatCharge()) {
+        // Lot 2 : bar_frame_64 + bar_fill_health + icon_health_10x10
+        m_kitUi->dessinerBarreStatutHero(
+            fenetre,
+            TypeBarreStatutHud::Vie,
+            m_position.x,
+            hautVie,
+            largeur + 8.0f,
+            hauteurVie + 4.0f,
+            ratioVie,
+            ratioRetardVie,
+            true
+        );
+
+        // Lot 4 : PV numériques en chiffres pixel art blancs (rouges sous 25 % de vie)
+        if (!estMort()) {
+            m_kitUi->dessinerChiffresHud(
+                fenetre,
+                std::to_string(m_pointsDeVie),
+                m_position.x,
+                hautVie - 11.0f,
+                ratioVie <= 0.25f ? CouleurChiffresHud::Rouge : CouleurChiffresHud::Blanc,
+                1.35f
+            );
+        }
+
+        // Lot 2 : bar_frame_64 + bar_fill_stamina + icon_stamina_10x10
+        m_kitUi->dessinerBarreStatutHero(
+            fenetre,
+            TypeBarreStatutHud::Endurance,
+            m_position.x,
+            hautEndurance,
+            largeur + 8.0f,
+            hauteurEndurance + 4.0f,
+            ratioEndurance,
+            ratioRetardEndurance,
+            true
+        );
+    }
+    else {
+        sf::RectangleShape fondVie(sf::Vector2f(largeur + 4.0f, hauteurVie + 4.0f));
+        fondVie.setPosition(gauche - 2.0f, hautVie - 2.0f);
+        fondVie.setFillColor(sf::Color(12, 12, 18, 215));
+        fondVie.setOutlineThickness(1.0f);
+        fondVie.setOutlineColor(sf::Color(200, 185, 130, 210));
+        fenetre.draw(fondVie);
+
+        if (ratioRetardVie > 0.0f) {
+            sf::RectangleShape barreRetard(sf::Vector2f(largeur * ratioRetardVie, hauteurVie));
+            barreRetard.setPosition(gauche, hautVie);
+            barreRetard.setFillColor(sf::Color(215, 45, 45, 235));
+            fenetre.draw(barreRetard);
+        }
+
+        if (ratioVie > 0.0f) {
+            sf::RectangleShape barreVie(sf::Vector2f(largeur * ratioVie, hauteurVie));
+            barreVie.setPosition(gauche, hautVie);
+            barreVie.setFillColor(couleurBarreVieHero);
+            fenetre.draw(barreVie);
+        }
+
+        if (!estMort()) {
+            sf::Text textePv(std::to_string(m_pointsDeVie), m_police, 13);
+            textePv.setStyle(sf::Text::Bold);
+            textePv.setFillColor(couleurBarreVieHero);
+            sf::FloatRect rectPv = textePv.getLocalBounds();
+            textePv.setPosition(m_position.x - rectPv.width / 2.0f, hautVie - 18.0f);
+            fenetre.draw(textePv);
+        }
+
+        sf::RectangleShape fondEndurance(sf::Vector2f(largeur + 4.0f, hauteurEndurance + 3.0f));
+        fondEndurance.setPosition(gauche - 2.0f, hautEndurance - 1.5f);
+        fondEndurance.setFillColor(sf::Color(12, 14, 22, 210));
+        fondEndurance.setOutlineThickness(1.0f);
+        fondEndurance.setOutlineColor(sf::Color(110, 155, 205, 190));
+        fenetre.draw(fondEndurance);
+
+        if (ratioRetardEndurance > 0.0f) {
+            sf::RectangleShape barreRetardEnd(sf::Vector2f(largeur * ratioRetardEndurance, hauteurEndurance));
+            barreRetardEnd.setPosition(gauche, hautEndurance);
+            barreRetardEnd.setFillColor(sf::Color(235, 140, 45, 220));
+            fenetre.draw(barreRetardEnd);
+        }
+
+        if (ratioEndurance > 0.0f) {
+            sf::RectangleShape barreEndurance(sf::Vector2f(largeur * ratioEndurance, hauteurEndurance));
+            barreEndurance.setPosition(gauche, hautEndurance);
+            barreEndurance.setFillColor(m_courseEpuisee ? sf::Color(235, 95, 75) : sf::Color(65, 185, 255));
+            fenetre.draw(barreEndurance);
+        }
     }
 
     for (const auto& item : m_degatsFlottants) {
@@ -920,6 +971,7 @@ void Personnage::dessinerBarreVie(sf::RenderWindow& fenetre) const {
         fenetre.draw(m_texteNomAttaque);
     }
 }
+
 
 void Personnage::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) const {
     fenetre.draw(m_sprite);

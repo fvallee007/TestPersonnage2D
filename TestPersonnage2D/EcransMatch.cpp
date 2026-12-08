@@ -777,6 +777,17 @@ void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette&
             }
         }
 
+        // Lot 1 : Bannière pixel art au-dessus du ruban d'en-tête
+        if (m_typeActif == TypeModal::InterManche) {
+            m_kitUi->dessinerBanniereHud(fenetre, TypeBanniereHud::LevelComplete, centreX, top - 44.0f, 2.2f);
+        }
+        else if (m_typeActif == TypeModal::FinMatch) {
+            TypeBanniereHud banniereFin = m_heroVainqueurMatch
+                ? TypeBanniereHud::Victory
+                : TypeBanniereHud::GameOver;
+            m_kitUi->dessinerBanniereHud(fenetre, banniereFin, centreX, top - 46.0f, 2.4f);
+        }
+
         // Ruban d'en-tête + Sous-titre + Séparateurs
         m_kitUi->dessinerRubanEntete(fenetre, centreX, top - 18.0f, 760.0f, 3.0f);
         m_kitUi->getPoliceTitre().dessinerTexteCentre(

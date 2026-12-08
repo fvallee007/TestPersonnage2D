@@ -55,6 +55,42 @@ namespace AppConstants {
 
     constexpr const char* UI_PS4_ICONS_SHEET = "assets/MenuUI/Buttons/Ps4/PS4.png";
 
+    // Lot 1 : Bannières HUD
+    constexpr const char* HUD_BANNER_YOU_WIN = "assets/HUD/Banners/you_win.png";
+    constexpr const char* HUD_BANNER_GAME_OVER = "assets/HUD/Banners/game_over.png";
+    constexpr const char* HUD_BANNER_LEVEL_COMPLETE = "assets/HUD/Banners/level_complete.png";
+    constexpr const char* HUD_BANNER_LOADING = "assets/HUD/Banners/loading.png";
+    constexpr const char* HUD_BANNER_PAUSED = "assets/HUD/Banners/paused.png";
+    constexpr const char* HUD_BANNER_VICTORY = "assets/HUD/Banners/victory.png";
+
+    // Lot 2 : Barres et icônes de statut (Héros)
+    constexpr const char* HUD_BAR_FRAME_64 = "assets/HUD/Bars/bar_frame_64.png";
+    constexpr const char* HUD_BAR_FILL_HEALTH = "assets/HUD/Bars/bar_fill_health.png";
+    constexpr const char* HUD_BAR_FILL_MANA = "assets/HUD/Bars/bar_fill_mana.png";
+    constexpr const char* HUD_BAR_FILL_STAMINA = "assets/HUD/Bars/bar_fill_stamina.png";
+    constexpr const char* HUD_ICON_HEALTH_10 = "assets/HUD/Bars/icon_health_10x10.png";
+    constexpr const char* HUD_ICON_MANA_10 = "assets/HUD/Bars/icon_mana_10x10.png";
+    constexpr const char* HUD_ICON_STAMINA_10 = "assets/HUD/Bars/icon_stamina_10x10.png";
+    constexpr const char* HUD_ICON_XP_10 = "assets/HUD/Bars/icon_xp_10x10.png";
+
+    // Lot 3 : Barre de Boss
+    constexpr const char* HUD_BOSS_FRAME = "assets/HUD/Boss_Bar/boss_frame_160x18.png";
+    constexpr const char* HUD_BOSS_DAMAGE_CHIP = "assets/HUD/Boss_Bar/boss_damage_chip_128x8.png";
+    constexpr const char* HUD_BOSS_FILL = "assets/HUD/Boss_Bar/boss_fill_128x8.png";
+
+    // Lot 4 : Chiffres pixel art 8x11
+    constexpr const char* HUD_DIGITS_WHITE = "assets/HUD/Digits/hud_digits_white_8x11.png";
+    constexpr const char* HUD_DIGITS_GOLD = "assets/HUD/Digits/hud_digits_gold_8x11.png";
+    constexpr const char* HUD_DIGITS_GREEN = "assets/HUD/Digits/hud_digits_green_8x11.png";
+    constexpr const char* HUD_DIGITS_RED = "assets/HUD/Digits/hud_digits_red_8x11.png";
+
+    // Lot 5 : Cadres et invites écran titre
+    constexpr const char* HUD_TITLE_FRAME_STONE = "assets/HUD/Title/logo_frame_stone_176x52.png";
+    constexpr const char* HUD_TITLE_FRAME_ROYAL = "assets/HUD/Title/logo_frame_royal_176x52.png";
+    constexpr const char* HUD_TITLE_FRAME_WOOD = "assets/HUD/Title/logo_frame_wood_178x54.png";
+    constexpr const char* HUD_TITLE_PRESS_START = "assets/HUD/Title/press_start_blink_2f.png";
+    constexpr const char* HUD_TITLE_PRESS_ANY_KEY = "assets/HUD/Title/press_any_key_blink_2f.png";
+
     constexpr const char* FONT_PIXEL_TITLE_FNT = "assets/Font/title_bmfont.fnt";
     constexpr const char* FONT_PIXEL_REGULAR_FNT = "assets/Font/regular_bmfont.fnt";
     constexpr const char* FONT_PIXEL_SMALL_FNT = "assets/Font/small_bmfont.fnt";
@@ -75,6 +111,9 @@ namespace AppConstants {
     const std::string CLE_CONFIG_MAX_MINIONS_MANCHE = "max_minions_manche";
     const std::string CLE_CONFIG_CHOIX_BOSS_1V1 = "choix_boss_1v1";
     const std::string CLE_CONFIG_CHOIX_HEROS = "choix_heros";
+    const std::string CLE_CONFIG_CHOIX_ARENE = "choix_arene";
+
+
 
     // Plafonds configurables des minions
     constexpr int MIN_MINIONS_SIMULTANES = 1;
@@ -103,6 +142,51 @@ namespace AppConstants {
     const std::string CHEMIN_TILE_1 = "assets/EnvironmentTiles/Tile_1.png";
     const std::string CHEMIN_TILE_2 = "assets/EnvironmentTiles/Tile_2.png";
     const std::string CHEMIN_TILE_3 = "assets/EnvironmentTiles/Tile_3.png";
+
+    // Décor PixelPlateformer (Arrière-plan multi-couches & éclairages animés)
+    constexpr const char* DECOR_BG_01 = "assets/Decor/PixelPlateformer/01 background.png";
+    constexpr const char* DECOR_BG_02 = "assets/Decor/PixelPlateformer/02 background.png";
+    constexpr const char* DECOR_BG_03_MONTAGNES = "assets/Decor/PixelPlateformer/03 background A.png";
+    constexpr const char* DECOR_BG_03_CITE = "assets/Decor/PixelPlateformer/03 background B.png";
+    constexpr const char* DECOR_BG_04 = "assets/Decor/PixelPlateformer/04 background.png";
+    constexpr const char* DECOR_BG_05 = "assets/Decor/PixelPlateformer/05 background.png";
+
+    constexpr const char* DECOR_LIGHT_01 = "assets/Decor/PixelPlateformer/light-01.png";
+    constexpr const char* DECOR_LIGHT_02 = "assets/Decor/PixelPlateformer/light-02.png";
+    constexpr const char* DECOR_LIGHT_03 = "assets/Decor/PixelPlateformer/light-03.png";
+    constexpr const char* DECOR_LIGHT_04 = "assets/Decor/PixelPlateformer/light-04.png";
+
+    constexpr const char* DECOR_TORCH_A_01 = "assets/Decor/PixelPlateformer/torch-A-01.png";
+    constexpr const char* DECOR_TORCH_A_02 = "assets/Decor/PixelPlateformer/torch-A-02.png";
+    constexpr const char* DECOR_TORCH_A_03 = "assets/Decor/PixelPlateformer/torch-A-03.png";
+    constexpr const char* DECOR_TORCH_A_04 = "assets/Decor/PixelPlateformer/torch-A-04.png";
+
+    constexpr const char* DECOR_TORCH_B_01 = "assets/Decor/PixelPlateformer/torch-B-01.png";
+    constexpr const char* DECOR_TORCH_B_02 = "assets/Decor/PixelPlateformer/torch-B-02.png";
+    constexpr const char* DECOR_TORCH_B_03 = "assets/Decor/PixelPlateformer/torch-B-03.png";
+    constexpr const char* DECOR_TORCH_B_04 = "assets/Decor/PixelPlateformer/torch-B-04.png";
+
+    constexpr const char* DECOR_TORCH_C_01 = "assets/Decor/PixelPlateformer/torch-C-01.png";
+    constexpr const char* DECOR_TORCH_C_02 = "assets/Decor/PixelPlateformer/torch-C-02.png";
+    constexpr const char* DECOR_TORCH_C_03 = "assets/Decor/PixelPlateformer/torch-C-03.png";
+    constexpr const char* DECOR_TORCH_C_04 = "assets/Decor/PixelPlateformer/torch-C-04.png";
+    constexpr const char* DECOR_MAIN_LEV_BUILD = "assets/Decor/PixelPlateformer/main_lev_build.png";
+    constexpr const char* DECOR_OTHER_DECORATIVE = "assets/Decor/PixelPlateformer/other_and_decorative.png";
+
+    // Géométrie des 2 plateformes en escalier de la Crypte du Donjon
+    // (Sol = 580 ; saut max = 156 px -> Plateforme basse à Y=445 atteignable depuis le sol,
+    //  Plateforme haute à Y=310 atteignable uniquement depuis la plateforme basse)
+    constexpr float CRYPTE_PLAT_BASSE_X = 150.0f;
+    constexpr float CRYPTE_PLAT_BASSE_Y = 445.0f;
+    constexpr float CRYPTE_PLAT_BASSE_LARGEUR = 260.0f;
+    constexpr float CRYPTE_PLAT_BASSE_HAUTEUR = 28.0f;
+
+    constexpr float CRYPTE_PLAT_HAUTE_X = 480.0f;
+    constexpr float CRYPTE_PLAT_HAUTE_Y = 310.0f;
+    constexpr float CRYPTE_PLAT_HAUTE_LARGEUR = 240.0f;
+    constexpr float CRYPTE_PLAT_HAUTE_HAUTEUR = 28.0f;
+
+
     constexpr float ECHELLE_TUILES_DECOR = 2.0f;
     constexpr float PLATEFORME_REPLI_X = 120.0f;
     constexpr float PLATEFORME_REPLI_Y = 435.0f;
@@ -209,8 +293,8 @@ namespace AppConstants {
     constexpr float HURTBOX_HERO_LARGEUR = 44.0f;
     constexpr float HURTBOX_HERO_HAUTEUR = 96.0f;
     constexpr float HURTBOX_GRANDE_TAILLE_HAUTEUR = 114.0f;
-    constexpr float HITBOX_EPEE_LARGEUR = 75.0f;
-    constexpr float HITBOX_EPEE_HAUTEUR = 75.0f;
+    constexpr float HITBOX_EPEE_LARGEUR = 85.0f;
+    constexpr float HITBOX_EPEE_HAUTEUR = 85.0f;
     constexpr float HITBOX_EPEE_DECALAGE_X = 48.0f;
     constexpr float RECUL_IMPACT_HERO = 45.0f;
     constexpr float RECUL_PARADE_HERO = 20.0f;

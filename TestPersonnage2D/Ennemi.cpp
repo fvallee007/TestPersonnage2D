@@ -124,40 +124,64 @@ void Ennemi::mettreAJourHudEnnemi(float dt) {
 
 void Ennemi::dessinerBarreVieEnnemi(sf::RenderWindow& fenetre) const {
     if (!estMort()) {
-        float largeur = AppConstants::BARRE_VIE_LARGEUR;
-        float hauteur = AppConstants::BARRE_VIE_HAUTEUR;
-        float gauche = m_position.x - largeur / 2.0f;
         float haut = m_position.y - m_offsetBarreVieY;
-
-        sf::RectangleShape fond(sf::Vector2f(largeur + 4.0f, hauteur + 4.0f));
-        fond.setPosition(gauche - 2.0f, haut - 2.0f);
-        fond.setFillColor(sf::Color(12, 12, 18, 215));
-        fond.setOutlineThickness(1.0f);
-        fond.setOutlineColor(sf::Color(200, 185, 130, 210));
-        fenetre.draw(fond);
-
         float ratioRetard = std::clamp(m_vieAfficheeRetard / static_cast<float>(m_pointsDeVieMax), 0.0f, 1.0f);
-        if (ratioRetard > 0.0f) {
-            sf::RectangleShape barreRetard(sf::Vector2f(largeur * ratioRetard, hauteur));
-            barreRetard.setPosition(gauche, haut);
-            barreRetard.setFillColor(sf::Color(215, 45, 45, 235));
-            fenetre.draw(barreRetard);
-        }
-
         float ratioVie = std::clamp(static_cast<float>(m_pointsDeVie) / static_cast<float>(m_pointsDeVieMax), 0.0f, 1.0f);
-        if (ratioVie > 0.0f) {
-            sf::RectangleShape barreVie(sf::Vector2f(largeur * ratioVie, hauteur));
-            barreVie.setPosition(gauche, haut);
-            barreVie.setFillColor(m_couleurBarreVie);
-            fenetre.draw(barreVie);
-        }
 
-        sf::Text textePv(std::to_string(m_pointsDeVie), m_police, 13);
-        textePv.setStyle(sf::Text::Bold);
-        textePv.setFillColor(m_couleurBarreVie);
-        sf::FloatRect rectPv = textePv.getLocalBounds();
-        textePv.setPosition(m_position.x - rectPv.width / 2.0f, haut - 18.0f);
-        fenetre.draw(textePv);
+        if (m_kitUi != nullptr && m_kitUi->estHudCombatCharge()) {
+            // Lot 3 : boss_frame_160x18 + boss_damage_chip_128x8 + boss_fill_128x8
+            m_kitUi->dessinerBarreVieBoss(
+                fenetre,
+                m_position.x,
+                haut - 6.0f,
+                ratioVie,
+                ratioRetard,
+                1.05f
+            );
+
+            // Lot 4 : PV numériques en chiffres pixel art rouges/or
+            m_kitUi->dessinerChiffresHud(
+                fenetre,
+                std::to_string(m_pointsDeVie),
+                m_position.x + 8.0f,
+                haut - 16.0f,
+                CouleurChiffresHud::Rouge,
+                1.35f
+            );
+        }
+        else {
+            float largeur = AppConstants::BARRE_VIE_LARGEUR;
+            float hauteur = AppConstants::BARRE_VIE_HAUTEUR;
+            float gauche = m_position.x - largeur / 2.0f;
+
+            sf::RectangleShape fond(sf::Vector2f(largeur + 4.0f, hauteur + 4.0f));
+            fond.setPosition(gauche - 2.0f, haut - 2.0f);
+            fond.setFillColor(sf::Color(12, 12, 18, 215));
+            fond.setOutlineThickness(1.0f);
+            fond.setOutlineColor(sf::Color(200, 185, 130, 210));
+            fenetre.draw(fond);
+
+            if (ratioRetard > 0.0f) {
+                sf::RectangleShape barreRetard(sf::Vector2f(largeur * ratioRetard, hauteur));
+                barreRetard.setPosition(gauche, haut);
+                barreRetard.setFillColor(sf::Color(215, 45, 45, 235));
+                fenetre.draw(barreRetard);
+            }
+
+            if (ratioVie > 0.0f) {
+                sf::RectangleShape barreVie(sf::Vector2f(largeur * ratioVie, hauteur));
+                barreVie.setPosition(gauche, haut);
+                barreVie.setFillColor(m_couleurBarreVie);
+                fenetre.draw(barreVie);
+            }
+
+            sf::Text textePv(std::to_string(m_pointsDeVie), m_police, 13);
+            textePv.setStyle(sf::Text::Bold);
+            textePv.setFillColor(m_couleurBarreVie);
+            sf::FloatRect rectPv = textePv.getLocalBounds();
+            textePv.setPosition(m_position.x - rectPv.width / 2.0f, haut - 18.0f);
+            fenetre.draw(textePv);
+        }
 
         if (m_timerNomAttaque > 0.0f) {
             fenetre.draw(m_texteNomAttaque);
@@ -168,7 +192,6 @@ void Ennemi::dessinerBarreVieEnnemi(sf::RenderWindow& fenetre) const {
         fenetre.draw(item.texte);
     }
 }
-
 bool Ennemi::estEtourdi() const {
     return m_timerStun > 0.0f;
 }

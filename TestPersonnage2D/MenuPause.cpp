@@ -164,12 +164,26 @@ std::string MenuPause::getLibelleChoixHeros(TypeHeros heros) {
     }
 }
 
+std::string MenuPause::getLibelleChoixArene(ChoixArene arene) {
+    switch (arene) {
+    case ChoixArene::Aleatoire:
+        return "Aléatoire (Par manche)";
+    case ChoixArene::RempartsCite:
+        return "Remparts de la Cité";
+    case ChoixArene::CrypteDonjon:
+        return "Crypte du Donjon";
+    case ChoixArene::ProgressionManche:
+    default:
+        return "M1 Cité -> M2 Crypte";
+    }
+}
+
 std::size_t MenuPause::getNombreOptionsPage() const {
     switch (m_pageActuelle) {
     case PageMenu::Principal:
         return m_modeParametresTitre ? 5 : 8;
     case PageMenu::GameplayHub:
-        return 4;
+        return 5;
     case PageMenu::GameplayHeros:
         return 3;
     case PageMenu::GameplayEnnemi:
@@ -253,6 +267,16 @@ void MenuPause::ajusterValeurHorizontale(
 {
     if (m_pageActuelle == PageMenu::Principal && m_modeParametresTitre && m_indexSelection == 0) {
         cyclerModeJeuDisponible(direction, audio, manette, manetteJ2, gameplay);
+        return;
+    }
+
+    if (m_pageActuelle == PageMenu::GameplayHub && m_indexSelection == 3 && m_modeParametresTitre) {
+        int val = (static_cast<int>(gameplay.choixArene) + direction) % 4;
+        if (val < 0) {
+            val += 4;
+        }
+        gameplay.choixArene = static_cast<ChoixArene>(val);
+        audio.jouerSon(IdSon::ParadeBouclier);
         return;
     }
 
@@ -448,6 +472,9 @@ ResultatMenuPause MenuPause::validerSelection(
             return ResultatMenuPause::Rien;
         case 2:
             changerPage(PageMenu::GameplayMinions);
+            return ResultatMenuPause::Rien;
+        case 3:
+            ajusterValeurHorizontale(1, audio, manette, manetteJ2, gameplay);
             return ResultatMenuPause::Rien;
         default:
             changerPage(PageMenu::Principal);
@@ -757,6 +784,8 @@ void MenuPause::dessiner(
         "  |  Manette 2 : " + std::string(manetteJ2.estConnectee() ? "OK" : "Absente");
 
     if (m_pageActuelle == PageMenu::Principal) {
+
+
         if (m_modeParametresTitre) {
             titreStr = "PARAMÈTRES DU JEU";
             std::string infoDispo1v1 = !manette.estConnectee()
@@ -786,7 +815,7 @@ void MenuPause::dessiner(
     }
     else if (m_pageActuelle == PageMenu::GameplayHub) {
         titreStr = "RÉGLAGES GAMEPLAY";
-        sousTitreStr = "Choisissez la catégorie à configurer : Héros, Ennemi ou Minions";
+        sousTitreStr = "Choisissez la catégorie : Héros, Ennemi, Minions ou Arène";
     }
     else if (m_pageActuelle == PageMenu::GameplayHeros) {
         titreStr = "GAMEPLAY  -  RÉGLAGES HÉROS";
@@ -836,7 +865,7 @@ void MenuPause::dessiner(
         texteAideStr = "Haut/Bas : Choisir | Gauche/Droite/Entrée : Ajuster | Échap/Rond : Retour";
     }
     else if (m_pageActuelle == PageMenu::GameplayHub) {
-        texteAideStr = "Haut/Bas : Choisir catégorie | Entrée/Croix : Ouvrir | Échap/Rond : Retour";
+        texteAideStr = "Haut/Bas : Choisir | Gauche/Droite : Arène | Entrée/Croix : Ouvrir | Échap/Rond : Retour";
     }
     else if (m_modeParametresTitre) {
         texteAideStr = "Haut/Bas : Choisir | Gauche/Droite : Mode de jeu | Entrée/Croix : Valider | Échap/Rond : Retour";
@@ -854,6 +883,9 @@ void MenuPause::dessiner(
 
         m_kitUi->dessinerPanneauPierre(fenetre, zonePanneau, 3.0f, true);
         m_kitUi->dessinerOrnementsCoins(fenetre, zonePanneau, 3.0f, 8.0f);
+
+        m_kitUi->dessinerBanniereHud(fenetre, TypeBanniereHud::Paused, centreX, zonePanneau.top - 42.0f, 2.3f);
+
 
         m_kitUi->dessinerRubanEntete(fenetre, centreX, 32.0f, 760.0f, 3.1f);
         m_kitUi->getPoliceTitre().dessinerTexteCentre(
@@ -1050,7 +1082,7 @@ void MenuPause::dessiner(
             if (m_modeParametresTitre) {
                 std::string suffixeMode = !manette.estConnectee() ? " [Manette requise]" : "";
                 dessinerCarteAction(0, "Mode de Jeu", "< " + getLibelleModeJeu(gameplay.modeJeu) + " >" + suffixeMode, !manette.estConnectee());
-                dessinerCarteAction(1, "Réglages Gameplay (Héros / Ennemi / Minions)", ">");
+                dessinerCarteAction(1, "Réglages Gameplay (Héros / Ennemi / Minions / Arène)", ">");
                 dessinerCarteAction(2, "Réglages Audio & Égaliseur", ">");
                 dessinerCarteAction(3, "Réglages Manette PS4", ">");
                 dessinerBoutonRetourBas(4, "RETOUR À L'ÉCRAN TITRE");
@@ -1058,7 +1090,7 @@ void MenuPause::dessiner(
             else {
                 dessinerCarteAction(0, "Reprendre le duel", "", false, sf::Color(200, 255, 215, 240));
                 dessinerCarteAction(1, "Recommencer le match (Best of 3)");
-                dessinerCarteAction(2, "Réglages Gameplay (Héros / Ennemi / Minions)", ">");
+                dessinerCarteAction(2, "Réglages Gameplay (Héros / Ennemi / Minions / Arène)", ">");
                 dessinerCarteAction(3, "Trophées & Réussites", ">");
                 dessinerCarteAction(4, "Réglages Audio & Égaliseur", ">");
                 dessinerCarteAction(5, "Réglages Manette PS4", ">");
@@ -1067,10 +1099,14 @@ void MenuPause::dessiner(
             }
         }
         else if (m_pageActuelle == PageMenu::GameplayHub) {
+            std::string labelArene = m_modeParametresTitre
+                ? ("< " + getLibelleChoixArene(gameplay.choixArene) + " >")
+                : ("[" + getLibelleChoixArene(gameplay.choixArene) + "] (Verrouillé)");
             dessinerCarteAction(0, "Réglages Héros", getLibelleChoixHeros(gameplay.choixHeros) + "  >");
             dessinerCarteAction(1, "Réglages Ennemi", "Boss 1v1 : " + getLibelleChoixBoss(gameplay.choixBoss1v1) + "  >");
             dessinerCarteAction(2, "Réglages Minions", "Max " + std::to_string(gameplay.maxMinionsEcran) + " écran / " + std::to_string(gameplay.maxInvocationsManche) + " manche  >");
-            dessinerBoutonRetourBas(3, libelleRetourPrincipal);
+            dessinerCarteAction(3, "Arène du Duel", labelArene, !m_modeParametresTitre);
+            dessinerBoutonRetourBas(4, libelleRetourPrincipal);
         }
         else if (m_pageActuelle == PageMenu::GameplayHeros) {
             std::string labelHeros = m_modeParametresTitre
@@ -1330,7 +1366,7 @@ void MenuPause::dessiner(
             std::size_t idxReset = m_actionsRemappables.size();
             dessinerCarteAction(idxReset, "Réinitialiser les boutons PS4 par défaut");
             dessinerBoutonRetourBas(idxReset + 1, libelleRetourPrincipal);
-            }
+        }
         const sf::FloatRect zonePied(centreX - 380.0f, 616.0f, 760.0f, 36.0f);
         m_kitUi->dessinerPanneauEncastre(fenetre, zonePied, 2.0f);
         m_kitUi->getPolicePetite().dessinerTexteCentre(
@@ -1438,7 +1474,7 @@ void MenuPause::dessiner(
             std::string suffixeMode = !manette.estConnectee() ? " [Manette requise]" : "";
             lignes = {
                 "Mode de Jeu : < " + getLibelleModeJeu(gameplay.modeJeu) + " >" + suffixeMode,
-                "Reglages Gameplay (Heros / Ennemi / Minions)  >",
+                "Reglages Gameplay (Heros / Ennemi / Minions / Arene)  >",
                 "Reglages Audio  >",
                 "Reglages Manette  >",
                 "< Retour a l'ecran titre"
@@ -1449,7 +1485,7 @@ void MenuPause::dessiner(
             lignes = {
                 "Reprendre",
                 "Recommencer le match (Best of 3)",
-                "Reglages Gameplay (Heros / Ennemi / Minions)  >",
+                "Reglages Gameplay (Heros / Ennemi / Minions / Arene)  >",
                 "Trophees & Reussites  >",
                 "Reglages Audio  >",
                 "Reglages Manette  >",
@@ -1460,13 +1496,17 @@ void MenuPause::dessiner(
         }
     }
     else if (m_pageActuelle == PageMenu::GameplayHub) {
+        std::string labelArene = m_modeParametresTitre
+            ? ("< " + getLibelleChoixArene(gameplay.choixArene) + " >")
+            : ("[" + getLibelleChoixArene(gameplay.choixArene) + "] (Verrouille)");
         lignes = {
             "Reglages Heros    (" + getLibelleChoixHeros(gameplay.choixHeros) + ")  >",
             "Reglages Ennemi   (Boss 1v1 : " + getLibelleChoixBoss(gameplay.choixBoss1v1) + ")  >",
             "Reglages Minions  (Max " + std::to_string(gameplay.maxMinionsEcran) + " ecran / " + std::to_string(gameplay.maxInvocationsManche) + " manche)  >",
+            "Arene du Duel     : " + labelArene,
             libelleRetourPrincipal
         };
-        lignesVerrouillees.assign(lignes.size(), false);
+        lignesVerrouillees = { false, false, false, !m_modeParametresTitre, false };
     }
     else if (m_pageActuelle == PageMenu::GameplayHeros) {
         std::string labelHeros = m_modeParametresTitre

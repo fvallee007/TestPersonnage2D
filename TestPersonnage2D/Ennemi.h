@@ -7,6 +7,7 @@
 #include "GestionnaireManette.h"
 #include "EcransMatch.h"
 #include "Personnage.h"
+#include "InterfacePixel.h"
 
 struct ContexteCibleEnnemi {
     float positionX = 0.0f;
@@ -52,6 +53,8 @@ public:
 
     void definirEntreesReseau(const EntreesReseauCombattant& entrees) { m_entreesReseau = entrees; }
 
+    void definirKitUi(const InterfacePixel* kitUi) { m_kitUi = kitUi; }
+
     virtual void traiterEvenementControle(
         const sf::Event& evenement,
         const ContexteCibleEnnemi& cible,
@@ -65,7 +68,7 @@ public:
         bool estControle,
         const ContexteCibleEnnemi& cible,
         bool iaActive,
-        const sf::FloatRect& hitboxPlateforme,
+        const std::vector<sf::FloatRect>& plateformes,
         const GestionnaireManette& manette,
         GestionnaireAudio& audio,
         SourceControle source = SourceControle::ClavierEtManette
@@ -108,7 +111,7 @@ public:
 protected:
     struct TexteDegatFlottant {
         sf::Text texte;
-        float tempsRestant;
+        float tempsRestant = 0.0f;
     };
 
     void initialiserHudEnnemi(const sf::Font& police);
@@ -119,6 +122,9 @@ protected:
     void dessinerBarreVieEnnemi(sf::RenderWindow& fenetre) const;
 
 protected:
+
+    const InterfacePixel* m_kitUi = nullptr;
+
     sf::Sprite m_sprite;
     sf::Font m_police;
 

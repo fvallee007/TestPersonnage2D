@@ -254,11 +254,12 @@ void PolicePixel::dessinerTexteDroite(
 }
 
 // ============================================================================
-// InterfacePixel (Panneaux, Rubans, Séparateurs, Boutons Stone & Icônes PS4)
+// InterfacePixel (Stone + PS4 + 5 Lots HUD Combat & Titre)
 // ============================================================================
 
 InterfacePixel::InterfacePixel()
     : m_ps4Chargee(false)
+    , m_hudCombatCharge(false)
     , m_initialisee(false)
 {
 }
@@ -321,6 +322,33 @@ bool InterfacePixel::initialiser() {
 
     m_ps4Chargee = chargerTex(m_texIconesPs4, AppConstants::UI_PS4_ICONS_SHEET);
 
+    bool okLotsHud =
+        chargerTex(m_texBannerYouWin, AppConstants::HUD_BANNER_YOU_WIN) &&
+        chargerTex(m_texBannerGameOver, AppConstants::HUD_BANNER_GAME_OVER) &&
+        chargerTex(m_texBannerLevelComplete, AppConstants::HUD_BANNER_LEVEL_COMPLETE) &&
+        chargerTex(m_texBannerLoading, AppConstants::HUD_BANNER_LOADING) &&
+        chargerTex(m_texBannerPaused, AppConstants::HUD_BANNER_PAUSED) &&
+        chargerTex(m_texBannerVictory, AppConstants::HUD_BANNER_VICTORY) &&
+        chargerTex(m_texBarFrame64, AppConstants::HUD_BAR_FRAME_64) &&
+        chargerTex(m_texBarFillHealth, AppConstants::HUD_BAR_FILL_HEALTH) &&
+        chargerTex(m_texBarFillMana, AppConstants::HUD_BAR_FILL_MANA) &&
+        chargerTex(m_texBarFillStamina, AppConstants::HUD_BAR_FILL_STAMINA) &&
+        chargerTex(m_texIconHealth10, AppConstants::HUD_ICON_HEALTH_10) &&
+        chargerTex(m_texIconMana10, AppConstants::HUD_ICON_MANA_10) &&
+        chargerTex(m_texIconStamina10, AppConstants::HUD_ICON_STAMINA_10) &&
+        chargerTex(m_texIconXp10, AppConstants::HUD_ICON_XP_10) &&
+        chargerTex(m_texBossFrame, AppConstants::HUD_BOSS_FRAME) &&
+        chargerTex(m_texBossDamageChip, AppConstants::HUD_BOSS_DAMAGE_CHIP) &&
+        chargerTex(m_texBossFill, AppConstants::HUD_BOSS_FILL) &&
+        chargerTex(m_texDigitsWhite, AppConstants::HUD_DIGITS_WHITE) &&
+        chargerTex(m_texDigitsGold, AppConstants::HUD_DIGITS_GOLD) &&
+        chargerTex(m_texDigitsGreen, AppConstants::HUD_DIGITS_GREEN) &&
+        chargerTex(m_texDigitsRed, AppConstants::HUD_DIGITS_RED) &&
+        chargerTex(m_texTitleFrameStone, AppConstants::HUD_TITLE_FRAME_STONE) &&
+        chargerTex(m_texTitlePressStart, AppConstants::HUD_TITLE_PRESS_START) &&
+        chargerTex(m_texTitlePressAnyKey, AppConstants::HUD_TITLE_PRESS_ANY_KEY);
+
+    m_hudCombatCharge = okLotsHud;
     m_initialisee = okFonts && okTextures;
     return m_initialisee;
 }
@@ -924,7 +952,6 @@ bool InterfacePixel::dessinerIconeBoutonPS4(
 
     sf::IntRect rectSource(col * cellW, row * cellH, cellW, cellH);
 
-    // Normalise la hauteur affichée à ~26 px quelle que soit la résolution native de PS4.png
     float hauteurCible = 14.0f * echelle;
     float facteurEchelle = hauteurCible / static_cast<float>(rectSource.height);
 
@@ -935,6 +962,345 @@ bool InterfacePixel::dessinerIconeBoutonPS4(
     spr.setTextureRect(rectSource);
     spr.setScale(facteurEchelle, facteurEchelle);
     spr.setPosition(std::round(droiteX - w), std::round(centreY - h * 0.5f));
+    cible.draw(spr);
+    return true;
+}
+
+// ============================================================================
+// Lot 1 : Bannières HUD (YOU WIN!, GAME OVER, LEVEL COMPLETE, PAUSED, LOADING)
+// ============================================================================
+
+bool InterfacePixel::dessinerBanniereHud(
+    sf::RenderTarget& cible,
+    TypeBanniereHud type,
+    float centreX,
+    float centreY,
+    float echelle
+) const {
+    if (!m_hudCombatCharge) {
+        return false;
+    }
+
+    const sf::Texture* tex = &m_texBannerVictory;
+    switch (type) {
+    case TypeBanniereHud::YouWin:        tex = &m_texBannerYouWin; break;
+    case TypeBanniereHud::GameOver:      tex = &m_texBannerGameOver; break;
+    case TypeBanniereHud::LevelComplete: tex = &m_texBannerLevelComplete; break;
+    case TypeBanniereHud::Loading:       tex = &m_texBannerLoading; break;
+    case TypeBanniereHud::Paused:        tex = &m_texBannerPaused; break;
+    case TypeBanniereHud::Victory:
+    default:                             tex = &m_texBannerVictory; break;
+    }
+
+    sf::Vector2u sz = tex->getSize();
+    if (sz.x == 0 || sz.y == 0) {
+        return false;
+    }
+
+    float w = static_cast<float>(sz.x) * echelle;
+    float h = static_cast<float>(sz.y) * echelle;
+
+    sf::Sprite spr(*tex);
+    spr.setScale(echelle, echelle);
+    spr.setPosition(std::round(centreX - w * 0.5f), std::round(centreY - h * 0.5f));
+    cible.draw(spr);
+    return true;
+}
+
+// ============================================================================
+// Lot 2 : Barres & Icônes de statut (Vie / Endurance / Mana)
+// ============================================================================
+
+bool InterfacePixel::dessinerBarreStatutHero(
+    sf::RenderTarget& cible,
+    TypeBarreStatutHud type,
+    float centreX,
+    float hautY,
+    float largeurBarre,
+    float hauteurBarre,
+    float ratioActuel,
+    float ratioRetard,
+    bool afficherIcone
+) const {
+    if (!m_hudCombatCharge) {
+        return false;
+    }
+
+    const sf::Texture* texFill = &m_texBarFillHealth;
+    const sf::Texture* texIcon = &m_texIconHealth10;
+    sf::Color couleurRetard(255, 225, 115, 220);
+
+    if (type == TypeBarreStatutHud::Endurance) {
+        texFill = &m_texBarFillStamina;
+        texIcon = &m_texIconStamina10;
+        couleurRetard = sf::Color(245, 165, 65, 220);
+    }
+    else if (type == TypeBarreStatutHud::Mana) {
+        texFill = &m_texBarFillMana;
+        texIcon = &m_texIconMana10;
+        couleurRetard = sf::Color(150, 210, 255, 220);
+    }
+
+    float gaucheCadre = std::round(centreX - largeurBarre * 0.5f);
+    float hautCadre = std::round(hautY);
+
+    // 1. Cadre métallique 3-slice (bar_frame_64.png)
+    sf::Vector2u szFrame = m_texBarFrame64.getSize();
+    float echelleY = hauteurBarre / static_cast<float>(std::max(1u, szFrame.y));
+    dessiner3SliceHorizontal(
+        cible,
+        m_texBarFrame64,
+        gaucheCadre,
+        hautCadre,
+        largeurBarre,
+        4,
+        4,
+        echelleY
+    );
+
+    // Zone intérieure utile à l'intérieur des rebords 2 px du cadre
+    float margeX = 2.0f * echelleY;
+    float margeY = 2.0f * echelleY;
+    float interieurW = std::max(0.0f, largeurBarre - margeX * 2.0f);
+    float interieurH = std::max(0.0f, hauteurBarre - margeY * 2.0f);
+    float debutFillX = gaucheCadre + margeX;
+    float debutFillY = hautCadre + margeY;
+
+    // 2. Traînée de dégâts / dépense retardée
+    float rRetard = std::clamp(ratioRetard, 0.0f, 1.0f);
+    if (rRetard > 0.0f && interieurW > 0.0f && interieurH > 0.0f) {
+        sf::RectangleShape barreRetard(sf::Vector2f(interieurW * rRetard, interieurH));
+        barreRetard.setPosition(debutFillX, debutFillY);
+        barreRetard.setFillColor(couleurRetard);
+        cible.draw(barreRetard);
+    }
+
+    // 3. Remplissage dégradé pixel art (bar_fill_health / stamina / mana)
+    float rActuel = std::clamp(ratioActuel, 0.0f, 1.0f);
+    if (rActuel > 0.0f && interieurW > 0.0f && interieurH > 0.0f) {
+        sf::Vector2u szFill = texFill->getSize();
+        int srcW = std::max(1, static_cast<int>(std::round(static_cast<float>(szFill.x) * rActuel)));
+        sf::Sprite sprFill(*texFill);
+        sprFill.setTextureRect(sf::IntRect(0, 0, srcW, static_cast<int>(szFill.y)));
+        sprFill.setPosition(debutFillX, debutFillY);
+        sprFill.setScale(
+            (interieurW * rActuel) / static_cast<float>(srcW),
+            interieurH / static_cast<float>(std::max(1u, szFill.y))
+        );
+        cible.draw(sprFill);
+    }
+
+    // 4. Petite icône 10x10 à gauche du cadre
+    if (afficherIcone) {
+        sf::Vector2u szIcon = texIcon->getSize();
+        float echelleIcon = std::max(1.1f, (hauteurBarre + 4.0f) / static_cast<float>(std::max(1u, szIcon.y)));
+        float wIcon = static_cast<float>(szIcon.x) * echelleIcon;
+        float hIcon = static_cast<float>(szIcon.y) * echelleIcon;
+
+        sf::Sprite sprIcon(*texIcon);
+        sprIcon.setScale(echelleIcon, echelleIcon);
+        sprIcon.setPosition(
+            std::round(gaucheCadre - wIcon - 3.0f),
+            std::round(hautCadre + (hauteurBarre - hIcon) * 0.5f)
+        );
+        cible.draw(sprIcon);
+    }
+
+    return true;
+}
+
+// ============================================================================
+// Lot 3 : Barre de vie Boss (boss_frame_160x18 + boss_damage_chip + boss_fill)
+// ============================================================================
+
+bool InterfacePixel::dessinerBarreVieBoss(
+    sf::RenderTarget& cible,
+    float centreX,
+    float hautY,
+    float ratioActuel,
+    float ratioRetard,
+    float echelle
+) const {
+    if (!m_hudCombatCharge) {
+        return false;
+    }
+
+    // Cadre boss_frame_160x18 :
+    // - Icône cornue : x = 0..15 (16 px)
+    // - Corps de la jauge graduée en 5 segments : x = 16..147 (132 px, intérieur 128 px à x = 18..146, y = 5..13)
+    // - Flèche droite : x = 148..159
+    sf::Vector2u szFrame = m_texBossFrame.getSize();
+    float wTotale = static_cast<float>(szFrame.x) * echelle;
+    float gaucheFrame = std::round(centreX - wTotale * 0.5f);
+    float hautFrame = std::round(hautY);
+
+    sf::Sprite sprFrame(m_texBossFrame);
+    sprFrame.setScale(echelle, echelle);
+    sprFrame.setPosition(gaucheFrame, hautFrame);
+    cible.draw(sprFrame);
+
+    float interieurX = gaucheFrame + 18.0f * echelle;
+    float interieurY = hautFrame + 5.0f * echelle;
+    float interieurW = 128.0f * echelle;
+    float interieurH = 8.0f * echelle;
+
+    // 1. Traînée jaune de dégâts encaissés (boss_damage_chip_128x8)
+    float rRetard = std::clamp(ratioRetard, 0.0f, 1.0f);
+    if (rRetard > 0.0f) {
+        sf::Vector2u szChip = m_texBossDamageChip.getSize();
+        int srcW = std::max(1, static_cast<int>(std::round(static_cast<float>(szChip.x) * rRetard)));
+        sf::Sprite sprChip(m_texBossDamageChip);
+        sprChip.setTextureRect(sf::IntRect(0, 0, srcW, static_cast<int>(szChip.y)));
+        sprChip.setPosition(interieurX, interieurY);
+        sprChip.setScale(
+            (interieurW * rRetard) / static_cast<float>(srcW),
+            interieurH / static_cast<float>(std::max(1u, szChip.y))
+        );
+        cible.draw(sprChip);
+    }
+
+    // 2. Vie courante crénelée rouge/bordeaux (boss_fill_128x8)
+    float rActuel = std::clamp(ratioActuel, 0.0f, 1.0f);
+    if (rActuel > 0.0f) {
+        sf::Vector2u szFill = m_texBossFill.getSize();
+        int srcW = std::max(1, static_cast<int>(std::round(static_cast<float>(szFill.x) * rActuel)));
+        sf::Sprite sprFill(m_texBossFill);
+        sprFill.setTextureRect(sf::IntRect(0, 0, srcW, static_cast<int>(szFill.y)));
+        sprFill.setPosition(interieurX, interieurY);
+        sprFill.setScale(
+            (interieurW * rActuel) / static_cast<float>(srcW),
+            interieurH / static_cast<float>(std::max(1u, szFill.y))
+        );
+        cible.draw(sprFill);
+    }
+
+    return true;
+}
+
+// ============================================================================
+// Lot 4 : Chiffres pixel art 8x11 (0123456789x,/:+-)
+// ============================================================================
+
+float InterfacePixel::mesurerChiffresHud(const std::string& texte, float echelle) const {
+    if (texte.empty()) {
+        return 0.0f;
+    }
+    float pasX = 7.0f * echelle;
+    return static_cast<float>(texte.size()) * pasX;
+}
+
+bool InterfacePixel::dessinerChiffresHud(
+    sf::RenderTarget& cible,
+    const std::string& texte,
+    float centreX,
+    float centreY,
+    CouleurChiffresHud couleur,
+    float echelle
+) const {
+    if (!m_hudCombatCharge || texte.empty()) {
+        return false;
+    }
+
+    const sf::Texture* tex = &m_texDigitsWhite;
+    switch (couleur) {
+    case CouleurChiffresHud::Or:    tex = &m_texDigitsGold; break;
+    case CouleurChiffresHud::Vert:  tex = &m_texDigitsGreen; break;
+    case CouleurChiffresHud::Rouge: tex = &m_texDigitsRed; break;
+    case CouleurChiffresHud::Blanc:
+    default:                        tex = &m_texDigitsWhite; break;
+    }
+
+    sf::Vector2u sz = tex->getSize();
+    int glypheW = static_cast<int>(sz.x) / 16;
+    int glypheH = static_cast<int>(sz.y);
+    if (glypheW <= 0 || glypheH <= 0) {
+        return false;
+    }
+
+    // Ordre des 16 glyphes : 0 1 2 3 4 5 6 7 8 9 x , / : + -
+    auto indexGlyphe = [](char c) -> int {
+        if (c >= '0' && c <= '9') return c - '0';
+        switch (c) {
+        case 'x':
+        case 'X': return 10;
+        case ',': return 11;
+        case '/': return 12;
+        case ':': return 13;
+        case '+': return 14;
+        case '-': return 15;
+        default:  return -1;
+        }
+        };
+
+    float pasX = static_cast<float>(glypheW - 1) * echelle;
+    float largeurTotale = static_cast<float>(texte.size()) * pasX;
+    float curseurX = std::round(centreX - largeurTotale * 0.5f);
+    float posY = std::round(centreY - (static_cast<float>(glypheH) * echelle) * 0.5f);
+
+    sf::Sprite spr(*tex);
+    spr.setScale(echelle, echelle);
+
+    for (char c : texte) {
+        int idx = indexGlyphe(c);
+        if (idx >= 0) {
+            spr.setTextureRect(sf::IntRect(idx * glypheW, 0, glypheW, glypheH));
+            spr.setPosition(curseurX, posY);
+            cible.draw(spr);
+        }
+        curseurX += pasX;
+    }
+
+    return true;
+}
+
+// ============================================================================
+// Lot 5 : Cadre pierre titre & Invite clignotante 2 frames
+// ============================================================================
+
+bool InterfacePixel::dessinerCadreTitrePierre(
+    sf::RenderTarget& cible,
+    float centreX,
+    float hautY,
+    float largeur,
+    float hauteur
+) const {
+    if (!m_hudCombatCharge) {
+        return false;
+    }
+
+    sf::FloatRect zone(centreX - largeur * 0.5f, hautY, largeur, hauteur);
+    dessiner9Slice(cible, m_texTitleFrameStone, zone, 10, 10, 10, 10, 2.5f);
+    return true;
+}
+
+bool InterfacePixel::dessinerInviteClignotanteTitre(
+    sf::RenderTarget& cible,
+    float centreX,
+    float centreY,
+    float tempsSec,
+    bool modeManette,
+    float echelle
+) const {
+    if (!m_hudCombatCharge) {
+        return false;
+    }
+
+    const sf::Texture& tex = modeManette ? m_texTitlePressStart : m_texTitlePressAnyKey;
+    sf::Vector2u sz = tex.getSize();
+    int frameW = static_cast<int>(sz.x) / 2;
+    int frameH = static_cast<int>(sz.y);
+    if (frameW <= 0 || frameH <= 0) {
+        return false;
+    }
+
+    int frameIdx = static_cast<int>(std::fmod(tempsSec * 2.2f, 2.0f));
+    float w = static_cast<float>(frameW) * echelle;
+    float h = static_cast<float>(frameH) * echelle;
+
+    sf::Sprite spr(tex);
+    spr.setTextureRect(sf::IntRect(frameIdx * frameW, 0, frameW, frameH));
+    spr.setScale(echelle, echelle);
+    spr.setPosition(std::round(centreX - w * 0.5f), std::round(centreY - h * 0.5f));
     cible.draw(spr);
     return true;
 }

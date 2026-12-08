@@ -12,6 +12,28 @@ enum class EtatBoutonPierre {
     Disabled
 };
 
+enum class TypeBanniereHud {
+    YouWin,
+    GameOver,
+    LevelComplete,
+    Loading,
+    Paused,
+    Victory
+};
+
+enum class TypeBarreStatutHud {
+    Vie,
+    Endurance,
+    Mana
+};
+
+enum class CouleurChiffresHud {
+    Blanc,
+    Or,
+    Vert,
+    Rouge
+};
+
 struct ZonesClicStepper {
     sf::FloatRect zoneMoins;
     sf::FloatRect zonePlus;
@@ -96,16 +118,17 @@ class InterfacePixel {
 public:
     InterfacePixel();
 
-    // Charge toutes les textures Stone, les icônes PS4 et les 3 polices pixel art
+    // Charge toutes les textures Stone, PS4, les 5 lots HUD et les 3 polices pixel art
     bool initialiser();
 
     bool estInitialisee() const { return m_initialisee; }
+    bool estHudCombatCharge() const { return m_hudCombatCharge; }
 
     const PolicePixel& getPoliceTitre() const { return m_policeTitre; }
     const PolicePixel& getPoliceReguliere() const { return m_policeReguliere; }
     const PolicePixel& getPolicePetite() const { return m_policePetite; }
 
-    // Dessine un panneau extérieur en pierre (9-slice sur panel_48x48 + fond tuilé optionnel)
+    // Panneaux, rubans et boutons Stone
     void dessinerPanneauPierre(
         sf::RenderTarget& cible,
         const sf::FloatRect& zone,
@@ -114,7 +137,6 @@ public:
         sf::Color teinteBordure = sf::Color::White
     ) const;
 
-    // Dessine un panneau encastré creusé (9-slice sur inset_panel_32x32)
     void dessinerPanneauEncastre(
         sf::RenderTarget& cible,
         const sf::FloatRect& zone,
@@ -122,7 +144,6 @@ public:
         sf::Color teinte = sf::Color::White
     ) const;
 
-    // Dessine les 4 ornements de coin en miroir autour d'une zone
     void dessinerOrnementsCoins(
         sf::RenderTarget& cible,
         const sf::FloatRect& zone,
@@ -130,7 +151,6 @@ public:
         float retrait = 6.0f
     ) const;
 
-    // Dessine le ruban d'en-tête centré en X (3-slice horizontal sur header_ribbon_98x24)
     void dessinerRubanEntete(
         sf::RenderTarget& cible,
         float centreX,
@@ -139,7 +159,6 @@ public:
         float echelle = 3.0f
     ) const;
 
-    // Dessine un séparateur horizontal centré en X (3-slice horizontal sur divider_64x7)
     void dessinerSeparateur(
         sf::RenderTarget& cible,
         float centreX,
@@ -148,7 +167,6 @@ public:
         float echelle = 2.5f
     ) const;
 
-    // Dessine un bouton large Stone (5 états) avec texte centré en police titre
     void dessinerBoutonLarge(
         sf::RenderTarget& cible,
         const sf::FloatRect& zone,
@@ -159,7 +177,6 @@ public:
         sf::Color teinte = sf::Color::White
     ) const;
 
-    // Dessine une ligne d'option encastrée avec mise en évidence au focus/survol
     void dessinerLigneOption(
         sf::RenderTarget& cible,
         const sf::FloatRect& zone,
@@ -169,7 +186,6 @@ public:
         sf::Color teintePersonnalisee = sf::Color::White
     ) const;
 
-    // Dessine un interrupteur à bascule Stone (ON / OFF) aligné à droite de droiteX
     sf::FloatRect dessinerToggle(
         sf::RenderTarget& cible,
         float droiteX,
@@ -180,7 +196,6 @@ public:
         float echelle = 2.5f
     ) const;
 
-    // Dessine un compteur numérique [-][valeur][+] aligné à droite de droiteX et retourne les zones cliquables
     ZonesClicStepper dessinerStepper(
         sf::RenderTarget& cible,
         float droiteX,
@@ -195,7 +210,6 @@ public:
         float echelle = 2.3f
     ) const;
 
-    // Dessine un champ de saisie texte Stone (avec curseur clignotant si actif)
     sf::FloatRect dessinerChampTexte(
         sf::RenderTarget& cible,
         float droiteX,
@@ -210,7 +224,6 @@ public:
         float echelleBordure = 2.0f
     ) const;
 
-    // Dessine un curseur horizontal Stone (track + fill + knob) et retourne le rectangle de la piste
     sf::FloatRect dessinerSlider(
         sf::RenderTarget& cible,
         float droiteX,
@@ -223,7 +236,6 @@ public:
         float echelle = 2.4f
     ) const;
 
-    // Dessine l'icône de trophée pixel art teintée de la couleur du palier
     void dessinerIconeTrophee(
         sf::RenderTarget& cible,
         float centreX,
@@ -233,13 +245,73 @@ public:
         float echelle = 2.5f
     ) const;
 
-    // Dessine l'icône PS4 correspondant au bouton matériel (retourne false si inconnu)
     bool dessinerIconeBoutonPS4(
         sf::RenderTarget& cible,
         float droiteX,
         float centreY,
         unsigned int boutonId,
         float echelle = 1.9f
+    ) const;
+
+    // --- Lot 1 : Bannières HUD ---
+    bool dessinerBanniereHud(
+        sf::RenderTarget& cible,
+        TypeBanniereHud type,
+        float centreX,
+        float centreY,
+        float echelle = 2.5f
+    ) const;
+
+    // --- Lot 2 : Barres & Icônes de statut (Vie / Endurance / Mana) ---
+    bool dessinerBarreStatutHero(
+        sf::RenderTarget& cible,
+        TypeBarreStatutHud type,
+        float centreX,
+        float hautY,
+        float largeurBarre,
+        float hauteurBarre,
+        float ratioActuel,
+        float ratioRetard,
+        bool afficherIcone = true
+    ) const;
+
+    // --- Lot 3 : Barre de vie Boss (boss_frame_160x18 + damage_chip + fill) ---
+    bool dessinerBarreVieBoss(
+        sf::RenderTarget& cible,
+        float centreX,
+        float hautY,
+        float ratioActuel,
+        float ratioRetard,
+        float echelle = 1.35f
+    ) const;
+
+    // --- Lot 4 : Chiffres pixel art 8x11 ---
+    float mesurerChiffresHud(const std::string& texte, float echelle = 1.5f) const;
+    bool dessinerChiffresHud(
+        sf::RenderTarget& cible,
+        const std::string& texte,
+        float centreX,
+        float centreY,
+        CouleurChiffresHud couleur,
+        float echelle = 1.5f
+    ) const;
+
+    // --- Lot 5 : Cadre titre & invite clignotante 2 frames ---
+    bool dessinerCadreTitrePierre(
+        sf::RenderTarget& cible,
+        float centreX,
+        float hautY,
+        float largeur,
+        float hauteur
+    ) const;
+
+    bool dessinerInviteClignotanteTitre(
+        sf::RenderTarget& cible,
+        float centreX,
+        float centreY,
+        float tempsSec,
+        bool modeManette,
+        float echelle = 2.0f
     ) const;
 
 private:
@@ -320,5 +392,40 @@ private:
     sf::Texture m_texIconesPs4;
     bool m_ps4Chargee;
 
+    // Lot 1 : Bannières
+    sf::Texture m_texBannerYouWin;
+    sf::Texture m_texBannerGameOver;
+    sf::Texture m_texBannerLevelComplete;
+    sf::Texture m_texBannerLoading;
+    sf::Texture m_texBannerPaused;
+    sf::Texture m_texBannerVictory;
+
+    // Lot 2 : Barres et icônes de statut
+    sf::Texture m_texBarFrame64;
+    sf::Texture m_texBarFillHealth;
+    sf::Texture m_texBarFillMana;
+    sf::Texture m_texBarFillStamina;
+    sf::Texture m_texIconHealth10;
+    sf::Texture m_texIconMana10;
+    sf::Texture m_texIconStamina10;
+    sf::Texture m_texIconXp10;
+
+    // Lot 3 : Barre de Boss
+    sf::Texture m_texBossFrame;
+    sf::Texture m_texBossDamageChip;
+    sf::Texture m_texBossFill;
+
+    // Lot 4 : Chiffres 8x11
+    sf::Texture m_texDigitsWhite;
+    sf::Texture m_texDigitsGold;
+    sf::Texture m_texDigitsGreen;
+    sf::Texture m_texDigitsRed;
+
+    // Lot 5 : Titre & invites
+    sf::Texture m_texTitleFrameStone;
+    sf::Texture m_texTitlePressStart;
+    sf::Texture m_texTitlePressAnyKey;
+
+    bool m_hudCombatCharge;
     bool m_initialisee;
 };
