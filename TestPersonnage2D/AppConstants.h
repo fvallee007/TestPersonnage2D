@@ -143,6 +143,15 @@ namespace AppConstants {
     const std::string CHEMIN_TILE_2 = "assets/EnvironmentTiles/Tile_2.png";
     const std::string CHEMIN_TILE_3 = "assets/EnvironmentTiles/Tile_3.png";
 
+
+    // Décor Forêt Sombre (assets/Decor/DarkForest/)
+    constexpr const char* DECOR_FORET_BG = "assets/Decor/DarkForest/main_background.png";
+    constexpr const char* DECOR_FORET_TREE1 = "assets/Decor/DarkForest/bgrd_tree1.png";
+    constexpr const char* DECOR_FORET_TREE2 = "assets/Decor/DarkForest/bgrd_tree2.png";
+    constexpr const char* DECOR_FORET_TREE3 = "assets/Decor/DarkForest/bgrd_tree3.png";
+    constexpr const char* DECOR_FORET_TREE4 = "assets/Decor/DarkForest/bgrd_tree4.png";
+    constexpr const char* DECOR_FORET_TREE5 = "assets/Decor/DarkForest/bgrd_tree5.png";
+
     // Décor PixelPlateformer (Arrière-plan multi-couches & éclairages animés)
     constexpr const char* DECOR_BG_01 = "assets/Decor/PixelPlateformer/01 background.png";
     constexpr const char* DECOR_BG_02 = "assets/Decor/PixelPlateformer/02 background.png";

@@ -5,6 +5,7 @@
 
 DecorArene::DecorArene()
     : m_aBgPixelArt(false)
+    , m_aFondForetSombre(false)
     , m_aSpritesEclairage(false)
     , m_cielDegradeSecours(sf::Quads, 8)
     , m_tempsAnimationDecor(0.0f)
@@ -47,9 +48,6 @@ DefinitionNiveau DecorArene::creerDefinitionNiveauCrypteDonjon() {
     def.cheminTileMurGauche = AppConstants::CHEMIN_TILE_0;
     def.cheminTileMurDroit = AppConstants::CHEMIN_TILE_2;
     def.positionSolY = AppConstants::POSITION_SOL_Y;
-    // Escalier à 2 niveaux :
-    // 1) Plateforme basse à Y=445 (atteignable d'un saut depuis le sol Y=580)
-    // 2) Plateforme haute à Y=310 (hors de portée depuis le sol, atteignable uniquement via la plateforme 1)
     def.plateformes = {
         sf::FloatRect(
             AppConstants::CRYPTE_PLAT_BASSE_X,
@@ -83,12 +81,34 @@ DefinitionNiveau DecorArene::creerDefinitionNiveauCimesRocheuses() {
     def.cheminTileMurGauche = AppConstants::CHEMIN_TILE_0;
     def.cheminTileMurDroit = AppConstants::CHEMIN_TILE_2;
     def.positionSolY = AppConstants::POSITION_SOL_Y;
-    // Deux perchoirs latéraux symétriques à mi-hauteur (Y=440, atteignables d'un saut depuis le sol)
     def.plateformes = {
         sf::FloatRect(140.0f, 440.0f, 256.0f, 28.0f),
         sf::FloatRect(884.0f, 440.0f, 256.0f, 28.0f)
     };
     def.teinteAmbiante = sf::Color(215, 232, 255);
+    def.avecEclairageInterieur = false;
+    return def;
+}
+
+DefinitionNiveau DecorArene::creerDefinitionNiveauForetSombre() {
+    DefinitionNiveau def;
+    def.typeArene = TypeArene::ForetSombre;
+    def.id = "foret_sombre";
+    def.nomAffichage = "Foret Sombre";
+    def.cheminTileSol = AppConstants::CHEMIN_TILE_1;
+    def.cheminTileMurGauche = AppConstants::CHEMIN_TILE_0;
+    def.cheminTileMurDroit = AppConstants::CHEMIN_TILE_2;
+    def.positionSolY = AppConstants::POSITION_SOL_Y;
+    // 4 plateformes :
+    // - 2 basses (Y=445) accessibles directement depuis le sol (Y=580, saut max ~156 px)
+    // - 2 hautes (Y=310) hors de portée depuis le sol, accessibles uniquement depuis les 2 basses
+    def.plateformes = {
+        sf::FloatRect(110.0f, 445.0f, 224.0f, 28.0f),
+        sf::FloatRect(946.0f, 445.0f, 224.0f, 28.0f),
+        sf::FloatRect(334.0f, 310.0f, 224.0f, 28.0f),
+        sf::FloatRect(722.0f, 310.0f, 224.0f, 28.0f)
+    };
+    def.teinteAmbiante = sf::Color(195, 200, 225);
     def.avecEclairageInterieur = false;
     return def;
 }
@@ -103,6 +123,9 @@ bool DecorArene::chargerArene(TypeArene typeArene) {
     }
     if (typeArene == TypeArene::CimesRocheuses) {
         return chargerNiveau(creerDefinitionNiveauCimesRocheuses());
+    }
+    if (typeArene == TypeArene::ForetSombre) {
+        return chargerNiveau(creerDefinitionNiveauForetSombre());
     }
     return chargerNiveau(creerDefinitionNiveauCiteDefaut());
 }
@@ -144,13 +167,11 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
     m_elementsFondCrypte.clear();
     m_spritesArchitectureCrypte.clear();
 
-    // Fond minéral profond de la crypte souterraine
     sf::RectangleShape fondCrypte(sf::Vector2f(largeurFenetre, hauteurSol));
     fondCrypte.setPosition(0.0f, 0.0f);
     fondCrypte.setFillColor(sf::Color(15, 14, 22));
     m_elementsFondCrypte.push_back(fondCrypte);
 
-    // Voûte supérieure en pierre sombre
     sf::RectangleShape vouteHaute(sf::Vector2f(largeurFenetre, 38.0f));
     vouteHaute.setPosition(0.0f, 0.0f);
     vouteHaute.setFillColor(sf::Color(10, 10, 16));
@@ -163,7 +184,6 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
         m_texMainLevBuild.setSmooth(false);
         sf::Vector2u szB = m_texMainLevBuild.getSize();
 
-        // Zones proportionnelles dans main_lev_build.png (bloc de briques + fenêtres doubles + piliers)
         sf::IntRect rectMurBriques(
             static_cast<int>(szB.x * 0.548f),
             static_cast<int>(szB.y * 0.072f),
@@ -183,7 +203,6 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
             static_cast<int>(szB.y * 0.145f)
         );
 
-        // 1. Tapissage de briques sombres en arrière-plan
         const float echelleBrique = 2.3f;
         float largBrique = static_cast<float>(rectMurBriques.width) * echelleBrique;
         float hautBrique = static_cast<float>(rectMurBriques.height) * echelleBrique;
@@ -201,7 +220,6 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
             }
         }
 
-        // 2. Trois grandes ouvertures ogivales de cathédrale/crypte en hauteur
         const float posArchesX[3] = { 290.0f, 640.0f, 990.0f };
         for (int i = 0; i < 3; ++i) {
             sf::Sprite arche(m_texMainLevBuild, rectFenetresArches);
@@ -213,7 +231,6 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
             m_spritesArchitectureCrypte.push_back(arche);
         }
 
-        // 3. Quatre colonnes de pierre encadrant la salle
         const float posColonnesX[4] = { 130.0f, 465.0f, 815.0f, 1150.0f };
         for (int i = 0; i < 4; ++i) {
             float hautPilier = static_cast<float>(rectPilierPierre.height) * 2.5f;
@@ -236,7 +253,6 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
         m_texOtherDecorative.setSmooth(false);
         sf::Vector2u szD = m_texOtherDecorative.getSize();
 
-        // Étagères, râteliers d'armes et bannières déchirées issues de other_and_decorative.png
         sf::IntRect rectEtagereAlchimie(
             static_cast<int>(szD.x * 0.020f),
             static_cast<int>(szD.y * 0.095f),
@@ -256,7 +272,6 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
             static_cast<int>(szD.y * 0.125f)
         );
 
-        // Bannières pourpres suspendues sous la voûte
         const float posBannieresX[2] = { 465.0f, 815.0f };
         for (int i = 0; i < 2; ++i) {
             sf::Sprite banniere(m_texOtherDecorative, rectBannierePourpre);
@@ -268,7 +283,6 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
             m_spritesArchitectureCrypte.push_back(banniere);
         }
 
-        // Étagère d'alchimie posée au sol à droite
         {
             sf::Sprite etagere(m_texOtherDecorative, rectEtagereAlchimie);
             sf::FloatRect lb = etagere.getLocalBounds();
@@ -279,7 +293,6 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
             m_spritesArchitectureCrypte.push_back(etagere);
         }
 
-        // Râtelier d'armes posé au sol à gauche
         {
             sf::Sprite ratelier(m_texOtherDecorative, rectRatelierArmes);
             sf::FloatRect lb = ratelier.getLocalBounds();
@@ -290,6 +303,73 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
             m_spritesArchitectureCrypte.push_back(ratelier);
         }
     }
+}
+
+void DecorArene::construireFondForetSombre(float largeurFenetre, float hauteurSol) {
+    m_spritesForetSombre.clear();
+    m_aFondForetSombre = false;
+
+    if (!m_texForetLune.loadFromFile(AppConstants::DECOR_FORET_BG)) {
+        return;
+    }
+    m_texForetLune.setSmooth(false);
+
+    const char* cheminsArbres[5] = {
+        AppConstants::DECOR_FORET_TREE1,
+        AppConstants::DECOR_FORET_TREE2,
+        AppConstants::DECOR_FORET_TREE3,
+        AppConstants::DECOR_FORET_TREE4,
+        AppConstants::DECOR_FORET_TREE5
+    };
+
+    for (int i = 0; i < 5; ++i) {
+        if (!m_texForetArbres[i].loadFromFile(cheminsArbres[i])) {
+            return;
+        }
+        m_texForetArbres[i].setSmooth(false);
+    }
+
+    // 1. Ciel nocturne et pleine lune (main_background.png)
+    sf::Vector2u szBg = m_texForetLune.getSize();
+    if (szBg.x > 0 && szBg.y > 0) {
+        float scaleX = largeurFenetre / static_cast<float>(szBg.x);
+        float scaleY = hauteurSol / static_cast<float>(szBg.y);
+        sf::Sprite ciel(m_texForetLune);
+        ciel.setScale(scaleX, scaleY);
+        ciel.setPosition(0.0f, 0.0f);
+        m_spritesForetSombre.push_back(ciel);
+    }
+
+    // 2. Plans d'arbres tordus empilés de l'arrière-plan vers le premier plan
+    auto ajouterPlanArbres = [&](const sf::Texture& tex, float hauteurCible, float offsetBasY, sf::Color teinte) {
+        sf::Vector2u sz = tex.getSize();
+        if (sz.x == 0 || sz.y == 0) {
+            return;
+        }
+        float echelle = hauteurCible / static_cast<float>(sz.y);
+        float largeurBande = static_cast<float>(sz.x) * echelle;
+        int nbRep = static_cast<int>(std::ceil(largeurFenetre / largeurBande)) + 1;
+
+        for (int i = 0; i < nbRep; ++i) {
+            sf::Sprite spr(tex);
+            spr.setOrigin(0.0f, static_cast<float>(sz.y));
+            spr.setScale(echelle, echelle);
+            spr.setPosition(
+                std::round(static_cast<float>(i) * largeurBande),
+                std::round(hauteurSol + offsetBasY)
+            );
+            spr.setColor(teinte);
+            m_spritesForetSombre.push_back(spr);
+        }
+        };
+
+    ajouterPlanArbres(m_texForetArbres[0], 245.0f, 4.0f, sf::Color(88, 92, 118, 215));
+    ajouterPlanArbres(m_texForetArbres[1], 295.0f, 5.0f, sf::Color(72, 74, 98, 230));
+    ajouterPlanArbres(m_texForetArbres[2], 325.0f, 6.0f, sf::Color(56, 56, 76, 240));
+    ajouterPlanArbres(m_texForetArbres[3], 355.0f, 7.0f, sf::Color(40, 38, 52, 248));
+    ajouterPlanArbres(m_texForetArbres[4], 385.0f, 8.0f, sf::Color(26, 24, 34, 255));
+
+    m_aFondForetSombre = true;
 }
 
 bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
@@ -322,11 +402,31 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
     m_spritesArrierePlan.clear();
     m_elementsFondCrypte.clear();
     m_spritesArchitectureCrypte.clear();
+    m_spritesForetSombre.clear();
     m_aBgPixelArt = false;
+    m_aFondForetSombre = false;
 
-    // 1. Arrière-plan selon le thème d'arène
     if (definition.typeArene == TypeArene::CrypteDonjon) {
         construireFondCrypteDonjon(largeurFenetre, hauteurSol);
+    }
+    else if (definition.typeArene == TypeArene::ForetSombre) {
+        construireFondForetSombre(largeurFenetre, hauteurSol);
+        if (!m_aFondForetSombre) {
+            float hauteurHorizon = hauteurSol * 0.68f;
+            sf::Color couleurHaut(14, 15, 24);
+            sf::Color couleurMilieu(28, 27, 36);
+            sf::Color couleurHorizon(48, 44, 48);
+
+            m_cielDegradeSecours[0] = sf::Vertex(sf::Vector2f(0.0f, 0.0f), couleurHaut);
+            m_cielDegradeSecours[1] = sf::Vertex(sf::Vector2f(largeurFenetre, 0.0f), couleurHaut);
+            m_cielDegradeSecours[2] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
+            m_cielDegradeSecours[3] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
+
+            m_cielDegradeSecours[4] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
+            m_cielDegradeSecours[5] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
+            m_cielDegradeSecours[6] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurSol), couleurHorizon);
+            m_cielDegradeSecours[7] = sf::Vertex(sf::Vector2f(0.0f, hauteurSol), couleurHorizon);
+        }
     }
     else {
         auto chargerPlanBg = [](sf::Texture& tex, const std::string& chemin) -> bool {
@@ -366,7 +466,6 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         }
     }
 
-    // 2. Bordures murales latérales assemblées avec Tile_0.png et Tile_2.png
     m_mursLateraux.clear();
     float largeurMurGaucheVisible = 0.0f;
     float largeurMurDroitVisible = 0.0f;
@@ -377,6 +476,9 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
     }
     else if (definition.typeArene == TypeArene::CimesRocheuses) {
         teinteMurs = sf::Color(185, 202, 222);
+    }
+    else if (definition.typeArene == TypeArene::ForetSombre) {
+        teinteMurs = sf::Color(145, 142, 162);
     }
 
     if (aTile0) {
@@ -414,7 +516,6 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         }
     }
 
-    // 3. Éclairages intérieurs (activés uniquement sur les arènes intérieures)
     m_sourcesLumiere.clear();
     m_braises.clear();
     m_aSpritesEclairage = false;
@@ -518,7 +619,7 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
     sf::Vector2u tailleTex = m_textureTile1.getSize();
     float largeurTuile = static_cast<float>(tailleTex.x) * AppConstants::ECHELLE_TUILES_DECOR;
 
-    sf::Color teinteTuiles = sf::Color::White;
+    sf::Color teinteTuiles(0, 0, 0,255);
     sf::Color couleurSousSol(24, 23, 18);
     sf::Color couleurBordure(55, 42, 22);
 
@@ -532,8 +633,12 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         couleurSousSol = sf::Color(20, 25, 34);
         couleurBordure = sf::Color(46, 58, 74);
     }
+    else if (definition.typeArene == TypeArene::ForetSombre) {
+        teinteTuiles = sf::Color(162, 165, 185);
+        couleurSousSol = sf::Color(15, 15, 22);
+        couleurBordure = sf::Color(44, 42, 58);
+    }
 
-    // 4. Remblai sombre sous la couche de tuiles du sol jusqu'en bas de l'écran
     m_remblaiSousSol.setSize(sf::Vector2f(
         largeurFenetre,
         static_cast<float>(AppConstants::HAUTEUR_FENETRE) - hauteurSol
@@ -541,7 +646,6 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
     m_remblaiSousSol.setPosition(0.0f, hauteurSol);
     m_remblaiSousSol.setFillColor(couleurSousSol);
 
-    // 5. Sol pleine largeur assemblé avec Tile_1.png
     m_tuilesSol.clear();
     int nbTuilesSol = static_cast<int>(std::ceil(largeurFenetre / largeurTuile)) + 1;
     for (int i = 0; i < nbTuilesSol; ++i) {
@@ -553,7 +657,6 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         m_tuilesSol.push_back(tuile);
     }
 
-    // 6. Assemblage de toutes les plateformes traversables du niveau
     m_tuilesPlateformes.clear();
     m_borduresPlateformes.clear();
 
@@ -573,6 +676,7 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
                 plat.top
             );
             tuile.setColor(teinteTuiles);
+            
             m_tuilesPlateformes.push_back(tuile);
         }
 
@@ -629,13 +733,17 @@ sf::FloatRect DecorArene::getHitboxPlateformeRepli() const {
 }
 
 void DecorArene::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) const {
-    // 1. Arrière-plan (Crypte intérieure OU Cité / Cimes extérieures 5 couches)
     if (m_definitionCourante.typeArene == TypeArene::CrypteDonjon) {
         for (const auto& forme : m_elementsFondCrypte) {
             fenetre.draw(forme);
         }
         for (const auto& arch : m_spritesArchitectureCrypte) {
             fenetre.draw(arch);
+        }
+    }
+    else if (m_definitionCourante.typeArene == TypeArene::ForetSombre && m_aFondForetSombre) {
+        for (const auto& spr : m_spritesForetSombre) {
+            fenetre.draw(spr);
         }
     }
     else if (m_aBgPixelArt) {
@@ -647,12 +755,10 @@ void DecorArene::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) cons
         fenetre.draw(m_cielDegradeSecours);
     }
 
-    // 2. Bordures murales latérales (Tile_0 et Tile_2)
     for (const auto& mur : m_mursLateraux) {
         fenetre.draw(mur);
     }
 
-    // 3. Torches et lanternes animées (uniquement sur les arènes intérieures)
     if (m_aSpritesEclairage && !m_sourcesLumiere.empty()) {
         for (const auto& src : m_sourcesLumiere) {
             int frameIdx = static_cast<int>(std::fmod((m_tempsAnimationDecor * 7.5f) + src.phase, 4.0f));
@@ -700,7 +806,6 @@ void DecorArene::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) cons
         }
     }
 
-    // 4. Sol texturé et plateformes traversables
     fenetre.draw(m_remblaiSousSol);
 
     for (const auto& tuile : m_tuilesSol) {

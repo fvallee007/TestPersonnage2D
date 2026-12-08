@@ -174,6 +174,8 @@ std::string MenuPause::getLibelleChoixArene(ChoixArene arene) {
         return "Crypte du Donjon";
     case ChoixArene::CimesRocheuses:
         return "Cimes Rocheuses";
+    case ChoixArene::ForetSombre:
+        return "Forêt Sombre";
     case ChoixArene::ProgressionManche:
     default:
         return "M1 Cité -> M2 Crypte -> M3 Cimes";
@@ -273,9 +275,9 @@ void MenuPause::ajusterValeurHorizontale(
     }
 
     if (m_pageActuelle == PageMenu::GameplayHub && m_indexSelection == 3 && m_modeParametresTitre) {
-        int val = (static_cast<int>(gameplay.choixArene) + direction) % 5;
+        int val = (static_cast<int>(gameplay.choixArene) + direction) % 6;
         if (val < 0) {
-            val += 5;
+            val += 6;
         }
         gameplay.choixArene = static_cast<ChoixArene>(val);
         audio.jouerSon(IdSon::ParadeBouclier);
@@ -786,8 +788,6 @@ void MenuPause::dessiner(
         "  |  Manette 2 : " + std::string(manetteJ2.estConnectee() ? "OK" : "Absente");
 
     if (m_pageActuelle == PageMenu::Principal) {
-
-
         if (m_modeParametresTitre) {
             titreStr = "PARAMÈTRES DU JEU";
             std::string infoDispo1v1 = !manette.estConnectee()
@@ -876,18 +876,13 @@ void MenuPause::dessiner(
         texteAideStr = "Haut/Bas : Choisir | Entrée/Croix : Valider | Échap / P / Options : Reprendre";
     }
 
-    // ========================================================================
-    // RENDU PIXEL ART STONE (InterfacePixel)
-    // ========================================================================
     if (m_kitUi != nullptr && m_kitUi->estInitialisee()) {
         const float centreX = static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f;
         const sf::FloatRect zonePanneau(centreX - 430.0f, 52.0f, 860.0f, 616.0f);
 
         m_kitUi->dessinerPanneauPierre(fenetre, zonePanneau, 3.0f, true);
         m_kitUi->dessinerOrnementsCoins(fenetre, zonePanneau, 3.0f, 8.0f);
-
         m_kitUi->dessinerBanniereHud(fenetre, TypeBanniereHud::Paused, centreX, zonePanneau.top - 42.0f, 2.3f);
-
 
         m_kitUi->dessinerRubanEntete(fenetre, centreX, 32.0f, 760.0f, 3.1f);
         m_kitUi->getPoliceTitre().dessinerTexteCentre(
@@ -914,7 +909,6 @@ void MenuPause::dessiner(
         const float largeurContenu = zonePanneau.width - 84.0f;
         const float droiteContenu = gaucheContenu + largeurContenu;
 
-        // --- PAGE TROPHÉES ---
         if (m_pageActuelle == PageMenu::Trophees) {
             m_zonesClicOptions.clear();
             float posY = 176.0f;
@@ -941,7 +935,6 @@ void MenuPause::dessiner(
                     fenetre.draw(bordPalier);
                 }
 
-                // Icône trophée teintée à gauche
                 m_kitUi->dessinerIconeTrophee(
                     fenetre,
                     gaucheContenu + 28.0f,
@@ -1019,7 +1012,6 @@ void MenuPause::dessiner(
             return;
         }
 
-        // --- AUTRES PAGES DU MENU PAUSE / PARAMÈTRES ---
         m_zonesClicOptions.clear();
         float posY = 178.0f;
 
@@ -1128,7 +1120,6 @@ void MenuPause::dessiner(
                 : ("[" + getLibelleChoixBoss(gameplay.choixBoss1v1) + "] (Verrouillé en match)");
             dessinerCarteAction(0, "Boss 1v1 (3 manches)", labelBoss, !m_modeParametresTitre);
 
-            // Ligne 1 : Toggle IA Ennemi (Solo)
             bool estSel = (m_indexSelection == 1);
             bool estSurvol = (m_indexSurvol == 1);
             bool verrouilleIa = (gameplay.modeJeu != ModeJeu::Solo);
@@ -1178,7 +1169,6 @@ void MenuPause::dessiner(
                 : ("[" + texteMinion + "] (Verrouillé en match)");
             dessinerCarteAction(0, "Attribution Minions", labelMinion, !m_modeParametresTitre);
 
-            // Ligne 1 : Stepper Max Minions à l'écran
             {
                 bool estSel = (m_indexSelection == 1);
                 bool estSurvol = (m_indexSurvol == 1);
@@ -1216,7 +1206,6 @@ void MenuPause::dessiner(
                 posY += 45.0f;
             }
 
-            // Ligne 2 : Stepper Max Minions / manche
             {
                 bool estSel = (m_indexSelection == 2);
                 bool estSurvol = (m_indexSurvol == 2);
@@ -1382,9 +1371,6 @@ void MenuPause::dessiner(
         return;
     }
 
-    // ========================================================================
-    // RENDU DE SECOURS (si les textures pixel art ne sont pas chargées)
-    // ========================================================================
     fenetre.draw(m_panneauPrincipal);
 
     sf::FloatRect boundsPanneau = m_panneauPrincipal.getGlobalBounds();

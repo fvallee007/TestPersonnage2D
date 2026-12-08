@@ -567,9 +567,11 @@ void Jeu::mettreAJourScoreHud() {
         std::string nomMinion = getLibelleMinionCourt(m_minionAssignationManche);
         int restants = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsMinionManche);
         std::string nomCourtEnnemi = std::string(m_adversaireCourant->getNomAffichage()) +
-            " + " + nomMinion + " (" + std::to_string(restants) + "/" + std::to_string(m_gameplay.maxInvocationsManche) + ")";
+            "\n" + nomMinion + " (" + std::to_string(restants) + "/" + std::to_string(m_gameplay.maxInvocationsManche) + ")";
 
-        std::string nomHeroActif = m_heroCourant ? m_heroCourant->getNomAffichage() : "CHEVALIER";
+        std::string nomHeroActif = m_heroCourant ? m_heroCourant->getNomAffichage() : "tata";
+
+
 
         texteScore =
             "MANCHE " + std::to_string(m_mancheActuelle) + " / 3\n" +
@@ -762,8 +764,11 @@ void Jeu::appliquerArenePourManche(int numeroManche) {
     else if (m_gameplay.choixArene == ChoixArene::CimesRocheuses) {
         areneCible = TypeArene::CimesRocheuses;
     }
+    else if (m_gameplay.choixArene == ChoixArene::ForetSombre) {
+        areneCible = TypeArene::ForetSombre;
+    }
     else if (m_gameplay.choixArene == ChoixArene::Aleatoire) {
-        std::uniform_int_distribution<int> dist(0, 2);
+        std::uniform_int_distribution<int> dist(0, 3);
         int tirage = dist(m_generateurAleatoire);
         if (tirage == 0) {
             areneCible = TypeArene::RempartsCite;
@@ -771,12 +776,14 @@ void Jeu::appliquerArenePourManche(int numeroManche) {
         else if (tirage == 1) {
             areneCible = TypeArene::CrypteDonjon;
         }
-        else {
+        else if (tirage == 2) {
             areneCible = TypeArene::CimesRocheuses;
+        }
+        else {
+            areneCible = TypeArene::ForetSombre;
         }
     }
     else {
-        // ProgressionManche : Manche 1 -> Remparts de la Cité, Manche 2 -> Crypte du Donjon, Manche 3 -> Cimes Rocheuses
         if (numeroManche == 1) {
             areneCible = TypeArene::RempartsCite;
         }
@@ -1159,7 +1166,6 @@ void Jeu::dessinerSalonEnLigne() {
         const float hauteurLigne = 41.0f;
         const float espacementLigne = 4.0f;
 
-        // 0. Créer une partie (Hôte)
         {
             bool estSel = (m_indexSelectionSalon == 0);
             bool estSurvol = (m_indexSurvolSalon == 0);
@@ -1190,7 +1196,6 @@ void Jeu::dessinerSalonEnLigne() {
             posY += hauteurLigne + espacementLigne;
         }
 
-        // 1. Rejoindre une partie + Champ IP éditable
         {
             bool estSel = (m_indexSelectionSalon == 1);
             bool estSurvol = (m_indexSurvolSalon == 1);
@@ -1234,7 +1239,6 @@ void Jeu::dessinerSalonEnLigne() {
             posY += hauteurLigne + espacementLigne;
         }
 
-        // 2. Mon Combattant
         {
             bool estSel = (m_indexSelectionSalon == 2);
             bool estSurvol = (m_indexSurvolSalon == 2);
@@ -1265,7 +1269,6 @@ void Jeu::dessinerSalonEnLigne() {
             posY += hauteurLigne + espacementLigne;
         }
 
-        // 3. Minions Aléatoires
         {
             bool estSel = (m_indexSelectionSalon == 3);
             bool estSurvol = (m_indexSurvolSalon == 3);
@@ -1296,7 +1299,6 @@ void Jeu::dessinerSalonEnLigne() {
             posY += hauteurLigne + espacementLigne;
         }
 
-        // 4. Max Minions à l'écran (Stepper)
         {
             bool estSel = (m_indexSelectionSalon == 4);
             bool estSurvol = (m_indexSurvolSalon == 4);
@@ -1334,7 +1336,6 @@ void Jeu::dessinerSalonEnLigne() {
             posY += hauteurLigne + espacementLigne;
         }
 
-        // 5. Max Minions / manche (Stepper)
         {
             bool estSel = (m_indexSelectionSalon == 5);
             bool estSurvol = (m_indexSurvolSalon == 5);
@@ -1374,7 +1375,6 @@ void Jeu::dessinerSalonEnLigne() {
 
         posY += 4.0f;
 
-        // 6. Bouton Lancer le match JcJ en ligne
         {
             bool estSel = (m_indexSelectionSalon == 6);
             bool estSurvol = (m_indexSurvolSalon == 6);
@@ -1407,7 +1407,6 @@ void Jeu::dessinerSalonEnLigne() {
             posY += 50.0f;
         }
 
-        // 7. Bouton Quitter le salon
         {
             bool estSel = (m_indexSelectionSalon == 7);
             bool estSurvol = (m_indexSurvolSalon == 7);
@@ -1443,7 +1442,6 @@ void Jeu::dessinerSalonEnLigne() {
         return;
     }
 
-    // Secours si les assets pixel art ne sont pas chargés
     sf::RectangleShape panneau(sf::Vector2f(840.0f, 560.0f));
     panneau.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - 840.0f) / 2.0f,
@@ -2103,9 +2101,9 @@ void Jeu::ajusterOptionPreparation(int direction) {
             selectionnerHeros(m_gameplay.choixHeros);
         }
         else if (m_indexSelectionPreparation == 1) {
-            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 5;
+            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 6;
             if (val < 0) {
-                val += 5;
+                val += 6;
             }
             m_gameplay.choixArene = static_cast<ChoixArene>(val);
         }
@@ -2162,9 +2160,9 @@ void Jeu::ajusterOptionPreparation(int direction) {
             m_gameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(val);
         }
         else if (m_indexSelectionPreparation == 3) {
-            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 5;
+            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 6;
             if (val < 0) {
-                val += 5;
+                val += 6;
             }
             m_gameplay.choixArene = static_cast<ChoixArene>(val);
         }
@@ -2996,7 +2994,6 @@ void Jeu::mettreAJour(float dt) {
         return;
     }
 
-    // Côté Client JcJ en ligne : animation et mise à jour visuelle continues entre deux snapshots UDP
     if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ && m_reseau.getRole() == RoleReseauJcj::Client) {
         m_decor.mettreAJour(dt);
         m_particules.mettreAJour(dt);
@@ -3845,7 +3842,6 @@ void Jeu::dessinerEcranPreparation() {
 
         posY += 4.0f;
 
-        // Bouton Valider et Lancer le Duel
         {
             bool estSel = (idxValider == m_indexSelectionPreparation);
             bool estSurvol = (static_cast<int>(idxValider) == m_indexSurvolPreparation);
@@ -3873,7 +3869,6 @@ void Jeu::dessinerEcranPreparation() {
             posY += 46.0f;
         }
 
-        // Bouton Retour à l'accueil
         {
             bool estSel = (idxRetour == m_indexSelectionPreparation);
             bool estSurvol = (static_cast<int>(idxRetour) == m_indexSurvolPreparation);
@@ -3909,7 +3904,6 @@ void Jeu::dessinerEcranPreparation() {
         return;
     }
 
-    // Secours si les assets pixel art ne sont pas chargés
     sf::RectangleShape panneau(sf::Vector2f(780.0f, 560.0f));
     panneau.setPosition(
         (static_cast<float>(AppConstants::LARGEUR_FENETRE) - 780.0f) / 2.0f,
@@ -4278,7 +4272,6 @@ void Jeu::rendre() {
     }
     else {
         if (m_kitUi.estInitialisee()) {
-            // 1. Cartouche commandes en haut à gauche (panneau encastré Stone)
             sf::FloatRect rectHud = m_fondHud.getGlobalBounds();
             sf::FloatRect zoneCmds(12.0f, 10.0f, rectHud.width + 26.0f, rectHud.height + 10.0f);
             m_kitUi.dessinerPanneauEncastre(m_fenetre, zoneCmds, 2.0f, sf::Color(185, 195, 220, 220));
@@ -4291,7 +4284,6 @@ void Jeu::rendre() {
                 sf::Color(225, 232, 245)
             );
 
-            // 2. Cartouche score & manches en haut à droite (panneau Stone + chiffres or/blanc)
             const float largeurFenetre = static_cast<float>(AppConstants::LARGEUR_FENETRE);
             const float largScore = 360.0f;
             const float hautScore = 88.0f;
@@ -4313,7 +4305,6 @@ void Jeu::rendre() {
                 sf::Color(255, 232, 135)
             );
 
-            // Score central en grands chiffres dorés (Lot 4 : hud_digits_gold_8x11)
             std::string scoreChiffres = std::to_string(m_victoiresHero) + "-" + std::to_string(m_victoiresAdversaire);
             m_kitUi.dessinerChiffresHud(
                 m_fenetre,
@@ -4324,13 +4315,15 @@ void Jeu::rendre() {
                 2.1f
             );
 
-            std::string nomGauche = m_heroCourant ? m_heroCourant->getNomAffichage() : "CHEVALIER";
+           std::string nomGauche = m_heroCourant ? m_heroCourant->getNomAffichage() : "CHEVALIER";
             int restants = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsMinionManche);
             std::string nomDroite = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ)
                 ? getLibelleMinionCourt(m_minionClientReseau)
-                : (getLibelleMinionCourt(m_minionAssignationManche) + " x" + std::to_string(restants));
+                : (std::string(m_adversaireCourant->getNomAffichage()) +
+                    "\n" + getLibelleMinionCourt(m_minionAssignationManche) + " (" + std::to_string(restants) + "/" + std::to_string(m_gameplay.maxInvocationsManche) + ")");
+                //(getLibelleMinionCourt(m_minionAssignationManche) + " x" + std::to_string(restants));
 
-            m_kitUi.getPolicePetite().dessinerTexte(
+            m_kitUi.getPoliceReguliere().dessinerTexte(
                 m_fenetre,
                 nomGauche,
                 zoneScore.left + 16.0f,
@@ -4338,7 +4331,7 @@ void Jeu::rendre() {
                 1.45f,
                 sf::Color(150, 235, 185)
             );
-            m_kitUi.getPolicePetite().dessinerTexteDroite(
+            m_kitUi.getPoliceReguliere().dessinerTexteDroite(
                 m_fenetre,
                 nomDroite,
                 zoneScore.left + zoneScore.width - 16.0f,

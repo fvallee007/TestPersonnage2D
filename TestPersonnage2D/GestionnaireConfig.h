@@ -26,7 +26,8 @@ enum class ChoixArene {
     Aleatoire = 1,
     RempartsCite = 2,
     CrypteDonjon = 3,
-    CimesRocheuses = 4
+    CimesRocheuses = 4,
+    ForetSombre = 5
 };
 
 struct ParametresGameplay {
@@ -42,7 +43,6 @@ struct ParametresGameplay {
 
 class GestionnaireConfig {
 public:
-    // Charge les réglages audio, l'égaliseur, le remappage manette, tous les trophées et les options de gameplay
     static bool charger(
         const std::string& cheminFichier,
         GestionnaireAudio& audio,
@@ -51,7 +51,6 @@ public:
         ParametresGameplay& outGameplay
     );
 
-    // Sauvegarde l'ensemble des réglages actuels, la progression des trophées et les options de gameplay
     static bool sauvegarder(
         const std::string& cheminFichier,
         const GestionnaireAudio& audio,
