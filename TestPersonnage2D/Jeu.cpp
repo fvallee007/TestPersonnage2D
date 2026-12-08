@@ -429,15 +429,12 @@ void Jeu::initialiserHud() {
     }
 
     m_texteHud.setFont(m_policeHud);
-    m_texteHud.setCharacterSize(15);
-    m_texteHud.setFillColor(sf::Color(230, 230, 235));
-    m_texteHud.setLineSpacing(1.30f);
-    m_texteHud.setPosition(22.0f, 18.0f);
+    m_texteHud.setCharacterSize(13);
+    m_texteHud.setFillColor(sf::Color(195, 205, 225));
+    m_texteHud.setString("[Echap / P / Options] Pause");
 
-    m_fondHud.setPosition(14.0f, 12.0f);
-    m_fondHud.setFillColor(sf::Color(15, 15, 20, 195));
-    m_fondHud.setOutlineThickness(1.0f);
-    m_fondHud.setOutlineColor(sf::Color(80, 80, 95));
+    m_fondHud.setSize(sf::Vector2f(0.0f, 0.0f));
+    m_fondHud.setFillColor(sf::Color::Transparent);
 
     m_texteScoreMatch.setFont(m_policeHud);
     m_texteScoreMatch.setCharacterSize(17);
@@ -558,7 +555,7 @@ void Jeu::mettreAJourScoreHud() {
             " + " + getLibelleMinionCourt(m_minionClientReseau) + " (" + std::to_string(restantsClient) + ")";
 
         texteScore =
-            "JCJ EN LIGNE  -  MANCHE " + std::to_string(m_mancheActuelle) + " / 3\n" +
+            "JCJ EN LIGNE  -  MANCHE " + std::to_string(m_mancheActuelle) + " / 3   |   " +
             nomHote + " " + construirePastilles(m_victoiresHero) + "  " +
             std::to_string(m_victoiresHero) + " - " + std::to_string(m_victoiresAdversaire) +
             "  " + construirePastilles(m_victoiresAdversaire) + " " + nomClient;
@@ -567,37 +564,37 @@ void Jeu::mettreAJourScoreHud() {
         std::string nomMinion = getLibelleMinionCourt(m_minionAssignationManche);
         int restants = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsMinionManche);
         std::string nomCourtEnnemi = std::string(m_adversaireCourant->getNomAffichage()) +
-            "\n" + nomMinion + " (" + std::to_string(restants) + "/" + std::to_string(m_gameplay.maxInvocationsManche) + ")";
+            " + " + nomMinion + " (" + std::to_string(restants) + "/" + std::to_string(m_gameplay.maxInvocationsManche) + ")";
 
-        std::string nomHeroActif = m_heroCourant ? m_heroCourant->getNomAffichage() : "tata";
-
-
+        std::string nomHeroActif = m_heroCourant ? m_heroCourant->getNomAffichage() : "CHEVALIER";
 
         texteScore =
-            "MANCHE " + std::to_string(m_mancheActuelle) + " / 3\n" +
+            "MANCHE " + std::to_string(m_mancheActuelle) + " / 3   |   " +
             nomHeroActif + " " + construirePastilles(m_victoiresHero) + "  " +
             std::to_string(m_victoiresHero) + " - " + std::to_string(m_victoiresAdversaire) +
             "  " + construirePastilles(m_victoiresAdversaire) + " " + nomCourtEnnemi;
     }
 
     m_texteScoreMatch.setString(texteScore);
+
+    float largeurFenetre = static_cast<float>(AppConstants::LARGEUR_FENETRE);
+    float margeX = 14.0f;
+    float largeurBandeau = largeurFenetre - margeX * 2.0f;
+    float hauteurBandeau = 74.0f;
+
+    m_fondScoreMatch.setSize(sf::Vector2f(largeurBandeau, hauteurBandeau));
+    m_fondScoreMatch.setPosition(margeX, 10.0f);
+
     sf::FloatRect bounds = m_texteScoreMatch.getLocalBounds();
-
-    float largeurBoite = bounds.width + 32.0f;
-    float hauteurBoite = bounds.height + 22.0f;
-    float posXBoite = static_cast<float>(AppConstants::LARGEUR_FENETRE) - largeurBoite - 16.0f;
-    float posYBoite = 12.0f;
-
-    m_fondScoreMatch.setSize(sf::Vector2f(largeurBoite, hauteurBoite));
-    m_fondScoreMatch.setPosition(posXBoite, posYBoite);
-    m_texteScoreMatch.setPosition(posXBoite + 16.0f, posYBoite + 8.0f);
+    m_texteScoreMatch.setPosition(
+        margeX + (largeurBandeau - bounds.width) * 0.5f - bounds.left,
+        10.0f + (hauteurBandeau - bounds.height) * 0.42f - bounds.top
+    );
 }
 
 void Jeu::mettreAJourTexteHud() {
-    std::string etatIa = m_gameplay.iaEnnemiActive ? "ON" : "OFF";
     bool manetteActive = m_manette.estConnectee();
     bool manetteJ2Active = m_manetteJ2.estConnectee();
-    std::string nomHero = m_heroCourant ? m_heroCourant->getNomAffichage() : "CHEVALIER";
 
     std::string etatManettesAccueil = "Manette 1 : " + std::string(manetteActive ? "OK" : "Absente") +
         "  |  Manette 2 : " + std::string(manetteJ2Active ? "OK" : "Absente");
@@ -620,108 +617,16 @@ void Jeu::mettreAJourTexteHud() {
         584.0f
     );
 
-    std::string btnMinion = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::SubirDegatTest));
-
     if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ) {
-        std::string roleStr = (m_reseau.getRole() == RoleReseauJcj::Hote) ? "HOTE (Pause autorisee)" : "CLIENT (Pause reservee a l'Hote)";
-        m_texteHud.setString(
-            "MODE EN LIGNE JCJ (IP DIRECTE)  -  " + roleStr + "\n"
-            "  Deplacement : A/D ou Fleches | Saut/Lev. : Espace | Esquive : E | Garde : C\n"
-            "  Attaques    : J/1, K/2, L/3   | Invoquer Minion : B / " + btnMinion + "\n"
-            "  Hitboxes : F1 | Pause (Hote) : Echap / P"
-        );
+        bool estHote = (m_reseau.getRole() == RoleReseauJcj::Hote);
+        m_texteHud.setString(estHote ? "[Echap / P] Pause" : "Hôte contrôle la pause");
     }
-    else if (m_gameplay.modeJeu == ModeJeu::UnContreUnClavierManette) {
-        std::string statutM1 = manetteActive ? "Manette 1 connectee" : "Branchez Manette 1 pour J2";
-        m_texteHud.setString(
-            "MODE 1V1 LOCAL : CLAVIER (J1 : " + nomHero + ") VS MANETTE (J2)\n"
-            "  J1 Heros (Clavier)    : A/D Marcher | Shift Courir | Espace Saut | E Esquive | J/K/L Attaques | C Garde\n"
-            "  J2 Ennemi (Manette 1) : Stick/Croix Depl. | Croix Saut/Lev. | Carre/Triangle Att. | " + btnMinion + " Minion (" + statutM1 + ")\n"
-            "  Hitboxes : F1 | Pause : Echap / P / Options"
-        );
-    }
-    else if (m_gameplay.modeJeu == ModeJeu::UnContreUnDeuxManettes) {
-        std::string statutM1 = manetteActive ? "M1 OK" : "M1 Absente";
-        std::string statutM2 = manetteJ2Active ? "M2 OK" : "M2 Absente";
-        m_texteHud.setString(
-            "MODE 1V1 LOCAL : MANETTE 1 (J1 : " + nomHero + ") VS MANETTE 2 (J2)  [" + statutM1 + " | " + statutM2 + "]\n"
-            "  J1 Heros  (Manette 1) : Stick/Croix | Croix Saut | Rond Esquive | Carre/Triangle/R1 Att. | L2 Garde\n"
-            "  J2 Ennemi (Manette 2) : Stick/Croix | Croix Saut/Lev. | Carre/Triangle Att. | " + btnMinion + " Minion\n"
-            "  Hitboxes : F1 | Pause : Echap / P / Options"
-        );
-    }
-    else if (m_controleHero) {
-        if (manetteActive) {
-            std::string btnSaut = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::Sauter));
-            std::string btnRoulade = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::Roulade));
-            std::string btnAtt1 = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::Attaque1));
-            std::string btnAtt2 = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::Attaque2));
-            std::string btnAtt3 = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::Attaque3));
-            std::string btnTab = GestionnaireManette::getNomBoutonPS4(m_manette.getBoutonPourAction(ActionManette::ChangerPersonnage));
-
-            m_texteHud.setString(
-                "PERSONNAGE : " + nomHero + " [MANETTE PS4] (" + btnTab + " / Tab)\n"
-                "  Marcher   : Stick Gauche / Croix dir. (Descendre : Bas)\n"
-                "  Courir    : Maintenir R2 + Deplacement\n"
-                "  Esquive   : " + btnRoulade + " | Sauter : " + btnSaut + " | Garde : Maintenir L2\n"
-                "  Attaques  : " + btnAtt1 + " (Att. 1) | " + btnAtt2 + " (Att. 2) | " + btnAtt3 + " (Att. 3)\n"
-                "  IA Ennemi [" + etatIa + "] : I | Hitboxes : F1 | Pause : Options / Echap"
-            );
-        }
-        else {
-            m_texteHud.setString(
-                "PERSONNAGE ACTIF : " + nomHero + " (Tab pour changer)\n"
-                "  Marcher   : Fleches Gauche/Droite ou A / D\n"
-                "  Courir    : Maintenir Shift + Deplacement\n"
-                "  Esquive   : E / Ctrl Gauche | Sauter : Espace / Haut / W (Descendre : Bas / S)\n"
-                "  Attaques  : J / 1 (Rapide) | K / 2 (Large) | L / 3 / Entree (Puissante)\n"
-                "  Garde     : Maintenir C ou Clic Droit\n"
-                "  IA Ennemi [" + etatIa + "] : I | Hitboxes : F1 | Pause : Echap / P"
-            );
-        }
+    else if (manetteActive) {
+        m_texteHud.setString("[Echap / P / Options] Pause");
     }
     else {
-        TypeAdversaire typeActif = m_adversaireCourant->getTypeAdversaire();
-        if (typeActif == TypeAdversaire::EvilWizard2) {
-            m_texteHud.setString(
-                "PERSONNAGE ACTIF : SORCIER D'OMBRE (Tab pour changer)\n"
-                "  Course / Saut  : Fleches / A D (Espace : Sauter, Bas : Descendre)\n"
-                "  Spectre Ombre  : J / Touche 1 / Carre / Clic Gauche (18 PV)\n"
-                "  Faucheuse      : K / Touche 2 / Triangle / Clic Droit (24 PV)\n"
-                "  Invoquer Minion: B / " + btnMinion + " | Hitboxes : F1 | Pause : Echap"
-            );
-        }
-        else if (typeActif == TypeAdversaire::Sorciere) {
-            m_texteHud.setString(
-                "PERSONNAGE ACTIF : SORCIERE (Tab pour changer)\n"
-                "  Deplacement    : Fleches / A D (Shift : Courir, Espace : Sauter)\n"
-                "  Orbe Arcanique : J / Touche 1 / Carre / Clic Gauche (16 PV)\n"
-                "  Faille Foudre  : K / Touche 2 / Triangle / Clic Droit (22 PV)\n"
-                "  Invoquer Minion: B / " + btnMinion + " | Hitboxes : F1 | Pause : Echap"
-            );
-        }
-        else if (typeActif == TypeAdversaire::EvilWizard) {
-            m_texteHud.setString(
-                "PERSONNAGE ACTIF : EVIL WIZARD + MINION (Tab pour changer)\n"
-                "  Depl. / Levit. : Fleches / A D (Espace/Haut : Impulsion, Bas : Descendre)\n"
-                "  Torrent Flamme : J / Touche 1 / Carre / Clic Gauche (18 PV)\n"
-                "  Attraction Mag : K / Touche 2 / Triangle / Clic Droit\n"
-                "  Invoquer Minion: B / " + btnMinion + " | Hitboxes : F1 | Pause : Echap"
-            );
-        }
-        else {
-            m_texteHud.setString(
-                "PERSONNAGE ACTIF : FIRE WORM + MINIONS (Tab pour changer)\n"
-                "  Marcher        : Fleches Gauche/Droite ou A / D\n"
-                "  Attaque Feu    : J / Touche 1 / Entree / Clic Gauche (20 PV)\n"
-                "  Aura Psychique : K / Touche 2 / Clic Droit (5 PV + Stun 2s)\n"
-                "  Invoquer Minion: B / " + btnMinion + " | Hitboxes : F1 | Pause : Echap / P"
-            );
-        }
+        m_texteHud.setString("[Echap / P] Pause");
     }
-
-    sf::FloatRect limitesTexte = m_texteHud.getGlobalBounds();
-    m_fondHud.setSize(sf::Vector2f(limitesTexte.width + 28.0f, limitesTexte.height + 24.0f));
 }
 
 void Jeu::ouvrirSalonEnLigne() {
@@ -4272,78 +4177,103 @@ void Jeu::rendre() {
     }
     else {
         if (m_kitUi.estInitialisee()) {
-            sf::FloatRect rectHud = m_fondHud.getGlobalBounds();
-            sf::FloatRect zoneCmds(12.0f, 10.0f, rectHud.width + 26.0f, rectHud.height + 10.0f);
-            m_kitUi.dessinerPanneauEncastre(m_fenetre, zoneCmds, 2.0f, sf::Color(185, 195, 220, 220));
-            m_kitUi.getPolicePetite().dessinerTexte(
-                m_fenetre,
-                m_texteHud.getString().toAnsiString(),
-                22.0f,
-                18.0f,
-                1.48f,
-                sf::Color(225, 232, 245)
-            );
-
+            // Bandeau de score arcade pleine largeur en haut de l'écran
             const float largeurFenetre = static_cast<float>(AppConstants::LARGEUR_FENETRE);
-            const float largScore = 360.0f;
-            const float hautScore = 88.0f;
-            const sf::FloatRect zoneScore(largeurFenetre - largScore - 14.0f, 10.0f, largScore, hautScore);
+            const float margeX = 14.0f;
+            const float largScore = largeurFenetre - margeX * 2.0f;
+            const float hautScore = 74.0f;
+            const sf::FloatRect zoneScore(margeX, 10.0f, largScore, hautScore);
             const float centreScoreX = zoneScore.left + zoneScore.width * 0.5f;
 
             m_kitUi.dessinerPanneauPierre(m_fenetre, zoneScore, 2.2f, true);
+            m_kitUi.dessinerOrnementsCoins(m_fenetre, zoneScore, 2.0f, 6.0f);
+
+            auto construirePastilles = [](int victoires) {
+                std::string pastilles = "[";
+                for (int i = 0; i < AppConstants::MANCHES_POUR_VICTOIRE; ++i) {
+                    if (i > 0) {
+                        pastilles += " ";
+                    }
+                    pastilles += (i < victoires) ? "*" : "-";
+                }
+                pastilles += "]";
+                return pastilles;
+                };
 
             std::string titreManche = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ)
-                ? ("JCJ EN LIGNE  -  MANCHE " + std::to_string(m_mancheActuelle) + " / 3")
-                : ("MANCHE " + std::to_string(m_mancheActuelle) + " / 3");
+                ? ("JCJ EN LIGNE   -   MANCHE " + std::to_string(m_mancheActuelle) + " / 3")
+                : ("MANCHE " + std::to_string(m_mancheActuelle) + " / 3   -   " + m_decor.getNomAreneActive());
 
             m_kitUi.getPoliceReguliere().dessinerTexteCentre(
                 m_fenetre,
                 titreManche,
                 centreScoreX,
-                zoneScore.top + 12.0f,
-                1.55f,
+                zoneScore.top + 10.0f,
+                1.60f,
                 sf::Color(255, 232, 135)
             );
 
+            // Score central en grands chiffres dorés
             std::string scoreChiffres = std::to_string(m_victoiresHero) + "-" + std::to_string(m_victoiresAdversaire);
             m_kitUi.dessinerChiffresHud(
                 m_fenetre,
                 scoreChiffres,
                 centreScoreX,
-                zoneScore.top + 48.0f,
+                zoneScore.top + 44.0f,
                 CouleurChiffresHud::Or,
-                2.1f
+                2.15f
             );
 
-           std::string nomGauche = m_heroCourant ? m_heroCourant->getNomAffichage() : "CHEVALIER";
-            int restants = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsMinionManche);
-            std::string nomDroite = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ)
-                ? getLibelleMinionCourt(m_minionClientReseau)
-                : (std::string(m_adversaireCourant->getNomAffichage()) +
-                    "\n" + getLibelleMinionCourt(m_minionAssignationManche) + " (" + std::to_string(restants) + "/" + std::to_string(m_gameplay.maxInvocationsManche) + ")");
-                //(getLibelleMinionCourt(m_minionAssignationManche) + " x" + std::to_string(restants));
+            // Côté gauche : Héros actif + pastilles de manches + rôle
+            std::string nomGauche = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ)
+                ? getLibelleCombattantReseau(m_combattantHoteReseau)
+                : (m_heroCourant ? m_heroCourant->getNomAffichage() : "CHEVALIER");
+            std::string etiquetteGauche = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ) ? "J1 (HÔTE)" : "JOUEUR 1";
 
             m_kitUi.getPoliceReguliere().dessinerTexte(
                 m_fenetre,
-                nomGauche,
-                zoneScore.left + 16.0f,
-                zoneScore.top + 40.0f,
-                1.45f,
-                sf::Color(150, 235, 185)
+                nomGauche + "   " + construirePastilles(m_victoiresHero),
+                zoneScore.left + 26.0f,
+                zoneScore.top + 14.0f,
+                1.75f,
+                sf::Color(150, 240, 190)
             );
+            m_kitUi.getPolicePetite().dessinerTexte(
+                m_fenetre,
+                etiquetteGauche,
+                zoneScore.left + 26.0f,
+                zoneScore.top + 43.0f,
+                1.55f,
+                sf::Color(175, 200, 195)
+            );
+
+            // Côté droit : Boss / Client + pastilles + minion + rappel discret de pause
+            std::string nomAdversaire = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ)
+                ? getLibelleCombattantReseau(m_combattantClientReseau)
+                : m_adversaireCourant->getNomAffichage();
+            int restants = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsMinionManche);
+            std::string infoMinionDroite = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ)
+                ? ("+ " + getLibelleMinionCourt(m_minionClientReseau))
+                : ("+ " + getLibelleMinionCourt(m_minionAssignationManche) + " (" + std::to_string(restants) + "/" + std::to_string(m_gameplay.maxInvocationsManche) + ")");
+
             m_kitUi.getPoliceReguliere().dessinerTexteDroite(
                 m_fenetre,
-                nomDroite,
-                zoneScore.left + zoneScore.width - 16.0f,
-                zoneScore.top + 40.0f,
+                construirePastilles(m_victoiresAdversaire) + "   " + nomAdversaire + "  " + infoMinionDroite,
+                zoneScore.left + zoneScore.width - 26.0f,
+                zoneScore.top + 14.0f,
+                1.75f,
+                sf::Color(250, 175, 155)
+            );
+            m_kitUi.getPolicePetite().dessinerTexteDroite(
+                m_fenetre,
+                m_texteHud.getString().toAnsiString(),
+                zoneScore.left + zoneScore.width - 26.0f,
+                zoneScore.top + 43.0f,
                 1.45f,
-                sf::Color(245, 165, 145)
+                sf::Color(175, 185, 205)
             );
         }
         else {
-            m_fenetre.draw(m_fondHud);
-            m_fenetre.draw(m_texteHud);
-
             m_fenetre.draw(m_fondScoreMatch);
             m_fenetre.draw(m_texteScoreMatch);
         }
