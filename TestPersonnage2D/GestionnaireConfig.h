@@ -25,7 +25,8 @@ enum class ChoixArene {
     ProgressionManche = 0,
     Aleatoire = 1,
     RempartsCite = 2,
-    CrypteDonjon = 3
+    CrypteDonjon = 3,
+    CimesRocheuses = 4
 };
 
 struct ParametresGameplay {

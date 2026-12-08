@@ -759,12 +759,24 @@ void Jeu::appliquerArenePourManche(int numeroManche) {
     else if (m_gameplay.choixArene == ChoixArene::CrypteDonjon) {
         areneCible = TypeArene::CrypteDonjon;
     }
+    else if (m_gameplay.choixArene == ChoixArene::CimesRocheuses) {
+        areneCible = TypeArene::CimesRocheuses;
+    }
     else if (m_gameplay.choixArene == ChoixArene::Aleatoire) {
-        std::uniform_int_distribution<int> dist(0, 1);
-        areneCible = (dist(m_generateurAleatoire) == 0) ? TypeArene::RempartsCite : TypeArene::CrypteDonjon;
+        std::uniform_int_distribution<int> dist(0, 2);
+        int tirage = dist(m_generateurAleatoire);
+        if (tirage == 0) {
+            areneCible = TypeArene::RempartsCite;
+        }
+        else if (tirage == 1) {
+            areneCible = TypeArene::CrypteDonjon;
+        }
+        else {
+            areneCible = TypeArene::CimesRocheuses;
+        }
     }
     else {
-        // ProgressionManche : Manche 1 -> Remparts de la Cité, Manche 2 -> Crypte du Donjon, Manche 3 -> Aléatoire
+        // ProgressionManche : Manche 1 -> Remparts de la Cité, Manche 2 -> Crypte du Donjon, Manche 3 -> Cimes Rocheuses
         if (numeroManche == 1) {
             areneCible = TypeArene::RempartsCite;
         }
@@ -772,8 +784,7 @@ void Jeu::appliquerArenePourManche(int numeroManche) {
             areneCible = TypeArene::CrypteDonjon;
         }
         else {
-            std::uniform_int_distribution<int> dist(0, 1);
-            areneCible = (dist(m_generateurAleatoire) == 0) ? TypeArene::RempartsCite : TypeArene::CrypteDonjon;
+            areneCible = TypeArene::CimesRocheuses;
         }
     }
 
@@ -2092,9 +2103,9 @@ void Jeu::ajusterOptionPreparation(int direction) {
             selectionnerHeros(m_gameplay.choixHeros);
         }
         else if (m_indexSelectionPreparation == 1) {
-            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 4;
+            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 5;
             if (val < 0) {
-                val += 4;
+                val += 5;
             }
             m_gameplay.choixArene = static_cast<ChoixArene>(val);
         }
@@ -2151,9 +2162,9 @@ void Jeu::ajusterOptionPreparation(int direction) {
             m_gameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(val);
         }
         else if (m_indexSelectionPreparation == 3) {
-            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 4;
+            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 5;
             if (val < 0) {
-                val += 4;
+                val += 5;
             }
             m_gameplay.choixArene = static_cast<ChoixArene>(val);
         }

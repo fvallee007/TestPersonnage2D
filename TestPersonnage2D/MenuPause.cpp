@@ -172,9 +172,11 @@ std::string MenuPause::getLibelleChoixArene(ChoixArene arene) {
         return "Remparts de la Cité";
     case ChoixArene::CrypteDonjon:
         return "Crypte du Donjon";
+    case ChoixArene::CimesRocheuses:
+        return "Cimes Rocheuses";
     case ChoixArene::ProgressionManche:
     default:
-        return "M1 Cité -> M2 Crypte";
+        return "M1 Cité -> M2 Crypte -> M3 Cimes";
     }
 }
 
@@ -271,9 +273,9 @@ void MenuPause::ajusterValeurHorizontale(
     }
 
     if (m_pageActuelle == PageMenu::GameplayHub && m_indexSelection == 3 && m_modeParametresTitre) {
-        int val = (static_cast<int>(gameplay.choixArene) + direction) % 4;
+        int val = (static_cast<int>(gameplay.choixArene) + direction) % 5;
         if (val < 0) {
-            val += 4;
+            val += 5;
         }
         gameplay.choixArene = static_cast<ChoixArene>(val);
         audio.jouerSon(IdSon::ParadeBouclier);

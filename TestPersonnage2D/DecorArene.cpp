@@ -69,6 +69,30 @@ DefinitionNiveau DecorArene::creerDefinitionNiveauCrypteDonjon() {
     return def;
 }
 
+DefinitionNiveau DecorArene::creerDefinitionNiveauCimesRocheuses() {
+    DefinitionNiveau def;
+    def.typeArene = TypeArene::CimesRocheuses;
+    def.id = "cimes_rocheuses";
+    def.nomAffichage = "Cimes Rocheuses";
+    def.cheminBg01 = AppConstants::DECOR_BG_01;
+    def.cheminBg02 = AppConstants::DECOR_BG_02;
+    def.cheminBg03 = AppConstants::DECOR_BG_03_MONTAGNES;
+    def.cheminBg04 = AppConstants::DECOR_BG_04;
+    def.cheminBg05 = AppConstants::DECOR_BG_05;
+    def.cheminTileSol = AppConstants::CHEMIN_TILE_1;
+    def.cheminTileMurGauche = AppConstants::CHEMIN_TILE_0;
+    def.cheminTileMurDroit = AppConstants::CHEMIN_TILE_2;
+    def.positionSolY = AppConstants::POSITION_SOL_Y;
+    // Deux perchoirs latéraux symétriques à mi-hauteur (Y=440, atteignables d'un saut depuis le sol)
+    def.plateformes = {
+        sf::FloatRect(140.0f, 440.0f, 256.0f, 28.0f),
+        sf::FloatRect(884.0f, 440.0f, 256.0f, 28.0f)
+    };
+    def.teinteAmbiante = sf::Color(215, 232, 255);
+    def.avecEclairageInterieur = false;
+    return def;
+}
+
 bool DecorArene::initialiser() {
     return chargerArene(TypeArene::RempartsCite);
 }
@@ -76,6 +100,9 @@ bool DecorArene::initialiser() {
 bool DecorArene::chargerArene(TypeArene typeArene) {
     if (typeArene == TypeArene::CrypteDonjon) {
         return chargerNiveau(creerDefinitionNiveauCrypteDonjon());
+    }
+    if (typeArene == TypeArene::CimesRocheuses) {
+        return chargerNiveau(creerDefinitionNiveauCimesRocheuses());
     }
     return chargerNiveau(creerDefinitionNiveauCiteDefaut());
 }
@@ -105,11 +132,12 @@ void DecorArene::assemblerCouchesArrierePlan(float largeurFenetre, float hauteur
         }
         };
 
+    bool estCimes = (m_definitionCourante.typeArene == TypeArene::CimesRocheuses);
     ajouterCoucheRepetee(m_texBg01, m_definitionCourante.teinteAmbiante, 0.0f);
-    ajouterCoucheRepetee(m_texBg02, sf::Color(235, 225, 230), 0.0f);
-    ajouterCoucheRepetee(m_texBg03, sf::Color(245, 238, 240), 0.0f);
-    ajouterCoucheRepetee(m_texBg04, sf::Color(225, 230, 225), 4.0f);
-    ajouterCoucheRepetee(m_texBg05, sf::Color(215, 225, 215), 8.0f);
+    ajouterCoucheRepetee(m_texBg02, estCimes ? sf::Color(205, 222, 248) : sf::Color(235, 225, 230), 0.0f);
+    ajouterCoucheRepetee(m_texBg03, estCimes ? sf::Color(220, 235, 255) : sf::Color(245, 238, 240), 0.0f);
+    ajouterCoucheRepetee(m_texBg04, estCimes ? sf::Color(195, 215, 235) : sf::Color(225, 230, 225), 4.0f);
+    ajouterCoucheRepetee(m_texBg05, estCimes ? sf::Color(185, 208, 228) : sf::Color(215, 225, 215), 8.0f);
 }
 
 void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurSol) {
@@ -343,9 +371,13 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
     float largeurMurGaucheVisible = 0.0f;
     float largeurMurDroitVisible = 0.0f;
 
-    sf::Color teinteMurs = (definition.typeArene == TypeArene::CrypteDonjon)
-        ? sf::Color(165, 165, 195)
-        : sf::Color(205, 195, 190);
+    sf::Color teinteMurs = sf::Color(205, 195, 190);
+    if (definition.typeArene == TypeArene::CrypteDonjon) {
+        teinteMurs = sf::Color(165, 165, 195);
+    }
+    else if (definition.typeArene == TypeArene::CimesRocheuses) {
+        teinteMurs = sf::Color(185, 202, 222);
+    }
 
     if (aTile0) {
         sf::Vector2u taille0 = m_textureTile0.getSize();
@@ -382,7 +414,7 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         }
     }
 
-    // 3. Éclairages intérieurs (activés sur la Crypte du Donjon)
+    // 3. Éclairages intérieurs (activés uniquement sur les arènes intérieures)
     m_sourcesLumiere.clear();
     m_braises.clear();
     m_aSpritesEclairage = false;
@@ -486,15 +518,28 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
     sf::Vector2u tailleTex = m_textureTile1.getSize();
     float largeurTuile = static_cast<float>(tailleTex.x) * AppConstants::ECHELLE_TUILES_DECOR;
 
+    sf::Color teinteTuiles = sf::Color::White;
+    sf::Color couleurSousSol(24, 23, 18);
+    sf::Color couleurBordure(55, 42, 22);
+
+    if (definition.typeArene == TypeArene::CrypteDonjon) {
+        teinteTuiles = sf::Color(185, 190, 220);
+        couleurSousSol = sf::Color(16, 16, 24);
+        couleurBordure = sf::Color(48, 52, 78);
+    }
+    else if (definition.typeArene == TypeArene::CimesRocheuses) {
+        teinteTuiles = sf::Color(200, 218, 238);
+        couleurSousSol = sf::Color(20, 25, 34);
+        couleurBordure = sf::Color(46, 58, 74);
+    }
+
     // 4. Remblai sombre sous la couche de tuiles du sol jusqu'en bas de l'écran
     m_remblaiSousSol.setSize(sf::Vector2f(
         largeurFenetre,
         static_cast<float>(AppConstants::HAUTEUR_FENETRE) - hauteurSol
     ));
     m_remblaiSousSol.setPosition(0.0f, hauteurSol);
-    m_remblaiSousSol.setFillColor(definition.typeArene == TypeArene::CrypteDonjon
-        ? sf::Color(16, 16, 24)
-        : sf::Color(24, 23, 18));
+    m_remblaiSousSol.setFillColor(couleurSousSol);
 
     // 5. Sol pleine largeur assemblé avec Tile_1.png
     m_tuilesSol.clear();
@@ -504,9 +549,7 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         tuile.setTexture(m_textureTile1);
         tuile.setScale(AppConstants::ECHELLE_TUILES_DECOR, AppConstants::ECHELLE_TUILES_DECOR);
         tuile.setPosition(static_cast<float>(i) * largeurTuile, hauteurSol);
-        if (definition.typeArene == TypeArene::CrypteDonjon) {
-            tuile.setColor(sf::Color(185, 190, 220));
-        }
+        tuile.setColor(teinteTuiles);
         m_tuilesSol.push_back(tuile);
     }
 
@@ -529,9 +572,7 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
                 plat.left + static_cast<float>(i) * largeurTuile,
                 plat.top
             );
-            if (definition.typeArene == TypeArene::CrypteDonjon) {
-                tuile.setColor(sf::Color(185, 190, 220));
-            }
+            tuile.setColor(teinteTuiles);
             m_tuilesPlateformes.push_back(tuile);
         }
 
@@ -542,9 +583,7 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         bordure.setPosition(plat.left, plat.top);
         bordure.setFillColor(sf::Color::Transparent);
         bordure.setOutlineThickness(1.5f);
-        bordure.setOutlineColor(definition.typeArene == TypeArene::CrypteDonjon
-            ? sf::Color(48, 52, 78)
-            : sf::Color(55, 42, 22));
+        bordure.setOutlineColor(couleurBordure);
         m_borduresPlateformes.push_back(bordure);
     }
 
@@ -590,7 +629,7 @@ sf::FloatRect DecorArene::getHitboxPlateformeRepli() const {
 }
 
 void DecorArene::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) const {
-    // 1. Arrière-plan (Crypte intérieure OU Cité extérieure 5 couches)
+    // 1. Arrière-plan (Crypte intérieure OU Cité / Cimes extérieures 5 couches)
     if (m_definitionCourante.typeArene == TypeArene::CrypteDonjon) {
         for (const auto& forme : m_elementsFondCrypte) {
             fenetre.draw(forme);
@@ -613,7 +652,7 @@ void DecorArene::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) cons
         fenetre.draw(mur);
     }
 
-    // 3. Torches et lanternes animées (Crypte du Donjon)
+    // 3. Torches et lanternes animées (uniquement sur les arènes intérieures)
     if (m_aSpritesEclairage && !m_sourcesLumiere.empty()) {
         for (const auto& src : m_sourcesLumiere) {
             int frameIdx = static_cast<int>(std::fmod((m_tempsAnimationDecor * 7.5f) + src.phase, 4.0f));

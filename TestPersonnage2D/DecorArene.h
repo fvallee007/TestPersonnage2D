@@ -6,7 +6,8 @@
 
 enum class TypeArene {
     RempartsCite = 0,
-    CrypteDonjon = 1
+    CrypteDonjon = 1,
+    CimesRocheuses = 2
 };
 
 struct DefinitionNiveau {
@@ -34,15 +35,16 @@ public:
     // Charge l'arène par défaut (Remparts de la Cité)
     bool initialiser();
 
-    // Charge une arène prédéfinie (Remparts de la Cité ou Crypte du Donjon)
+    // Charge une arène prédéfinie (Remparts de la Cité, Crypte du Donjon ou Cimes Rocheuses)
     bool chargerArene(TypeArene typeArene);
 
     // Charge un niveau spécifique à partir de sa définition (extensibilité multi-niveaux)
     bool chargerNiveau(const DefinitionNiveau& definition);
 
-    // Définitions prêtes à l'emploi des deux arènes
+    // Définitions prêtes à l'emploi des trois arènes
     static DefinitionNiveau creerDefinitionNiveauCiteDefaut();
     static DefinitionNiveau creerDefinitionNiveauCrypteDonjon();
+    static DefinitionNiveau creerDefinitionNiveauCimesRocheuses();
 
     // Anime les torches, lanternes suspendues et braises d'ambiance
     void mettreAJour(float dt);
