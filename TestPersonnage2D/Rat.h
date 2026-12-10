@@ -35,6 +35,8 @@ private:
     std::vector<float> m_basHurtY;
     std::vector<float> m_basDeathY;
 
+    float m_timerRepli;
+
     void calculerBasPixelsVisibles(const std::string& cheminFichier, int nbPlans, std::vector<float>& outBasY);
     void mettreAJourSprite();
 
@@ -43,9 +45,15 @@ public:
 
     bool initialiser(const sf::Font* police = nullptr);
     void faireApparaitreA(sf::Vector2f positionSol, bool regardeADroite);
+    
     void mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
+        const std::vector<sf::FloatRect>& plateformes,
         GestionnaireParticules& particules, GestionnaireAudio* audio = nullptr);
+    
     void dessiner(sf::RenderTarget& cible) const;
+
+
+
 
     void subirDegats(int degats, GestionnaireAudio* audio = nullptr);
     void tuerInstantane(GestionnaireAudio* audio = nullptr);

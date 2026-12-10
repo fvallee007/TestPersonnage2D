@@ -9,6 +9,7 @@ Minion::Minion(int pointsDeVieMax, float offsetBarreVieY, float largeurBarreVie,
     , m_position(0.0f, AppConstants::POSITION_SOL_Y)
     , m_vitesse(0.0f, 0.0f)
     , m_regardeADroite(false)
+    , m_surPlateforme(false)
     , m_pointsDeVie(std::max(1, pointsDeVieMax))
     , m_pointsDeVieMax(std::max(1, pointsDeVieMax))
     , m_vieAfficheeRetard(static_cast<float>(std::max(1, pointsDeVieMax)))
@@ -20,6 +21,7 @@ Minion::Minion(int pointsDeVieMax, float offsetBarreVieY, float largeurBarreVie,
     , m_couleurContour(couleurContour)
 {
 }
+
 
 void Minion::initialiserBase(const sf::Font* police) {
     m_police = police;
@@ -92,5 +94,43 @@ void Minion::dessinerBarreVie(sf::RenderTarget& cible, bool afficherTextePv, flo
         sf::FloatRect rect = textePv.getLocalBounds();
         textePv.setPosition(centreX - rect.width / 2.0f, y - 14.0f);
         cible.draw(textePv);
+    }
+}
+
+void Minion::appliquerGraviteEtPlateformes(float dt, const std::vector<sf::FloatRect>& plateformes) {
+    float ancienY = m_position.y;
+
+    bool estPose = (m_position.y >= AppConstants::POSITION_SOL_Y - 0.5f) || m_surPlateforme;
+    if (!estPose || m_vitesse.y != 0.0f) {
+        m_vitesse.y += AppConstants::GRAVITE * dt;
+        m_position.y += m_vitesse.y * dt;
+    }
+
+    bool surUnePlateforme = false;
+    for (const auto& plat : plateformes) {
+        bool dansLaLargeurPlateforme = (m_position.x >= plat.left + 10.0f) &&
+            (m_position.x <= plat.left + plat.width - 10.0f);
+
+        if (m_surPlateforme && std::abs(ancienY - plat.top) <= 6.0f && m_vitesse.y >= 0.0f) {
+            if (dansLaLargeurPlateforme) {
+                m_position.y = plat.top;
+                m_vitesse.y = 0.0f;
+                surUnePlateforme = true;
+                break;
+            }
+        }
+        else if (m_vitesse.y >= 0.0f && dansLaLargeurPlateforme &&
+            ancienY <= plat.top + 6.0f && m_position.y >= plat.top) {
+            m_position.y = plat.top;
+            m_vitesse.y = 0.0f;
+            surUnePlateforme = true;
+            break;
+        }
+    }
+
+    m_surPlateforme = surUnePlateforme;
+    if (!m_surPlateforme && m_position.y >= AppConstants::POSITION_SOL_Y) {
+        m_position.y = AppConstants::POSITION_SOL_Y;
+        m_vitesse.y = 0.0f;
     }
 }

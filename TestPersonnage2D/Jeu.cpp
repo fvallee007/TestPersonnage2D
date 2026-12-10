@@ -1821,10 +1821,11 @@ void Jeu::synchroniserReseau(float dt) {
 
                 if (m_entreesClientCourantes.invoquerMinionPresse && !m_entreesClientPrecedentes.invoquerMinionPresse && !m_adversaireCourant->estMort()) {
                     bool versDroite = (m_heroCourant->getPositionX() >= m_adversaireCourant->getPositionX());
-                    float dir = versDroite ? 1.0f : -1.0f;
-                    sf::Vector2f posSpawn(
-                        std::clamp(m_adversaireCourant->getPositionX() + dir * 72.0f, 80.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 80.0f),
-                        AppConstants::POSITION_SOL_Y
+                    sf::Vector2f posSpawn = calculerPositionInvocationDevantMaitre(
+                        m_adversaireCourant->getPositionX(),
+                        m_adversaireCourant->getPositionY(),
+                        versDroite,
+                        72.0f
                     );
                     if (invoquerMinionEnLignePourJoueur(true, posSpawn, versDroite)) {
                         mettreAJourScoreHud();
@@ -2094,6 +2095,34 @@ void Jeu::ouvrirPreparationSolo() {
     selectionnerHeros(m_gameplay.choixHeros);
     sauvegarderConfiguration();
     m_audio.jouerSon(IdSon::ParadeBouclier);
+}
+
+
+sf::Vector2f Jeu::calculerPositionInvocationDevantMaitre(float maitreX, float maitreY, bool regardeADroite, float decalageDevant) const {
+    float dir = regardeADroite ? 1.0f : -1.0f;
+    float spawnX = maitreX + dir * decalageDevant;
+    float spawnY = maitreY;
+
+    // Si le maître est sur une plateforme, borner le minion sur cette même plateforme
+    for (const auto& plat : m_decor.getPlateformes()) {
+        if (std::abs(maitreY - plat.top) <= 8.0f &&
+            maitreX >= plat.left - 10.0f && maitreX <= plat.left + plat.width + 10.0f) {
+            float minPlatX = plat.left + 26.0f;
+            float maxPlatX = plat.left + plat.width - 26.0f;
+            if (minPlatX <= maxPlatX) {
+                spawnX = std::clamp(spawnX, minPlatX, maxPlatX);
+            }
+            else {
+                spawnX = plat.left + plat.width * 0.5f;
+            }
+            spawnY = plat.top;
+            return sf::Vector2f(spawnX, spawnY);
+        }
+    }
+
+    spawnX = std::clamp(spawnX, 70.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 70.0f);
+    spawnY = AppConstants::POSITION_SOL_Y;
+    return sf::Vector2f(spawnX, spawnY);
 }
 
 void Jeu::ouvrirPreparation1v1() {
@@ -2757,10 +2786,11 @@ void Jeu::traiterEvenements() {
                 }
                 if (demandeMinionHote) {
                     bool versDroite = (m_adversaireCourant->getPositionX() >= m_heroCourant->getPositionX());
-                    float dir = versDroite ? 1.0f : -1.0f;
-                    sf::Vector2f posSpawn(
-                        std::clamp(m_heroCourant->getPositionX() + dir * 72.0f, 80.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 80.0f),
-                        AppConstants::POSITION_SOL_Y
+                    sf::Vector2f posSpawn = calculerPositionInvocationDevantMaitre(
+                        m_heroCourant->getPositionX(),
+                        m_heroCourant->getPositionY(),
+                        versDroite,
+                        72.0f
                     );
                     if (invoquerMinionEnLignePourJoueur(false, posSpawn, versDroite)) {
                         mettreAJourScoreHud();
@@ -2866,10 +2896,11 @@ void Jeu::traiterEvenements() {
 
             if (demandeMinion && !m_adversaireCourant->estMort()) {
                 bool versDroite = (m_heroCourant->getPositionX() >= m_adversaireCourant->getPositionX());
-                float dir = versDroite ? 1.0f : -1.0f;
-                sf::Vector2f posSpawn(
-                    std::clamp(m_adversaireCourant->getPositionX() + dir * 72.0f, 80.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 80.0f),
-                    AppConstants::POSITION_SOL_Y
+                sf::Vector2f posSpawn = calculerPositionInvocationDevantMaitre(
+                    m_adversaireCourant->getPositionX(),
+                    m_adversaireCourant->getPositionY(),
+                    versDroite,
+                    72.0f
                 );
                 if (invoquerMinionAllie(posSpawn, versDroite)) {
                     m_audio.jouerSon(IdSon::OndePsychiqueExplosion, 1.15f);
@@ -3197,13 +3228,19 @@ void Jeu::mettreAJour(float dt) {
         }
     }
 
-    // Invocation dédiée du Nécromancien (Attack2) : fait surgir un Squelette à hache
+    // Invocation dédiée du Nécromancien (Attack2) : fait surgir un Squelette à hache devant son maître (sol ou plateforme)
     if (combatInteractif && !m_adversaireCourant->estMort()) {
         if (auto* necromancien = dynamic_cast<Necromancien*>(m_adversaireCourant)) {
-            sf::Vector2f posSquelette(m_adversaireCourant->getPositionX(), AppConstants::POSITION_SOL_Y);
+            sf::Vector2f posSquelette(m_adversaireCourant->getPositionX(), m_adversaireCourant->getPositionY());
             bool dirSquelette = (contexteCible.positionX >= m_adversaireCourant->getPositionX());
             if (necromancien->verifierEtRecupererInvocationSquelette(posSquelette, dirSquelette)) {
-                if (invoquerSqueletteAllie(posSquelette, dirSquelette)) {
+                sf::Vector2f posSpawnSquelette = calculerPositionInvocationDevantMaitre(
+                    m_adversaireCourant->getPositionX(),
+                    m_adversaireCourant->getPositionY(),
+                    dirSquelette,
+                    68.0f
+                );
+                if (invoquerSqueletteAllie(posSpawnSquelette, dirSquelette)) {
                     mettreAJourScoreHud();
                 }
             }
@@ -3212,7 +3249,7 @@ void Jeu::mettreAJour(float dt) {
 
     if (combatInteractif && !m_adversaireCourant->estMort() && iaEffective && !ennemiPilotable) {
         bool invocationDeclenchee = false;
-        sf::Vector2f posInvocation(m_adversaireCourant->getPositionX(), AppConstants::POSITION_SOL_Y);
+        sf::Vector2f posInvocation(m_adversaireCourant->getPositionX(), m_adversaireCourant->getPositionY());
         bool dirInvocation = (contexteCible.positionX >= m_adversaireCourant->getPositionX());
 
         if (auto* worm = dynamic_cast<Worm*>(m_adversaireCourant)) {
@@ -3224,23 +3261,31 @@ void Jeu::mettreAJour(float dt) {
             m_timerInvocationMinionAuto -= dt;
             if (m_timerInvocationMinionAuto <= 0.0f) {
                 m_timerInvocationMinionAuto = INTERVALLE_INVOCATION_MINION_BOSS;
-                float dir = dirInvocation ? 1.0f : -1.0f;
-                posInvocation = sf::Vector2f(m_adversaireCourant->getPositionX() + dir * 78.0f, AppConstants::POSITION_SOL_Y);
                 invocationDeclenchee = true;
             }
         }
 
-        if (invocationDeclenchee && invoquerMinionAllie(posInvocation, dirInvocation)) {
-            mettreAJourScoreHud();
+        if (invocationDeclenchee) {
+            sf::Vector2f posSpawnMinion = calculerPositionInvocationDevantMaitre(
+                m_adversaireCourant->getPositionX(),
+                m_adversaireCourant->getPositionY(),
+                dirInvocation,
+                74.0f
+            );
+            if (invoquerMinionAllie(posSpawnMinion, dirInvocation)) {
+                mettreAJourScoreHud();
+            }
         }
     }
+
+    const auto& plateformesArene = m_decor.getPlateformes();
 
     for (auto& slime : m_slimes) {
         if (!slime) {
             continue;
         }
         bool slimeEnAttaqueAvant = slime->aUneAttaqueActive();
-        slime->mettreAJour(dt, sf::Vector2f(contexteCible.positionX, contexteCible.positionY), contexteCible.estMort, m_particules, &m_audio);
+        slime->mettreAJour(dt, sf::Vector2f(contexteCible.positionX, contexteCible.positionY), contexteCible.estMort, plateformesArene, m_particules, &m_audio);
         if (combatInteractif && !slimeEnAttaqueAvant && slime->aUneAttaqueActive()) {
             m_audio.jouerSon(IdSon::PiqueChauveSouris, 0.78f);
         }
@@ -3257,7 +3302,7 @@ void Jeu::mettreAJour(float dt) {
             continue;
         }
         bool ratEnAttaqueAvant = rat->aUneAttaqueActive();
-        rat->mettreAJour(dt, sf::Vector2f(contexteCible.positionX, contexteCible.positionY), contexteCible.estMort, m_particules, &m_audio);
+        rat->mettreAJour(dt, sf::Vector2f(contexteCible.positionX, contexteCible.positionY), contexteCible.estMort, plateformesArene, m_particules, &m_audio);
         if (combatInteractif && !ratEnAttaqueAvant && rat->aUneAttaqueActive()) {
             m_audio.jouerSon(IdSon::PiqueChauveSouris, 1.25f);
         }
@@ -3274,7 +3319,7 @@ void Jeu::mettreAJour(float dt) {
             continue;
         }
         bool mimicEnAttaqueAvant = mimic->aUneAttaqueActive();
-        mimic->mettreAJour(dt, sf::Vector2f(contexteCible.positionX, contexteCible.positionY), contexteCible.estMort, m_particules, &m_audio);
+        mimic->mettreAJour(dt, sf::Vector2f(contexteCible.positionX, contexteCible.positionY), contexteCible.estMort, plateformesArene, m_particules, &m_audio);
         if (combatInteractif && !mimicEnAttaqueAvant && mimic->aUneAttaqueActive()) {
             m_audio.jouerSon(IdSon::PiqueChauveSouris, 0.90f);
         }
@@ -3290,7 +3335,7 @@ void Jeu::mettreAJour(float dt) {
         if (!squelette) {
             continue;
         }
-        squelette->mettreAJour(dt, sf::Vector2f(contexteCible.positionX, contexteCible.positionY), contexteCible.estMort, m_particules, &m_audio);
+        squelette->mettreAJour(dt, sf::Vector2f(contexteCible.positionX, contexteCible.positionY), contexteCible.estMort, plateformesArene, m_particules, &m_audio);
     }
     m_squelettes.erase(
         std::remove_if(m_squelettes.begin(), m_squelettes.end(), [](const std::unique_ptr<Squelette>& sq) {

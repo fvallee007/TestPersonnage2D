@@ -14,11 +14,14 @@ Rat::Rat()
     )
     , m_etat(EtatRat::Termine)
     , m_cooldownAttaque(0.0f)
+    , m_timerRepli(0.0f)
     , m_timerCadavre(0.0f)
     , m_attaqueDejaTouchee(false)
 {
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_RAT_X, AppConstants::POSITION_SOL_Y);
 }
+
+
 
 void Rat::calculerBasPixelsVisibles(const std::string& cheminFichier, int nbPlans, std::vector<float>& outBasY) {
     outBasY.clear();
@@ -93,12 +96,14 @@ void Rat::faireApparaitreA(sf::Vector2f positionSol, bool regardeADroite) {
     float minX = demiLargeur + 20.0f;
     float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 20.0f;
 
-    m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), AppConstants::POSITION_SOL_Y);
+    m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), std::min(positionSol.y, AppConstants::POSITION_SOL_Y));
     m_vitesse = sf::Vector2f(0.0f, 0.0f);
+    m_surPlateforme = (m_position.y < AppConstants::POSITION_SOL_Y - 2.0f);
     m_etat = EtatRat::Course;
     m_regardeADroite = regardeADroite;
     reinitialiserStatsVie();
     m_cooldownAttaque = 0.20f;
+    m_timerRepli = 0.0f;
     m_timerCadavre = 0.0f;
     m_attaqueDejaTouchee = false;
 
@@ -111,6 +116,7 @@ void Rat::faireApparaitreA(sf::Vector2f positionSol, bool regardeADroite) {
 }
 
 void Rat::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
+    const std::vector<sf::FloatRect>& plateformes,
     GestionnaireParticules& /*particules*/, GestionnaireAudio* audio) {
     if (m_etat == EtatRat::Termine) {
         return;
@@ -121,9 +127,13 @@ void Rat::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     if (m_cooldownAttaque > 0.0f) {
         m_cooldownAttaque -= dt;
     }
+    if (m_timerRepli > 0.0f) {
+        m_timerRepli -= dt;
+    }
 
     if (m_etat == EtatRat::Mort) {
-        m_vitesse = sf::Vector2f(0.0f, 0.0f);
+        m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animDeath.mettreAJour(dt);
         if (m_animDeath.estTerminee()) {
             m_timerCadavre += dt;
@@ -137,6 +147,7 @@ void Rat::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
 
     if (m_etat == EtatRat::Degat) {
         m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animHurt.mettreAJour(dt);
         if (m_animHurt.estTerminee()) {
             m_etat = EtatRat::Course;
@@ -153,10 +164,12 @@ void Rat::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
             m_position.x += dir * (AppConstants::VITESSE_RAT * 0.85f) * dt;
         }
 
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animAttack.mettreAJour(dt);
         if (m_animAttack.estTerminee()) {
             m_etat = EtatRat::Course;
             m_cooldownAttaque = AppConstants::COOLDOWN_ATTAQUE_RAT;
+            m_timerRepli = 0.58f;
             m_animRun.reinitialiser();
         }
         mettreAJourSprite();
@@ -166,6 +179,7 @@ void Rat::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     if (heroEstMort) {
         m_etat = EtatRat::Repos;
         m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animIdle.mettreAJour(dt);
         mettreAJourSprite();
         return;
@@ -173,39 +187,54 @@ void Rat::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
 
     float dx = positionHero.x - m_position.x;
     float distanceX = std::abs(dx);
-    float hauteurHeroAuDessusSol = AppConstants::POSITION_SOL_Y - positionHero.y;
+    float diffY = std::abs(m_position.y - positionHero.y);
 
-    m_regardeADroite = (dx >= 0.0f);
-
-    if (distanceX <= AppConstants::DISTANCE_ATTAQUE_RAT &&
-        hauteurHeroAuDessusSol < 75.0f &&
-        m_cooldownAttaque <= 0.0f) {
-        m_etat = EtatRat::Attaque;
-        m_vitesse.x = 0.0f;
-        m_attaqueDejaTouchee = false;
-        m_animAttack.reinitialiser();
-        if (audio) {
-            audio->jouerSon(IdSon::PiqueChauveSouris, 1.25f);
-        }
-    }
-    else if (distanceX > AppConstants::DISTANCE_ATTAQUE_RAT * 0.72f) {
+    // Phase de repli hit-and-run juste après une morsure
+    if (m_timerRepli > 0.0f && distanceX < 195.0f) {
         m_etat = EtatRat::Course;
-        float dir = m_regardeADroite ? 1.0f : -1.0f;
-        m_vitesse.x = dir * AppConstants::VITESSE_RAT;
+        bool fuirVersDroite = (dx < 0.0f);
+        m_regardeADroite = fuirVersDroite;
+        float dirFuite = fuirVersDroite ? 1.0f : -1.0f;
+        m_vitesse.x = dirFuite * (AppConstants::VITESSE_RAT * 1.15f);
         m_position.x += m_vitesse.x * dt;
         m_animRun.mettreAJour(dt);
     }
     else {
-        m_etat = EtatRat::Repos;
-        m_vitesse.x = 0.0f;
-        m_animIdle.mettreAJour(dt);
+        m_regardeADroite = (dx >= 0.0f);
+
+        if (distanceX <= AppConstants::DISTANCE_ATTAQUE_RAT &&
+            diffY < 70.0f &&
+            m_cooldownAttaque <= 0.0f) {
+            m_etat = EtatRat::Attaque;
+            m_vitesse.x = 0.0f;
+            m_attaqueDejaTouchee = false;
+            m_animAttack.reinitialiser();
+            if (audio) {
+                audio->jouerSon(IdSon::PiqueChauveSouris, 1.25f);
+            }
+        }
+        else if (distanceX > AppConstants::DISTANCE_ATTAQUE_RAT * 0.72f) {
+            m_etat = EtatRat::Course;
+            float dir = m_regardeADroite ? 1.0f : -1.0f;
+            m_vitesse.x = dir * AppConstants::VITESSE_RAT;
+            m_position.x += m_vitesse.x * dt;
+            m_animRun.mettreAJour(dt);
+        }
+        else {
+            m_etat = EtatRat::Repos;
+            m_vitesse.x = 0.0f;
+            m_animIdle.mettreAJour(dt);
+        }
     }
+
+    appliquerGraviteEtPlateformes(dt, plateformes);
 
     float demiLargeur = AppConstants::HURTBOX_RAT_LARGEUR / 2.0f;
     m_position.x = std::clamp(m_position.x, demiLargeur + 10.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 10.0f);
 
     mettreAJourSprite();
 }
+
 
 void Rat::mettreAJourSprite() {
     if (m_etat == EtatRat::Termine) {

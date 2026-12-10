@@ -59,8 +59,12 @@ public:
 
     bool initialiser(const sf::Font* police = nullptr);
     void faireApparaitreA(sf::Vector2f positionSol, bool regardeADroite);
+
     void mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
+        const std::vector<sf::FloatRect>& plateformes,
         GestionnaireParticules& particules, GestionnaireAudio* audio = nullptr);
+
+
     void dessiner(sf::RenderTarget& cible) const;
 
     void subirDegats(int degats, GestionnaireAudio* audio = nullptr);

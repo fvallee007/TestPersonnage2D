@@ -16,11 +16,14 @@ Slime::Slime()
     , m_timerInvocation(0.0f)
     , m_timerParticulesInvocation(0.0f)
     , m_cooldownAttaque(0.0f)
+    , m_cooldownBond(0.0f)
     , m_timerCadavre(0.0f)
     , m_attaqueDejaTouchee(false)
 {
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_SLIME_X, AppConstants::POSITION_SOL_Y);
 }
+
+
 
 bool Slime::initialiser(const sf::Font* police) {
     initialiserBase(police);
@@ -45,19 +48,22 @@ bool Slime::initialiser(const sf::Font* police) {
     return true;
 }
 
+
 void Slime::invoquerA(sf::Vector2f positionSol, bool regardeADroite) {
     float demiLargeur = AppConstants::HURTBOX_SLIME_LARGEUR / 2.0f;
     float minX = demiLargeur + 20.0f;
     float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 20.0f;
 
-    m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), AppConstants::POSITION_SOL_Y);
+    m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), std::min(positionSol.y, AppConstants::POSITION_SOL_Y));
     m_vitesse = sf::Vector2f(0.0f, 0.0f);
+    m_surPlateforme = (m_position.y < AppConstants::POSITION_SOL_Y - 2.0f);
     m_etat = EtatSlime::Invocation;
     m_regardeADroite = regardeADroite;
     reinitialiserStatsVie();
     m_timerInvocation = AppConstants::DUREE_INVOCATION_SLIME;
     m_timerParticulesInvocation = 0.0f;
     m_cooldownAttaque = 0.25f;
+    m_cooldownBond = 0.65f;
     m_timerCadavre = 0.0f;
     m_attaqueDejaTouchee = false;
 
@@ -69,7 +75,10 @@ void Slime::invoquerA(sf::Vector2f positionSol, bool regardeADroite) {
     mettreAJourSprite();
 }
 
+
+
 void Slime::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
+    const std::vector<sf::FloatRect>& plateformes,
     GestionnaireParticules& particules, GestionnaireAudio* audio) {
     if (m_etat == EtatSlime::Termine) {
         return;
@@ -105,10 +114,14 @@ void Slime::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     if (m_cooldownAttaque > 0.0f) {
         m_cooldownAttaque -= dt;
     }
+    if (m_cooldownBond > 0.0f) {
+        m_cooldownBond -= dt;
+    }
 
     // Gestion de la mort et de la disparition après fonte
     if (m_etat == EtatSlime::Mort) {
-        m_vitesse = sf::Vector2f(0.0f, 0.0f);
+        m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animDeath.mettreAJour(dt);
         if (m_animDeath.estTerminee()) {
             m_timerCadavre += dt;
@@ -123,6 +136,7 @@ void Slime::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     // Subir un dégât : animation courte puis reprise de la poursuite
     if (m_etat == EtatSlime::Degat) {
         m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animHurt.mettreAJour(dt);
         if (m_animHurt.estTerminee()) {
             m_etat = EtatSlime::Marche;
@@ -140,6 +154,7 @@ void Slime::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
             m_position.x += dir * (AppConstants::VITESSE_SLIME * 0.70f) * dt;
         }
 
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animAttack.mettreAJour(dt);
         if (m_animAttack.estTerminee()) {
             m_etat = EtatSlime::Marche;
@@ -153,6 +168,7 @@ void Slime::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     if (heroEstMort) {
         m_etat = EtatSlime::Repos;
         m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animIdle.mettreAJour(dt);
         mettreAJourSprite();
         return;
@@ -160,12 +176,26 @@ void Slime::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
 
     float dx = positionHero.x - m_position.x;
     float distanceX = std::abs(dx);
-    float hauteurHeroAuDessusSol = AppConstants::POSITION_SOL_Y - positionHero.y;
+    float diffY = std::abs(m_position.y - positionHero.y);
+    bool enLAir = (m_vitesse.y != 0.0f);
 
     m_regardeADroite = (dx >= 0.0f);
 
-    if (distanceX <= AppConstants::DISTANCE_ATTAQUE_SLIME &&
-        hauteurHeroAuDessusSol < 80.0f &&
+    // Petit bond vers l'avant à moyenne portée (uniquement vers l'avant, sans jamais viser une plateforme)
+    if (!enLAir && m_cooldownBond <= 0.0f &&
+        distanceX > AppConstants::DISTANCE_ATTAQUE_SLIME * 1.15f &&
+        distanceX <= 215.0f && diffY < 65.0f) {
+        m_cooldownBond = 2.40f;
+        m_vitesse.y = -255.0f;
+        m_surPlateforme = false;
+        particules.emettreInvocationSlime(m_position, 0.75f);
+        if (audio) {
+            audio->jouerSon(IdSon::SautHero, 1.35f);
+        }
+    }
+
+    if (!enLAir && distanceX <= AppConstants::DISTANCE_ATTAQUE_SLIME &&
+        diffY < 75.0f &&
         m_cooldownAttaque <= 0.0f) {
         m_etat = EtatSlime::Attaque;
         m_vitesse.x = 0.0f;
@@ -175,10 +205,11 @@ void Slime::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
             audio->jouerSon(IdSon::PiqueChauveSouris);
         }
     }
-    else if (distanceX > AppConstants::DISTANCE_ATTAQUE_SLIME * 0.78f) {
+    else if (enLAir || distanceX > AppConstants::DISTANCE_ATTAQUE_SLIME * 0.78f) {
         m_etat = EtatSlime::Marche;
         float dir = m_regardeADroite ? 1.0f : -1.0f;
-        m_vitesse.x = dir * AppConstants::VITESSE_SLIME;
+        float multBond = enLAir ? 1.75f : 1.0f;
+        m_vitesse.x = dir * AppConstants::VITESSE_SLIME * multBond;
         m_position.x += m_vitesse.x * dt;
         m_animWalk.mettreAJour(dt);
     }
@@ -188,11 +219,14 @@ void Slime::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
         m_animIdle.mettreAJour(dt);
     }
 
+    appliquerGraviteEtPlateformes(dt, plateformes);
+
     float demiLargeur = AppConstants::HURTBOX_SLIME_LARGEUR / 2.0f;
     m_position.x = std::clamp(m_position.x, demiLargeur + 10.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 10.0f);
 
     mettreAJourSprite();
 }
+
 
 void Slime::mettreAJourSprite() {
     if (m_etat == EtatSlime::Invocation || m_etat == EtatSlime::Termine) {

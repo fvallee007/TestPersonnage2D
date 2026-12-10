@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include <vector>
 
 enum class ModeAttributionMinion { Fixe, Aleatoire };
 
@@ -22,10 +23,15 @@ protected:
     sf::Color m_couleurVie;
     sf::Color m_couleurContour;
 
+    bool m_surPlateforme;
+
     void initialiserBase(const sf::Font* police);
     void reinitialiserStatsVie();
+    void appliquerGraviteEtPlateformes(float dt, const std::vector<sf::FloatRect>& plateformes);
     void mettreAJourBarreVie(float dt);
     void dessinerBarreVie(sf::RenderTarget& cible, bool afficherTextePv = true, float decalageX = 0.0f) const;
+
+   
 
 public:
     Minion(int pointsDeVieMax, float offsetBarreVieY, float largeurBarreVie, float hauteurBarreVie,

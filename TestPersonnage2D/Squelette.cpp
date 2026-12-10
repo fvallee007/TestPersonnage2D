@@ -18,9 +18,12 @@ Squelette::Squelette()
     , m_cooldownAttaque(0.0f)
     , m_timerCadavre(0.0f)
     , m_attaqueDejaTouchee(false)
+    , m_paradeDisponible(true)
 {
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_SQUELETTE_X, AppConstants::POSITION_SOL_Y);
 }
+
+
 
 bool Squelette::initialiser(const sf::Font* police) {
     initialiserBase(police);
@@ -53,8 +56,9 @@ void Squelette::invoquerA(sf::Vector2f positionSol, bool regardeADroite) {
     float minX = demiLargeur + 24.0f;
     float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 24.0f;
 
-    m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), AppConstants::POSITION_SOL_Y);
+    m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), std::min(positionSol.y, AppConstants::POSITION_SOL_Y));
     m_vitesse = sf::Vector2f(0.0f, 0.0f);
+    m_surPlateforme = (m_position.y < AppConstants::POSITION_SOL_Y - 2.0f);
     m_etat = EtatSquelette::Invocation;
     m_regardeADroite = regardeADroite;
     reinitialiserStatsVie();
@@ -63,6 +67,7 @@ void Squelette::invoquerA(sf::Vector2f positionSol, bool regardeADroite) {
     m_cooldownAttaque = 0.20f;
     m_timerCadavre = 0.0f;
     m_attaqueDejaTouchee = false;
+    m_paradeDisponible = true;
 
     m_animIdle.reinitialiser();
     m_animWalk.reinitialiser();
@@ -73,7 +78,10 @@ void Squelette::invoquerA(sf::Vector2f positionSol, bool regardeADroite) {
     mettreAJourSprite();
 }
 
+
+
 void Squelette::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
+    const std::vector<sf::FloatRect>& plateformes,
     GestionnaireParticules& particules, GestionnaireAudio* audio) {
     if (m_etat == EtatSquelette::Termine) {
         return;
@@ -84,6 +92,7 @@ void Squelette::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMor
     if (m_etat == EtatSquelette::Invocation) {
         m_timerInvocation -= dt;
         m_timerParticulesInvocation -= dt;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animReact.mettreAJour(dt);
 
         if (m_timerParticulesInvocation <= 0.0f) {
@@ -108,7 +117,8 @@ void Squelette::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMor
     }
 
     if (m_etat == EtatSquelette::Mort) {
-        m_vitesse = sf::Vector2f(0.0f, 0.0f);
+        m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animDeath.mettreAJour(dt);
         if (m_animDeath.estTerminee()) {
             m_timerCadavre += dt;
@@ -120,8 +130,27 @@ void Squelette::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMor
         return;
     }
 
+    if (m_etat == EtatSquelette::Parade) {
+        m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
+        m_animReact.mettreAJour(dt);
+        if (m_animReact.estTerminee()) {
+            // Contre-attaque immédiate à la hache après avoir encaissé en garde
+            m_regardeADroite = (positionHero.x >= m_position.x);
+            m_etat = EtatSquelette::Attaque;
+            m_attaqueDejaTouchee = false;
+            m_animAttack.reinitialiser();
+            if (audio) {
+                audio->jouerSon(IdSon::EpeeAttaque2, 0.85f);
+            }
+        }
+        mettreAJourSprite();
+        return;
+    }
+
     if (m_etat == EtatSquelette::Degat) {
         m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animHurt.mettreAJour(dt);
         if (m_animHurt.estTerminee()) {
             m_etat = EtatSquelette::Marche;
@@ -138,6 +167,7 @@ void Squelette::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMor
             m_position.x += dir * (AppConstants::VITESSE_SQUELETTE * 0.55f) * dt;
         }
 
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animAttack.mettreAJour(dt);
         if (m_animAttack.estTerminee()) {
             m_etat = EtatSquelette::Marche;
@@ -151,6 +181,7 @@ void Squelette::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMor
     if (heroEstMort) {
         m_etat = EtatSquelette::Repos;
         m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animIdle.mettreAJour(dt);
         mettreAJourSprite();
         return;
@@ -158,12 +189,12 @@ void Squelette::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMor
 
     float dx = positionHero.x - m_position.x;
     float distanceX = std::abs(dx);
-    float hauteurHeroAuDessusSol = AppConstants::POSITION_SOL_Y - positionHero.y;
+    float diffY = std::abs(m_position.y - positionHero.y);
 
     m_regardeADroite = (dx >= 0.0f);
 
     if (distanceX <= AppConstants::DISTANCE_ATTAQUE_SQUELETTE &&
-        hauteurHeroAuDessusSol < 88.0f &&
+        diffY < 80.0f &&
         m_cooldownAttaque <= 0.0f) {
         m_etat = EtatSquelette::Attaque;
         m_vitesse.x = 0.0f;
@@ -186,11 +217,16 @@ void Squelette::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMor
         m_animIdle.mettreAJour(dt);
     }
 
+    appliquerGraviteEtPlateformes(dt, plateformes);
+
     float demiLargeur = AppConstants::HURTBOX_SQUELETTE_LARGEUR / 2.0f;
     m_position.x = std::clamp(m_position.x, demiLargeur + 14.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 14.0f);
 
     mettreAJourSprite();
 }
+
+
+
 
 void Squelette::mettreAJourSprite() {
     if (m_etat == EtatSquelette::Termine) {
@@ -201,6 +237,7 @@ void Squelette::mettreAJourSprite() {
 
     switch (m_etat) {
     case EtatSquelette::Invocation:
+    case EtatSquelette::Parade:
         animCourante = &m_animReact;
         break;
     case EtatSquelette::Marche:
@@ -239,10 +276,15 @@ void Squelette::mettreAJourSprite() {
         sf::Uint8 alpha = static_cast<sf::Uint8>(90.0f + 165.0f * progression);
         m_sprite.setColor(sf::Color(225, 195, 255, alpha));
     }
+    else if (m_etat == EtatSquelette::Parade) {
+        m_sprite.setColor(sf::Color(175, 220, 255));
+    }
     else {
         m_sprite.setColor(sf::Color::White);
     }
 }
+
+
 
 void Squelette::dessiner(sf::RenderTarget& cible) const {
     if (m_etat == EtatSquelette::Termine) {
@@ -256,6 +298,31 @@ void Squelette::dessiner(sf::RenderTarget& cible) const {
 
 void Squelette::subirDegats(int degats, GestionnaireAudio* audio) {
     if (!estVivant()) {
+        return;
+    }
+
+    // Encaisse le premier coup en garde (dégâts réduits à 25 %) avant de contre-attaquer à la hache
+    if (m_paradeDisponible && m_etat != EtatSquelette::Attaque) {
+        m_paradeDisponible = false;
+        int degatsReduits = std::max(1, static_cast<int>(std::round(static_cast<float>(degats) * 0.25f)));
+        m_pointsDeVie = std::max(0, m_pointsDeVie - degatsReduits);
+        m_timerPauseTrainee = AppConstants::DELAI_PAUSE_TRAINEE_DEGAT;
+
+        if (m_pointsDeVie == 0) {
+            m_etat = EtatSquelette::Mort;
+            m_timerCadavre = 0.0f;
+            m_animDeath.reinitialiser();
+            if (audio) {
+                audio->jouerSon(IdSon::FinDuel, 1.15f);
+            }
+        }
+        else {
+            m_etat = EtatSquelette::Parade;
+            m_animReact.reinitialiser();
+            if (audio) {
+                audio->jouerSon(IdSon::ParadeBouclier, 1.15f);
+            }
+        }
         return;
     }
 
@@ -278,6 +345,8 @@ void Squelette::subirDegats(int degats, GestionnaireAudio* audio) {
         }
     }
 }
+
+
 
 void Squelette::tuerInstantane(GestionnaireAudio* audio) {
     if (!estVivant() && m_etat != EtatSquelette::Invocation) {

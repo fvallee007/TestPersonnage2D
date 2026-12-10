@@ -122,8 +122,9 @@ void Mimic::faireApparaitreA(sf::Vector2f positionSol, bool regardeADroite) {
     float minX = demiLargeur + 20.0f;
     float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 20.0f;
 
-    m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), AppConstants::POSITION_SOL_Y);
+    m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), std::min(positionSol.y, AppConstants::POSITION_SOL_Y));
     m_vitesse = sf::Vector2f(0.0f, 0.0f);
+    m_surPlateforme = (m_position.y < AppConstants::POSITION_SOL_Y - 2.0f);
     m_etat = EtatMimic::CoffreFerme;
     m_regardeADroite = regardeADroite;
     reinitialiserStatsVie();
@@ -145,6 +146,8 @@ void Mimic::faireApparaitreA(sf::Vector2f positionSol, bool regardeADroite) {
     mettreAJourSprite();
 }
 
+
+
 void Mimic::eveillerSiNecessaire() {
     if (m_etat == EtatMimic::CoffreFerme) {
         m_etat = EtatMimic::Ouverture;
@@ -152,7 +155,9 @@ void Mimic::eveillerSiNecessaire() {
     }
 }
 
+
 void Mimic::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
+    const std::vector<sf::FloatRect>& plateformes,
     GestionnaireParticules& /*particules*/, GestionnaireAudio* audio) {
     if (m_etat == EtatMimic::Termine) {
         return;
@@ -165,7 +170,8 @@ void Mimic::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     }
 
     if (m_etat == EtatMimic::Mort) {
-        m_vitesse = sf::Vector2f(0.0f, 0.0f);
+        m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animDeath.mettreAJour(dt);
         if (m_animDeath.estTerminee()) {
             m_timerCadavre += dt;
@@ -179,6 +185,7 @@ void Mimic::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
 
     if (m_etat == EtatMimic::Degat) {
         m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animHurt.mettreAJour(dt);
         if (m_animHurt.estTerminee()) {
             m_etat = EtatMimic::Marche;
@@ -189,6 +196,7 @@ void Mimic::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     }
 
     if (m_etat == EtatMimic::Ouverture) {
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animOpening.mettreAJour(dt);
         if (m_animOpening.estTerminee()) {
             m_etat = EtatMimic::Transformation;
@@ -199,10 +207,25 @@ void Mimic::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     }
 
     if (m_etat == EtatMimic::Transformation) {
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animTransform.mettreAJour(dt);
         if (m_animTransform.estTerminee()) {
-            m_etat = EtatMimic::Marche;
-            m_animWalk.reinitialiser();
+            // Bondit immédiatement à l'attaque après transformation si le héros est proche
+            float dxPost = positionHero.x - m_position.x;
+            float diffYPost = std::abs(m_position.y - positionHero.y);
+            m_regardeADroite = (dxPost >= 0.0f);
+            if (!heroEstMort && std::abs(dxPost) <= AppConstants::DISTANCE_EVEIL_MIMIC * 1.1f && diffYPost < 80.0f) {
+                m_etat = EtatMimic::Attaque;
+                m_attaqueDejaTouchee = false;
+                m_animAttack1.reinitialiser();
+                if (audio) {
+                    audio->jouerSon(IdSon::PiqueChauveSouris, 0.90f);
+                }
+            }
+            else {
+                m_etat = EtatMimic::Marche;
+                m_animWalk.reinitialiser();
+            }
         }
         mettreAJourSprite();
         return;
@@ -213,9 +236,10 @@ void Mimic::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
         std::size_t plan = animAtk.getIndexActuel();
         if (plan >= 4 && plan <= 9) {
             float dir = m_regardeADroite ? 1.0f : -1.0f;
-            m_position.x += dir * (AppConstants::VITESSE_MIMIC * 0.65f) * dt;
+            m_position.x += dir * (AppConstants::VITESSE_MIMIC * 0.85f) * dt;
         }
 
+        appliquerGraviteEtPlateformes(dt, plateformes);
         animAtk.mettreAJour(dt);
         if (animAtk.estTerminee()) {
             m_etat = EtatMimic::Marche;
@@ -229,14 +253,19 @@ void Mimic::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
 
     float dx = positionHero.x - m_position.x;
     float distanceX = std::abs(dx);
-    float hauteurHeroAuDessusSol = AppConstants::POSITION_SOL_Y - positionHero.y;
+    float diffY = std::abs(m_position.y - positionHero.y);
 
+    // Embuscade : reste immobile en coffre fermé tant que le héros est hors de portée (ou jusqu'à recevoir un coup)
     if (m_etat == EtatMimic::CoffreFerme) {
+        m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animIdleClosed.mettreAJour(dt);
-        m_timerCadavre += dt;
-        if (!heroEstMort && (distanceX <= AppConstants::DISTANCE_EVEIL_MIMIC || m_timerCadavre >= DUREE_ETAT_COFFRE_FERME_MAX)) {
+        if (!heroEstMort && distanceX <= AppConstants::DISTANCE_EVEIL_MIMIC && diffY < 85.0f) {
             m_regardeADroite = (dx >= 0.0f);
             eveillerSiNecessaire();
+            if (audio) {
+                audio->jouerSon(IdSon::ParadeBouclier, 1.15f);
+            }
         }
         mettreAJourSprite();
         return;
@@ -245,6 +274,7 @@ void Mimic::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     if (heroEstMort) {
         m_etat = EtatMimic::ReposTransforme;
         m_vitesse.x = 0.0f;
+        appliquerGraviteEtPlateformes(dt, plateformes);
         m_animIdleTransformed.mettreAJour(dt);
         mettreAJourSprite();
         return;
@@ -253,7 +283,7 @@ void Mimic::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     m_regardeADroite = (dx >= 0.0f);
 
     if (distanceX <= AppConstants::DISTANCE_ATTAQUE_MIMIC &&
-        hauteurHeroAuDessusSol < 80.0f &&
+        diffY < 75.0f &&
         m_cooldownAttaque <= 0.0f) {
         m_etat = EtatMimic::Attaque;
         m_vitesse.x = 0.0f;
@@ -281,11 +311,15 @@ void Mimic::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
         m_animIdleTransformed.mettreAJour(dt);
     }
 
+    appliquerGraviteEtPlateformes(dt, plateformes);
+
     float demiLargeur = AppConstants::HURTBOX_MIMIC_LARGEUR / 2.0f;
     m_position.x = std::clamp(m_position.x, demiLargeur + 10.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 10.0f);
 
     mettreAJourSprite();
 }
+
+
 
 void Mimic::mettreAJourSprite() {
     if (m_etat == EtatMimic::Termine) {
