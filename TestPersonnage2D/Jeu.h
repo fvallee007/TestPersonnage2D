@@ -66,6 +66,10 @@ private:
     void synchroniserDisponibiliteModeJeu();
     void sauvegarderConfiguration();
 
+    // Conversion coordonnées pixels fenêtre -> repère logique 1280x720 + maintien du ratio 16:9
+    void mettreAJourVueFenetre(unsigned int largeurFenetre, unsigned int hauteurFenetre);
+    sf::Vector2f convertirSourisVersLogique(int pixelX, int pixelY) const;
+
     // Navigation Écran Titre et Écrans de Préparation (Solo / 1c1)
     void validerOptionMenuTitre();
     void ouvrirPreparationSolo();
@@ -77,7 +81,7 @@ private:
     // Salon & Combat JcJ en Ligne (Hôte / Client, 7 combattants sans doublon, minions distincts)
     void ouvrirSalonEnLigne();
     void fermerSalonEnLigneEtRetourTitre();
-    void traiterEvenementsSalonEnLigne(const sf::Event& evenement);
+    void traiterEvenementsSalonEnLigne(const sf::Event& evenement, const sf::Vector2f& posSourisLogique);
     void ajusterOptionSalonEnLigne(int direction);
     void validerOptionSalonEnLigne();
     void dessinerSalonEnLigne();
@@ -100,6 +104,7 @@ private:
 
 private:
     sf::RenderWindow m_fenetre;
+    sf::View m_vueLogique;
     DecorArene m_decor;
 
     std::array<std::unique_ptr<Personnage>, 3> m_heros;

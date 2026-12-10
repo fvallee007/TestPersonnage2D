@@ -25,6 +25,12 @@ namespace {
 
 Jeu::Jeu()
     : m_fenetre(sf::VideoMode(AppConstants::LARGEUR_FENETRE, AppConstants::HAUTEUR_FENETRE), AppConstants::TITRE_FENETRE)
+    , m_vueLogique(sf::FloatRect(
+        0.0f,
+        0.0f,
+        static_cast<float>(AppConstants::LARGEUR_FENETRE),
+        static_cast<float>(AppConstants::HAUTEUR_FENETRE)
+    ))
     , m_heroCourant(nullptr)
     , m_adversaireCourant(nullptr)
     , m_minionAssignationManche(TypeMinionAssignation::Slime)
@@ -71,6 +77,7 @@ Jeu::Jeu()
 {
     m_fenetre.setFramerateLimit(AppConstants::FPS_LIMITE);
     m_fenetre.setKeyRepeatEnabled(false);
+    mettreAJourVueFenetre(AppConstants::LARGEUR_FENETRE, AppConstants::HAUTEUR_FENETRE);
 
     m_heros[0] = std::make_unique<HeroKnight>();
     m_heros[1] = std::make_unique<Guerrier>();
@@ -85,6 +92,44 @@ Jeu::Jeu()
     m_slimes.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
     m_rats.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
     m_mimics.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
+}
+
+void Jeu::mettreAJourVueFenetre(unsigned int largeurFenetre, unsigned int hauteurFenetre) {
+    if (largeurFenetre == 0 || hauteurFenetre == 0) {
+        return;
+    }
+
+    const float ratioCible = static_cast<float>(AppConstants::LARGEUR_FENETRE) / static_cast<float>(AppConstants::HAUTEUR_FENETRE);
+    const float ratioFenetre = static_cast<float>(largeurFenetre) / static_cast<float>(hauteurFenetre);
+
+    float viewportX = 0.0f;
+    float viewportY = 0.0f;
+    float viewportLarg = 1.0f;
+    float viewportHaut = 1.0f;
+
+    if (ratioFenetre > ratioCible) {
+        viewportLarg = ratioCible / ratioFenetre;
+        viewportX = (1.0f - viewportLarg) * 0.5f;
+    }
+    else if (ratioFenetre < ratioCible) {
+        viewportHaut = ratioFenetre / ratioCible;
+        viewportY = (1.0f - viewportHaut) * 0.5f;
+    }
+
+    m_vueLogique.setSize(
+        static_cast<float>(AppConstants::LARGEUR_FENETRE),
+        static_cast<float>(AppConstants::HAUTEUR_FENETRE)
+    );
+    m_vueLogique.setCenter(
+        static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f,
+        static_cast<float>(AppConstants::HAUTEUR_FENETRE) * 0.5f
+    );
+    m_vueLogique.setViewport(sf::FloatRect(viewportX, viewportY, viewportLarg, viewportHaut));
+    m_fenetre.setView(m_vueLogique);
+}
+
+sf::Vector2f Jeu::convertirSourisVersLogique(int pixelX, int pixelY) const {
+    return m_fenetre.mapPixelToCoords(sf::Vector2i(pixelX, pixelY), m_vueLogique);
 }
 
 bool Jeu::initialiser() {
@@ -672,8 +717,11 @@ void Jeu::appliquerArenePourManche(int numeroManche) {
     else if (m_gameplay.choixArene == ChoixArene::ForetSombre) {
         areneCible = TypeArene::ForetSombre;
     }
+    else if (m_gameplay.choixArene == ChoixArene::GouffreRocheux) {
+        areneCible = TypeArene::GouffreRocheux;
+    }
     else if (m_gameplay.choixArene == ChoixArene::Aleatoire) {
-        std::uniform_int_distribution<int> dist(0, 3);
+        std::uniform_int_distribution<int> dist(0, 4);
         int tirage = dist(m_generateurAleatoire);
         if (tirage == 0) {
             areneCible = TypeArene::RempartsCite;
@@ -684,8 +732,11 @@ void Jeu::appliquerArenePourManche(int numeroManche) {
         else if (tirage == 2) {
             areneCible = TypeArene::CimesRocheuses;
         }
-        else {
+        else if (tirage == 3) {
             areneCible = TypeArene::ForetSombre;
+        }
+        else {
+            areneCible = TypeArene::GouffreRocheux;
         }
     }
     else {
@@ -881,7 +932,7 @@ void Jeu::validerOptionSalonEnLigne() {
     }
 }
 
-void Jeu::traiterEvenementsSalonEnLigne(const sf::Event& evenement) {
+void Jeu::traiterEvenementsSalonEnLigne(const sf::Event& evenement, const sf::Vector2f& posSourisLogique) {
     constexpr std::size_t NB_OPTIONS_SALON = 8;
 
     if (evenement.type == sf::Event::TextEntered && m_saisieIpActive) {
@@ -941,10 +992,7 @@ void Jeu::traiterEvenementsSalonEnLigne(const sf::Event& evenement) {
         }
     }
     else if (evenement.type == sf::Event::MouseMoved) {
-        m_posSourisSalon = sf::Vector2f(
-            static_cast<float>(evenement.mouseMove.x),
-            static_cast<float>(evenement.mouseMove.y)
-        );
+        m_posSourisSalon = posSourisLogique;
         m_indexSurvolSalon = -1;
         for (std::size_t i = 0; i < m_zonesClicSalon.size(); ++i) {
             if (m_zonesClicSalon[i].contains(m_posSourisSalon)) {
@@ -957,7 +1005,7 @@ void Jeu::traiterEvenementsSalonEnLigne(const sf::Event& evenement) {
         }
     }
     else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
-        sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+        sf::Vector2f posSouris = posSourisLogique;
         m_posSourisSalon = posSouris;
         m_saisieIpActive = false;
 
@@ -1009,7 +1057,7 @@ void Jeu::traiterEvenementsSalonEnLigne(const sf::Event& evenement) {
         bool etaitMaintenu = m_clicMaintenuSalon;
         m_clicMaintenuSalon = false;
         if (etaitMaintenu) {
-            sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+            sf::Vector2f posSouris = posSourisLogique;
             if ((m_indexSelectionSalon == 0 || m_indexSelectionSalon == 1 || m_indexSelectionSalon >= 6) &&
                 m_indexSelectionSalon < m_zonesClicSalon.size() &&
                 m_zonesClicSalon[m_indexSelectionSalon].contains(posSouris)) {
@@ -2006,9 +2054,9 @@ void Jeu::ajusterOptionPreparation(int direction) {
             selectionnerHeros(m_gameplay.choixHeros);
         }
         else if (m_indexSelectionPreparation == 1) {
-            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 6;
+            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 7;
             if (val < 0) {
-                val += 6;
+                val += 7;
             }
             m_gameplay.choixArene = static_cast<ChoixArene>(val);
         }
@@ -2065,9 +2113,9 @@ void Jeu::ajusterOptionPreparation(int direction) {
             m_gameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(val);
         }
         else if (m_indexSelectionPreparation == 3) {
-            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 6;
+            int val = (static_cast<int>(m_gameplay.choixArene) + direction) % 7;
             if (val < 0) {
-                val += 6;
+                val += 7;
             }
             m_gameplay.choixArene = static_cast<ChoixArene>(val);
         }
@@ -2176,6 +2224,11 @@ void Jeu::traiterEvenements() {
     while (m_fenetre.pollEvent(evenement)) {
         TypeAdversaire typeActif = m_adversaireCourant->getTypeAdversaire();
 
+        if (evenement.type == sf::Event::Resized) {
+            mettreAJourVueFenetre(evenement.size.width, evenement.size.height);
+            continue;
+        }
+
         if (evenement.type == sf::Event::Closed) {
             if (m_etatMatch == EtatMatch::EcranSortie) {
                 m_fenetre.close();
@@ -2190,6 +2243,14 @@ void Jeu::traiterEvenements() {
                 declencherFermetureDouce();
             }
             continue;
+        }
+
+        sf::Vector2f posSourisLogique(-1.0f, -1.0f);
+        if (evenement.type == sf::Event::MouseMoved) {
+            posSourisLogique = convertirSourisVersLogique(evenement.mouseMove.x, evenement.mouseMove.y);
+        }
+        else if (evenement.type == sf::Event::MouseButtonPressed || evenement.type == sf::Event::MouseButtonReleased) {
+            posSourisLogique = convertirSourisVersLogique(evenement.mouseButton.x, evenement.mouseButton.y);
         }
 
         if (m_etatMatch == EtatMatch::EcranSortie) {
@@ -2215,7 +2276,7 @@ void Jeu::traiterEvenements() {
         }
 
         if (m_ecransMatch.estConfirmationQuitterAccueilOuverte()) {
-            ActionModal act = m_ecransMatch.traiterEvenement(evenement, m_manette);
+            ActionModal act = m_ecransMatch.traiterEvenement(evenement, m_manette, posSourisLogique);
             if (act == ActionModal::ConfirmerOui) {
                 declencherFermetureDouce();
             }
@@ -2226,7 +2287,7 @@ void Jeu::traiterEvenements() {
         }
 
         if (m_ecransMatch.estConfirmationQuitterMatchOuverte()) {
-            ActionModal act = m_ecransMatch.traiterEvenement(evenement, m_manette);
+            ActionModal act = m_ecransMatch.traiterEvenement(evenement, m_manette, posSourisLogique);
             if (act == ActionModal::ConfirmerOui) {
                 declencherFermetureDouce();
             }
@@ -2237,7 +2298,7 @@ void Jeu::traiterEvenements() {
         }
 
         if (m_ecransMatch.estPanneauInterMancheOuvert()) {
-            ActionModal act = m_ecransMatch.traiterEvenement(evenement, m_manette);
+            ActionModal act = m_ecransMatch.traiterEvenement(evenement, m_manette, posSourisLogique);
             if (act == ActionModal::MancheSuivante) {
                 demarrerMancheSuivante();
             }
@@ -2245,7 +2306,7 @@ void Jeu::traiterEvenements() {
         }
 
         if (m_ecransMatch.estPanneauFinMatchOuvert()) {
-            ActionModal act = m_ecransMatch.traiterEvenement(evenement, m_manette);
+            ActionModal act = m_ecransMatch.traiterEvenement(evenement, m_manette, posSourisLogique);
             if (act == ActionModal::RejouerMatch) {
                 demarrerNouveauMatch();
             }
@@ -2271,7 +2332,8 @@ void Jeu::traiterEvenements() {
                 m_audio,
                 m_manette,
                 m_manetteJ2,
-                m_gameplay
+                m_gameplay,
+                posSourisLogique
             );
             m_manetteJ2.copierBindingsDepuis(m_manette);
 
@@ -2331,7 +2393,7 @@ void Jeu::traiterEvenements() {
         }
 
         if (m_etatMatch == EtatMatch::SalonEnLigne) {
-            traiterEvenementsSalonEnLigne(evenement);
+            traiterEvenementsSalonEnLigne(evenement, posSourisLogique);
             continue;
         }
 
@@ -2374,10 +2436,7 @@ void Jeu::traiterEvenements() {
                 }
             }
             else if (evenement.type == sf::Event::MouseMoved) {
-                m_posSourisPreparation = sf::Vector2f(
-                    static_cast<float>(evenement.mouseMove.x),
-                    static_cast<float>(evenement.mouseMove.y)
-                );
+                m_posSourisPreparation = posSourisLogique;
                 m_indexSurvolPreparation = -1;
                 for (std::size_t i = 0; i < m_zonesClicPreparation.size(); ++i) {
                     if (m_zonesClicPreparation[i].contains(m_posSourisPreparation)) {
@@ -2388,7 +2447,7 @@ void Jeu::traiterEvenements() {
                 }
             }
             else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
-                sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+                sf::Vector2f posSouris = posSourisLogique;
                 m_posSourisPreparation = posSouris;
                 for (std::size_t i = 0; i < m_zonesClicPreparation.size(); ++i) {
                     if (m_zonesClicPreparation[i].contains(posSouris)) {
@@ -2432,7 +2491,7 @@ void Jeu::traiterEvenements() {
                 bool etaitMaintenu = m_clicMaintenuPreparation;
                 m_clicMaintenuPreparation = false;
                 if (etaitMaintenu) {
-                    sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+                    sf::Vector2f posSouris = posSourisLogique;
                     if (m_indexSelectionPreparation >= idxValider &&
                         m_indexSelectionPreparation < m_zonesClicPreparation.size() &&
                         m_zonesClicPreparation[m_indexSelectionPreparation].contains(posSouris)) {
@@ -2472,7 +2531,7 @@ void Jeu::traiterEvenements() {
                 }
             }
             else if (evenement.type == sf::Event::MouseMoved) {
-                sf::Vector2f posSouris(static_cast<float>(evenement.mouseMove.x), static_cast<float>(evenement.mouseMove.y));
+                sf::Vector2f posSouris = posSourisLogique;
                 m_indexSurvolTitre = -1;
                 for (std::size_t i = 0; i < m_zonesClicTitre.size(); ++i) {
                     if (m_zonesClicTitre[i].contains(posSouris)) {
@@ -2483,7 +2542,7 @@ void Jeu::traiterEvenements() {
                 }
             }
             else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
-                sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+                sf::Vector2f posSouris = posSourisLogique;
                 for (std::size_t i = 0; i < m_zonesClicTitre.size(); ++i) {
                     if (m_zonesClicTitre[i].contains(posSouris)) {
                         m_indexSelectionTitre = i;
@@ -2497,7 +2556,7 @@ void Jeu::traiterEvenements() {
                 bool etaitMaintenu = m_clicMaintenuTitre;
                 m_clicMaintenuTitre = false;
                 if (etaitMaintenu) {
-                    sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+                    sf::Vector2f posSouris = posSourisLogique;
                     for (std::size_t i = 0; i < m_zonesClicTitre.size(); ++i) {
                         if (m_zonesClicTitre[i].contains(posSouris) && i == m_indexSelectionTitre) {
                             validerOptionMenuTitre();
@@ -3941,6 +4000,7 @@ void Jeu::dessinerEcranPreparation() {
 
 void Jeu::rendre() {
     m_fenetre.clear(sf::Color(12, 14, 24));
+    m_fenetre.setView(m_vueLogique);
 
     m_decor.dessiner(m_fenetre, m_afficherHitboxes);
     m_heroCourant->dessiner(m_fenetre, m_afficherHitboxes);
@@ -4177,7 +4237,6 @@ void Jeu::rendre() {
     }
     else {
         if (m_kitUi.estInitialisee()) {
-            // Bandeau de score arcade pleine largeur en haut de l'écran
             const float largeurFenetre = static_cast<float>(AppConstants::LARGEUR_FENETRE);
             const float margeX = 14.0f;
             const float largScore = largeurFenetre - margeX * 2.0f;
@@ -4213,7 +4272,6 @@ void Jeu::rendre() {
                 sf::Color(255, 232, 135)
             );
 
-            // Score central en grands chiffres dorés
             std::string scoreChiffres = std::to_string(m_victoiresHero) + "-" + std::to_string(m_victoiresAdversaire);
             m_kitUi.dessinerChiffresHud(
                 m_fenetre,
@@ -4224,7 +4282,6 @@ void Jeu::rendre() {
                 2.15f
             );
 
-            // Côté gauche : Héros actif + pastilles de manches + rôle
             std::string nomGauche = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ)
                 ? getLibelleCombattantReseau(m_combattantHoteReseau)
                 : (m_heroCourant ? m_heroCourant->getNomAffichage() : "CHEVALIER");
@@ -4247,7 +4304,6 @@ void Jeu::rendre() {
                 sf::Color(175, 200, 195)
             );
 
-            // Côté droit : Boss / Client + pastilles + minion + rappel discret de pause
             std::string nomAdversaire = (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ)
                 ? getLibelleCombattantReseau(m_combattantClientReseau)
                 : m_adversaireCourant->getNomAffichage();

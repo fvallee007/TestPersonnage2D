@@ -48,8 +48,8 @@ public:
 
     void fermerTout();
 
-    // Gestion unifiée clavier / manette PS4 / souris pour le panneau actif
-    ActionModal traiterEvenement(const sf::Event& evenement, const GestionnaireManette& manette);
+    // Gestion unifiée clavier / manette PS4 / souris (coordonnées logiques) pour le panneau actif
+    ActionModal traiterEvenement(const sf::Event& evenement, const GestionnaireManette& manette, const sf::Vector2f& posSourisLogique = sf::Vector2f(-1.0f, -1.0f));
 
     // Met à jour les animations de sprites et les particules dédiées (aura de victoire / pluie de défaite)
     void mettreAJour(float dt, const GestionnaireManette& manette);

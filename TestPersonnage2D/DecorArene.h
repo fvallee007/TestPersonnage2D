@@ -8,7 +8,8 @@ enum class TypeArene {
     RempartsCite = 0,
     CrypteDonjon = 1,
     CimesRocheuses = 2,
-    ForetSombre = 3
+    ForetSombre = 3,
+    GouffreRocheux = 4
 };
 
 struct DefinitionNiveau {
@@ -41,6 +42,7 @@ public:
     static DefinitionNiveau creerDefinitionNiveauCrypteDonjon();
     static DefinitionNiveau creerDefinitionNiveauCimesRocheuses();
     static DefinitionNiveau creerDefinitionNiveauForetSombre();
+    static DefinitionNiveau creerDefinitionNiveauGouffreRocheux();
 
     void mettreAJour(float dt);
 
@@ -77,6 +79,7 @@ private:
     void assemblerCouchesArrierePlan(float largeurFenetre, float hauteurSol);
     void construireFondCrypteDonjon(float largeurFenetre, float hauteurSol);
     void construireFondForetSombre(float largeurFenetre, float hauteurSol);
+    bool construireAreneGouffreRocheux(float largeurFenetre, float hauteurSol);
 
 private:
     DefinitionNiveau m_definitionCourante;
@@ -94,11 +97,19 @@ private:
     std::vector<sf::RectangleShape> m_elementsFondCrypte;
     std::vector<sf::Sprite> m_spritesArchitectureCrypte;
 
-    // Couches dédiées à la Forêt Sombre (main_background.jpg + bgrd_tree1..5.png)
+    // Couches dédiées à la Forêt Sombre (main_background.png + bgrd_tree1..5.png)
     sf::Texture m_texForetLune;
     std::array<sf::Texture, 5> m_texForetArbres;
     std::vector<sf::Sprite> m_spritesForetSombre;
     bool m_aFondForetSombre;
+
+    // Textures et couches dédiées au Gouffre Rocheux (assets/Decor/Rocky Level/)
+    std::array<sf::Texture, 3> m_texRockyBg;
+    sf::Texture m_texRockyMainBuild;
+    sf::Texture m_texRockyOtherBuild;
+    std::vector<sf::Sprite> m_spritesRockyArrierePlan;
+    std::vector<sf::Sprite> m_spritesRockyPremierPlan;
+    bool m_aDecorRocky;
 
     std::array<sf::Texture, 4> m_framesLanterne;
     std::array<sf::Texture, 4> m_framesTorcheA;

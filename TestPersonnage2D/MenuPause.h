@@ -34,7 +34,8 @@ public:
         GestionnaireAudio& audio,
         GestionnaireManette& manette,
         const GestionnaireManette& manetteJ2,
-        ParametresGameplay& gameplay
+        ParametresGameplay& gameplay,
+        const sf::Vector2f& posSourisLogique = sf::Vector2f(-1.0f, -1.0f)
     );
 
     void mettreAJour(

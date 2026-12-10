@@ -2,8 +2,8 @@
 #include <string>
 
 namespace AppConstants {
-    
-    
+
+
     // --- Assets Interface Pixel Art (MenuUI & Font) ---
     constexpr const char* UI_STONE_PANEL = "assets/MenuUI/Window/Stone/panel_48x48.png";
     constexpr const char* UI_STONE_INSET_PANEL = "assets/MenuUI/Window/Stone/inset_panel_32x32.png";
@@ -94,8 +94,8 @@ namespace AppConstants {
     constexpr const char* FONT_PIXEL_TITLE_FNT = "assets/Font/title_bmfont.fnt";
     constexpr const char* FONT_PIXEL_REGULAR_FNT = "assets/Font/regular_bmfont.fnt";
     constexpr const char* FONT_PIXEL_SMALL_FNT = "assets/Font/small_bmfont.fnt";
-    
-    
+
+
     // Fenêtre et Rendu
     constexpr unsigned int LARGEUR_FENETRE = 1280;
     constexpr unsigned int HAUTEUR_FENETRE = 720;
@@ -151,6 +151,13 @@ namespace AppConstants {
     constexpr const char* DECOR_FORET_TREE3 = "assets/Decor/DarkForest/bgrd_tree3.png";
     constexpr const char* DECOR_FORET_TREE4 = "assets/Decor/DarkForest/bgrd_tree4.png";
     constexpr const char* DECOR_FORET_TREE5 = "assets/Decor/DarkForest/bgrd_tree5.png";
+
+    // Décor Gouffre Rocheux (assets/Decor/Rocky Level/)
+    constexpr const char* DECOR_ROCKY_BG1 = "assets/Decor/Rocky Level/background1.png";
+    constexpr const char* DECOR_ROCKY_BG2 = "assets/Decor/Rocky Level/background2.png";
+    constexpr const char* DECOR_ROCKY_BG3 = "assets/Decor/Rocky Level/background3.png";
+    constexpr const char* DECOR_ROCKY_MAIN_BUILD = "assets/Decor/Rocky Level/main_lev_build.png";
+    constexpr const char* DECOR_ROCKY_OTHER_BUILD = "assets/Decor/Rocky Level/other_lev_build.png";
 
     // Décor PixelPlateformer (Arrière-plan multi-couches & éclairages animés)
     constexpr const char* DECOR_BG_01 = "assets/Decor/PixelPlateformer/01 background.png";

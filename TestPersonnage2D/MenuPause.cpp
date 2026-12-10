@@ -176,6 +176,8 @@ std::string MenuPause::getLibelleChoixArene(ChoixArene arene) {
         return "Cimes Rocheuses";
     case ChoixArene::ForetSombre:
         return "Forêt Sombre";
+    case ChoixArene::GouffreRocheux:
+        return "Gouffre Rocheux";
     case ChoixArene::ProgressionManche:
     default:
         return "M1 Cité -> M2 Crypte -> M3 Cimes";
@@ -275,9 +277,9 @@ void MenuPause::ajusterValeurHorizontale(
     }
 
     if (m_pageActuelle == PageMenu::GameplayHub && m_indexSelection == 3 && m_modeParametresTitre) {
-        int val = (static_cast<int>(gameplay.choixArene) + direction) % 6;
+        int val = (static_cast<int>(gameplay.choixArene) + direction) % 7;
         if (val < 0) {
-            val += 6;
+            val += 7;
         }
         gameplay.choixArene = static_cast<ChoixArene>(val);
         audio.jouerSon(IdSon::ParadeBouclier);
@@ -552,7 +554,8 @@ ResultatMenuPause MenuPause::traiterEvenement(
     GestionnaireAudio& audio,
     GestionnaireManette& manette,
     const GestionnaireManette& manetteJ2,
-    ParametresGameplay& gameplay)
+    ParametresGameplay& gameplay,
+    const sf::Vector2f& posSourisLogique)
 {
     if (!m_ouvert) {
         return ResultatMenuPause::Rien;
@@ -629,10 +632,9 @@ ResultatMenuPause MenuPause::traiterEvenement(
         }
     }
     else if (evenement.type == sf::Event::MouseMoved) {
-        m_posSouris = sf::Vector2f(
-            static_cast<float>(evenement.mouseMove.x),
-            static_cast<float>(evenement.mouseMove.y)
-        );
+        m_posSouris = (posSourisLogique.x >= 0.0f || posSourisLogique.y >= 0.0f)
+            ? posSourisLogique
+            : sf::Vector2f(static_cast<float>(evenement.mouseMove.x), static_cast<float>(evenement.mouseMove.y));
         if (m_indexSliderEnGlissement >= 0 && m_pageActuelle == PageMenu::ReglagesAudio) {
             appliquerGlissementSliderAudio(m_posSouris.x, audio, false);
             return ResultatMenuPause::Rien;
@@ -648,7 +650,9 @@ ResultatMenuPause MenuPause::traiterEvenement(
         }
     }
     else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
-        sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+        sf::Vector2f posSouris = (posSourisLogique.x >= 0.0f || posSourisLogique.y >= 0.0f)
+            ? posSourisLogique
+            : sf::Vector2f(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
         m_posSouris = posSouris;
         m_clicMaintenu = true;
         ResultatMenuPause res = ResultatMenuPause::Rien;
@@ -656,8 +660,11 @@ ResultatMenuPause MenuPause::traiterEvenement(
         return res;
     }
     else if (evenement.type == sf::Event::MouseButtonReleased && evenement.mouseButton.button == sf::Mouse::Left) {
+        sf::Vector2f posSouris = (posSourisLogique.x >= 0.0f || posSourisLogique.y >= 0.0f)
+            ? posSourisLogique
+            : sf::Vector2f(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
         if (m_indexSliderEnGlissement >= 0 && m_pageActuelle == PageMenu::ReglagesAudio) {
-            appliquerGlissementSliderAudio(static_cast<float>(evenement.mouseButton.x), audio, true);
+            appliquerGlissementSliderAudio(posSouris.x, audio, true);
         }
         m_clicMaintenu = false;
         m_indexSliderEnGlissement = -1;

@@ -344,7 +344,7 @@ ActionModal EcransMatch::validerChoixActuel() const {
     return ActionModal::Aucune;
 }
 
-ActionModal EcransMatch::traiterEvenement(const sf::Event& evenement, const GestionnaireManette& manette) {
+ActionModal EcransMatch::traiterEvenement(const sf::Event& evenement, const GestionnaireManette& manette, const sf::Vector2f& posSourisLogique) {
     if (m_typeActif == TypeModal::Aucun) {
         return ActionModal::Aucune;
     }
@@ -380,7 +380,9 @@ ActionModal EcransMatch::traiterEvenement(const sf::Event& evenement, const Gest
         }
     }
     else if (evenement.type == sf::Event::MouseMoved) {
-        sf::Vector2f posSouris(static_cast<float>(evenement.mouseMove.x), static_cast<float>(evenement.mouseMove.y));
+        sf::Vector2f posSouris = (posSourisLogique.x >= 0.0f || posSourisLogique.y >= 0.0f)
+            ? posSourisLogique
+            : sf::Vector2f(static_cast<float>(evenement.mouseMove.x), static_cast<float>(evenement.mouseMove.y));
         m_indexSurvol = -1;
         for (std::size_t i = 0; i < m_zonesClicBoutons.size(); ++i) {
             if (m_zonesClicBoutons[i].contains(posSouris)) {
@@ -391,7 +393,9 @@ ActionModal EcransMatch::traiterEvenement(const sf::Event& evenement, const Gest
         }
     }
     else if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
-        sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+        sf::Vector2f posSouris = (posSourisLogique.x >= 0.0f || posSourisLogique.y >= 0.0f)
+            ? posSourisLogique
+            : sf::Vector2f(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
         for (std::size_t i = 0; i < m_zonesClicBoutons.size(); ++i) {
             if (m_zonesClicBoutons[i].contains(posSouris)) {
                 m_indexSelection = i;
@@ -405,7 +409,9 @@ ActionModal EcransMatch::traiterEvenement(const sf::Event& evenement, const Gest
         bool etaitMaintenu = m_clicMaintenu;
         m_clicMaintenu = false;
         if (etaitMaintenu) {
-            sf::Vector2f posSouris(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
+            sf::Vector2f posSouris = (posSourisLogique.x >= 0.0f || posSourisLogique.y >= 0.0f)
+                ? posSourisLogique
+                : sf::Vector2f(static_cast<float>(evenement.mouseButton.x), static_cast<float>(evenement.mouseButton.y));
             for (std::size_t i = 0; i < m_zonesClicBoutons.size(); ++i) {
                 if (m_zonesClicBoutons[i].contains(posSouris) && i == m_indexSelection) {
                     return validerChoixActuel();
@@ -747,11 +753,9 @@ void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette&
         m_kitUi->dessinerPanneauPierre(fenetre, zonePanneau, 3.0f, true);
         m_kitUi->dessinerOrnementsCoins(fenetre, zonePanneau, 3.0f, 8.0f);
 
-        // Cartouche encastré derrière les combattants pour bien détacher les sprites
         const sf::FloatRect zoneAreneSprites(centreX - 280.0f, top + 114.0f, 560.0f, 166.0f);
         m_kitUi->dessinerPanneauEncastre(fenetre, zoneAreneSprites, 2.0f, sf::Color(165, 175, 200, 210));
 
-        // Sprites & particules conservés à leurs coordonnées exactes
         if (m_typeActif == TypeModal::QuitterMatch || m_typeActif == TypeModal::InterManche) {
             fenetre.draw(m_spriteHero);
             fenetre.draw(m_spriteAdversaire);
@@ -777,7 +781,6 @@ void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette&
             }
         }
 
-        // Lot 1 : Bannière pixel art au-dessus du ruban d'en-tête
         if (m_typeActif == TypeModal::InterManche) {
             m_kitUi->dessinerBanniereHud(fenetre, TypeBanniereHud::LevelComplete, centreX, top - 44.0f, 2.2f);
         }
@@ -788,7 +791,6 @@ void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette&
             m_kitUi->dessinerBanniereHud(fenetre, banniereFin, centreX, top - 46.0f, 2.4f);
         }
 
-        // Ruban d'en-tête + Sous-titre + Séparateurs
         m_kitUi->dessinerRubanEntete(fenetre, centreX, top - 18.0f, 760.0f, 3.0f);
         m_kitUi->getPoliceTitre().dessinerTexteCentre(
             fenetre,
@@ -810,7 +812,6 @@ void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette&
 
         m_kitUi->dessinerSeparateur(fenetre, centreX, top + 98.0f, 680.0f, 2.4f);
 
-        // Boutons Stone
         m_zonesClicBoutons.clear();
         if (libellesBoutons.size() == 1) {
             sf::FloatRect zoneBtn(centreX - 210.0f, top + 294.0f, 420.0f, 48.0f);
