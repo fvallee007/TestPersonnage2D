@@ -2,6 +2,8 @@
 #include "AppConstants.h"
 #include <algorithm>
 #include <string>
+#include <cstdint>
+#include <cmath>
 
 Minion::Minion(int pointsDeVieMax, float offsetBarreVieY, float largeurBarreVie, float hauteurBarreVie,
     sf::Color couleurVie, sf::Color couleurContour)
@@ -133,4 +135,58 @@ void Minion::appliquerGraviteEtPlateformes(float dt, const std::vector<sf::Float
         m_position.y = AppConstants::POSITION_SOL_Y;
         m_vitesse.y = 0.0f;
     }
+}
+
+
+void Minion::appliquerReculHorizontal(float deltaX, const std::vector<sf::FloatRect>& plateformes) {
+    if (!estVivant() || std::abs(deltaX) < 0.01f) {
+        return;
+    }
+
+    float nouvelleX = m_position.x + deltaX;
+    float minX = 28.0f;
+    float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - 28.0f;
+
+    if (m_surPlateforme) {
+        for (const auto& plat : plateformes) {
+            if (std::abs(m_position.y - plat.top) <= 6.0f &&
+                m_position.x >= plat.left && m_position.x <= plat.left + plat.width) {
+                minX = std::max(minX, plat.left + 14.0f);
+                maxX = std::min(maxX, plat.left + plat.width - 14.0f);
+                break;
+            }
+        }
+    }
+
+    if (minX <= maxX) {
+        m_position.x = std::clamp(nouvelleX, minX, maxX);
+    }
+}
+
+
+void Minion::appliquerRepulsionAvec(Minion& autre, float distanceMin, float forceRepulsion, float dt, const std::vector<sf::FloatRect>& plateformes) {
+    if (!estVivant() || !autre.estVivant() || this == &autre) {
+        return;
+    }
+
+    if (std::abs(m_position.y - autre.m_position.y) > 36.0f) {
+        return;
+    }
+
+    float dx = autre.m_position.x - m_position.x;
+    float dist = std::abs(dx);
+    if (dist >= distanceMin) {
+        return;
+    }
+
+    float dir = (dx >= 0.0f) ? 1.0f : -1.0f;
+    if (dist < 0.5f) {
+        dir = (reinterpret_cast<std::uintptr_t>(this) < reinterpret_cast<std::uintptr_t>(&autre)) ? 1.0f : -1.0f;
+    }
+
+    float chevauchement = (distanceMin - dist) / distanceMin;
+    float deplacement = (0.35f + 0.65f * chevauchement) * forceRepulsion * dt * 0.5f;
+
+    appliquerReculHorizontal(-dir * deplacement, plateformes);
+    autre.appliquerReculHorizontal(dir * deplacement, plateformes);
 }

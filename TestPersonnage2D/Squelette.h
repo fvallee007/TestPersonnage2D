@@ -65,4 +65,5 @@ public:
             m_etat != EtatSquelette::Termine;
     }
     bool estTermine() const { return m_etat == EtatSquelette::Termine; }
+    bool estEnParade() const { return m_etat == EtatSquelette::Parade; }
 };

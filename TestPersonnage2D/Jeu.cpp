@@ -304,12 +304,14 @@ TypeMinionAssignation Jeu::getMinionFixePourAdversaire(TypeAdversaire type) cons
     case TypeAdversaire::EvilWizard2:
         return TypeMinionAssignation::Rat;
     case TypeAdversaire::Necromancien:
-        return TypeMinionAssignation::Squelette;
+        return TypeMinionAssignation::ChauveSouris;
     case TypeAdversaire::Sorciere:
     default:
         return TypeMinionAssignation::Mimic;
     }
 }
+
+
 
 void Jeu::resoudreAttributionMinionManche() {
     TypeAdversaire typeBoss = m_adversaireCourant->getTypeAdversaire();
@@ -317,30 +319,32 @@ void Jeu::resoudreAttributionMinionManche() {
         m_minionAssignationManche = getMinionFixePourAdversaire(typeBoss);
     }
     else {
-        const std::array<TypeMinionAssignation, 5> candidats = {
+        const std::array<TypeMinionAssignation, 4> candidats = {
             TypeMinionAssignation::Slime,
             TypeMinionAssignation::ChauveSouris,
             TypeMinionAssignation::Rat,
-            TypeMinionAssignation::Mimic,
-            TypeMinionAssignation::Squelette
+            TypeMinionAssignation::Mimic
         };
         std::uniform_int_distribution<std::size_t> dist(0, candidats.size() - 1);
         m_minionAssignationManche = candidats[dist(m_generateurAleatoire)];
     }
 }
 
+
+
 void Jeu::tirerMinionsDistinctsEnLigne() {
-    std::array<TypeMinionAssignation, 5> pool = {
+    std::array<TypeMinionAssignation, 4> pool = {
         TypeMinionAssignation::ChauveSouris,
         TypeMinionAssignation::Slime,
         TypeMinionAssignation::Rat,
-        TypeMinionAssignation::Mimic,
-        TypeMinionAssignation::Squelette
+        TypeMinionAssignation::Mimic
     };
     std::shuffle(pool.begin(), pool.end(), m_generateurAleatoire);
     m_minionHoteReseau = pool[0];
     m_minionClientReseau = pool[1];
 }
+
+
 
 int Jeu::compterMinionsActifsEcran() const {
     int total = 0;
@@ -431,10 +435,6 @@ bool Jeu::invoquerMinionEnLignePourJoueur(bool estClient, const sf::Vector2f& po
 }
 
 bool Jeu::invoquerSqueletteAllie(const sf::Vector2f& positionSol, bool regardeADroite) {
-    if (m_invocationsMinionManche >= m_gameplay.maxInvocationsManche) {
-        return false;
-    }
-
     if (compterMinionsActifsEcran() >= m_gameplay.maxMinionsEcran) {
         return false;
     }
@@ -443,11 +443,12 @@ bool Jeu::invoquerSqueletteAllie(const sf::Vector2f& positionSol, bool regardeAD
     if (nouveauSquelette->initialiser(&m_policeHud)) {
         nouveauSquelette->invoquerA(positionSol, regardeADroite);
         m_squelettes.push_back(std::move(nouveauSquelette));
-        m_invocationsMinionManche++;
         return true;
     }
     return false;
 }
+
+
 
 bool Jeu::invoquerMinionAllie(const sf::Vector2f& positionSol, bool regardeADroite) {
     if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ) {
@@ -2102,28 +2103,80 @@ sf::Vector2f Jeu::calculerPositionInvocationDevantMaitre(float maitreX, float ma
     float dir = regardeADroite ? 1.0f : -1.0f;
     float spawnX = maitreX + dir * decalageDevant;
     float spawnY = maitreY;
+    float minX = 70.0f;
+    float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - 70.0f;
+    bool surPlateforme = false;
 
     // Si le maître est sur une plateforme, borner le minion sur cette même plateforme
     for (const auto& plat : m_decor.getPlateformes()) {
         if (std::abs(maitreY - plat.top) <= 8.0f &&
             maitreX >= plat.left - 10.0f && maitreX <= plat.left + plat.width + 10.0f) {
-            float minPlatX = plat.left + 26.0f;
-            float maxPlatX = plat.left + plat.width - 26.0f;
-            if (minPlatX <= maxPlatX) {
-                spawnX = std::clamp(spawnX, minPlatX, maxPlatX);
-            }
-            else {
-                spawnX = plat.left + plat.width * 0.5f;
-            }
+            minX = plat.left + 26.0f;
+            maxX = plat.left + plat.width - 26.0f;
             spawnY = plat.top;
-            return sf::Vector2f(spawnX, spawnY);
+            surPlateforme = true;
+            break;
         }
     }
 
-    spawnX = std::clamp(spawnX, 70.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 70.0f);
-    spawnY = AppConstants::POSITION_SOL_Y;
+    if (!surPlateforme) {
+        spawnY = AppConstants::POSITION_SOL_Y;
+    }
+
+    if (minX <= maxX) {
+        spawnX = std::clamp(spawnX, minX, maxX);
+    }
+    else {
+        spawnX = (minX + maxX) * 0.5f;
+    }
+
+    // Éviter l'empilement dès l'apparition si un minion terrestre occupe déjà cette zone
+    auto estPositionOccupee = [&](float testX) -> bool {
+        const float seuilEspacement = 46.0f;
+        for (const auto& s : m_slimes) {
+            if (s && (s->estVivant() || s->estEnInvocation()) &&
+                std::abs(s->getPosition().y - spawnY) <= 24.0f &&
+                std::abs(s->getPosition().x - testX) < seuilEspacement) {
+                return true;
+            }
+        }
+        for (const auto& r : m_rats) {
+            if (r && r->estVivant() &&
+                std::abs(r->getPosition().y - spawnY) <= 24.0f &&
+                std::abs(r->getPosition().x - testX) < seuilEspacement) {
+                return true;
+            }
+        }
+        for (const auto& m : m_mimics) {
+            if (m && m->estVivant() &&
+                std::abs(m->getPosition().y - spawnY) <= 24.0f &&
+                std::abs(m->getPosition().x - testX) < seuilEspacement) {
+                return true;
+            }
+        }
+        for (const auto& sq : m_squelettes) {
+            if (sq && (sq->estVivant() || sq->estEnInvocation()) &&
+                std::abs(sq->getPosition().y - spawnY) <= 24.0f &&
+                std::abs(sq->getPosition().x - testX) < seuilEspacement) {
+                return true;
+            }
+        }
+        return false;
+        };
+
+    const float decalagesTest[] = { 0.0f, 52.0f * dir, -52.0f * dir, 104.0f * dir, -104.0f * dir };
+    for (float offset : decalagesTest) {
+        float candidatX = (minX <= maxX) ? std::clamp(spawnX + offset, minX, maxX) : spawnX;
+        if (!estPositionOccupee(candidatX)) {
+            spawnX = candidatX;
+            break;
+        }
+    }
+
     return sf::Vector2f(spawnX, spawnY);
 }
+
+
 
 void Jeu::ouvrirPreparation1v1() {
     if (!m_manette.estConnectee()) {
@@ -3240,9 +3293,7 @@ void Jeu::mettreAJour(float dt) {
                     dirSquelette,
                     68.0f
                 );
-                if (invoquerSqueletteAllie(posSpawnSquelette, dirSquelette)) {
-                    mettreAJourScoreHud();
-                }
+                invoquerSqueletteAllie(posSpawnSquelette, dirSquelette);
             }
         }
     }
@@ -3257,7 +3308,7 @@ void Jeu::mettreAJour(float dt) {
                 invocationDeclenchee = true;
             }
         }
-        else if (dynamic_cast<Necromancien*>(m_adversaireCourant) == nullptr) {
+        else {
             m_timerInvocationMinionAuto -= dt;
             if (m_timerInvocationMinionAuto <= 0.0f) {
                 m_timerInvocationMinionAuto = INTERVALLE_INVOCATION_MINION_BOSS;
@@ -3337,6 +3388,7 @@ void Jeu::mettreAJour(float dt) {
         }
         squelette->mettreAJour(dt, sf::Vector2f(contexteCible.positionX, contexteCible.positionY), contexteCible.estMort, plateformesArene, m_particules, &m_audio);
     }
+    appliquerRepulsionMinionsTerrestres(dt);
     m_squelettes.erase(
         std::remove_if(m_squelettes.begin(), m_squelettes.end(), [](const std::unique_ptr<Squelette>& sq) {
             return !sq || sq->estTermine();
@@ -3483,7 +3535,27 @@ void Jeu::gererCollisions() {
     }
 
     bool vieModifiee = false;
+    const auto& plateformesArene = m_decor.getPlateformes();
     std::vector<sf::FloatRect> hurtboxesEnnemi = m_adversaireCourant->getHurtboxes();
+
+    if (m_heroCourant->estEnRoulade()) {
+        sf::FloatRect hurtboxHero = m_heroCourant->getHurtbox();
+        float dirRoulade = m_heroCourant->getRegardeADroite() ? 1.0f : -1.0f;
+
+        auto bousculerMinionEnRoulade = [&](Minion& minion) {
+            if (!minion.estVivant()) {
+                return;
+            }
+            if (hurtboxHero.intersects(minion.getHurtbox())) {
+                minion.appliquerReculHorizontal(dirRoulade * 12.0f, plateformesArene);
+            }
+            };
+
+        for (auto& slime : m_slimes) { if (slime) bousculerMinionEnRoulade(*slime); }
+        for (auto& rat : m_rats) { if (rat) bousculerMinionEnRoulade(*rat); }
+        for (auto& mimic : m_mimics) { if (mimic) bousculerMinionEnRoulade(*mimic); }
+        for (auto& squelette : m_squelettes) { if (squelette) bousculerMinionEnRoulade(*squelette); }
+    }
 
     if (m_heroCourant->peutEtourdirParRoulade() && !m_adversaireCourant->estMort()) {
         sf::FloatRect hurtboxHero = m_heroCourant->getHurtbox();
@@ -3505,13 +3577,14 @@ void Jeu::gererCollisions() {
     if (m_heroCourant->aUneAttaqueActive()) {
         sf::FloatRect hitboxEpee = m_heroCourant->getHitboxAttaque();
         bool coupConsomme = false;
+        int degats = m_heroCourant->getDegatsAttaqueActive();
+        int intensite = (degats >= AppConstants::DEGATS_ATTAQUE3) ? 3 : ((degats >= AppConstants::DEGATS_ATTAQUE2) ? 2 : 1);
+        float reculMinion = (intensite == 3) ? 38.0f : ((intensite == 2) ? 26.0f : 18.0f);
 
         if (!m_adversaireCourant->estMort()) {
             for (const sf::FloatRect& hb : hurtboxesEnnemi) {
                 sf::FloatRect zoneTouchee;
                 if (hitboxEpee.intersects(hb, zoneTouchee)) {
-                    int degats = m_heroCourant->getDegatsAttaqueActive();
-                    int intensite = (degats >= AppConstants::DEGATS_ATTAQUE3) ? 3 : ((degats >= AppConstants::DEGATS_ATTAQUE2) ? 2 : 1);
                     float pitchImpact = (intensite == 3) ? 0.85f : ((intensite == 2) ? 0.96f : 1.08f);
                     sf::Vector2f pointImpact(zoneTouchee.left + zoneTouchee.width / 2.0f, zoneTouchee.top + zoneTouchee.height / 2.0f);
                     int dirImpact = (pointImpact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
@@ -3529,7 +3602,6 @@ void Jeu::gererCollisions() {
         if (m_chauveSouris.estActive()) {
             sf::FloatRect zoneToucheeBat;
             if (hitboxEpee.intersects(m_chauveSouris.getHurtbox(), zoneToucheeBat)) {
-                int degats = m_heroCourant->getDegatsAttaqueActive();
                 sf::Vector2f pointImpact(zoneToucheeBat.left + zoneToucheeBat.width / 2.0f, zoneToucheeBat.top + zoneToucheeBat.height / 2.0f);
                 int dirImpact = (pointImpact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
 
@@ -3549,7 +3621,6 @@ void Jeu::gererCollisions() {
             }
             sf::FloatRect zoneToucheeSlime;
             if (hitboxEpee.intersects(slime->getHurtbox(), zoneToucheeSlime)) {
-                int degats = m_heroCourant->getDegatsAttaqueActive();
                 sf::Vector2f pointImpact(zoneToucheeSlime.left + zoneToucheeSlime.width / 2.0f, zoneToucheeSlime.top + zoneToucheeSlime.height / 2.0f);
                 int dirImpact = (pointImpact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
 
@@ -3557,7 +3628,10 @@ void Jeu::gererCollisions() {
                 m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.24f);
                 sf::Vector2f posSlimeAvantMort = slime->getPosition();
                 slime->subirDegats(degats, &m_audio);
-                if (!slime->estVivant()) {
+                if (slime->estVivant()) {
+                    slime->appliquerReculHorizontal(static_cast<float>(dirImpact) * reculMinion, plateformesArene);
+                }
+                else {
                     enregistrerEliminationMinion(CategorieTrophee::Slime, posSlimeAvantMort);
                 }
                 coupConsomme = true;
@@ -3571,7 +3645,6 @@ void Jeu::gererCollisions() {
             }
             sf::FloatRect zoneToucheeRat;
             if (hitboxEpee.intersects(rat->getHurtbox(), zoneToucheeRat)) {
-                int degats = m_heroCourant->getDegatsAttaqueActive();
                 sf::Vector2f pointImpact(zoneToucheeRat.left + zoneToucheeRat.width / 2.0f, zoneToucheeRat.top + zoneToucheeRat.height / 2.0f);
                 int dirImpact = (pointImpact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
 
@@ -3579,7 +3652,10 @@ void Jeu::gererCollisions() {
                 m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.28f);
                 sf::Vector2f posRatAvantMort = rat->getPosition();
                 rat->subirDegats(degats, &m_audio);
-                if (!rat->estVivant()) {
+                if (rat->estVivant()) {
+                    rat->appliquerReculHorizontal(static_cast<float>(dirImpact) * (reculMinion * 1.25f), plateformesArene);
+                }
+                else {
                     enregistrerEliminationMinion(CategorieTrophee::Rat, posRatAvantMort);
                 }
                 coupConsomme = true;
@@ -3593,7 +3669,6 @@ void Jeu::gererCollisions() {
             }
             sf::FloatRect zoneToucheeMimic;
             if (hitboxEpee.intersects(mimic->getHurtbox(), zoneToucheeMimic)) {
-                int degats = m_heroCourant->getDegatsAttaqueActive();
                 sf::Vector2f pointImpact(zoneToucheeMimic.left + zoneToucheeMimic.width / 2.0f, zoneToucheeMimic.top + zoneToucheeMimic.height / 2.0f);
                 int dirImpact = (pointImpact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
 
@@ -3601,7 +3676,10 @@ void Jeu::gererCollisions() {
                 m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.12f);
                 sf::Vector2f posMimicAvantMort = mimic->getPosition();
                 mimic->subirDegats(degats, &m_audio);
-                if (!mimic->estVivant()) {
+                if (mimic->estVivant()) {
+                    mimic->appliquerReculHorizontal(static_cast<float>(dirImpact) * (reculMinion * 0.85f), plateformesArene);
+                }
+                else {
                     enregistrerEliminationMinion(CategorieTrophee::Mimic, posMimicAvantMort);
                 }
                 coupConsomme = true;
@@ -3615,15 +3693,22 @@ void Jeu::gererCollisions() {
             }
             sf::FloatRect zoneToucheeSquelette;
             if (hitboxEpee.intersects(squelette->getHurtbox(), zoneToucheeSquelette)) {
-                int degats = m_heroCourant->getDegatsAttaqueActive();
                 sf::Vector2f pointImpact(zoneToucheeSquelette.left + zoneToucheeSquelette.width / 2.0f, zoneToucheeSquelette.top + zoneToucheeSquelette.height / 2.0f);
                 int dirImpact = (pointImpact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
 
-                m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
-                m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.05f);
                 sf::Vector2f posSqAvantMort = squelette->getPosition();
                 squelette->subirDegats(degats, &m_audio);
-                if (!squelette->estVivant()) {
+                if (squelette->estVivant()) {
+                    if (squelette->estEnParade()) {
+                        m_particules.emettre(pointImpact, TypeImpactParticule::ParadeBouclier, dirImpact);
+                    }
+                    else {
+                        m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
+                        squelette->appliquerReculHorizontal(static_cast<float>(dirImpact) * reculMinion, plateformesArene);
+                    }
+                }
+                else {
+                    m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                     enregistrerEliminationMinion(CategorieTrophee::Squelette, posSqAvantMort);
                 }
                 coupConsomme = true;
@@ -3651,6 +3736,7 @@ void Jeu::gererCollisions() {
         bool aCentreHorizontalCible = false;
         float centreHorizontalCible = 0.0f;
         int dirImpact = proj.vaVersLaDroite() ? 1 : -1;
+        float reculFleche = 16.0f;
 
         if (!m_adversaireCourant->estMort()) {
             for (const sf::FloatRect& hb : hurtboxesEnnemi) {
@@ -3696,7 +3782,12 @@ void Jeu::gererCollisions() {
                         sf::Vector2f pos = slime->getPosition();
                         m_particules.emettre(pos, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                         slime->subirDegats(proj.getDegats(), &m_audio);
-                        if (!slime->estVivant()) enregistrerEliminationMinion(CategorieTrophee::Slime, pos);
+                        if (slime->estVivant()) {
+                            slime->appliquerReculHorizontal(static_cast<float>(dirImpact) * reculFleche, plateformesArene);
+                        }
+                        else {
+                            enregistrerEliminationMinion(CategorieTrophee::Slime, pos);
+                        }
                         if (!aCentreHorizontalCible) {
                             centreHorizontalCible = hbSlime.left + hbSlime.width * 0.5f;
                             aCentreHorizontalCible = true;
@@ -3716,7 +3807,12 @@ void Jeu::gererCollisions() {
                         sf::Vector2f pos = rat->getPosition();
                         m_particules.emettre(pos, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                         rat->subirDegats(proj.getDegats(), &m_audio);
-                        if (!rat->estVivant()) enregistrerEliminationMinion(CategorieTrophee::Rat, pos);
+                        if (rat->estVivant()) {
+                            rat->appliquerReculHorizontal(static_cast<float>(dirImpact) * (reculFleche * 1.25f), plateformesArene);
+                        }
+                        else {
+                            enregistrerEliminationMinion(CategorieTrophee::Rat, pos);
+                        }
                         if (!aCentreHorizontalCible) {
                             centreHorizontalCible = hbRat.left + hbRat.width * 0.5f;
                             aCentreHorizontalCible = true;
@@ -3736,7 +3832,12 @@ void Jeu::gererCollisions() {
                         sf::Vector2f pos = mimic->getPosition();
                         m_particules.emettre(pos, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                         mimic->subirDegats(proj.getDegats(), &m_audio);
-                        if (!mimic->estVivant()) enregistrerEliminationMinion(CategorieTrophee::Mimic, pos);
+                        if (mimic->estVivant()) {
+                            mimic->appliquerReculHorizontal(static_cast<float>(dirImpact) * (reculFleche * 0.85f), plateformesArene);
+                        }
+                        else {
+                            enregistrerEliminationMinion(CategorieTrophee::Mimic, pos);
+                        }
                         if (!aCentreHorizontalCible) {
                             centreHorizontalCible = hbMimic.left + hbMimic.width * 0.5f;
                             aCentreHorizontalCible = true;
@@ -3754,9 +3855,20 @@ void Jeu::gererCollisions() {
                     sf::FloatRect hbSq = squelette->getHurtbox();
                     if (hbProj.intersects(hbSq)) {
                         sf::Vector2f pos = squelette->getPosition();
-                        m_particules.emettre(pos, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                         squelette->subirDegats(proj.getDegats(), &m_audio);
-                        if (!squelette->estVivant()) enregistrerEliminationMinion(CategorieTrophee::Squelette, pos);
+                        if (squelette->estVivant()) {
+                            if (squelette->estEnParade()) {
+                                m_particules.emettre(pos, TypeImpactParticule::ParadeBouclier, dirImpact);
+                            }
+                            else {
+                                m_particules.emettre(pos, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
+                                squelette->appliquerReculHorizontal(static_cast<float>(dirImpact) * reculFleche, plateformesArene);
+                            }
+                        }
+                        else {
+                            m_particules.emettre(pos, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
+                            enregistrerEliminationMinion(CategorieTrophee::Squelette, pos);
+                        }
                         if (!aCentreHorizontalCible) {
                             centreHorizontalCible = hbSq.left + hbSq.width * 0.5f;
                             aCentreHorizontalCible = true;
@@ -3941,7 +4053,6 @@ void Jeu::gererCollisions() {
         gererFinDeMancheSiNecessaire();
     }
 }
-
 
 void Jeu::dessinerEcranPreparation() {
     m_fenetre.draw(m_voileEcranTitre);
@@ -4750,4 +4861,37 @@ void Jeu::rendre() {
     m_ecransMatch.dessiner(m_fenetre, m_manette);
 
     m_fenetre.display();
+}
+
+
+void Jeu::appliquerRepulsionMinionsTerrestres(float dt) {
+    std::vector<Minion*> actifs;
+    actifs.reserve(m_slimes.size() + m_rats.size() + m_mimics.size() + m_squelettes.size());
+
+    for (auto& s : m_slimes) {
+        if (s && s->estVivant()) actifs.push_back(s.get());
+    }
+    for (auto& r : m_rats) {
+        if (r && r->estVivant()) actifs.push_back(r.get());
+    }
+    for (auto& m : m_mimics) {
+        if (m && m->estVivant()) actifs.push_back(m.get());
+    }
+    for (auto& sq : m_squelettes) {
+        if (sq && sq->estVivant()) actifs.push_back(sq.get());
+    }
+
+    if (actifs.size() < 2) {
+        return;
+    }
+
+    const auto& plateformes = m_decor.getPlateformes();
+    const float distanceMin = 54.0f;
+    const float forceRepulsion = 195.0f;
+
+    for (std::size_t i = 0; i < actifs.size(); ++i) {
+        for (std::size_t j = i + 1; j < actifs.size(); ++j) {
+            actifs[i]->appliquerRepulsionAvec(*actifs[j], distanceMin, forceRepulsion, dt, plateformes);
+        }
+    }
 }

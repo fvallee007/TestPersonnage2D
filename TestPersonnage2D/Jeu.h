@@ -72,6 +72,8 @@ private:
 
     sf::Vector2f calculerPositionInvocationDevantMaitre(float maitreX, float maitreY, bool regardeADroite, float decalageDevant) const;
 
+    void appliquerRepulsionMinionsTerrestres(float dt);
+
 
     // Conversion coordonnées pixels fenêtre -> repère logique 1280x720 + maintien du ratio 16:9
     void mettreAJourVueFenetre(unsigned int largeurFenetre, unsigned int hauteurFenetre);

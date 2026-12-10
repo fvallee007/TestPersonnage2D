@@ -47,4 +47,9 @@ public:
     sf::Vector2f getPosition() const { return m_position; }
     int getPointsDeVie() const { return m_pointsDeVie; }
     int getPointsDeVieMax() const { return m_pointsDeVieMax; }
+
+    void appliquerReculHorizontal(float deltaX, const std::vector<sf::FloatRect>& plateformes);
+    void appliquerRepulsionAvec(Minion& autre, float distanceMin, float forceRepulsion, float dt, const std::vector<sf::FloatRect>& plateformes);
+    bool estSurUnePlateforme() const { return m_surPlateforme; }
+
 };
