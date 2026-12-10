@@ -390,6 +390,7 @@ void DecorArene::construireFondForetSombre(float largeurFenetre, float hauteurSo
     m_aFondForetSombre = true;
 }
 
+
 bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float hauteurSol) {
     m_spritesRockyArrierePlan.clear();
     m_spritesRockyPremierPlan.clear();
@@ -446,7 +447,6 @@ bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float haute
     const sf::IntRect rectSousSolRoche(144, 64, 192, 64);
     const sf::IntRect rectCornicheRoche(496, 32, 80, 16);
     const sf::IntRect rectPontBois(624, 48, 96, 64);
-    const sf::IntRect rectMurVertical(32, 32, 32, 240);
     const sf::IntRect rectHerbeSeche(624, 256, 48, 16);
     const sf::IntRect rectCristauxBleus(320, 0, 32, 16);
 
@@ -469,7 +469,7 @@ bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float haute
         m_tuilesSol.push_back(sousSol);
     }
 
-    // 3. Plancher rocheux pleine largeur à Y = hauteurSol
+    // 3. Plancher rocheux pleine largeur à Y = hauteurSol (sans murs latéraux gauche ni droit)
     float largTuileSol = static_cast<float>(rectSolRoche.width) * echelleRoche;
     int nbTuilesSol = static_cast<int>(std::ceil(largeurFenetre / largTuileSol)) + 1;
     for (int i = 0; i < nbTuilesSol; ++i) {
@@ -479,41 +479,13 @@ bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float haute
         m_tuilesSol.push_back(tuile);
     }
 
-    // 4. Murs rocheux latéraux gauche et droit + éperons et stalactites (other_lev_build.png 512x512)
-    float hautMur = static_cast<float>(rectMurVertical.height) * echelleRoche;
-    int nbMurY = static_cast<int>(std::ceil((hauteurSol + 48.0f) / hautMur)) + 1;
-    for (int y = 0; y < nbMurY; ++y) {
-        sf::Sprite murG(m_texRockyMainBuild, rectMurVertical);
-        murG.setScale(echelleRoche, echelleRoche);
-        murG.setPosition(-28.0f, static_cast<float>(y) * hautMur);
-        m_mursLateraux.push_back(murG);
-
-        sf::Sprite murD(m_texRockyMainBuild, rectMurVertical);
-        murD.setOrigin(static_cast<float>(rectMurVertical.width), 0.0f);
-        murD.setScale(-echelleRoche, echelleRoche);
-        murD.setPosition(largeurFenetre - 36.0f, static_cast<float>(y) * hautMur);
-        m_mursLateraux.push_back(murD);
-    }
-
-    // Éperons rocheux latéraux et stalactites en voûte issus de other_lev_build.png
-    const sf::IntRect rectEperonGauche(16, 16, 64, 64);
-    const sf::IntRect rectEperonDroit(432, 16, 64, 80);
+    // 4. Stalactites en voûte et arbustes issus de other_lev_build.png (sans éperons muraux latéraux)
     const sf::IntRect rectStalactite1(112, 16, 96, 64);
     const sf::IntRect rectStalactite2(224, 16, 64, 64);
     const sf::IntRect rectStalactite3(352, 16, 64, 64);
     const sf::IntRect rectArbusteNoir(48, 368, 80, 112);
 
     {
-        sf::Sprite epG(m_texRockyOtherBuild, rectEperonGauche);
-        epG.setScale(1.8f, 1.8f);
-        epG.setPosition(22.0f, 175.0f);
-        m_spritesRockyArrierePlan.push_back(epG);
-
-        sf::Sprite epD(m_texRockyOtherBuild, rectEperonDroit);
-        epD.setScale(1.8f, 1.8f);
-        epD.setPosition(largeurFenetre - 22.0f - 64.0f * 1.8f, 165.0f);
-        m_spritesRockyArrierePlan.push_back(epD);
-
         const float stalX[4] = { 210.0f, 470.0f, 750.0f, 1010.0f };
         const sf::IntRect stalRects[4] = { rectStalactite1, rectStalactite2, rectStalactite3, rectStalactite1 };
         for (int i = 0; i < 4; ++i) {
@@ -598,6 +570,7 @@ bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float haute
     return true;
 }
 
+
 bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
     m_definitionCourante = definition;
     m_plateformes = definition.plateformes;
@@ -630,17 +603,7 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         return false;
     }
     m_textureTile1.setSmooth(false);
-
-    bool aTile0 = !definition.cheminTileMurGauche.empty() && m_textureTile0.loadFromFile(definition.cheminTileMurGauche);
-    bool aTile2 = !definition.cheminTileMurDroit.empty() && m_textureTile2.loadFromFile(definition.cheminTileMurDroit);
     m_textureTile3.loadFromFile(AppConstants::CHEMIN_TILE_3);
-
-    if (aTile0) {
-        m_textureTile0.setSmooth(false);
-    }
-    if (aTile2) {
-        m_textureTile2.setSmooth(false);
-    }
 
     if (definition.typeArene == TypeArene::CrypteDonjon) {
         construireFondCrypteDonjon(largeurFenetre, hauteurSol);
@@ -702,55 +665,8 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         }
     }
 
+    // Aucun mur latéral gauche ni droit dans les niveaux
     m_mursLateraux.clear();
-    float largeurMurGaucheVisible = 0.0f;
-    float largeurMurDroitVisible = 0.0f;
-
-    sf::Color teinteMurs = sf::Color(205, 195, 190);
-    if (definition.typeArene == TypeArene::CrypteDonjon) {
-        teinteMurs = sf::Color(165, 165, 195);
-    }
-    else if (definition.typeArene == TypeArene::CimesRocheuses) {
-        teinteMurs = sf::Color(185, 202, 222);
-    }
-    else if (definition.typeArene == TypeArene::ForetSombre) {
-        teinteMurs = sf::Color(145, 142, 162);
-    }
-
-    if (aTile0) {
-        sf::Vector2u taille0 = m_textureTile0.getSize();
-        float largeur0 = static_cast<float>(taille0.x) * AppConstants::ECHELLE_TUILES_DECOR;
-        float hauteur0 = static_cast<float>(taille0.y) * AppConstants::ECHELLE_TUILES_DECOR;
-        float decalageX = largeur0 - static_cast<float>(taille0.x) * AppConstants::ECHELLE_TUILES_DECOR - (largeur0 * 0.72f);
-        largeurMurGaucheVisible = std::max(0.0f, decalageX + largeur0);
-
-        int nbY = static_cast<int>(std::ceil(hauteurSol / hauteur0));
-        for (int y = 0; y < nbY; ++y) {
-            sf::Sprite murGauche;
-            murGauche.setTexture(m_textureTile0);
-            murGauche.setScale(AppConstants::ECHELLE_TUILES_DECOR, AppConstants::ECHELLE_TUILES_DECOR);
-            murGauche.setPosition(decalageX, static_cast<float>(y) * hauteur0);
-            murGauche.setColor(teinteMurs);
-            m_mursLateraux.push_back(murGauche);
-        }
-    }
-
-    if (aTile2) {
-        sf::Vector2u taille2 = m_textureTile2.getSize();
-        float largeur2 = static_cast<float>(taille2.x) * AppConstants::ECHELLE_TUILES_DECOR;
-        float hauteur2 = static_cast<float>(taille2.y) * AppConstants::ECHELLE_TUILES_DECOR;
-        largeurMurDroitVisible = largeur2;
-
-        int nbY = static_cast<int>(std::ceil(hauteurSol / hauteur2));
-        for (int y = 0; y < nbY; ++y) {
-            sf::Sprite murDroit;
-            murDroit.setTexture(m_textureTile2);
-            murDroit.setScale(AppConstants::ECHELLE_TUILES_DECOR, AppConstants::ECHELLE_TUILES_DECOR);
-            murDroit.setPosition(largeurFenetre - largeur2, static_cast<float>(y) * hauteur2);
-            murDroit.setColor(teinteMurs);
-            m_mursLateraux.push_back(murDroit);
-        }
-    }
 
     m_sourcesLumiere.clear();
     m_braises.clear();
@@ -799,20 +715,6 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         m_aSpritesEclairage = okLanterne && okTorcheA && okTorcheB && okTorcheC;
 
         if (m_aSpritesEclairage) {
-            SourceLumiereDecor tGauche;
-            tGauche.type = TypeEclairageDecor::TorcheMuraleGauche;
-            tGauche.position = sf::Vector2f(std::max(34.0f, largeurMurGaucheVisible + 14.0f), 295.0f);
-            tGauche.phase = 0.4f;
-            tGauche.echelle = 2.7f;
-            m_sourcesLumiere.push_back(tGauche);
-
-            SourceLumiereDecor tDroite;
-            tDroite.type = TypeEclairageDecor::TorcheMuraleDroite;
-            tDroite.position = sf::Vector2f(std::min(largeurFenetre - 34.0f, largeurFenetre - largeurMurDroitVisible - 14.0f), 295.0f);
-            tDroite.phase = 2.1f;
-            tDroite.echelle = 2.7f;
-            m_sourcesLumiere.push_back(tDroite);
-
             const float posTorchesSolX[2] = { 360.0f, 920.0f };
             for (int i = 0; i < 2; ++i) {
                 SourceLumiereDecor tSol;
@@ -928,6 +830,8 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
 
     return true;
 }
+
+
 
 void DecorArene::mettreAJour(float dt) {
     m_tempsAnimationDecor += dt;

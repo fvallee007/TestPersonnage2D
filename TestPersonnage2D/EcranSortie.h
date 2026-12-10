@@ -7,6 +7,7 @@
 #include "GestionnaireManette.h"
 #include "EcransMatch.h"
 #include "InterfacePixel.h"
+#include "Personnage.h"
 
 enum class IssueSortieMatch {
     AucunResultat,
@@ -21,8 +22,8 @@ public:
     // Charge les animations Idle et Death des combattants et prépare les textes
     bool initialiser(const sf::Font& police, const InterfacePixel* kitUi = nullptr);
 
-    // Déclenche l'écran de sortie selon l'adversaire actif et le résultat du match
-    void demarrer(IssueSortieMatch issue, TypeAdversaire adversaireActif, float volumeMusiqueInitial);
+    // Déclenche l'écran de sortie selon le héros joué, l'adversaire actif et le résultat du match
+    void demarrer(IssueSortieMatch issue, TypeHeros heroActif, TypeAdversaire adversaireActif, float volumeMusiqueInitial);
 
     // Permet au joueur de passer immédiatement le fondu avec Entrée, Espace, Échap ou Croix PS4
     bool traiterEvenement(const sf::Event& evenement, const GestionnaireManette& manette);
@@ -47,8 +48,33 @@ private:
     float m_volumeMusiqueInitial;
     std::string m_texteBilanPixel;
 
+    TypeHeros m_hero;
+
     Animation m_animHeroIdle;
     Animation m_animHeroDeath;
+    Animation m_animGuerrierIdle;
+    Animation m_animGuerrierDeath;
+    Animation m_animDuellisteIdle;
+    Animation m_animDuellisteDeath;
+    Animation m_animLeafRangerIdle;
+    Animation m_animLeafRangerDeath;
+
+    std::vector<float> m_pivotsGuerrierIdleX;
+    std::vector<float> m_basGuerrierIdleY;
+    std::vector<float> m_pivotsGuerrierDeathX;
+    std::vector<float> m_basGuerrierDeathY;
+
+    std::vector<float> m_pivotsDuellisteIdleX;
+    std::vector<float> m_basDuellisteIdleY;
+    std::vector<float> m_pivotsDuellisteDeathX;
+    std::vector<float> m_basDuellisteDeathY;
+
+    std::vector<float> m_pivotsLeafRangerIdleX;
+    std::vector<float> m_basLeafRangerIdleY;
+    std::vector<float> m_pivotsLeafRangerDeathX;
+    std::vector<float> m_basLeafRangerDeathY;
+
+   
     Animation m_animWormIdle;
     Animation m_animWormDeath;
     Animation m_animWizardIdle;

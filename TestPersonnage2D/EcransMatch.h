@@ -6,6 +6,7 @@
 #include "Animation.h"
 #include "GestionnaireManette.h"
 #include "InterfacePixel.h"
+#include "Personnage.h"
 
 enum class TypeAdversaire {
     FireWorm = 0,
@@ -36,15 +37,15 @@ public:
     bool estConfirmationQuitterAccueilOuverte() const;
 
     // 2. Modale "Match en cours - Souhaitez-vous vraiment quitter ?" avec les deux duellistes en Idle
-    void ouvrirConfirmationQuitterMatch(TypeAdversaire adversaireActif);
+    void ouvrirConfirmationQuitterMatch(TypeHeros heroActif, TypeAdversaire adversaireActif);
     bool estConfirmationQuitterMatchOuverte() const;
 
     // 3. Panneau d'inter-manche (vainqueur en Idle + vaincu en Death)
-    void ouvrirPanneauInterManche(TypeAdversaire adversaireManche, bool heroGagneManche, int mancheTerminee, int victoiresHero, int victoiresWorm);
+    void ouvrirPanneauInterManche(TypeHeros heroManche, TypeAdversaire adversaireManche, bool heroGagneManche, int mancheTerminee, int victoiresHero, int victoiresWorm);
     bool estPanneauInterMancheOuvert() const;
 
     // 4. Écran final du match (Héros seul en Idle + particules ascendantes ou Héros seul en Death + pluie)
-    void ouvrirPanneauFinMatch(TypeAdversaire dernierAdversaire, bool heroVainqueurMatch, int victoiresHero, int victoiresWorm);
+    void ouvrirPanneauFinMatch(TypeHeros dernierHero, TypeAdversaire dernierAdversaire, bool heroVainqueurMatch, int victoiresHero, int victoiresWorm);
     bool estPanneauFinMatchOuvert() const;
 
     void fermerTout();
@@ -96,8 +97,33 @@ private:
     int m_victoiresHero;
     int m_victoiresWorm;
 
+    TypeHeros m_heroAffiche;
+
+   
     Animation m_animHeroIdle;
     Animation m_animHeroDeath;
+    Animation m_animGuerrierIdle;
+    Animation m_animGuerrierDeath;
+    Animation m_animDuellisteIdle;
+    Animation m_animDuellisteDeath;
+    Animation m_animLeafRangerIdle;
+    Animation m_animLeafRangerDeath;
+
+    std::vector<float> m_pivotsGuerrierIdleX;
+    std::vector<float> m_basGuerrierIdleY;
+    std::vector<float> m_pivotsGuerrierDeathX;
+    std::vector<float> m_basGuerrierDeathY;
+
+    std::vector<float> m_pivotsDuellisteIdleX;
+    std::vector<float> m_basDuellisteIdleY;
+    std::vector<float> m_pivotsDuellisteDeathX;
+    std::vector<float> m_basDuellisteDeathY;
+
+    std::vector<float> m_pivotsLeafRangerIdleX;
+    std::vector<float> m_basLeafRangerIdleY;
+    std::vector<float> m_pivotsLeafRangerDeathX;
+    std::vector<float> m_basLeafRangerDeathY;
+
     Animation m_animWormIdle;
     Animation m_animWormDeath;
     Animation m_animWizardIdle;

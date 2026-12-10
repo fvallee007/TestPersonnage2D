@@ -114,8 +114,11 @@ private:
     std::array<std::unique_ptr<Personnage>, 4> m_heros;
     Personnage* m_heroCourant;
 
+
     std::array<std::unique_ptr<Ennemi>, 5> m_ennemis;
     Ennemi* m_adversaireCourant;
+    TypeAdversaire m_dernierAdversaireAffronte;
+
     std::vector<TypeAdversaire> m_ennemisElimines;
     ParametresGameplay m_gameplay;
     TypeMinionAssignation m_minionAssignationManche;

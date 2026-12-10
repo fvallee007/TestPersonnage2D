@@ -25,6 +25,8 @@ namespace {
     };
 }
 
+
+
 Jeu::Jeu()
     : m_fenetre(sf::VideoMode(AppConstants::LARGEUR_FENETRE, AppConstants::HAUTEUR_FENETRE), AppConstants::TITRE_FENETRE)
     , m_vueLogique(sf::FloatRect(
@@ -35,6 +37,7 @@ Jeu::Jeu()
     ))
     , m_heroCourant(nullptr)
     , m_adversaireCourant(nullptr)
+    , m_dernierAdversaireAffronte(TypeAdversaire::FireWorm)
     , m_minionAssignationManche(TypeMinionAssignation::Slime)
     , m_invocationsMinionManche(0)
     , m_timerInvocationMinionAuto(DELAI_INITIAL_INVOCATION_BOSS)
@@ -98,6 +101,9 @@ Jeu::Jeu()
     m_mimics.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
     m_squelettes.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
 }
+
+
+
 void Jeu::mettreAJourVueFenetre(unsigned int largeurFenetre, unsigned int hauteurFenetre) {
     if (largeurFenetre == 0 || hauteurFenetre == 0) {
         return;
@@ -584,6 +590,7 @@ void Jeu::initialiserEcranTitre() {
     m_inviteDemarrerTitre.setFillColor(sf::Color(165, 175, 195));
 }
 
+
 void Jeu::choisirAdversaireAleatoire() {
     std::vector<Ennemi*> disponibles;
     for (auto& ennemi : m_ennemis) {
@@ -602,7 +609,10 @@ void Jeu::choisirAdversaireAleatoire() {
 
     std::uniform_int_distribution<std::size_t> dist(0, disponibles.size() - 1);
     m_adversaireCourant = disponibles[dist(m_generateurAleatoire)];
+    m_dernierAdversaireAffronte = m_adversaireCourant->getTypeAdversaire();
 }
+
+
 
 void Jeu::enregistrerEliminationMinion(CategorieTrophee especeMinion, const sf::Vector2f& positionImpact) {
     std::vector<EvenementTrophee> evts = m_trophees.enregistrerEliminationMinion(especeMinion, positionImpact);
@@ -803,6 +813,7 @@ void Jeu::appliquerArenePourManche(int numeroManche) {
     }
 }
 
+
 void Jeu::demarrerMatchEnLigneAutoritaire() {
     m_ecransMatch.fermerTout();
     m_menuPause.fermer();
@@ -833,6 +844,7 @@ void Jeu::demarrerMatchEnLigneAutoritaire() {
     else if (!ProtocoleReseau::estCombattantHeros(m_combattantHoteReseau)) {
         selectionnerAdversaire(ProtocoleReseau::decoderVersAdversaire(m_combattantHoteReseau));
     }
+    m_dernierAdversaireAffronte = m_adversaireCourant->getTypeAdversaire();
 
     m_projectiles.clear();
     m_slimes.clear();
@@ -853,6 +865,7 @@ void Jeu::demarrerMatchEnLigneAutoritaire() {
     mettreAJourScoreHud();
     mettreAJourTexteHud();
 }
+
 
 void Jeu::ajusterOptionSalonEnLigne(int direction) {
     bool estHote = (m_reseau.getRole() == RoleReseauJcj::Hote);
@@ -1896,6 +1909,7 @@ void Jeu::gererFinDeMancheSiNecessaire() {
     }
 }
 
+
 void Jeu::demarrerNouveauMatch() {
     if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ) {
         if (m_reseau.getRole() == RoleReseauJcj::Hote) {
@@ -1927,6 +1941,7 @@ void Jeu::demarrerNouveauMatch() {
     selectionnerHeros(m_gameplay.choixHeros);
     m_ennemisElimines.clear();
     selectionnerAdversaireDebutMatch();
+    m_dernierAdversaireAffronte = m_adversaireCourant->getTypeAdversaire();
     resoudreAttributionMinionManche();
 
     m_projectiles.clear();
@@ -1945,6 +1960,7 @@ void Jeu::demarrerNouveauMatch() {
     mettreAJourScoreHud();
     mettreAJourTexteHud();
 }
+
 
 void Jeu::demarrerMancheSuivante() {
     m_ecransMatch.fermerTout();
@@ -2058,9 +2074,15 @@ void Jeu::declencherFermetureDouce() {
         issue = IssueSortieMatch::VictoireAdversaire;
     }
 
+    TypeAdversaire adversaireSortie = (m_etatMatch == EtatMatch::EcranTitre || m_etatMatch == EtatMatch::PreparationSolo || m_etatMatch == EtatMatch::Preparation1v1 || m_etatMatch == EtatMatch::SalonEnLigne)
+        ? m_dernierAdversaireAffronte
+        : m_adversaireCourant->getTypeAdversaire();
+
     m_etatMatch = EtatMatch::EcranSortie;
-    m_ecranSortie.demarrer(issue, m_adversaireCourant->getTypeAdversaire(), m_audio.getVolumeMusique());
+    m_ecranSortie.demarrer(issue, m_heroCourant->getTypeHeros(), adversaireSortie, m_audio.getVolumeMusique());
 }
+
+
 
 void Jeu::ouvrirPreparationSolo() {
     m_gameplay.modeJeu = ModeJeu::Solo;
@@ -2276,6 +2298,7 @@ void Jeu::traiterEvenements() {
 
     sf::Event evenement;
     while (m_fenetre.pollEvent(evenement)) {
+        TypeHeros heroActif = m_heroCourant->getTypeHeros();
         TypeAdversaire typeActif = m_adversaireCourant->getTypeAdversaire();
 
         if (evenement.type == sf::Event::Resized) {
@@ -2290,7 +2313,7 @@ void Jeu::traiterEvenements() {
             else if (m_etatMatch == EtatMatch::EnCombat || m_etatMatch == EtatMatch::TransitionFinManche || m_etatMatch == EtatMatch::FinManche) {
                 if (!m_ecransMatch.estConfirmationQuitterMatchOuverte()) {
                     m_menuPause.fermer();
-                    m_ecransMatch.ouvrirConfirmationQuitterMatch(typeActif);
+                    m_ecransMatch.ouvrirConfirmationQuitterMatch(heroActif, typeActif);
                 }
             }
             else {
@@ -2441,7 +2464,7 @@ void Jeu::traiterEvenements() {
             else if (resultat == ResultatMenuPause::QuitterJeu) {
                 sauvegarderConfiguration();
                 m_menuPause.fermer();
-                m_ecransMatch.ouvrirConfirmationQuitterMatch(typeActif);
+                m_ecransMatch.ouvrirConfirmationQuitterMatch(heroActif, typeActif);
             }
             continue;
         }
@@ -2859,6 +2882,8 @@ void Jeu::traiterEvenements() {
         }
     }
 }
+
+
 
 void Jeu::mettreAJour(float dt) {
     m_horlogeUiSec += dt;
@@ -3378,6 +3403,7 @@ void Jeu::mettreAJour(float dt) {
         if (m_tempsTransitionFin >= AppConstants::DUREE_DELAI_PANNEAU_FIN_MANCHE) {
             m_etatMatch = EtatMatch::FinManche;
             m_ecransMatch.ouvrirPanneauInterManche(
+                m_heroCourant->getTypeHeros(),
                 m_adversaireCourant->getTypeAdversaire(),
                 m_heroGagneDerniereManche,
                 m_mancheActuelle,
@@ -3395,11 +3421,16 @@ void Jeu::mettreAJour(float dt) {
         if (m_tempsTransitionFin >= AppConstants::DUREE_FONDU_FIN_MATCH) {
             m_etatMatch = EtatMatch::FinMatch;
             bool heroVainqueurMatch = (m_victoiresHero >= AppConstants::MANCHES_POUR_VICTOIRE);
-            m_ecransMatch.ouvrirPanneauFinMatch(m_adversaireCourant->getTypeAdversaire(), heroVainqueurMatch, m_victoiresHero, m_victoiresAdversaire);
+            m_ecransMatch.ouvrirPanneauFinMatch(
+                m_heroCourant->getTypeHeros(),
+                m_adversaireCourant->getTypeAdversaire(),
+                heroVainqueurMatch,
+                m_victoiresHero,
+                m_victoiresAdversaire
+            );
         }
     }
 }
-
 
 void Jeu::gererCollisions() {
     if (m_etatMatch != EtatMatch::EnCombat) {
