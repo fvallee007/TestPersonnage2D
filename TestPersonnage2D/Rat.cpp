@@ -372,3 +372,40 @@ bool Rat::aUneAttaqueActive() const {
 void Rat::marquerAttaqueCommeTouchee() {
     m_attaqueDejaTouchee = true;
 }
+
+
+
+void Rat::appliquerEtatReseau(sf::Vector2f position, bool regardeADroite, int indexEtat, int pointsDeVie, int pointsDeVieMax, float dt) {
+    m_position = position;
+    m_regardeADroite = regardeADroite;
+    m_pointsDeVieMax = std::max(1, pointsDeVieMax);
+    if (pointsDeVie < m_pointsDeVie) {
+        m_timerPauseTrainee = AppConstants::DELAI_PAUSE_TRAINEE_DEGAT;
+    }
+    m_pointsDeVie = std::max(0, pointsDeVie);
+    mettreAJourBarreVie(dt);
+
+    EtatRat nouvelEtat = static_cast<EtatRat>(indexEtat);
+    if (m_etat != nouvelEtat) {
+        m_etat = nouvelEtat;
+        switch (m_etat) {
+        case EtatRat::Repos:   m_animIdle.reinitialiser();   break;
+        case EtatRat::Course:  m_animRun.reinitialiser();    break;
+        case EtatRat::Attaque: m_animAttack.reinitialiser(); break;
+        case EtatRat::Degat:   m_animHurt.reinitialiser();   break;
+        case EtatRat::Mort:    m_animDeath.reinitialiser();  break;
+        default: break;
+        }
+    }
+
+    switch (m_etat) {
+    case EtatRat::Repos:   m_animIdle.mettreAJour(dt);   break;
+    case EtatRat::Course:  m_animRun.mettreAJour(dt);    break;
+    case EtatRat::Attaque: m_animAttack.mettreAJour(dt); break;
+    case EtatRat::Degat:   m_animHurt.mettreAJour(dt);   break;
+    case EtatRat::Mort:    m_animDeath.mettreAJour(dt);  break;
+    default: break;
+    }
+
+    mettreAJourSprite();
+}

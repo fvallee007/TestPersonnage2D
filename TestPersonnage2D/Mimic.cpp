@@ -320,6 +320,57 @@ void Mimic::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
 }
 
 
+void Mimic::appliquerEtatReseau(sf::Vector2f position, bool regardeADroite, int indexEtat, bool attaque2, int pointsDeVie, int pointsDeVieMax, float dt) {
+    m_position = position;
+    m_regardeADroite = regardeADroite;
+    m_utiliseAttaque2 = attaque2;
+    m_pointsDeVieMax = std::max(1, pointsDeVieMax);
+    if (pointsDeVie < m_pointsDeVie) {
+        m_timerPauseTrainee = AppConstants::DELAI_PAUSE_TRAINEE_DEGAT;
+    }
+    m_pointsDeVie = std::max(0, pointsDeVie);
+    mettreAJourBarreVie(dt);
+
+    EtatMimic nouvelEtat = static_cast<EtatMimic>(indexEtat);
+    if (m_etat != nouvelEtat) {
+        m_etat = nouvelEtat;
+        switch (m_etat) {
+        case EtatMimic::CoffreFerme:     m_animIdleClosed.reinitialiser();      break;
+        case EtatMimic::Ouverture:       m_animOpening.reinitialiser();         break;
+        case EtatMimic::CoffreOuvert:    m_animIdleOpen.reinitialiser();        break;
+        case EtatMimic::Transformation:  m_animTransform.reinitialiser();       break;
+        case EtatMimic::ReposTransforme: m_animIdleTransformed.reinitialiser(); break;
+        case EtatMimic::Marche:          m_animWalk.reinitialiser();            break;
+        case EtatMimic::Attaque:
+            if (m_utiliseAttaque2) m_animAttack2.reinitialiser();
+            else m_animAttack1.reinitialiser();
+            break;
+        case EtatMimic::Degat:           m_animHurt.reinitialiser();            break;
+        case EtatMimic::Mort:            m_animDeath.reinitialiser();           break;
+        default: break;
+        }
+    }
+
+    switch (m_etat) {
+    case EtatMimic::CoffreFerme:     m_animIdleClosed.mettreAJour(dt);      break;
+    case EtatMimic::Ouverture:       m_animOpening.mettreAJour(dt);         break;
+    case EtatMimic::CoffreOuvert:    m_animIdleOpen.mettreAJour(dt);        break;
+    case EtatMimic::Transformation:  m_animTransform.mettreAJour(dt);       break;
+    case EtatMimic::ReposTransforme: m_animIdleTransformed.mettreAJour(dt); break;
+    case EtatMimic::Marche:          m_animWalk.mettreAJour(dt);            break;
+    case EtatMimic::Attaque:
+        if (m_utiliseAttaque2) m_animAttack2.mettreAJour(dt);
+        else m_animAttack1.mettreAJour(dt);
+        break;
+    case EtatMimic::Degat:           m_animHurt.mettreAJour(dt);            break;
+    case EtatMimic::Mort:            m_animDeath.mettreAJour(dt);           break;
+    default: break;
+    }
+
+    mettreAJourSprite();
+}
+
+
 
 void Mimic::mettreAJourSprite() {
     if (m_etat == EtatMimic::Termine) {

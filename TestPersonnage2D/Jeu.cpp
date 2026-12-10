@@ -1647,10 +1647,72 @@ ProtocoleReseau::SnapshotEtatJeu Jeu::construireSnapshotHote() {
         snap.minions.push_back(em);
     }
 
+    for (const auto& s : m_slimes) {
+        if (s && !s->estTermine()) {
+            ProtocoleReseau::EtatMinionReseau em;
+            em.espece = TypeMinionAssignation::Slime;
+            em.appartientAuClient = (m_minionClientReseau == TypeMinionAssignation::Slime);
+            em.actif = s->estVivant();
+            em.position = s->getPosition();
+            em.regardeADroite = s->getRegardeADroite();
+            em.indexEtat = s->getIndexEtatReseau();
+            em.pointsDeVie = s->getPointsDeVie();
+            em.pointsDeVieMax = s->getPointsDeVieMax();
+            snap.minions.push_back(em);
+        }
+    }
+
+    for (const auto& r : m_rats) {
+        if (r && !r->estTermine()) {
+            ProtocoleReseau::EtatMinionReseau em;
+            em.espece = TypeMinionAssignation::Rat;
+            em.appartientAuClient = (m_minionClientReseau == TypeMinionAssignation::Rat);
+            em.actif = r->estVivant();
+            em.position = r->getPosition();
+            em.regardeADroite = r->getRegardeADroite();
+            em.indexEtat = r->getIndexEtatReseau();
+            em.pointsDeVie = r->getPointsDeVie();
+            em.pointsDeVieMax = r->getPointsDeVieMax();
+            snap.minions.push_back(em);
+        }
+    }
+
+    for (const auto& m : m_mimics) {
+        if (m && !m->estTermine()) {
+            ProtocoleReseau::EtatMinionReseau em;
+            em.espece = TypeMinionAssignation::Mimic;
+            em.appartientAuClient = (m_minionClientReseau == TypeMinionAssignation::Mimic);
+            em.actif = m->estVivant();
+            em.position = m->getPosition();
+            em.regardeADroite = m->getRegardeADroite();
+            em.indexEtat = m->getIndexEtatReseau();
+            em.drapeauSecondaire = m->utiliseAttaque2Reseau();
+            em.pointsDeVie = m->getPointsDeVie();
+            em.pointsDeVieMax = m->getPointsDeVieMax();
+            snap.minions.push_back(em);
+        }
+    }
+
+    for (const auto& sq : m_squelettes) {
+        if (sq && !sq->estTermine()) {
+            ProtocoleReseau::EtatMinionReseau em;
+            em.espece = TypeMinionAssignation::Squelette;
+            em.appartientAuClient = true;
+            em.actif = sq->estVivant();
+            em.position = sq->getPosition();
+            em.regardeADroite = sq->getRegardeADroite();
+            em.indexEtat = sq->getIndexEtatReseau();
+            em.pointsDeVie = sq->getPointsDeVie();
+            em.pointsDeVieMax = sq->getPointsDeVieMax();
+            snap.minions.push_back(em);
+        }
+    }
+
     snap.evenements = m_evenementsVisuelsTick;
     m_evenementsVisuelsTick.clear();
     return snap;
 }
+
 
 void Jeu::appliquerSnapshotClient(const ProtocoleReseau::SnapshotEtatJeu& snapshot) {
     m_dernierSnapshotRecu = snapshot;
@@ -1713,6 +1775,83 @@ void Jeu::appliquerSnapshotClient(const ProtocoleReseau::SnapshotEtatJeu& snapsh
         }
     }
 
+    std::size_t idxSlime = 0;
+    std::size_t idxRat = 0;
+    std::size_t idxMimic = 0;
+    std::size_t idxSquelette = 0;
+
+    for (const auto& em : snapshot.minions) {
+        if (em.espece == TypeMinionAssignation::Slime) {
+            if (idxSlime >= m_slimes.size()) {
+                auto s = std::make_unique<Slime>();
+                if (s->initialiser(&m_policeHud)) {
+                    m_slimes.push_back(std::move(s));
+                }
+            }
+            if (idxSlime < m_slimes.size() && m_slimes[idxSlime]) {
+                m_slimes[idxSlime]->appliquerEtatReseau(
+                    em.position, em.regardeADroite, em.indexEtat,
+                    em.pointsDeVie, em.pointsDeVieMax,
+                    ProtocoleReseau::INTERVALLE_ENVOI_UDP_SEC
+                );
+                idxSlime++;
+            }
+        }
+        else if (em.espece == TypeMinionAssignation::Rat) {
+            if (idxRat >= m_rats.size()) {
+                auto r = std::make_unique<Rat>();
+                if (r->initialiser(&m_policeHud)) {
+                    m_rats.push_back(std::move(r));
+                }
+            }
+            if (idxRat < m_rats.size() && m_rats[idxRat]) {
+                m_rats[idxRat]->appliquerEtatReseau(
+                    em.position, em.regardeADroite, em.indexEtat,
+                    em.pointsDeVie, em.pointsDeVieMax,
+                    ProtocoleReseau::INTERVALLE_ENVOI_UDP_SEC
+                );
+                idxRat++;
+            }
+        }
+        else if (em.espece == TypeMinionAssignation::Mimic) {
+            if (idxMimic >= m_mimics.size()) {
+                auto m = std::make_unique<Mimic>();
+                if (m->initialiser(&m_policeHud)) {
+                    m_mimics.push_back(std::move(m));
+                }
+            }
+            if (idxMimic < m_mimics.size() && m_mimics[idxMimic]) {
+                m_mimics[idxMimic]->appliquerEtatReseau(
+                    em.position, em.regardeADroite, em.indexEtat, em.drapeauSecondaire,
+                    em.pointsDeVie, em.pointsDeVieMax,
+                    ProtocoleReseau::INTERVALLE_ENVOI_UDP_SEC
+                );
+                idxMimic++;
+            }
+        }
+        else if (em.espece == TypeMinionAssignation::Squelette) {
+            if (idxSquelette >= m_squelettes.size()) {
+                auto sq = std::make_unique<Squelette>();
+                if (sq->initialiser(&m_policeHud)) {
+                    m_squelettes.push_back(std::move(sq));
+                }
+            }
+            if (idxSquelette < m_squelettes.size() && m_squelettes[idxSquelette]) {
+                m_squelettes[idxSquelette]->appliquerEtatReseau(
+                    em.position, em.regardeADroite, em.indexEtat,
+                    em.pointsDeVie, em.pointsDeVieMax,
+                    ProtocoleReseau::INTERVALLE_ENVOI_UDP_SEC
+                );
+                idxSquelette++;
+            }
+        }
+    }
+
+    m_slimes.resize(idxSlime);
+    m_rats.resize(idxRat);
+    m_mimics.resize(idxMimic);
+    m_squelettes.resize(idxSquelette);
+
     for (const auto& ev : snapshot.evenements) {
         if (ev.jouerSon) {
             m_audio.jouerSon(ev.idSon, ev.pitchSon);
@@ -1724,6 +1863,9 @@ void Jeu::appliquerSnapshotClient(const ProtocoleReseau::SnapshotEtatJeu& snapsh
 
     mettreAJourScoreHud();
 }
+
+
+
 void Jeu::synchroniserReseau(float dt) {
     if (!m_reseau.estActif()) {
         return;

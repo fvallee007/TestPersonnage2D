@@ -106,16 +106,20 @@ namespace ProtocoleReseau {
         std::size_t indexPlan = 0;
     };
 
+
     struct EtatMinionReseau {
         TypeMinionAssignation espece = TypeMinionAssignation::Slime;
         bool appartientAuClient = false;
         bool actif = false;
         sf::Vector2f position;
         bool regardeADroite = true;
+        int indexEtat = 0;
+        bool drapeauSecondaire = false;
         int pointsDeVie = 0;
         int pointsDeVieMax = 1;
         std::size_t indexPlan = 0;
     };
+
 
     struct EvenementVisuelReseau {
         bool jouerSon = false;

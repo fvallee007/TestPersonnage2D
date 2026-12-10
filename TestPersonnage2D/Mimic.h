@@ -67,6 +67,10 @@ public:
 
     void dessiner(sf::RenderTarget& cible) const;
 
+    int getIndexEtatReseau() const { return static_cast<int>(m_etat); }
+    bool utiliseAttaque2Reseau() const { return m_utiliseAttaque2; }
+    void appliquerEtatReseau(sf::Vector2f position, bool regardeADroite, int indexEtat, bool attaque2, int pointsDeVie, int pointsDeVieMax, float dt);
+
     void subirDegats(int degats, GestionnaireAudio* audio = nullptr);
     void tuerInstantane(GestionnaireAudio* audio = nullptr);
 

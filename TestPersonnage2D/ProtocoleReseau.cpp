@@ -142,6 +142,8 @@ namespace ProtocoleReseau {
                 << m.actif
                 << m.position.x << m.position.y
                 << m.regardeADroite
+                << static_cast<sf::Int32>(m.indexEtat)
+                << m.drapeauSecondaire
                 << static_cast<sf::Int32>(m.pointsDeVie)
                 << static_cast<sf::Int32>(m.pointsDeVieMax)
                 << static_cast<sf::Uint64>(m.indexPlan);
@@ -163,6 +165,8 @@ namespace ProtocoleReseau {
                 << ev.degatCritique;
         }
     }
+
+
 
     bool lireSnapshot(sf::Packet& paquet, SnapshotEtatJeu& outSnapshot) {
         std::uint8_t etatRaw = 0;
@@ -272,6 +276,7 @@ namespace ProtocoleReseau {
         for (sf::Uint32 i = 0; i < nbMinions; ++i) {
             EtatMinionReseau m;
             std::uint8_t espRaw = 0;
+            sf::Int32 etatRawMinion = 0;
             sf::Int32 pvRaw = 0;
             sf::Int32 pvMaxRaw = 0;
             sf::Uint64 planRaw = 0;
@@ -280,12 +285,15 @@ namespace ProtocoleReseau {
                 >> m.actif
                 >> m.position.x >> m.position.y
                 >> m.regardeADroite
+                >> etatRawMinion
+                >> m.drapeauSecondaire
                 >> pvRaw
                 >> pvMaxRaw
                 >> planRaw)) {
                 return false;
             }
             m.espece = static_cast<TypeMinionAssignation>(espRaw);
+            m.indexEtat = etatRawMinion;
             m.pointsDeVie = pvRaw;
             m.pointsDeVieMax = pvMaxRaw;
             m.indexPlan = static_cast<std::size_t>(planRaw);
@@ -327,5 +335,7 @@ namespace ProtocoleReseau {
 
         return true;
     }
+
+
 
 } // namespace ProtocoleReseau

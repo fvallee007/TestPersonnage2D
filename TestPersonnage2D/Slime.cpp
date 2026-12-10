@@ -227,6 +227,42 @@ void Slime::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     mettreAJourSprite();
 }
 
+void Slime::appliquerEtatReseau(sf::Vector2f position, bool regardeADroite, int indexEtat, int pointsDeVie, int pointsDeVieMax, float dt) {
+    m_position = position;
+    m_regardeADroite = regardeADroite;
+    m_pointsDeVieMax = std::max(1, pointsDeVieMax);
+    if (pointsDeVie < m_pointsDeVie) {
+        m_timerPauseTrainee = AppConstants::DELAI_PAUSE_TRAINEE_DEGAT;
+    }
+    m_pointsDeVie = std::max(0, pointsDeVie);
+    mettreAJourBarreVie(dt);
+
+    EtatSlime nouvelEtat = static_cast<EtatSlime>(indexEtat);
+    if (m_etat != nouvelEtat) {
+        m_etat = nouvelEtat;
+        switch (m_etat) {
+        case EtatSlime::Marche:  m_animWalk.reinitialiser();   break;
+        case EtatSlime::Repos:   m_animIdle.reinitialiser();   break;
+        case EtatSlime::Attaque: m_animAttack.reinitialiser(); break;
+        case EtatSlime::Degat:   m_animHurt.reinitialiser();   break;
+        case EtatSlime::Mort:    m_animDeath.reinitialiser();  break;
+        default: break;
+        }
+    }
+
+    switch (m_etat) {
+    case EtatSlime::Marche:  m_animWalk.mettreAJour(dt);   break;
+    case EtatSlime::Repos:   m_animIdle.mettreAJour(dt);   break;
+    case EtatSlime::Attaque: m_animAttack.mettreAJour(dt); break;
+    case EtatSlime::Degat:   m_animHurt.mettreAJour(dt);   break;
+    case EtatSlime::Mort:    m_animDeath.mettreAJour(dt);  break;
+    default: break;
+    }
+
+    mettreAJourSprite();
+}
+
+
 
 void Slime::mettreAJourSprite() {
     if (m_etat == EtatSlime::Invocation || m_etat == EtatSlime::Termine) {

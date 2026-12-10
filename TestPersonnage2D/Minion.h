@@ -51,5 +51,6 @@ public:
     void appliquerReculHorizontal(float deltaX, const std::vector<sf::FloatRect>& plateformes);
     void appliquerRepulsionAvec(Minion& autre, float distanceMin, float forceRepulsion, float dt, const std::vector<sf::FloatRect>& plateformes);
     bool estSurUnePlateforme() const { return m_surPlateforme; }
+    bool getRegardeADroite() const { return m_regardeADroite; }
 
 };
