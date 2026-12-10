@@ -170,9 +170,11 @@
     <ClInclude Include="HeroKnight.h" />
     <ClInclude Include="InterfacePixel.h" />
     <ClInclude Include="Jeu.h" />
+    <ClInclude Include="LeafRanger.h" />
     <ClInclude Include="MenuPause.h" />
     <ClInclude Include="Mimic.h" />
     <ClInclude Include="Minion.h" />
+    <ClInclude Include="Necromancien.h" />
     <ClInclude Include="Personnage.h" />
     <ClInclude Include="Projectile.h" />
     <ClInclude Include="ProtocoleReseau.h">
@@ -181,6 +183,7 @@
     <ClInclude Include="Rat.h" />
     <ClInclude Include="Slime.h" />
     <ClInclude Include="Sorciere.h" />
+    <ClInclude Include="Squelette.h" />
     <ClInclude Include="Trophee.h" />
     <ClInclude Include="Worm.h" />
   </ItemGroup>
@@ -208,16 +211,19 @@
     <ClCompile Include="Jeu.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="LeafRanger.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MenuPause.cpp" />
     <ClCompile Include="Mimic.cpp" />
     <ClCompile Include="Minion.cpp" />
+    <ClCompile Include="Necromancien.cpp" />
     <ClCompile Include="Personnage.cpp" />
     <ClCompile Include="Projectile.cpp" />
     <ClCompile Include="ProtocoleReseau.cpp" />
     <ClCompile Include="Rat.cpp" />
     <ClCompile Include="Slime.cpp" />
     <ClCompile Include="Sorciere.cpp" />
+    <ClCompile Include="Squelette.cpp" />
     <ClCompile Include="Trophee.cpp" />
     <ClCompile Include="Worm.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>

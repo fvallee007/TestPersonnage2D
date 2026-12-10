@@ -10,7 +10,8 @@
 enum class TypeHeros {
     HeroKnight = 0,
     Guerrier = 1,
-    Duelliste = 2
+    Duelliste = 2,
+    LeafRanger = 3
 };
 
 enum class EtatPersonnage {
@@ -39,10 +40,17 @@ struct EntreesReseauCombattant {
     bool garde = false;
 };
 
+struct EmissionProjectileHeros {
+    sf::Vector2f positionDepart;
+    sf::Vector2f directionNormalisee;
+    bool estVoleeFleches = false;
+};
 class Personnage {
 public:
     Personnage(int pvMax, float enduranceMax, float vitesseMarche, float vitesseCourse, float echelleSprite);
     virtual ~Personnage() = default;
+
+    virtual void definirPositionCibleCombat(float cibleX, float cibleY) { (void)cibleX; (void)cibleY; }
 
     virtual bool initialiser(const sf::Font& police) = 0;
     virtual TypeHeros getTypeHeros() const = 0;
@@ -54,6 +62,8 @@ public:
     bool sauter();
     virtual void rouler(const GestionnaireManette& manette, SourceControle source = SourceControle::ClavierEtManette);
     virtual void attaquer(int numeroAttaque);
+
+    virtual bool verifierEtRecupererProjectile(EmissionProjectileHeros& outEmission) { (void)outEmission; return false; }
 
     virtual bool recevoirImpactProjectile(bool vientDeLaDroite, int degats);
     virtual bool recevoirOndePsychique(float sourceX, int degats, float dureeStun);

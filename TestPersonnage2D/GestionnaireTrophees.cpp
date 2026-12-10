@@ -55,6 +55,14 @@ GestionnaireTrophees::GestionnaireTrophees()
     );
 
     m_trophees.emplace_back(
+        CategorieTrophee::Squelette,
+        "squelettes_abattus",
+        "Briseur d'Os",
+        "Squelettes elimines",
+        paliersEspece
+    );
+
+    m_trophees.emplace_back(
         CategorieTrophee::MinionsGlobal,
         "minions_global_abattus",
         "Fleau des Sbires",
@@ -145,6 +153,9 @@ std::vector<EvenementTrophee> GestionnaireTrophees::enregistrerEliminationMinion
         }
         else if (especeMinion == CategorieTrophee::Mimic) {
             nomCourt = "Mimic";
+        }
+        else if (especeMinion == CategorieTrophee::Squelette) {
+            nomCourt = "Squelette";
         }
 
         ajouterNotificationProgression(

@@ -18,7 +18,8 @@ enum class ChoixBoss1v1 {
     FireWorm = 1,
     EvilWizard = 2,
     Sorciere = 3,
-    EvilWizard2 = 4
+    EvilWizard2 = 4,
+    Necromancien = 5
 };
 
 enum class ChoixArene {

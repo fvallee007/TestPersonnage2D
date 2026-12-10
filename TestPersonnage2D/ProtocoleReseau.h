@@ -7,6 +7,7 @@
 #include "Personnage.h"
 #include "Ennemi.h"
 #include "DecorArene.h"
+#include "Projectile.h"
 #include "GestionnaireAudio.h"
 #include "GestionnaireParticules.h"
 
@@ -27,7 +28,8 @@ enum class TypeMinionAssignation {
     ChauveSouris,
     Slime,
     Rat,
-    Mimic
+    Mimic,
+    Squelette
 };
 
 namespace ProtocoleReseau {
@@ -39,10 +41,12 @@ namespace ProtocoleReseau {
         HeroKnight,
         Guerrier,
         Duelliste,
+        LeafRanger,
         FireWorm,
         EvilWizard,
         Sorciere,
-        EvilWizard2
+        EvilWizard2,
+        Necromancien
     };
 
     enum class TypeMessageTcp : std::uint8_t {
@@ -97,7 +101,7 @@ namespace ProtocoleReseau {
     struct EtatProjectileReseau {
         sf::Vector2f position;
         sf::Vector2f direction;
-        bool estOrbeSorciere = false;
+        TypeProjectile typeProjectile = TypeProjectile::BouleDeFeuWorm;
         bool enExplosion = false;
         std::size_t indexPlan = 0;
     };

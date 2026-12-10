@@ -221,20 +221,24 @@ namespace AppConstants {
     constexpr int PV_MAX_HERO = 100;
     constexpr int PV_MAX_GUERRIER = 110;
     constexpr int PV_MAX_DUELLISTE = 90;
+    constexpr int PV_MAX_LEAF_RANGER = 95;
     constexpr int PV_MAX_WORM = 100;
     constexpr int PV_MAX_WIZARD = 100;
     constexpr int PV_MAX_SORCIERE = 95;
     constexpr int PV_MAX_WIZARD2 = 105;
+    constexpr int PV_MAX_NECROMANCIEN = 100;
     constexpr int PV_MAX_CHAUVE_SOURIS = 35;
     constexpr int PV_MAX_SLIME = 40;
     constexpr int PV_MAX_RAT = 30;
     constexpr int PV_MAX_MIMIC = 45;
+    constexpr int PV_MAX_SQUELETTE = 42;
     constexpr float DELAI_REGEN_PV_HERO = 2.50f;    // Répit sans attaquer ni subir de coup avant régénération
     constexpr float VITESSE_REGEN_PV_HERO = 3.5f;   // PV régénérés par seconde au calme
 
     constexpr float ENDURANCE_MAX_HERO = 100.0f;
     constexpr float ENDURANCE_MAX_GUERRIER = 95.0f;
     constexpr float ENDURANCE_MAX_DUELLISTE = 120.0f;
+    constexpr float ENDURANCE_MAX_LEAF_RANGER = 115.0f;
     constexpr float COUT_ENDURANCE_COURSE_SEC = 26.0f;
     constexpr float SEUIL_ENDURANCE_REPRISE_COURSE = 14.0f;
     constexpr float COUT_ENDURANCE_ROULADE = 32.0f;
@@ -253,6 +257,9 @@ namespace AppConstants {
     constexpr int DEGATS_DUELLISTE_ATTAQUE1 = 14;
     constexpr int DEGATS_DUELLISTE_ATTAQUE2 = 19;
     constexpr int DEGATS_DUELLISTE_ATTAQUE3 = 28;
+    constexpr int DEGATS_LEAF_RANGER_DAGUE = 13;
+    constexpr int DEGATS_LEAF_RANGER_FLECHE = 18;
+    constexpr int DEGATS_LEAF_RANGER_FLECHE_RONCE = 26;
     constexpr int DEGATS_FIREBALL = 20;
     constexpr int DEGATS_AURA_PSYCHIQUE = 5;
     constexpr int DEGATS_FLAMME_WIZARD = 18;
@@ -261,10 +268,13 @@ namespace AppConstants {
     constexpr int DEGATS_ZONE_FOUDRE_SORCIERE = 22;
     constexpr int DEGATS_SPECTRE_WIZARD2 = 18;
     constexpr int DEGATS_FAUCHEUSE_WIZARD2 = 24;
+    constexpr int DEGATS_ORBE_NECROMANCIEN = 18;
+    constexpr int DEGATS_MALEDICTION_NECROMANCIEN = 20;
     constexpr int DEGATS_MORSURE_CHAUVE_SOURIS = 12;
     constexpr int DEGATS_ATTAQUE_SLIME = 10;
     constexpr int DEGATS_MORSURE_RAT = 11;
     constexpr int DEGATS_ATTAQUE_MIMIC = 15;
+    constexpr int DEGATS_HACHE_SQUELETTE = 16;
 
     // Barres de vie / d'endurance flottantes et retours visuels de dégâts
     constexpr float BARRE_VIE_LARGEUR = 92.0f;
@@ -277,18 +287,23 @@ namespace AppConstants {
     constexpr float BARRE_VIE_RAT_HAUTEUR = 6.0f;
     constexpr float BARRE_VIE_MIMIC_LARGEUR = 60.0f;
     constexpr float BARRE_VIE_MIMIC_HAUTEUR = 6.0f;
+    constexpr float BARRE_VIE_SQUELETTE_LARGEUR = 58.0f;
+    constexpr float BARRE_VIE_SQUELETTE_HAUTEUR = 6.0f;
     constexpr float BARRE_ENDURANCE_HAUTEUR = 5.0f;
     constexpr float ESPACEMENT_BARRES_HERO_Y = 3.0f;
     constexpr float OFFSET_BARRE_VIE_HERO_Y = 122.0f; // Au-dessus du casque du chevalier
     constexpr float OFFSET_BARRE_VIE_GRANDE_TAILLE_Y = 142.0f; // Au-dessus de la tête du Guerrier et du Duelliste
+    constexpr float OFFSET_BARRE_VIE_LEAF_RANGER_Y = 140.0f; // Au-dessus de la capuche du Leaf Ranger
     constexpr float OFFSET_BARRE_VIE_WORM_Y = 172.0f; // Au-dessus de la flamme du Worm (compensant l'offset sol)
     constexpr float OFFSET_BARRE_VIE_WIZARD_Y = 154.0f; // Juste au-dessus de la tête de l'Evil Wizard
     constexpr float OFFSET_BARRE_VIE_SORCIERE_Y = 152.0f; // Au-dessus de la tête de la Sorcière
     constexpr float OFFSET_BARRE_VIE_WIZARD2_Y = 148.0f; // Au-dessus de la flamme d'ombre du Sorcier d'Ombre
+    constexpr float OFFSET_BARRE_VIE_NECROMANCIEN_Y = 156.0f; // Au-dessus de la capuche du Nécromancien
     constexpr float OFFSET_BARRE_VIE_CHAUVE_SOURIS_Y = 44.0f; // Juste au-dessus de la Chauve-souris
     constexpr float OFFSET_BARRE_VIE_SLIME_Y = 44.0f; // Juste au-dessus du Slime
     constexpr float OFFSET_BARRE_VIE_RAT_Y = 58.0f; // Juste au-dessus du Rat
     constexpr float OFFSET_BARRE_VIE_MIMIC_Y = 74.0f; // Juste au-dessus du Mimic
+    constexpr float OFFSET_BARRE_VIE_SQUELETTE_Y = 82.0f; // Juste au-dessus du crâne du Squelette
     constexpr float DELAI_PAUSE_TRAINEE_DEGAT = 0.35f; // Temps avant que la zone rouge ne commence à fondre
     constexpr float VITESSE_FONTE_TRAINEE_DEGAT = 75.0f; // PV / seconde pour la résorption de la zone rouge
     constexpr float DELAI_PAUSE_TRAINEE_ENDURANCE = 0.25f;
@@ -452,6 +467,76 @@ namespace AppConstants {
     const std::string CHEMIN_DUELLISTE_DEATH = "assets/Warrior 2/Sprites/Death.png";
     constexpr int NB_PLANS_DUELLISTE_DEATH = 7;
     constexpr float DUREE_PLAN_DUELLISTE_DEATH = 0.13f;
+
+    // Chemins et Paramètres du Leaf Ranger (assets/Personnages/Leaf_Ranger/)
+    // Grille 22 colonnes x 17 lignes (cellules 288x128)
+    constexpr float ECHELLE_LEAF_RANGER = 2.45f;
+    constexpr float VITESSE_MARCHE_LEAF_RANGER = 245.0f;
+    constexpr float VITESSE_COURSE_LEAF_RANGER = 490.0f;
+    constexpr float VITESSE_ROULADE_LEAF_RANGER = 630.0f;
+    constexpr float COUT_ENDURANCE_GLISSADE_LEAF_RANGER = 24.0f;
+    constexpr float REDUCTION_PARADE_LEAF_RANGER = 0.75f;
+    constexpr float DECALAGE_TIR_LEAF_RANGER_X = 66.0f;
+    constexpr float DECALAGE_TIR_LEAF_RANGER_Y = -72.0f;
+
+    const std::string CHEMIN_LEAF_RANGER_SHEET = "assets/Personnages/Leaf_Ranger/Elementals_leaf_ranger_288x128_SpriteSheet.png";
+    constexpr int COLONNES_LEAF_RANGER_SHEET = 22;
+    constexpr int LIGNES_LEAF_RANGER_SHEET = 17;
+
+    constexpr int LIGNE_LEAF_RANGER_IDLE = 0;
+    constexpr int NB_PLANS_LEAF_RANGER_IDLE = 12;
+    constexpr float DUREE_PLAN_LEAF_RANGER_IDLE = 0.095f;
+
+    constexpr int LIGNE_LEAF_RANGER_RUN = 1;
+    constexpr int NB_PLANS_LEAF_RANGER_RUN = 10;
+    constexpr float DUREE_PLAN_LEAF_RANGER_MARCHE = 0.085f;
+    constexpr float DUREE_PLAN_LEAF_RANGER_COURSE = 0.055f;
+
+    constexpr int LIGNE_LEAF_RANGER_JUMP = 3;
+    constexpr int NB_PLANS_LEAF_RANGER_JUMP = 3;
+    constexpr float DUREE_PLAN_LEAF_RANGER_JUMP = 0.11f;
+
+    constexpr int LIGNE_LEAF_RANGER_FALL = 5;
+    constexpr int NB_PLANS_LEAF_RANGER_FALL = 3;
+    constexpr float DUREE_PLAN_LEAF_RANGER_FALL = 0.11f;
+
+    constexpr int LIGNE_LEAF_RANGER_ROLL = 8;
+    constexpr int NB_PLANS_LEAF_RANGER_ROLL = 8;
+    constexpr float DUREE_PLAN_LEAF_RANGER_ROLL = 0.045f;
+
+    constexpr int LIGNE_LEAF_RANGER_DEFEND = 9;
+    constexpr int NB_PLANS_LEAF_RANGER_DEFEND = 13;
+    constexpr float DUREE_PLAN_LEAF_RANGER_DEFEND = 0.065f;
+
+    constexpr int LIGNE_LEAF_RANGER_ATTACK1 = 10;
+    constexpr int NB_PLANS_LEAF_RANGER_ATTACK1 = 10;
+    constexpr float DUREE_PLAN_LEAF_RANGER_ATTACK1 = 0.052f;
+
+    constexpr int LIGNE_LEAF_RANGER_ATTACK2 = 11;
+    constexpr int NB_PLANS_LEAF_RANGER_ATTACK2 = 15;
+    constexpr float DUREE_PLAN_LEAF_RANGER_ATTACK2 = 0.046f;
+    constexpr std::size_t PLAN_TIR_FLECHE_LEAF_RANGER = 9;
+
+    // Ligne 12 : Tir chargé à l'arc (12 plans, sans rayon laser parasite)
+    constexpr int LIGNE_LEAF_RANGER_ATTACK3 = 12;
+    constexpr int NB_PLANS_LEAF_RANGER_ATTACK3 = 12;
+    constexpr float DUREE_PLAN_LEAF_RANGER_ATTACK3 = 0.055f;
+    constexpr std::size_t PLAN_TIR_RONCE_LEAF_RANGER = 8;
+
+    constexpr int LIGNE_LEAF_RANGER_HURT = 15;
+    constexpr int NB_PLANS_LEAF_RANGER_HURT = 6;
+    constexpr float DUREE_PLAN_LEAF_RANGER_HURT = 0.075f;
+
+    constexpr int LIGNE_LEAF_RANGER_DEATH = 16;
+    constexpr int NB_PLANS_LEAF_RANGER_DEATH = 19;
+    constexpr float DUREE_PLAN_LEAF_RANGER_DEATH = 0.085f;
+
+    // Planche des flèches et effets du Leaf Ranger (17 colonnes x 9 lignes, cellules 256x128)
+    const std::string CHEMIN_LEAF_RANGER_PROJECTILES = "assets/Personnages/Leaf_Ranger/projectiles_and_effects_256x128_SpriteSheet.png";
+    constexpr int COLONNES_LEAF_RANGER_PROJ = 17;
+    constexpr int LIGNES_LEAF_RANGER_PROJ = 9;
+    constexpr float VITESSE_FLECHE_LEAF_RANGER = 760.0f;
+    constexpr float ECHELLE_FLECHE_LEAF_RANGER = 2.45f;
 
     // Paramètres et Planches de Sprites du Worm
     constexpr float POSITION_DEPART_WORM_X = 900.0f;
@@ -630,6 +715,96 @@ namespace AppConstants {
     const std::string CHEMIN_MIMIC_DEATH = "assets/Monsters/Mimic/death.png";
     constexpr int NB_PLANS_MIMIC_DEATH = 6;
     constexpr float DUREE_PLAN_MIMIC_DEATH = 0.09f;
+
+    // Paramètres et Planches de Sprites du Squelette à hache (Invoqué par le Nécromancien)
+    constexpr float DUREE_INVOCATION_SQUELETTE = 0.72f;
+    constexpr float POSITION_DEPART_SQUELETTE_X = 760.0f;
+    constexpr float VITESSE_SQUELETTE = 165.0f;
+    constexpr float ECHELLE_SQUELETTE = 2.45f;
+    constexpr float HURTBOX_SQUELETTE_LARGEUR = 44.0f;
+    constexpr float HURTBOX_SQUELETTE_HAUTEUR = 74.0f;
+    constexpr float DISTANCE_ATTAQUE_SQUELETTE = 86.0f;
+    constexpr float HITBOX_ATTAQUE_SQUELETTE_LARGEUR = 84.0f;
+    constexpr float HITBOX_ATTAQUE_SQUELETTE_HAUTEUR = 76.0f;
+    constexpr float COOLDOWN_ATTAQUE_SQUELETTE = 1.45f;
+    constexpr float DUREE_CADAVRE_SQUELETTE = 1.25f;
+
+    const std::string CHEMIN_SQUELETTE_IDLE = "assets/Ennemis/Necromancer/Skeleton/Skeleton Idle.png";
+    constexpr int NB_PLANS_SQUELETTE_IDLE = 11;
+    constexpr float DUREE_PLAN_SQUELETTE_IDLE = 0.09f;
+
+    const std::string CHEMIN_SQUELETTE_WALK = "assets/Ennemis/Necromancer/Skeleton/Skeleton Walk.png";
+    constexpr int NB_PLANS_SQUELETTE_WALK = 13;
+    constexpr float DUREE_PLAN_SQUELETTE_WALK = 0.075f;
+
+    const std::string CHEMIN_SQUELETTE_ATTACK = "assets/Ennemis/Necromancer/Skeleton/Skeleton Attack.png";
+    constexpr int NB_PLANS_SQUELETTE_ATTACK = 18;
+    constexpr float DUREE_PLAN_SQUELETTE_ATTACK = 0.052f;
+
+    const std::string CHEMIN_SQUELETTE_HIT = "assets/Ennemis/Necromancer/Skeleton/Skeleton Hit.png";
+    constexpr int NB_PLANS_SQUELETTE_HIT = 8;
+    constexpr float DUREE_PLAN_SQUELETTE_HIT = 0.07f;
+
+    const std::string CHEMIN_SQUELETTE_DEAD = "assets/Ennemis/Necromancer/Skeleton/Skeleton Dead.png";
+    constexpr int NB_PLANS_SQUELETTE_DEAD = 15;
+    constexpr float DUREE_PLAN_SQUELETTE_DEAD = 0.075f;
+
+    const std::string CHEMIN_SQUELETTE_REACT = "assets/Ennemis/Necromancer/Skeleton/Skeleton React.png";
+    constexpr int NB_PLANS_SQUELETTE_REACT = 4;
+    constexpr float DUREE_PLAN_SQUELETTE_REACT = 0.09f;
+
+    // Paramètres et Planche de Sprites du Nécromancien (assets/Ennemis/Necromancer/Necromancer_creativekind-Sheet.png)
+    // Grille 17 colonnes x 7 lignes :
+    // Ligne 0: Idle (8), Ligne 1: Move (8), Ligne 2: Attack1/Malediction (13),
+    // Ligne 3: Attack2/Invocation (13), Ligne 4: Attack3/Orbe cramoisi (17),
+    // Ligne 5: Take Hit (5), Ligne 6: Death (9)
+    constexpr float POSITION_DEPART_NECROMANCIEN_X = 905.0f;
+    constexpr float VITESSE_MARCHE_NECROMANCIEN = 195.0f;
+    constexpr float VITESSE_COURSE_NECROMANCIEN = 325.0f;
+    constexpr float FORCE_SAUT_NECROMANCIEN = -730.0f;
+    constexpr float ECHELLE_NECROMANCIEN = 2.45f;
+    constexpr float HURTBOX_NECROMANCIEN_LARGEUR = 56.0f;
+    constexpr float HURTBOX_NECROMANCIEN_HAUTEUR = 122.0f;
+    constexpr float DISTANCE_FUITE_NECROMANCIEN = 250.0f;
+    constexpr float DISTANCE_OPTIMALE_NECROMANCIEN = 480.0f;
+    constexpr float COOLDOWN_TIR_NECROMANCIEN = 1.75f;
+    constexpr float COOLDOWN_INVOCATION_NECROMANCIEN = 5.40f;
+    constexpr float DECALAGE_TIR_NECROMANCIEN_X = 62.0f;
+    constexpr float DECALAGE_TIR_NECROMANCIEN_Y = -88.0f;
+
+    const std::string CHEMIN_NECROMANCIEN_SHEET = "assets/Ennemis/Necromancer/Necromancer_creativekind-Sheet.png";
+    constexpr int COLONNES_NECROMANCIEN_SHEET = 17;
+    constexpr int LIGNES_NECROMANCIEN_SHEET = 7;
+
+    constexpr int LIGNE_NECROMANCIEN_IDLE = 0;
+    constexpr int NB_PLANS_NECROMANCIEN_IDLE = 8;
+    constexpr float DUREE_PLAN_NECROMANCIEN_IDLE = 0.10f;
+
+    constexpr int LIGNE_NECROMANCIEN_MOVE = 1;
+    constexpr int NB_PLANS_NECROMANCIEN_MOVE = 8;
+    constexpr float DUREE_PLAN_NECROMANCIEN_MOVE = 0.085f;
+
+    constexpr int LIGNE_NECROMANCIEN_ATTACK1 = 2;
+    constexpr int NB_PLANS_NECROMANCIEN_ATTACK1 = 13;
+    constexpr float DUREE_PLAN_NECROMANCIEN_ATTACK1 = 0.06f;
+
+    constexpr int LIGNE_NECROMANCIEN_ATTACK2 = 3;
+    constexpr int NB_PLANS_NECROMANCIEN_ATTACK2 = 13;
+    constexpr float DUREE_PLAN_NECROMANCIEN_ATTACK2 = 0.065f;
+    constexpr std::size_t PLAN_INVOCATION_NECROMANCIEN = 8;
+
+    constexpr int LIGNE_NECROMANCIEN_ATTACK3 = 4;
+    constexpr int NB_PLANS_NECROMANCIEN_ATTACK3 = 17;
+    constexpr float DUREE_PLAN_NECROMANCIEN_ATTACK3 = 0.05f;
+    constexpr std::size_t PLAN_TIR_NECROMANCIEN = 11;
+
+    constexpr int LIGNE_NECROMANCIEN_TAKE_HIT = 5;
+    constexpr int NB_PLANS_NECROMANCIEN_TAKE_HIT = 5;
+    constexpr float DUREE_PLAN_NECROMANCIEN_TAKE_HIT = 0.075f;
+
+    constexpr int LIGNE_NECROMANCIEN_DEATH = 6;
+    constexpr int NB_PLANS_NECROMANCIEN_DEATH = 9;
+    constexpr float DUREE_PLAN_NECROMANCIEN_DEATH = 0.10f;
 
     // Paramètres et Planches de Sprites de l'Evil Wizard (Combattant rapproché + Lévitation + Champ Magnétique + Chauve-souris)
     constexpr float POSITION_DEPART_WIZARD_X = 880.0f;

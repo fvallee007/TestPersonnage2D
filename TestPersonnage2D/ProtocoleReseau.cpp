@@ -7,24 +7,27 @@ namespace ProtocoleReseau {
         case TypeHeros::HeroKnight: return TypeCombattantReseau::HeroKnight;
         case TypeHeros::Guerrier:   return TypeCombattantReseau::Guerrier;
         case TypeHeros::Duelliste:  return TypeCombattantReseau::Duelliste;
+        case TypeHeros::LeafRanger: return TypeCombattantReseau::LeafRanger;
         default:                    return TypeCombattantReseau::HeroKnight;
         }
     }
 
     TypeCombattantReseau encoderAdversaire(TypeAdversaire type) {
         switch (type) {
-        case TypeAdversaire::FireWorm:    return TypeCombattantReseau::FireWorm;
-        case TypeAdversaire::EvilWizard:  return TypeCombattantReseau::EvilWizard;
-        case TypeAdversaire::Sorciere:    return TypeCombattantReseau::Sorciere;
-        case TypeAdversaire::EvilWizard2: return TypeCombattantReseau::EvilWizard2;
-        default:                          return TypeCombattantReseau::FireWorm;
+        case TypeAdversaire::FireWorm:     return TypeCombattantReseau::FireWorm;
+        case TypeAdversaire::EvilWizard:   return TypeCombattantReseau::EvilWizard;
+        case TypeAdversaire::Sorciere:     return TypeCombattantReseau::Sorciere;
+        case TypeAdversaire::EvilWizard2:  return TypeCombattantReseau::EvilWizard2;
+        case TypeAdversaire::Necromancien: return TypeCombattantReseau::Necromancien;
+        default:                           return TypeCombattantReseau::FireWorm;
         }
     }
 
     bool estCombattantHeros(TypeCombattantReseau type) {
         return type == TypeCombattantReseau::HeroKnight ||
             type == TypeCombattantReseau::Guerrier ||
-            type == TypeCombattantReseau::Duelliste;
+            type == TypeCombattantReseau::Duelliste ||
+            type == TypeCombattantReseau::LeafRanger;
     }
 
     TypeHeros decoderVersHeros(TypeCombattantReseau type) {
@@ -32,17 +35,19 @@ namespace ProtocoleReseau {
         case TypeCombattantReseau::HeroKnight: return TypeHeros::HeroKnight;
         case TypeCombattantReseau::Guerrier:   return TypeHeros::Guerrier;
         case TypeCombattantReseau::Duelliste:  return TypeHeros::Duelliste;
+        case TypeCombattantReseau::LeafRanger: return TypeHeros::LeafRanger;
         default:                               return TypeHeros::HeroKnight;
         }
     }
 
     TypeAdversaire decoderVersAdversaire(TypeCombattantReseau type) {
         switch (type) {
-        case TypeCombattantReseau::FireWorm:    return TypeAdversaire::FireWorm;
-        case TypeCombattantReseau::EvilWizard:  return TypeAdversaire::EvilWizard;
-        case TypeCombattantReseau::Sorciere:    return TypeAdversaire::Sorciere;
-        case TypeCombattantReseau::EvilWizard2: return TypeAdversaire::EvilWizard2;
-        default:                               return TypeAdversaire::FireWorm;
+        case TypeCombattantReseau::FireWorm:     return TypeAdversaire::FireWorm;
+        case TypeCombattantReseau::EvilWizard:   return TypeAdversaire::EvilWizard;
+        case TypeCombattantReseau::Sorciere:     return TypeAdversaire::Sorciere;
+        case TypeCombattantReseau::EvilWizard2:  return TypeAdversaire::EvilWizard2;
+        case TypeCombattantReseau::Necromancien: return TypeAdversaire::Necromancien;
+        default:                                 return TypeAdversaire::FireWorm;
         }
     }
 
@@ -125,7 +130,7 @@ namespace ProtocoleReseau {
         for (const auto& p : snapshot.projectiles) {
             paquet << p.position.x << p.position.y
                 << p.direction.x << p.direction.y
-                << p.estOrbeSorciere
+                << static_cast<std::uint8_t>(p.typeProjectile)
                 << p.enExplosion
                 << static_cast<sf::Uint64>(p.indexPlan);
         }
@@ -244,14 +249,16 @@ namespace ProtocoleReseau {
         outSnapshot.projectiles.reserve(nbProj);
         for (sf::Uint32 i = 0; i < nbProj; ++i) {
             EtatProjectileReseau p;
+            std::uint8_t typeProjRaw = 0;
             sf::Uint64 planRaw = 0;
             if (!(paquet >> p.position.x >> p.position.y
                 >> p.direction.x >> p.direction.y
-                >> p.estOrbeSorciere
+                >> typeProjRaw
                 >> p.enExplosion
                 >> planRaw)) {
                 return false;
             }
+            p.typeProjectile = static_cast<TypeProjectile>(typeProjRaw);
             p.indexPlan = static_cast<std::size_t>(planRaw);
             outSnapshot.projectiles.push_back(p);
         }

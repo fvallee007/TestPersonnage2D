@@ -85,11 +85,11 @@ bool GestionnaireConfig::charger(
                 );
             }
             else if (cle == AppConstants::CLE_CONFIG_CHOIX_BOSS_1V1) {
-                int valBoss = std::clamp(std::stoi(valeurStr), 0, 4);
+                int valBoss = std::clamp(std::stoi(valeurStr), 0, 5);
                 outGameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(valBoss);
             }
             else if (cle == AppConstants::CLE_CONFIG_CHOIX_HEROS) {
-                int valHeros = std::clamp(std::stoi(valeurStr), 0, 2);
+                int valHeros = std::clamp(std::stoi(valeurStr), 0, 3);
                 outGameplay.choixHeros = static_cast<TypeHeros>(valHeros);
             }
             else if (cle == AppConstants::CLE_CONFIG_CHOIX_ARENE) {
@@ -126,12 +126,14 @@ bool GestionnaireConfig::charger(
         const Trophee* tSlime = trophees.getTrophee(CategorieTrophee::Slime);
         const Trophee* tRat = trophees.getTrophee(CategorieTrophee::Rat);
         const Trophee* tMimic = trophees.getTrophee(CategorieTrophee::Mimic);
+        const Trophee* tSquelette = trophees.getTrophee(CategorieTrophee::Squelette);
         Trophee* tGlobal = trophees.getTropheeMutable(CategorieTrophee::MinionsGlobal);
         if (tGlobal != nullptr) {
             int total = (tBat ? tBat->getCompteur() : 0) +
                 (tSlime ? tSlime->getCompteur() : 0) +
                 (tRat ? tRat->getCompteur() : 0) +
-                (tMimic ? tMimic->getCompteur() : 0);
+                (tMimic ? tMimic->getCompteur() : 0) +
+                (tSquelette ? tSquelette->getCompteur() : 0);
             tGlobal->definirCompteur(total);
         }
     }

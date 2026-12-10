@@ -90,6 +90,98 @@ void EcransMatch::calculerPivotsPieds(const std::string& cheminFichier, int nbPl
     }
 }
 
+void EcransMatch::calculerPivotsGrille(
+    const std::string& cheminFichier,
+    int colonnes,
+    int lignes,
+    int ligneCible,
+    int nbPlansLigne,
+    std::vector<float>& outPivotsX,
+    std::vector<float>& outBasPiedsY)
+{
+    outPivotsX.clear();
+    outBasPiedsY.clear();
+
+    sf::Image img;
+    if (!img.loadFromFile(cheminFichier) || colonnes <= 0 || lignes <= 0 || nbPlansLigne <= 0) {
+        return;
+    }
+
+    unsigned int largeurCase = img.getSize().x / static_cast<unsigned int>(colonnes);
+    unsigned int hauteurCase = img.getSize().y / static_cast<unsigned int>(lignes);
+    unsigned int debutY = static_cast<unsigned int>(ligneCible) * hauteurCase;
+    unsigned int finY = debutY + hauteurCase;
+
+    std::vector<float> pivotsMesuresX;
+    std::vector<float> basMesuresY;
+    pivotsMesuresX.reserve(nbPlansLigne);
+    basMesuresY.reserve(nbPlansLigne);
+
+    for (int col = 0; col < nbPlansLigne; ++col) {
+        unsigned int debutX = static_cast<unsigned int>(col) * largeurCase;
+        unsigned int finX = debutX + largeurCase;
+
+        unsigned int minY = finY;
+        unsigned int maxY = debutY;
+        bool pixelTrouve = false;
+
+        for (unsigned int y = debutY; y < finY; ++y) {
+            for (unsigned int x = debutX; x < finX; ++x) {
+                if (img.getPixel(x, y).a > 15) {
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                    pixelTrouve = true;
+                }
+            }
+        }
+
+        if (!pixelTrouve) {
+            continue;
+        }
+
+        float basLocalY = static_cast<float>((maxY - debutY) + 1);
+        unsigned int hauteurVisible = (maxY >= minY) ? (maxY - minY + 1) : 1;
+        unsigned int debutBandeBasseY = (maxY > debutY + static_cast<unsigned int>(hauteurVisible * 0.40f))
+            ? (maxY - static_cast<unsigned int>(hauteurVisible * 0.40f))
+            : minY;
+
+        unsigned int minBandeX = finX;
+        unsigned int maxBandeX = debutX;
+        bool pixelBandeTrouve = false;
+
+        for (unsigned int y = debutBandeBasseY; y <= maxY; ++y) {
+            for (unsigned int x = debutX; x < finX; ++x) {
+                if (img.getPixel(x, y).a > 15) {
+                    if (x < minBandeX) minBandeX = x;
+                    if (x > maxBandeX) maxBandeX = x;
+                    pixelBandeTrouve = true;
+                }
+            }
+        }
+
+        if (pixelBandeTrouve) {
+            float minLocalX = static_cast<float>(minBandeX - debutX);
+            float maxLocalX = static_cast<float>(maxBandeX - debutX);
+            pivotsMesuresX.push_back((minLocalX + maxLocalX) * 0.5f);
+        }
+        basMesuresY.push_back(basLocalY);
+    }
+
+    float pivotFixeX = static_cast<float>(largeurCase) * 0.5f;
+    if (!pivotsMesuresX.empty()) {
+        std::sort(pivotsMesuresX.begin(), pivotsMesuresX.end());
+        pivotFixeX = pivotsMesuresX[pivotsMesuresX.size() / 2];
+    }
+
+    float basFixeY = static_cast<float>(hauteurCase) * 0.78f;
+    if (!basMesuresY.empty()) {
+        basFixeY = *std::max_element(basMesuresY.begin(), basMesuresY.end());
+    }
+
+    outPivotsX.assign(nbPlansLigne, pivotFixeX);
+    outBasPiedsY.assign(nbPlansLigne, basFixeY);
+}
+
 bool EcransMatch::initialiser(const sf::Font& police, const InterfacePixel* kitUi) {
     m_police = police;
     m_kitUi = kitUi;
@@ -144,8 +236,29 @@ bool EcransMatch::initialiser(const sf::Font& police, const InterfacePixel* kitU
         return false;
     }
 
+    if (!m_animNecromancienIdle.chargerLigneGrille(
+        AppConstants::CHEMIN_NECROMANCIEN_SHEET, AppConstants::COLONNES_NECROMANCIEN_SHEET, AppConstants::LIGNES_NECROMANCIEN_SHEET,
+        AppConstants::LIGNE_NECROMANCIEN_IDLE, AppConstants::NB_PLANS_NECROMANCIEN_IDLE, AppConstants::DUREE_PLAN_NECROMANCIEN_IDLE, true)) {
+        return false;
+    }
+
+    if (!m_animNecromancienDeath.chargerLigneGrille(
+        AppConstants::CHEMIN_NECROMANCIEN_SHEET, AppConstants::COLONNES_NECROMANCIEN_SHEET, AppConstants::LIGNES_NECROMANCIEN_SHEET,
+        AppConstants::LIGNE_NECROMANCIEN_DEATH, AppConstants::NB_PLANS_NECROMANCIEN_DEATH, AppConstants::DUREE_PLAN_NECROMANCIEN_DEATH, false)) {
+        return false;
+    }
+
     calculerPivotsPieds(AppConstants::CHEMIN_WIZARD2_IDLE, AppConstants::NB_PLANS_WIZARD2_IDLE, m_pivotsWizard2IdleX, m_basWizard2IdleY);
     calculerPivotsPieds(AppConstants::CHEMIN_WIZARD2_DEATH, AppConstants::NB_PLANS_WIZARD2_DEATH, m_pivotsWizard2DeathX, m_basWizard2DeathY);
+
+    calculerPivotsGrille(
+        AppConstants::CHEMIN_NECROMANCIEN_SHEET, AppConstants::COLONNES_NECROMANCIEN_SHEET, AppConstants::LIGNES_NECROMANCIEN_SHEET,
+        AppConstants::LIGNE_NECROMANCIEN_IDLE, AppConstants::NB_PLANS_NECROMANCIEN_IDLE, m_pivotsNecromancienIdleX, m_basNecromancienIdleY
+    );
+    calculerPivotsGrille(
+        AppConstants::CHEMIN_NECROMANCIEN_SHEET, AppConstants::COLONNES_NECROMANCIEN_SHEET, AppConstants::LIGNES_NECROMANCIEN_SHEET,
+        AppConstants::LIGNE_NECROMANCIEN_DEATH, AppConstants::NB_PLANS_NECROMANCIEN_DEATH, m_pivotsNecromancienDeathX, m_basNecromancienDeathY
+    );
 
     m_voileFond.setSize(sf::Vector2f(
         static_cast<float>(AppConstants::LARGEUR_FENETRE),
@@ -202,6 +315,7 @@ void EcransMatch::ouvrirConfirmationQuitterMatch(TypeAdversaire adversaireActif)
     m_animWizardIdle.reinitialiser();
     m_animSorciereIdle.reinitialiser();
     m_animWizard2Idle.reinitialiser();
+    m_animNecromancienIdle.reinitialiser();
     mettreAJourSprites();
 }
 
@@ -231,6 +345,8 @@ void EcransMatch::ouvrirPanneauInterManche(TypeAdversaire adversaireManche, bool
     m_animSorciereDeath.reinitialiser();
     m_animWizard2Idle.reinitialiser();
     m_animWizard2Death.reinitialiser();
+    m_animNecromancienIdle.reinitialiser();
+    m_animNecromancienDeath.reinitialiser();
     mettreAJourSprites();
 }
 
@@ -442,7 +558,10 @@ void EcransMatch::mettreAJour(float dt, const GestionnaireManette& manette) {
 
     if (m_typeActif == TypeModal::QuitterMatch) {
         m_animHeroIdle.mettreAJour(dt);
-        if (m_adversaireAffiche == TypeAdversaire::EvilWizard2) {
+        if (m_adversaireAffiche == TypeAdversaire::Necromancien) {
+            m_animNecromancienIdle.mettreAJour(dt);
+        }
+        else if (m_adversaireAffiche == TypeAdversaire::EvilWizard2) {
             m_animWizard2Idle.mettreAJour(dt);
         }
         else if (m_adversaireAffiche == TypeAdversaire::Sorciere) {
@@ -459,7 +578,10 @@ void EcransMatch::mettreAJour(float dt, const GestionnaireManette& manette) {
     else if (m_typeActif == TypeModal::InterManche) {
         if (m_heroGagneManche) {
             m_animHeroIdle.mettreAJour(dt);
-            if (m_adversaireAffiche == TypeAdversaire::EvilWizard2) {
+            if (m_adversaireAffiche == TypeAdversaire::Necromancien) {
+                m_animNecromancienDeath.mettreAJour(dt);
+            }
+            else if (m_adversaireAffiche == TypeAdversaire::EvilWizard2) {
                 m_animWizard2Death.mettreAJour(dt);
             }
             else if (m_adversaireAffiche == TypeAdversaire::Sorciere) {
@@ -474,7 +596,10 @@ void EcransMatch::mettreAJour(float dt, const GestionnaireManette& manette) {
         }
         else {
             m_animHeroDeath.mettreAJour(dt);
-            if (m_adversaireAffiche == TypeAdversaire::EvilWizard2) {
+            if (m_adversaireAffiche == TypeAdversaire::Necromancien) {
+                m_animNecromancienIdle.mettreAJour(dt);
+            }
+            else if (m_adversaireAffiche == TypeAdversaire::EvilWizard2) {
                 m_animWizard2Idle.mettreAJour(dt);
             }
             else if (m_adversaireAffiche == TypeAdversaire::Sorciere) {
@@ -515,7 +640,24 @@ void EcransMatch::mettreAJourSprites() {
         m_spriteHero.setPosition(centreX - 145.0f, 415.0f);
 
         bool adversaireEnVie = (m_typeActif == TypeModal::QuitterMatch) || !m_heroGagneManche;
-        if (m_adversaireAffiche == TypeAdversaire::EvilWizard2) {
+        if (m_adversaireAffiche == TypeAdversaire::Necromancien) {
+            const Animation& animNecro = adversaireEnVie ? m_animNecromancienIdle : m_animNecromancienDeath;
+            const std::vector<float>& pivotsX = adversaireEnVie ? m_pivotsNecromancienIdleX : m_pivotsNecromancienDeathX;
+            const std::vector<float>& basY = adversaireEnVie ? m_basNecromancienIdleY : m_basNecromancienDeathY;
+
+            m_spriteAdversaire.setTexture(animNecro.getTextureActuelle(), true);
+            m_spriteAdversaire.setTextureRect(animNecro.getRectActuel());
+            sf::FloatRect bNecro = m_spriteAdversaire.getLocalBounds();
+            std::size_t idx = animNecro.getIndexActuel();
+
+            float origX = (idx < pivotsX.size()) ? pivotsX[idx] : (bNecro.width * 0.5f);
+            float origY = (idx < basY.size()) ? basY[idx] : (bNecro.height * 0.78f);
+
+            m_spriteAdversaire.setOrigin(origX, origY);
+            m_spriteAdversaire.setScale(-AppConstants::ECHELLE_NECROMANCIEN, AppConstants::ECHELLE_NECROMANCIEN);
+            m_spriteAdversaire.setPosition(centreX + 145.0f, 415.0f);
+        }
+        else if (m_adversaireAffiche == TypeAdversaire::EvilWizard2) {
             const Animation& animWiz2 = adversaireEnVie ? m_animWizard2Idle : m_animWizard2Death;
             const std::vector<float>& pivotsX = adversaireEnVie ? m_pivotsWizard2IdleX : m_pivotsWizard2DeathX;
             const std::vector<float>& basY = adversaireEnVie ? m_basWizard2IdleY : m_basWizard2DeathY;
@@ -711,6 +853,9 @@ void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette&
     }
     else if (m_adversaireAffiche == TypeAdversaire::EvilWizard2) {
         nomEnnemi = "LE SORCIER D'OMBRE";
+    }
+    else if (m_adversaireAffiche == TypeAdversaire::Necromancien) {
+        nomEnnemi = "LE NÉCROMANCIEN";
     }
 
     std::string titreStr;

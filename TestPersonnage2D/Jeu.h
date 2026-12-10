@@ -11,16 +11,19 @@
 #include "HeroKnight.h"
 #include "Guerrier.h"
 #include "Duelliste.h"
+#include "LeafRanger.h"
 #include "Ennemi.h"
 #include "Worm.h"
 #include "EvilWizard.h"
 #include "Sorciere.h"
 #include "EvilWizard2.h"
+#include "Necromancien.h"
 #include "Minion.h"
 #include "ChauveSouris.h"
 #include "Slime.h"
 #include "Rat.h"
 #include "Mimic.h"
+#include "Squelette.h"
 #include "Projectile.h"
 #include "GestionnaireParticules.h"
 #include "MenuPause.h"
@@ -38,7 +41,7 @@ class Jeu {
 public:
     Jeu();
 
-    // Prépare la fenêtre, le décor, les 3 héros, les 4 boss, les minions, les manettes, l'audio et l'interface
+    // Prépare la fenêtre, le décor, les 3 héros, les 5 boss, les minions, les manettes, l'audio et l'interface
     bool initialiser();
 
     // Boucle principale (événements -> mise à jour -> rendu)
@@ -62,6 +65,7 @@ private:
     TypeMinionAssignation getMinionFixePourAdversaire(TypeAdversaire type) const;
     int compterMinionsActifsEcran() const;
     bool invoquerMinionAllie(const sf::Vector2f& positionSol, bool regardeADroite);
+    bool invoquerSqueletteAllie(const sf::Vector2f& positionSol, bool regardeADroite);
     void enregistrerEliminationMinion(CategorieTrophee especeMinion, const sf::Vector2f& positionImpact);
     void synchroniserDisponibiliteModeJeu();
     void sauvegarderConfiguration();
@@ -78,7 +82,7 @@ private:
     void validerOptionPreparation();
     void dessinerEcranPreparation();
 
-    // Salon & Combat JcJ en Ligne (Hôte / Client, 7 combattants sans doublon, minions distincts)
+    // Salon & Combat JcJ en Ligne (Hôte / Client, 8 combattants sans doublon, minions distincts)
     void ouvrirSalonEnLigne();
     void fermerSalonEnLigneEtRetourTitre();
     void traiterEvenementsSalonEnLigne(const sf::Event& evenement, const sf::Vector2f& posSourisLogique);
@@ -107,10 +111,10 @@ private:
     sf::View m_vueLogique;
     DecorArene m_decor;
 
-    std::array<std::unique_ptr<Personnage>, 3> m_heros;
+    std::array<std::unique_ptr<Personnage>, 4> m_heros;
     Personnage* m_heroCourant;
 
-    std::array<std::unique_ptr<Ennemi>, 4> m_ennemis;
+    std::array<std::unique_ptr<Ennemi>, 5> m_ennemis;
     Ennemi* m_adversaireCourant;
     std::vector<TypeAdversaire> m_ennemisElimines;
     ParametresGameplay m_gameplay;
@@ -121,6 +125,7 @@ private:
     std::vector<std::unique_ptr<Slime>> m_slimes;
     std::vector<std::unique_ptr<Rat>> m_rats;
     std::vector<std::unique_ptr<Mimic>> m_mimics;
+    std::vector<std::unique_ptr<Squelette>> m_squelettes;
 
     std::vector<Projectile> m_projectiles;
     GestionnaireParticules m_particules;

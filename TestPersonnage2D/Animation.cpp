@@ -74,6 +74,37 @@ bool Animation::chargerGrille(const std::string& cheminFichier, int colonnes, in
     return !m_rectangles.empty();
 }
 
+bool Animation::chargerLigneGrille(const std::string& cheminFichier, int colonnes, int lignes, int ligneCible, int nombrePlansLigne, float dureeParPlan, bool enBoucle) {
+    m_textures.clear();
+    m_rectangles.clear();
+    m_estPlancheUnique = true;
+    m_dureeParPlan = dureeParPlan;
+    m_enBoucle = enBoucle;
+    reinitialiser();
+
+    if (colonnes <= 0 || lignes <= 0 || ligneCible < 0 || ligneCible >= lignes || nombrePlansLigne <= 0) {
+        return false;
+    }
+
+    auto texture = std::make_unique<sf::Texture>();
+    if (!texture->loadFromFile(cheminFichier)) {
+        std::cerr << "[Erreur] Impossible de charger la planche de sprites : " << cheminFichier << std::endl;
+        return false;
+    }
+
+    sf::Vector2u tailleTotale = texture->getSize();
+    int largeurPlan = static_cast<int>(tailleTotale.x) / colonnes;
+    int hauteurPlan = static_cast<int>(tailleTotale.y) / lignes;
+    int nbCols = std::min(nombrePlansLigne, colonnes);
+
+    for (int col = 0; col < nbCols; ++col) {
+        m_rectangles.emplace_back(col * largeurPlan, ligneCible * hauteurPlan, largeurPlan, hauteurPlan);
+    }
+
+    m_textures.push_back(std::move(texture));
+    return !m_rectangles.empty();
+}
+
 void Animation::mettreAJour(float dt) {
     if (m_rectangles.empty() || m_terminee) {
         return;
@@ -125,4 +156,42 @@ std::size_t Animation::getIndexActuel() const {
 
 bool Animation::estTerminee() const {
     return m_terminee;
+}
+
+bool Animation::chargerSegmentsGrille(const std::string& cheminFichier, int colonnes, int lignes, const std::vector<std::pair<int, int>>& segmentsLignePlans, float dureeParPlan, bool enBoucle) {
+    m_textures.clear();
+    m_rectangles.clear();
+    m_estPlancheUnique = true;
+    m_dureeParPlan = dureeParPlan;
+    m_enBoucle = enBoucle;
+    reinitialiser();
+
+    if (colonnes <= 0 || lignes <= 0 || segmentsLignePlans.empty()) {
+        return false;
+    }
+
+    auto texture = std::make_unique<sf::Texture>();
+    if (!texture->loadFromFile(cheminFichier)) {
+        std::cerr << "[Erreur] Impossible de charger la planche de sprites : " << cheminFichier << std::endl;
+        return false;
+    }
+
+    sf::Vector2u tailleTotale = texture->getSize();
+    int largeurPlan = static_cast<int>(tailleTotale.x) / colonnes;
+    int hauteurPlan = static_cast<int>(tailleTotale.y) / lignes;
+
+    for (const auto& segment : segmentsLignePlans) {
+        int ligneCible = segment.first;
+        int nombrePlansLigne = segment.second;
+        if (ligneCible < 0 || ligneCible >= lignes || nombrePlansLigne <= 0) {
+            continue;
+        }
+        int nbCols = std::min(nombrePlansLigne, colonnes);
+        for (int col = 0; col < nbCols; ++col) {
+            m_rectangles.emplace_back(col * largeurPlan, ligneCible * hauteurPlan, largeurPlan, hauteurPlan);
+        }
+    }
+
+    m_textures.push_back(std::move(texture));
+    return !m_rectangles.empty();
 }

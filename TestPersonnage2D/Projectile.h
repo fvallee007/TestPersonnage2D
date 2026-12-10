@@ -5,7 +5,10 @@
 
 enum class TypeProjectile {
     BouleDeFeuWorm = 0,
-    OrbeArcaniqueSorciere = 1
+    OrbeArcaniqueSorciere = 1,
+    OrbeNecromancien = 2,
+    FlecheLeafRanger = 3,
+    VoleeFlechesLeafRanger = 4
 };
 
 class Projectile {
@@ -35,6 +38,7 @@ public:
     sf::Vector2f getDirection() const { return m_direction; }
     std::size_t getIndexPlan() const;
     int getDegats() const;
+    bool estProjectileHeros() const;
     bool vaVersLaDroite() const;
     bool estEnExplosion() const;
     bool estDetruit() const;
@@ -42,8 +46,15 @@ public:
     // Dessine le projectile (et sa hitbox si F1 est activé)
     void dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes = false) const;
 
+    void setPositionX(float x);
+
 private:
+
+
     void mettreAJourSprite();
+    static sf::Vector2f mesurerCentreRectangle(const sf::Image& img, const sf::IntRect& rect);
+    static sf::Vector2f mesurerAncrageGaucheRectangle(const sf::Image& img, const sf::IntRect& rect);
+
 
 private:
     TypeProjectile m_type;
@@ -51,10 +62,20 @@ private:
     Animation m_animDeplacement;
     Animation m_animExplosion;
 
+    std::vector<sf::Vector2f> m_originesDeplacement;
+    std::vector<sf::Vector2f> m_originesExplosion;
+
+
+    bool m_aOriginePersonnalisee;
+
     sf::Vector2f m_position;
     sf::Vector2f m_direction;
     bool m_versLaDroite;
     float m_angleDegres;
     bool m_enExplosion;
     bool m_detruit;
+
+    bool m_degatsVoleeAppliques;
+
+
 };

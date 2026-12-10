@@ -17,6 +17,12 @@ public:
     // Méthode 3 : Charge une grille 2D (colonnes x lignes) en limitant éventuellement au nombre exact de plans actifs
     bool chargerGrille(const std::string& cheminFichier, int colonnes, int lignes, int nombrePlansActifs, float dureeParPlan, bool enBoucle);
 
+    // Méthode 4 : Charge une ligne précise d'une grille 2D (colonnes x lignes) sur nombrePlansLigne colonnes
+    bool chargerLigneGrille(const std::string& cheminFichier, int colonnes, int lignes, int ligneCible, int nombrePlansLigne, float dureeParPlan, bool enBoucle);
+
+    // Méthode 5 : Charge et enchaîne plusieurs segments (ligne, nbPlans) d'une même grille 2D
+    bool chargerSegmentsGrille(const std::string& cheminFichier, int colonnes, int lignes, const std::vector<std::pair<int, int>>& segmentsLignePlans, float dureeParPlan, bool enBoucle);
+
     // Met à jour le chronomètre et change de plan si nécessaire
     void mettreAJour(float dt);
 

@@ -35,6 +35,7 @@ public:
 
 private:
     void calculerPivotsPieds(const std::string& cheminFichier, int nbPlans, std::vector<float>& outPivotsX, std::vector<float>& outBasPiedsY);
+    void calculerPivotsGrille(const std::string& cheminFichier, int colonnes, int lignes, int ligneCible, int nbPlansLigne, std::vector<float>& outPivotsX, std::vector<float>& outBasPiedsY);
     void mettreAJourSprites();
 
 private:
@@ -56,11 +57,18 @@ private:
     Animation m_animSorciereDeath;
     Animation m_animWizard2Idle;
     Animation m_animWizard2Death;
+    Animation m_animNecromancienIdle;
+    Animation m_animNecromancienDeath;
 
     std::vector<float> m_pivotsWizard2IdleX;
     std::vector<float> m_basWizard2IdleY;
     std::vector<float> m_pivotsWizard2DeathX;
     std::vector<float> m_basWizard2DeathY;
+
+    std::vector<float> m_pivotsNecromancienIdleX;
+    std::vector<float> m_basNecromancienIdleY;
+    std::vector<float> m_pivotsNecromancienDeathX;
+    std::vector<float> m_basNecromancienDeathY;
 
     sf::Sprite m_spriteHero;
     sf::Sprite m_spriteAdversaire;

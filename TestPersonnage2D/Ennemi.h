@@ -25,6 +25,7 @@ struct EmissionProjectileEnnemi {
     sf::Vector2f positionDepart;
     sf::Vector2f directionNormalisee;
     bool estOrbeSorciere = false;
+    bool estOrbeNecromancien = false;
     IdSon sonTir = IdSon::TirBouleDeFeu;
 };
 
