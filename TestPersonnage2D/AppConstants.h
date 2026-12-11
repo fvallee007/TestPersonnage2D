@@ -159,6 +159,11 @@ namespace AppConstants {
     constexpr const char* DECOR_ROCKY_MAIN_BUILD = "assets/Decor/Rocky Level/main_lev_build.png";
     constexpr const char* DECOR_ROCKY_OTHER_BUILD = "assets/Decor/Rocky Level/other_lev_build.png";
 
+    // Décor Caverne Fantastique (assets/Decor/FantasyCave/)
+    constexpr const char* DECOR_CAVE_MAIN_BUILD = "assets/Decor/FantasyCave/mainlev_build.png";
+    constexpr const char* DECOR_CAVE_PROPS1 = "assets/Decor/FantasyCave/props1.png";
+    constexpr const char* DECOR_CAVE_PROPS2 = "assets/Decor/FantasyCave/props2.png";
+
     // Décor PixelPlateformer (Arrière-plan multi-couches & éclairages animés)
     constexpr const char* DECOR_BG_01 = "assets/Decor/PixelPlateformer/01 background.png";
     constexpr const char* DECOR_BG_02 = "assets/Decor/PixelPlateformer/02 background.png";

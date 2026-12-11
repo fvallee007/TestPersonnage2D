@@ -171,6 +171,7 @@
     <ClInclude Include="InterfacePixel.h" />
     <ClInclude Include="Jeu.h" />
     <ClInclude Include="LeafRanger.h" />
+    <ClInclude Include="MenuAccueil.h" />
     <ClInclude Include="MenuPause.h" />
     <ClInclude Include="Mimic.h" />
     <ClInclude Include="Minion.h" />
@@ -213,6 +214,7 @@
     </ClCompile>
     <ClCompile Include="LeafRanger.cpp" />
     <ClCompile Include="main.cpp" />
+    <ClCompile Include="MenuAccueil.cpp" />
     <ClCompile Include="MenuPause.cpp" />
     <ClCompile Include="Mimic.cpp" />
     <ClCompile Include="Minion.cpp" />

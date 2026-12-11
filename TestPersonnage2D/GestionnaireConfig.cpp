@@ -93,7 +93,7 @@ bool GestionnaireConfig::charger(
                 outGameplay.choixHeros = static_cast<TypeHeros>(valHeros);
             }
             else if (cle == AppConstants::CLE_CONFIG_CHOIX_ARENE) {
-                int valArene = std::clamp(std::stoi(valeurStr), 0, 6);
+                int valArene = std::clamp(std::stoi(valeurStr), 0, 7);
                 outGameplay.choixArene = static_cast<ChoixArene>(valArene);
             }
             else if (cle.rfind("balance_son_", 0) == 0) {

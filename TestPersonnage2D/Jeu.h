@@ -29,6 +29,7 @@
 #include "MenuPause.h"
 #include "EcransMatch.h"
 #include "EcranSortie.h"
+#include "MenuAccueil.h"
 #include "GestionnaireAudio.h"
 #include "GestionnaireManette.h"
 #include "GestionnaireConfig.h"
@@ -79,13 +80,7 @@ private:
     void mettreAJourVueFenetre(unsigned int largeurFenetre, unsigned int hauteurFenetre);
     sf::Vector2f convertirSourisVersLogique(int pixelX, int pixelY) const;
 
-    // Navigation Écran Titre et Écrans de Préparation (Solo / 1c1)
-    void validerOptionMenuTitre();
-    void ouvrirPreparationSolo();
-    void ouvrirPreparation1v1();
-    void ajusterOptionPreparation(int direction);
-    void validerOptionPreparation();
-    void dessinerEcranPreparation();
+  
 
     // Salon & Combat JcJ en Ligne (Hôte / Client, 8 combattants sans doublon, minions distincts)
     void ouvrirSalonEnLigne();
@@ -107,7 +102,6 @@ private:
     void rendre();
 
     void initialiserHud();
-    void initialiserEcranTitre();
     void mettreAJourTexteHud();
     void mettreAJourScoreHud();
 
@@ -138,6 +132,7 @@ private:
     std::vector<Projectile> m_projectiles;
     GestionnaireParticules m_particules;
     MenuPause m_menuPause;
+    MenuAccueil m_menuAccueil;
     EcransMatch m_ecransMatch;
     EcranSortie m_ecranSortie;
     GestionnaireAudio m_audio;
@@ -192,20 +187,6 @@ private:
     bool m_manetteEtaitConnectee;
     bool m_manetteJ2EtaitConnectee;
 
-    std::size_t m_indexSelectionTitre;
-    int m_indexSurvolTitre;
-    bool m_clicMaintenuTitre;
-
-    std::size_t m_indexSelectionPreparation;
-    int m_indexSurvolPreparation;
-    bool m_clicMaintenuPreparation;
-    sf::Vector2f m_posSourisPreparation;
-
-    float m_cooldownNavTitreManette;
-    mutable std::vector<sf::FloatRect> m_zonesClicTitre;
-    mutable std::vector<sf::FloatRect> m_zonesClicPreparation;
-    mutable ZonesClicStepper m_zonesStepperMaxEcran;
-    mutable ZonesClicStepper m_zonesStepperMaxManche;
 
     sf::Font m_policeHud;
     sf::Text m_texteHud;
@@ -215,10 +196,8 @@ private:
     sf::RectangleShape m_fondScoreMatch;
 
     sf::RectangleShape m_voileEcranTitre;
-    sf::RectangleShape m_panneauEcranTitre;
-    sf::Text m_titrePrincipal;
-    sf::Text m_sousTitrePrincipal;
-    sf::Text m_inviteDemarrerTitre;
+   
+  
 
     sf::RectangleShape m_voileFonduFinMatch;
 };

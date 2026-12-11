@@ -182,11 +182,15 @@ std::string MenuPause::getLibelleChoixArene(ChoixArene arene) {
         return "Forêt Sombre";
     case ChoixArene::GouffreRocheux:
         return "Gouffre Rocheux";
+    case ChoixArene::CaverneFantastique:
+        return "Caverne Fantastique";
     case ChoixArene::ProgressionManche:
     default:
         return "M1 Cité -> M2 Crypte -> M3 Cimes";
     }
 }
+
+
 
 std::size_t MenuPause::getNombreOptionsPage() const {
     switch (m_pageActuelle) {
@@ -268,6 +272,7 @@ void MenuPause::cyclerModeJeuDisponible(
     }
 }
 
+
 void MenuPause::ajusterValeurHorizontale(
     int direction,
     GestionnaireAudio& audio,
@@ -281,9 +286,9 @@ void MenuPause::ajusterValeurHorizontale(
     }
 
     if (m_pageActuelle == PageMenu::GameplayHub && m_indexSelection == 3 && m_modeParametresTitre) {
-        int val = (static_cast<int>(gameplay.choixArene) + direction) % 7;
+        int val = (static_cast<int>(gameplay.choixArene) + direction) % 8;
         if (val < 0) {
-            val += 7;
+            val += 8;
         }
         gameplay.choixArene = static_cast<ChoixArene>(val);
         audio.jouerSon(IdSon::ParadeBouclier);
@@ -377,6 +382,9 @@ void MenuPause::ajusterValeurHorizontale(
         audio.jouerSon(idSon);
     }
 }
+
+
+
 void MenuPause::appliquerGlissementSliderAudio(
     float sourisX,
     GestionnaireAudio& audio,

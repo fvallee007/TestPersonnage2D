@@ -29,7 +29,8 @@ enum class ChoixArene {
     CrypteDonjon = 3,
     CimesRocheuses = 4,
     ForetSombre = 5,
-    GouffreRocheux = 6
+    GouffreRocheux = 6,
+    CaverneFantastique = 7
 };
 
 struct ParametresGameplay {

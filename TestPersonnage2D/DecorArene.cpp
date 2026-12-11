@@ -1,17 +1,42 @@
+
+
+
 #include "DecorArene.h"
 #include "AppConstants.h"
 #include <algorithm>
 #include <cmath>
 
+
 DecorArene::DecorArene()
     : m_aBgPixelArt(false)
     , m_aFondForetSombre(false)
     , m_aDecorRocky(false)
+    , m_aDecorCave(false)
     , m_aSpritesEclairage(false)
     , m_cielDegradeSecours(sf::Quads, 8)
     , m_tempsAnimationDecor(0.0f)
 {
 }
+
+DefinitionNiveau DecorArene::creerDefinitionNiveauCaverneFantastique() {
+    DefinitionNiveau def;
+    def.typeArene = TypeArene::CaverneFantastique;
+    def.id = "caverne_fantastique";
+    def.nomAffichage = "Caverne Fantastique";
+    def.positionSolY = AppConstants::POSITION_SOL_Y;
+    // 3 plateformes :
+    // - 2 passerelles en bois de mine à mi-hauteur gauche/droite (Y=442, accessibles depuis le sol Y=580)
+    // - 1 corniche rocheuse centrale en hauteur (Y=312, accessible depuis les 2 passerelles latérales)
+    def.plateformes = {
+        sf::FloatRect(145.0f, 442.0f, 224.0f, 24.0f),
+        sf::FloatRect(911.0f, 442.0f, 224.0f, 24.0f),
+        sf::FloatRect(512.0f, 312.0f, 256.0f, 28.0f)
+    };
+    def.teinteAmbiante = sf::Color::White;
+    def.avecEclairageInterieur = true;
+    return def;
+}
+
 
 DefinitionNiveau DecorArene::creerDefinitionNiveauCiteDefaut() {
     DefinitionNiveau def;
@@ -147,8 +172,13 @@ bool DecorArene::chargerArene(TypeArene typeArene) {
     if (typeArene == TypeArene::GouffreRocheux) {
         return chargerNiveau(creerDefinitionNiveauGouffreRocheux());
     }
+    if (typeArene == TypeArene::CaverneFantastique) {
+        return chargerNiveau(creerDefinitionNiveauCaverneFantastique());
+    }
     return chargerNiveau(creerDefinitionNiveauCiteDefaut());
 }
+
+
 
 void DecorArene::assemblerCouchesArrierePlan(float largeurFenetre, float hauteurSol) {
     m_spritesArrierePlan.clear();
@@ -181,6 +211,259 @@ void DecorArene::assemblerCouchesArrierePlan(float largeurFenetre, float hauteur
     ajouterCoucheRepetee(m_texBg03, estCimes ? sf::Color(220, 235, 255) : sf::Color(245, 238, 240), 0.0f);
     ajouterCoucheRepetee(m_texBg04, estCimes ? sf::Color(195, 215, 235) : sf::Color(225, 230, 225), 4.0f);
     ajouterCoucheRepetee(m_texBg05, estCimes ? sf::Color(185, 208, 228) : sf::Color(215, 225, 215), 8.0f);
+}
+
+
+bool DecorArene::construireAreneCaverneFantastique(float largeurFenetre, float hauteurSol) {
+    m_elementsFondCrypte.clear();
+    m_spritesCaveArrierePlan.clear();
+    m_spritesCavePremierPlan.clear();
+    m_mursLateraux.clear();
+    m_tuilesSol.clear();
+    m_tuilesPlateformes.clear();
+    m_borduresPlateformes.clear();
+    m_aDecorCave = false;
+
+    if (!m_texCaveMainBuild.loadFromFile(AppConstants::DECOR_CAVE_MAIN_BUILD) ||
+        !m_texCaveProps1.loadFromFile(AppConstants::DECOR_CAVE_PROPS1) ||
+        !m_texCaveProps2.loadFromFile(AppConstants::DECOR_CAVE_PROPS2)) {
+        return false;
+    }
+    m_texCaveMainBuild.setSmooth(false);
+    m_texCaveProps1.setSmooth(false);
+    m_texCaveProps2.setSmooth(false);
+
+    sf::Vector2u szMain = m_texCaveMainBuild.getSize();
+    sf::Vector2u szP1 = m_texCaveProps1.getSize();
+    sf::Vector2u szP2 = m_texCaveProps2.getSize();
+
+    // 1. Fond caverneux profond + voûte rocheuse
+    sf::RectangleShape fondGrotte(sf::Vector2f(largeurFenetre, hauteurSol));
+    fondGrotte.setPosition(0.0f, 0.0f);
+    fondGrotte.setFillColor(sf::Color(12, 13, 20));
+    m_elementsFondCrypte.push_back(fondGrotte);
+
+    sf::RectangleShape vouteGrotte(sf::Vector2f(largeurFenetre, 34.0f));
+    vouteGrotte.setPosition(0.0f, 0.0f);
+    vouteGrotte.setFillColor(sf::Color(8, 9, 14));
+    m_elementsFondCrypte.push_back(vouteGrotte);
+
+    // 2. Colonnes rocheuses modulaires en arrière-plan lointain (props1.png moitié basse)
+    sf::IntRect rectColonne1(
+        static_cast<int>(szP1.x * 0.025f),
+        static_cast<int>(szP1.y * 0.515f),
+        static_cast<int>(szP1.x * 0.135f),
+        static_cast<int>(szP1.y * 0.480f)
+    );
+    sf::IntRect rectColonne2(
+        static_cast<int>(szP1.x * 0.225f),
+        static_cast<int>(szP1.y * 0.455f),
+        static_cast<int>(szP1.x * 0.165f),
+        static_cast<int>(szP1.y * 0.405f)
+    );
+
+    const float colsX[4] = { 175.0f, 475.0f, 805.0f, 1105.0f };
+    for (int i = 0; i < 4; ++i) {
+        const sf::IntRect& rCol = (i % 2 == 0) ? rectColonne1 : rectColonne2;
+        sf::Sprite col(m_texCaveProps1, rCol);
+        sf::FloatRect lb = col.getLocalBounds();
+        col.setOrigin(lb.width * 0.5f, lb.height);
+        float scaleY = (hauteurSol + 12.0f) / std::max(1.0f, lb.height);
+        col.setScale(1.15f, scaleY);
+        col.setPosition(colsX[i], hauteurSol);
+        col.setColor(sf::Color(115, 120, 145, 195));
+        m_spritesCaveArrierePlan.push_back(col);
+    }
+
+    // 3. Stalactites suspendues au plafond (props1.png rangée inversée du haut)
+    sf::IntRect rectStalactiteA(
+        static_cast<int>(szP1.x * 0.015f),
+        static_cast<int>(szP1.y * 0.132f),
+        static_cast<int>(szP1.x * 0.115f),
+        static_cast<int>(szP1.y * 0.118f)
+    );
+    sf::IntRect rectStalactiteB(
+        static_cast<int>(szP1.x * 0.545f),
+        static_cast<int>(szP1.y * 0.132f),
+        static_cast<int>(szP1.x * 0.095f),
+        static_cast<int>(szP1.y * 0.095f)
+    );
+    const float stalX[5] = { 110.0f, 365.0f, 640.0f, 915.0f, 1170.0f };
+    for (int i = 0; i < 5; ++i) {
+        const sf::IntRect& rStal = (i % 2 == 0) ? rectStalactiteA : rectStalactiteB;
+        sf::Sprite stal(m_texCaveProps1, rStal);
+        sf::FloatRect lb = stal.getLocalBounds();
+        stal.setOrigin(lb.width * 0.5f, 0.0f);
+        stal.setScale(1.25f, 1.25f);
+        stal.setPosition(stalX[i], 24.0f);
+        stal.setColor(sf::Color(150, 155, 180, 225));
+        m_spritesCaveArrierePlan.push_back(stal);
+    }
+
+    // 4. Massifs rocheux moussus et arbres d'oasis souterraine au second plan (props2.png)
+    sf::IntRect rectMassifMousse(
+        static_cast<int>(szP2.x * 0.020f),
+        static_cast<int>(szP2.y * 0.805f),
+        static_cast<int>(szP2.x * 0.355f),
+        static_cast<int>(szP2.y * 0.185f)
+    );
+    sf::IntRect rectGrandMassif(
+        static_cast<int>(szP2.x * 0.420f),
+        static_cast<int>(szP2.y * 0.720f),
+        static_cast<int>(szP2.x * 0.565f),
+        static_cast<int>(szP2.y * 0.270f)
+    );
+    sf::IntRect rectArbreOasis(
+        static_cast<int>(szP2.x * 0.375f),
+        static_cast<int>(szP2.y * 0.025f),
+        static_cast<int>(szP2.x * 0.225f),
+        static_cast<int>(szP2.y * 0.165f)
+    );
+    sf::IntRect rectBuissonOasis(
+        static_cast<int>(szP2.x * 0.665f),
+        static_cast<int>(szP2.y * 0.095f),
+        static_cast<int>(szP2.x * 0.115f),
+        static_cast<int>(szP2.y * 0.095f)
+    );
+
+    {
+        sf::Sprite massifGauche(m_texCaveProps2, rectMassifMousse);
+        sf::FloatRect lbG = massifGauche.getLocalBounds();
+        massifGauche.setOrigin(lbG.width * 0.5f, lbG.height);
+        massifGauche.setScale(1.15f, 1.15f);
+        massifGauche.setPosition(230.0f, hauteurSol + 2.0f);
+        massifGauche.setColor(sf::Color(155, 165, 175, 225));
+        m_spritesCaveArrierePlan.push_back(massifGauche);
+
+        sf::Sprite massifDroite(m_texCaveProps2, rectGrandMassif);
+        sf::FloatRect lbD = massifDroite.getLocalBounds();
+        massifDroite.setOrigin(lbD.width * 0.5f, lbD.height);
+        massifDroite.setScale(0.95f, 0.95f);
+        massifDroite.setPosition(980.0f, hauteurSol + 2.0f);
+        massifDroite.setColor(sf::Color(145, 150, 170, 220));
+        m_spritesCaveArrierePlan.push_back(massifDroite);
+
+        sf::Sprite arbre(m_texCaveProps2, rectArbreOasis);
+        sf::FloatRect lbA = arbre.getLocalBounds();
+        arbre.setOrigin(lbA.width * 0.5f, lbA.height);
+        arbre.setScale(1.30f, 1.30f);
+        arbre.setPosition(640.0f, hauteurSol + 2.0f);
+        arbre.setColor(sf::Color(150, 175, 165, 215));
+        m_spritesCaveArrierePlan.push_back(arbre);
+
+        const float buissonsX[3] = { 115.0f, 525.0f, 1145.0f };
+        for (int i = 0; i < 3; ++i) {
+            sf::Sprite buisson(m_texCaveProps2, rectBuissonOasis);
+            sf::FloatRect lbB = buisson.getLocalBounds();
+            buisson.setOrigin(lbB.width * 0.5f, lbB.height);
+            buisson.setScale(1.25f, 1.25f);
+            buisson.setPosition(buissonsX[i], hauteurSol + 2.0f);
+            buisson.setColor(sf::Color(165, 190, 175, 235));
+            m_spritesCavePremierPlan.push_back(buisson);
+        }
+    }
+
+    // 5. Découpes sur mainlev_build.png : sol rocheux sombre, sous-sol, passerelle bois et corniche pierre
+    sf::IntRect rectSolRocheCave(
+        static_cast<int>(szMain.x * 0.145f),
+        static_cast<int>(szMain.y * 0.278f),
+        static_cast<int>(szMain.x * 0.088f),
+        static_cast<int>(szMain.y * 0.032f)
+    );
+    sf::IntRect rectSousSolCave(
+        static_cast<int>(szMain.x * 0.215f),
+        static_cast<int>(szMain.y * 0.715f),
+        static_cast<int>(szMain.x * 0.098f),
+        static_cast<int>(szMain.y * 0.068f)
+    );
+    sf::IntRect rectPasserelleBois(
+        static_cast<int>(szMain.x * 0.732f),
+        static_cast<int>(szMain.y * 0.015f),
+        static_cast<int>(szMain.x * 0.182f),
+        static_cast<int>(szMain.y * 0.022f)
+    );
+    sf::IntRect rectCornicheCave(
+        static_cast<int>(szMain.x * 0.015f),
+        static_cast<int>(szMain.y * 0.232f),
+        static_cast<int>(szMain.x * 0.052f),
+        static_cast<int>(szMain.y * 0.032f)
+    );
+
+    const float echelleSol = 2.1f;
+
+    m_remblaiSousSol.setSize(sf::Vector2f(
+        largeurFenetre,
+        static_cast<float>(AppConstants::HAUTEUR_FENETRE) - hauteurSol
+    ));
+    m_remblaiSousSol.setPosition(0.0f, hauteurSol);
+    m_remblaiSousSol.setFillColor(sf::Color(14, 13, 18));
+
+    float largSousSol = static_cast<float>(rectSousSolCave.width) * echelleSol;
+    if (largSousSol > 8.0f) {
+        int nbSousSol = static_cast<int>(std::ceil(largeurFenetre / largSousSol)) + 1;
+        for (int i = 0; i < nbSousSol; ++i) {
+            sf::Sprite sousSol(m_texCaveMainBuild, rectSousSolCave);
+            sousSol.setScale(echelleSol, 2.1f);
+            sousSol.setPosition(static_cast<float>(i) * largSousSol, hauteurSol + 30.0f);
+            sousSol.setColor(sf::Color(175, 170, 190));
+            m_tuilesSol.push_back(sousSol);
+        }
+    }
+
+    float largTuileSol = static_cast<float>(rectSolRocheCave.width) * echelleSol;
+    if (largTuileSol > 8.0f) {
+        int nbTuilesSol = static_cast<int>(std::ceil(largeurFenetre / largTuileSol)) + 1;
+        for (int i = 0; i < nbTuilesSol; ++i) {
+            sf::Sprite tuile(m_texCaveMainBuild, rectSolRocheCave);
+            tuile.setScale(echelleSol, echelleSol);
+            tuile.setPosition(static_cast<float>(i) * largTuileSol, hauteurSol);
+            tuile.setColor(sf::Color(210, 215, 235));
+            m_tuilesSol.push_back(tuile);
+        }
+    }
+
+    // 6. Assemblage des 3 plateformes :
+    // - Plateformes 0 et 1 (basses gauche/droite) : passerelles en bois de mine
+    // - Plateforme 2 (haute centrale) : corniche rocheuse suspendue
+    for (std::size_t p = 0; p < m_plateformes.size(); ++p) {
+        sf::FloatRect& plat = m_plateformes[p];
+
+        if (p < 2) {
+            float largSeg = static_cast<float>(rectPasserelleBois.width) * 1.25f;
+            int nbSeg = std::max(1, static_cast<int>(std::round(plat.width / std::max(16.0f, largSeg))));
+            plat.width = static_cast<float>(nbSeg) * largSeg;
+            plat.height = std::max(18.0f, static_cast<float>(rectPasserelleBois.height) * 1.25f);
+
+            for (int i = 0; i < nbSeg; ++i) {
+                sf::Sprite passerelle(m_texCaveMainBuild, rectPasserelleBois);
+                passerelle.setScale(1.25f, 1.25f);
+                passerelle.setPosition(
+                    plat.left + static_cast<float>(i) * largSeg,
+                    plat.top
+                );
+                m_tuilesPlateformes.push_back(passerelle);
+            }
+        }
+        else {
+            float largSeg = static_cast<float>(rectCornicheCave.width) * 1.9f;
+            int nbSeg = std::max(1, static_cast<int>(std::round(plat.width / std::max(16.0f, largSeg))));
+            plat.width = static_cast<float>(nbSeg) * largSeg;
+            plat.height = std::max(22.0f, static_cast<float>(rectCornicheCave.height) * 1.6f);
+
+            for (int i = 0; i < nbSeg; ++i) {
+                sf::Sprite corniche(m_texCaveMainBuild, rectCornicheCave);
+                corniche.setScale(1.9f, 1.6f);
+                corniche.setPosition(
+                    plat.left + static_cast<float>(i) * largSeg,
+                    plat.top
+                );
+                m_tuilesPlateformes.push_back(corniche);
+            }
+        }
+    }
+
+    m_aDecorCave = true;
+    return true;
 }
 
 void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurSol) {
@@ -584,9 +867,12 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
     m_spritesForetSombre.clear();
     m_spritesRockyArrierePlan.clear();
     m_spritesRockyPremierPlan.clear();
+    m_spritesCaveArrierePlan.clear();
+    m_spritesCavePremierPlan.clear();
     m_aBgPixelArt = false;
     m_aFondForetSombre = false;
     m_aDecorRocky = false;
+    m_aDecorCave = false;
 
     if (definition.typeArene == TypeArene::GouffreRocheux) {
         m_sourcesLumiere.clear();
@@ -595,73 +881,82 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         return construireAreneGouffreRocheux(largeurFenetre, hauteurSol);
     }
 
-    std::string cheminSol = definition.cheminTileSol.empty()
-        ? std::string(AppConstants::CHEMIN_TILE_1)
-        : definition.cheminTileSol;
-
-    if (!m_textureTile1.loadFromFile(cheminSol)) {
-        return false;
-    }
-    m_textureTile1.setSmooth(false);
-    m_textureTile3.loadFromFile(AppConstants::CHEMIN_TILE_3);
-
-    if (definition.typeArene == TypeArene::CrypteDonjon) {
-        construireFondCrypteDonjon(largeurFenetre, hauteurSol);
-    }
-    else if (definition.typeArene == TypeArene::ForetSombre) {
-        construireFondForetSombre(largeurFenetre, hauteurSol);
-        if (!m_aFondForetSombre) {
-            float hauteurHorizon = hauteurSol * 0.68f;
-            sf::Color couleurHaut(14, 15, 24);
-            sf::Color couleurMilieu(28, 27, 36);
-            sf::Color couleurHorizon(48, 44, 48);
-
-            m_cielDegradeSecours[0] = sf::Vertex(sf::Vector2f(0.0f, 0.0f), couleurHaut);
-            m_cielDegradeSecours[1] = sf::Vertex(sf::Vector2f(largeurFenetre, 0.0f), couleurHaut);
-            m_cielDegradeSecours[2] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
-            m_cielDegradeSecours[3] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
-
-            m_cielDegradeSecours[4] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
-            m_cielDegradeSecours[5] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
-            m_cielDegradeSecours[6] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurSol), couleurHorizon);
-            m_cielDegradeSecours[7] = sf::Vertex(sf::Vector2f(0.0f, hauteurSol), couleurHorizon);
+    bool okCaverne = false;
+    if (definition.typeArene == TypeArene::CaverneFantastique) {
+        okCaverne = construireAreneCaverneFantastique(largeurFenetre, hauteurSol);
+        if (!okCaverne) {
+            return false;
         }
     }
     else {
-        auto chargerPlanBg = [](sf::Texture& tex, const std::string& chemin) -> bool {
-            if (chemin.empty() || !tex.loadFromFile(chemin)) {
-                return false;
+        std::string cheminSol = definition.cheminTileSol.empty()
+            ? std::string(AppConstants::CHEMIN_TILE_1)
+            : definition.cheminTileSol;
+
+        if (!m_textureTile1.loadFromFile(cheminSol)) {
+            return false;
+        }
+        m_textureTile1.setSmooth(false);
+        m_textureTile3.loadFromFile(AppConstants::CHEMIN_TILE_3);
+
+        if (definition.typeArene == TypeArene::CrypteDonjon) {
+            construireFondCrypteDonjon(largeurFenetre, hauteurSol);
+        }
+        else if (definition.typeArene == TypeArene::ForetSombre) {
+            construireFondForetSombre(largeurFenetre, hauteurSol);
+            if (!m_aFondForetSombre) {
+                float hauteurHorizon = hauteurSol * 0.68f;
+                sf::Color couleurHaut(14, 15, 24);
+                sf::Color couleurMilieu(28, 27, 36);
+                sf::Color couleurHorizon(48, 44, 48);
+
+                m_cielDegradeSecours[0] = sf::Vertex(sf::Vector2f(0.0f, 0.0f), couleurHaut);
+                m_cielDegradeSecours[1] = sf::Vertex(sf::Vector2f(largeurFenetre, 0.0f), couleurHaut);
+                m_cielDegradeSecours[2] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
+                m_cielDegradeSecours[3] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
+
+                m_cielDegradeSecours[4] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
+                m_cielDegradeSecours[5] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
+                m_cielDegradeSecours[6] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurSol), couleurHorizon);
+                m_cielDegradeSecours[7] = sf::Vertex(sf::Vector2f(0.0f, hauteurSol), couleurHorizon);
             }
-            tex.setSmooth(false);
-            return true;
-            };
-
-        bool okBg01 = chargerPlanBg(m_texBg01, definition.cheminBg01);
-        bool okBg02 = chargerPlanBg(m_texBg02, definition.cheminBg02);
-        bool okBg03 = chargerPlanBg(m_texBg03, definition.cheminBg03);
-        bool okBg04 = chargerPlanBg(m_texBg04, definition.cheminBg04);
-        bool okBg05 = chargerPlanBg(m_texBg05, definition.cheminBg05);
-
-        m_aBgPixelArt = okBg01 && okBg02 && okBg03 && okBg04 && okBg05;
-
-        if (m_aBgPixelArt) {
-            assemblerCouchesArrierePlan(largeurFenetre, hauteurSol);
         }
         else {
-            float hauteurHorizon = hauteurSol * 0.68f;
-            sf::Color couleurHaut(12, 14, 24);
-            sf::Color couleurMilieu(22, 20, 32);
-            sf::Color couleurHorizon(42, 25, 22);
+            auto chargerPlanBg = [](sf::Texture& tex, const std::string& chemin) -> bool {
+                if (chemin.empty() || !tex.loadFromFile(chemin)) {
+                    return false;
+                }
+                tex.setSmooth(false);
+                return true;
+                };
 
-            m_cielDegradeSecours[0] = sf::Vertex(sf::Vector2f(0.0f, 0.0f), couleurHaut);
-            m_cielDegradeSecours[1] = sf::Vertex(sf::Vector2f(largeurFenetre, 0.0f), couleurHaut);
-            m_cielDegradeSecours[2] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
-            m_cielDegradeSecours[3] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
+            bool okBg01 = chargerPlanBg(m_texBg01, definition.cheminBg01);
+            bool okBg02 = chargerPlanBg(m_texBg02, definition.cheminBg02);
+            bool okBg03 = chargerPlanBg(m_texBg03, definition.cheminBg03);
+            bool okBg04 = chargerPlanBg(m_texBg04, definition.cheminBg04);
+            bool okBg05 = chargerPlanBg(m_texBg05, definition.cheminBg05);
 
-            m_cielDegradeSecours[4] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
-            m_cielDegradeSecours[5] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
-            m_cielDegradeSecours[6] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurSol), couleurHorizon);
-            m_cielDegradeSecours[7] = sf::Vertex(sf::Vector2f(0.0f, hauteurSol), couleurHorizon);
+            m_aBgPixelArt = okBg01 && okBg02 && okBg03 && okBg04 && okBg05;
+
+            if (m_aBgPixelArt) {
+                assemblerCouchesArrierePlan(largeurFenetre, hauteurSol);
+            }
+            else {
+                float hauteurHorizon = hauteurSol * 0.68f;
+                sf::Color couleurHaut(12, 14, 24);
+                sf::Color couleurMilieu(22, 20, 32);
+                sf::Color couleurHorizon(42, 25, 22);
+
+                m_cielDegradeSecours[0] = sf::Vertex(sf::Vector2f(0.0f, 0.0f), couleurHaut);
+                m_cielDegradeSecours[1] = sf::Vertex(sf::Vector2f(largeurFenetre, 0.0f), couleurHaut);
+                m_cielDegradeSecours[2] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
+                m_cielDegradeSecours[3] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
+
+                m_cielDegradeSecours[4] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
+                m_cielDegradeSecours[5] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
+                m_cielDegradeSecours[6] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurSol), couleurHorizon);
+                m_cielDegradeSecours[7] = sf::Vertex(sf::Vector2f(0.0f, hauteurSol), couleurHorizon);
+            }
         }
     }
 
@@ -715,24 +1010,37 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         m_aSpritesEclairage = okLanterne && okTorcheA && okTorcheB && okTorcheC;
 
         if (m_aSpritesEclairage) {
-            const float posTorchesSolX[2] = { 360.0f, 920.0f };
-            for (int i = 0; i < 2; ++i) {
-                SourceLumiereDecor tSol;
-                tSol.type = TypeEclairageDecor::TorcheVerticale;
-                tSol.position = sf::Vector2f(posTorchesSolX[i], hauteurSol);
-                tSol.phase = 1.1f + static_cast<float>(i) * 1.9f;
-                tSol.echelle = 2.6f;
-                m_sourcesLumiere.push_back(tSol);
+            if (definition.typeArene == TypeArene::CaverneFantastique) {
+                const float posLanternesCaveX[3] = { 255.0f, 640.0f, 1025.0f };
+                for (int i = 0; i < 3; ++i) {
+                    SourceLumiereDecor lanterne;
+                    lanterne.type = TypeEclairageDecor::LanterneSuspendue;
+                    lanterne.position = sf::Vector2f(posLanternesCaveX[i], 0.0f);
+                    lanterne.phase = 0.6f + static_cast<float>(i) * 1.5f;
+                    lanterne.echelle = 2.35f;
+                    m_sourcesLumiere.push_back(lanterne);
+                }
             }
+            else {
+                const float posTorchesSolX[2] = { 360.0f, 920.0f };
+                for (int i = 0; i < 2; ++i) {
+                    SourceLumiereDecor tSol;
+                    tSol.type = TypeEclairageDecor::TorcheVerticale;
+                    tSol.position = sf::Vector2f(posTorchesSolX[i], hauteurSol);
+                    tSol.phase = 1.1f + static_cast<float>(i) * 1.9f;
+                    tSol.echelle = 2.6f;
+                    m_sourcesLumiere.push_back(tSol);
+                }
 
-            const float posLanternesX[3] = { 290.0f, 640.0f, 990.0f };
-            for (int i = 0; i < 3; ++i) {
-                SourceLumiereDecor lanterne;
-                lanterne.type = TypeEclairageDecor::LanterneSuspendue;
-                lanterne.position = sf::Vector2f(posLanternesX[i], 0.0f);
-                lanterne.phase = 0.8f + static_cast<float>(i) * 1.7f;
-                lanterne.echelle = 2.4f;
-                m_sourcesLumiere.push_back(lanterne);
+                const float posLanternesX[3] = { 290.0f, 640.0f, 990.0f };
+                for (int i = 0; i < 3; ++i) {
+                    SourceLumiereDecor lanterne;
+                    lanterne.type = TypeEclairageDecor::LanterneSuspendue;
+                    lanterne.position = sf::Vector2f(posLanternesX[i], 0.0f);
+                    lanterne.phase = 0.8f + static_cast<float>(i) * 1.7f;
+                    lanterne.echelle = 2.4f;
+                    m_sourcesLumiere.push_back(lanterne);
+                }
             }
 
             for (std::size_t s = 0; s < m_sourcesLumiere.size(); ++s) {
@@ -752,6 +1060,10 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
                 }
             }
         }
+    }
+
+    if (okCaverne) {
+        return true;
     }
 
     sf::Vector2u tailleTex = m_textureTile1.getSize();
@@ -832,7 +1144,6 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
 }
 
 
-
 void DecorArene::mettreAJour(float dt) {
     m_tempsAnimationDecor += dt;
 
@@ -874,6 +1185,14 @@ sf::FloatRect DecorArene::getHitboxPlateformeRepli() const {
 void DecorArene::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) const {
     if (m_definitionCourante.typeArene == TypeArene::GouffreRocheux && m_aDecorRocky) {
         for (const auto& spr : m_spritesRockyArrierePlan) {
+            fenetre.draw(spr);
+        }
+    }
+    else if (m_definitionCourante.typeArene == TypeArene::CaverneFantastique && m_aDecorCave) {
+        for (const auto& forme : m_elementsFondCrypte) {
+            fenetre.draw(forme);
+        }
+        for (const auto& spr : m_spritesCaveArrierePlan) {
             fenetre.draw(spr);
         }
     }
@@ -957,6 +1276,10 @@ void DecorArene::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) cons
     }
 
     for (const auto& spr : m_spritesRockyPremierPlan) {
+        fenetre.draw(spr);
+    }
+
+    for (const auto& spr : m_spritesCavePremierPlan) {
         fenetre.draw(spr);
     }
 

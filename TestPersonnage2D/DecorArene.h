@@ -4,13 +4,16 @@
 #include <string>
 #include <vector>
 
+
 enum class TypeArene {
     RempartsCite = 0,
     CrypteDonjon = 1,
     CimesRocheuses = 2,
     ForetSombre = 3,
-    GouffreRocheux = 4
+    GouffreRocheux = 4,
+    CaverneFantastique = 5
 };
+
 
 struct DefinitionNiveau {
     TypeArene typeArene = TypeArene::RempartsCite;
@@ -54,6 +57,8 @@ public:
 
     void dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes = false) const;
 
+    static DefinitionNiveau creerDefinitionNiveauCaverneFantastique();
+
 private:
     enum class TypeEclairageDecor {
         LanterneSuspendue,
@@ -80,6 +85,8 @@ private:
     void construireFondCrypteDonjon(float largeurFenetre, float hauteurSol);
     void construireFondForetSombre(float largeurFenetre, float hauteurSol);
     bool construireAreneGouffreRocheux(float largeurFenetre, float hauteurSol);
+
+    bool construireAreneCaverneFantastique(float largeurFenetre, float hauteurSol);
 
 private:
     DefinitionNiveau m_definitionCourante;
@@ -134,4 +141,13 @@ private:
     std::vector<sf::Sprite> m_tuilesPlateformes;
     std::vector<sf::RectangleShape> m_borduresPlateformes;
     std::vector<sf::FloatRect> m_plateformes;
+
+    // Textures et couches dédiées à la Caverne Fantastique (assets/Decor/FantasyCave/)
+    sf::Texture m_texCaveMainBuild;
+    sf::Texture m_texCaveProps1;
+    sf::Texture m_texCaveProps2;
+    std::vector<sf::Sprite> m_spritesCaveArrierePlan;
+    std::vector<sf::Sprite> m_spritesCavePremierPlan;
+    bool m_aDecorCave;
+
 };
