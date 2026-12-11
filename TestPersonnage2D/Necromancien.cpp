@@ -10,6 +10,7 @@ Necromancien::Necromancien()
     , m_surPlateforme(false)
     , m_projectileDejaTire(false)
     , m_projectilePret(false)
+    , m_thunderstrikeActif(false)
     , m_zoneMaledictionPrete(false)
     , m_zoneMaledictionDeclenchee(false)
     , m_timerPreavisMalediction(0.0f)
@@ -25,7 +26,6 @@ Necromancien::Necromancien()
 {
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_NECROMANCIEN_X, AppConstants::POSITION_SOL_Y);
 }
-
 void Necromancien::calculerPivotsGrille(
     int ligneCible,
     int nbPlansLigne,
@@ -146,6 +146,13 @@ bool Necromancien::initialiser(const sf::Font& police) {
     if (!m_animDeath.chargerLigneGrille(sheet, cols, ligs, AppConstants::LIGNE_NECROMANCIEN_DEATH, AppConstants::NB_PLANS_NECROMANCIEN_DEATH, AppConstants::DUREE_PLAN_NECROMANCIEN_DEATH, false)) {
         return false;
     }
+    if (!m_animThunderstrike.chargerPlanche(
+        AppConstants::CHEMIN_VFX_THUNDERSTRIKE_NECROMANCIEN,
+        AppConstants::NB_PLANS_VFX_THUNDERSTRIKE,
+        AppConstants::DUREE_PLAN_VFX_THUNDERSTRIKE,
+        false)) {
+        return false;
+    }
 
     calculerPivotsGrille(AppConstants::LIGNE_NECROMANCIEN_IDLE, AppConstants::NB_PLANS_NECROMANCIEN_IDLE, m_pivotsIdleX, m_basIdleY);
     calculerPivotsGrille(AppConstants::LIGNE_NECROMANCIEN_MOVE, AppConstants::NB_PLANS_NECROMANCIEN_MOVE, m_pivotsMoveX, m_basMoveY);
@@ -158,6 +165,8 @@ bool Necromancien::initialiser(const sf::Font& police) {
     mettreAJourSprite();
     return true;
 }
+
+
 
 void Necromancien::reinitialiserCombat() {
     reinitialiserHudEnnemi();
@@ -172,6 +181,8 @@ void Necromancien::reinitialiserCombat() {
     m_regardeADroite = false;
     m_projectileDejaTire = false;
     m_projectilePret = false;
+    m_thunderstrikeActif = false;
+    m_animThunderstrike.reinitialiser();
     m_zoneMaledictionPrete = false;
     m_zoneMaledictionDeclenchee = false;
     m_timerPreavisMalediction = 0.0f;
@@ -180,7 +191,6 @@ void Necromancien::reinitialiserCombat() {
     changerEtat(EtatNecromancien::Idle);
     mettreAJourSprite();
 }
-
 void Necromancien::changerEtat(EtatNecromancien nouvelEtat) {
     if (m_etat == nouvelEtat) {
         return;
@@ -277,15 +287,17 @@ bool Necromancien::lancerMalediction(float cibleX, float cibleY) {
 
     m_regardeADroite = (cibleX >= m_position.x);
     m_cibleMalediction = sf::Vector2f(cibleX, cibleY);
-    m_timerPreavisMalediction = 0.55f;
+    m_timerPreavisMalediction = AppConstants::DUREE_PLAN_VFX_THUNDERSTRIKE *
+        static_cast<float>(AppConstants::PLAN_IMPACT_VFX_THUNDERSTRIKE);
     m_zoneMaledictionDeclenchee = false;
     m_zoneMaledictionPrete = false;
+    m_thunderstrikeActif = true;
+    m_animThunderstrike.reinitialiser();
     m_velocite.x = 0.0f;
-    afficherNomAttaqueFlottant("MALEDICTION", sf::Color(255, 65, 95));
+    afficherNomAttaqueFlottant("FOUDRE NECROTIQUE", sf::Color(255, 225, 115));
     changerEtat(EtatNecromancien::Attack1Malediction);
     return true;
 }
-
 void Necromancien::subirDegat(int degats) {
     if (m_etat == EtatNecromancien::Death) {
         return;
@@ -507,6 +519,18 @@ void Necromancien::mettreAJour(
         m_timerImmuniteStun = std::max(0.0f, m_timerImmuniteStun - dt);
     }
 
+    if (m_thunderstrikeActif) {
+        m_animThunderstrike.mettreAJour(dt);
+        if (!m_zoneMaledictionDeclenchee &&
+            m_animThunderstrike.getIndexActuel() >= AppConstants::PLAN_IMPACT_VFX_THUNDERSTRIKE) {
+            m_zoneMaledictionDeclenchee = true;
+            m_zoneMaledictionPrete = true;
+        }
+        if (m_animThunderstrike.estTerminee()) {
+            m_thunderstrikeActif = false;
+        }
+    }
+
     if (m_etat == EtatNecromancien::Death) {
         if (!m_estAuSol) {
             m_velocite.y += AppConstants::GRAVITE * dt;
@@ -696,7 +720,6 @@ void Necromancien::mettreAJour(
 
     mettreAJourSprite();
 }
-
 bool Necromancien::verifierEtRecupererProjectile(EmissionProjectileEnnemi& outEmission) {
     if (!m_projectilePret) {
         return false;
@@ -800,23 +823,24 @@ void Necromancien::mettreAJourSprite() {
     else {
         m_sprite.setColor(sf::Color::White);
     }
-}
 
+    if (m_thunderstrikeActif) {
+        m_spriteThunderstrike.setTexture(m_animThunderstrike.getTextureActuelle(), true);
+        m_spriteThunderstrike.setTextureRect(m_animThunderstrike.getRectActuel());
+        sf::FloatRect bThunder = m_spriteThunderstrike.getLocalBounds();
+        m_spriteThunderstrike.setOrigin(bThunder.width * 0.5f, bThunder.height);
+        m_spriteThunderstrike.setScale(AppConstants::ECHELLE_VFX_THUNDERSTRIKE, AppConstants::ECHELLE_VFX_THUNDERSTRIKE);
+        m_spriteThunderstrike.setPosition(m_cibleMalediction.x, m_cibleMalediction.y + 4.0f);
+        m_spriteThunderstrike.setColor(sf::Color(255,0,0));
+    }
+}
 void Necromancien::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) const {
-    if (m_etat == EtatNecromancien::Attack1Malediction && !m_zoneMaledictionDeclenchee) {
-        float prog = 1.0f - std::clamp(m_timerPreavisMalediction / 0.55f, 0.0f, 1.0f);
-        float rayon = 86.0f * (0.45f + 0.55f * prog);
-        sf::CircleShape cercleMalediction(rayon);
-        cercleMalediction.setOrigin(rayon, rayon * 0.35f);
-        cercleMalediction.setScale(1.0f, 0.35f);
-        cercleMalediction.setPosition(m_cibleMalediction.x, m_cibleMalediction.y - 4.0f);
-        cercleMalediction.setFillColor(sf::Color(220, 35, 65, static_cast<sf::Uint8>(45 + 75 * prog)));
-        cercleMalediction.setOutlineThickness(2.0f);
-        cercleMalediction.setOutlineColor(sf::Color(255, 85, 110, 210));
-        fenetre.draw(cercleMalediction);
+    fenetre.draw(m_sprite);
+
+    if (m_thunderstrikeActif) {
+        fenetre.draw(m_spriteThunderstrike);
     }
 
-    fenetre.draw(m_sprite);
     dessinerBarreVieEnnemi(fenetre);
 
     if (afficherHitboxes) {
@@ -829,7 +853,6 @@ void Necromancien::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) co
         fenetre.draw(rectHurt);
     }
 }
-
 bool Necromancien::estMort() const {
     return m_etat == EtatNecromancien::Death;
 }

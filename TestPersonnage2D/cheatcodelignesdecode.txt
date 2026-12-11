@@ -1,0 +1,11 @@
+cheatcode # ligne dans  terminal:
+
+
+
+
+Get-ChildItem -Recurse -Include *.cpp,*.h | Where-Object { $_.FullName -notmatch '\\(x64|Debug|Release|vcpkg_installed)\\' }| Get-Content | Measure-Object -Line -Word -Character
+
+
+
+Get-ChildItem -Recurse -Include *.cpp,*.h | Where-Object { $_.FullName -notmatch '\\(x64|Debug|Release|vcpkg_installed)\\' }| ForEach-Object { [PSCustomObject]@{ Fichier = $_.Name; Lignes = ($_ | Get-Content).Count } } | Sort-Object Lignes -Descending
+

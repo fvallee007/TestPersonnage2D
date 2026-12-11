@@ -79,6 +79,10 @@ private:
     Animation m_animTakeHit;
     Animation m_animDeath;
 
+    Animation m_animThunderstrike;
+    sf::Sprite m_spriteThunderstrike;
+    bool m_thunderstrikeActif;
+
     std::vector<float> m_pivotsIdleX;
     std::vector<float> m_pivotsMoveX;
     std::vector<float> m_pivotsAttack1X;

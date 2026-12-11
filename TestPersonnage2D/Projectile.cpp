@@ -136,6 +136,26 @@ bool Projectile::initialiser(const sf::Vector2f& positionDepart, const sf::Vecto
             AppConstants::CHEMIN_ORBE_SORCIERE_EXPLOSION, AppConstants::NB_PLANS_ORBE_SORCIERE_EXPLOSION, AppConstants::DUREE_PLAN_ORBE_SORCIERE_EXPLOSION, false)) {
             return false;
         }
+
+        sf::Image imgMove;
+        if (imgMove.loadFromFile(AppConstants::CHEMIN_ORBE_SORCIERE_MOVE) && AppConstants::NB_PLANS_ORBE_SORCIERE_MOVE > 0) {
+            int largCaseMove = static_cast<int>(imgMove.getSize().x) / AppConstants::NB_PLANS_ORBE_SORCIERE_MOVE;
+            int hautCaseMove = static_cast<int>(imgMove.getSize().y);
+            for (int i = 0; i < AppConstants::NB_PLANS_ORBE_SORCIERE_MOVE; ++i) {
+                m_originesDeplacement.push_back(mesurerCentreRectangle(imgMove, sf::IntRect(i * largCaseMove, 0, largCaseMove, hautCaseMove)));
+            }
+        }
+
+        sf::Image imgExpl;
+        if (imgExpl.loadFromFile(AppConstants::CHEMIN_ORBE_SORCIERE_EXPLOSION) && AppConstants::NB_PLANS_ORBE_SORCIERE_EXPLOSION > 0) {
+            int largCaseExpl = static_cast<int>(imgExpl.getSize().x) / AppConstants::NB_PLANS_ORBE_SORCIERE_EXPLOSION;
+            int hautCaseExpl = static_cast<int>(imgExpl.getSize().y);
+            for (int i = 0; i < AppConstants::NB_PLANS_ORBE_SORCIERE_EXPLOSION; ++i) {
+                m_originesExplosion.push_back(mesurerCentreRectangle(imgExpl, sf::IntRect(i * largCaseExpl, 0, largCaseExpl, hautCaseExpl)));
+            }
+        }
+
+        m_aOriginePersonnalisee = (!m_originesDeplacement.empty() && !m_originesExplosion.empty());
     }
     else {
         if (!m_animDeplacement.chargerPlanche(
@@ -173,7 +193,6 @@ bool Projectile::initialiser(const sf::Vector2f& positionDepart, const sf::Vecto
     mettreAJourSprite();
     return true;
 }
-
 void Projectile::appliquerEtatReseau(const sf::Vector2f& position, const sf::Vector2f& direction, bool enExplosion) {
     m_position = position;
     m_direction = direction;
@@ -289,7 +308,7 @@ void Projectile::mettreAJourSprite() {
     m_sprite.setPosition(m_position);
 
     if (m_type == TypeProjectile::OrbeNecromancien) {
-        m_sprite.setColor(sf::Color(255, 75, 95));
+        m_sprite.setColor(sf::Color(255, 0, 0));
     }
     else {
         m_sprite.setColor(sf::Color::White);

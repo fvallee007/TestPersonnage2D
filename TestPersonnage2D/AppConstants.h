@@ -811,6 +811,14 @@ namespace AppConstants {
     constexpr int NB_PLANS_NECROMANCIEN_DEATH = 9;
     constexpr float DUREE_PLAN_NECROMANCIEN_DEATH = 0.10f;
 
+
+    // VFX Foudre Nécrotique (assets/Ennemis/Necromancer/Thunderstrike w blur.png)
+    const std::string CHEMIN_VFX_THUNDERSTRIKE_NECROMANCIEN = "assets/Ennemis/Necromancer/Thunderstrike w blur.png";
+    constexpr int NB_PLANS_VFX_THUNDERSTRIKE = 13;
+    constexpr float DUREE_PLAN_VFX_THUNDERSTRIKE = 0.055f;
+    constexpr std::size_t PLAN_IMPACT_VFX_THUNDERSTRIKE = 6;
+    constexpr float ECHELLE_VFX_THUNDERSTRIKE = 2.65f;
+
     // Paramètres et Planches de Sprites de l'Evil Wizard (Combattant rapproché + Lévitation + Champ Magnétique + Chauve-souris)
     constexpr float POSITION_DEPART_WIZARD_X = 880.0f;
     constexpr float OFFSET_SOL_WIZARD_Y = 105.0f; // Lévitation équilibrée juste au-dessus du plancher
@@ -1029,7 +1037,7 @@ namespace AppConstants {
     constexpr float DUREE_PLAN_ORBE_SORCIERE_MOVE = 0.06f;
 
     const std::string CHEMIN_ORBE_SORCIERE_EXPLOSION = "assets/Evil Wizard 3/Sprites/Projectile/Explode.png";
-    constexpr int NB_PLANS_ORBE_SORCIERE_EXPLOSION = 8;
+    constexpr int NB_PLANS_ORBE_SORCIERE_EXPLOSION = 7;
     constexpr float DUREE_PLAN_ORBE_SORCIERE_EXPLOSION = 0.045f;
 
     // Audio, Mixage et Égaliseur de Sons

@@ -3142,7 +3142,10 @@ void Jeu::mettreAJour(float dt) {
 
         EmissionZoneEnnemi emissionZone;
         if (m_adversaireCourant->verifierEtRecupererZone(emissionZone)) {
-            m_particules.emettre(emissionZone.centre, TypeImpactParticule::OndePsychique, 0);
+            TypeImpactParticule typeParticuleZone = (m_adversaireCourant->getTypeAdversaire() == TypeAdversaire::Necromancien)
+                ? TypeImpactParticule::FeuVersHero
+                : TypeImpactParticule::OndePsychique;
+            m_particules.emettre(emissionZone.centre, typeParticuleZone, 0);
             m_audio.jouerSon(emissionZone.sonExplosion);
 
             if (!m_heroCourant->estMort() && !m_heroCourant->estEnRoulade()) {
@@ -3245,8 +3248,6 @@ void Jeu::mettreAJour(float dt) {
         }
     }
 }
-
-
 
 void Jeu::gererCollisions() {
     if (m_etatMatch != EtatMatch::EnCombat) {
@@ -3745,14 +3746,15 @@ void Jeu::gererCollisions() {
             }
             sf::FloatRect zoneImpact;
             if (proj.getHitbox().intersects(hurtboxHero, zoneImpact)) {
+                proj.setPositionX(hurtboxHero.left + hurtboxHero.width * 0.5f);
                 proj.declencherExplosion();
                 bool estOrbe = (proj.getType() == TypeProjectile::OrbeArcaniqueSorciere || proj.getType() == TypeProjectile::OrbeNecromancien);
                 m_audio.jouerSon(IdSon::ExplosionBouleDeFeu, estOrbe ? 1.25f : 1.0f);
 
                 sf::Vector2f pointImpact(zoneImpact.left + zoneImpact.width / 2.0f, zoneImpact.top + zoneImpact.height / 2.0f);
                 bool vientDeLaDroite = !proj.vaVersLaDroite();
-                TypeImpactParticule typeImpact = estOrbe
-                    ? TypeImpactParticule::ParadeBouclier
+                TypeImpactParticule typeImpact = (proj.getType() == TypeProjectile::OrbeArcaniqueSorciere)
+                    ? TypeImpactParticule::OndePsychique
                     : TypeImpactParticule::FeuVersHero;
 
                 if (m_heroCourant->recevoirImpactProjectile(vientDeLaDroite, proj.getDegats())) {
@@ -3772,6 +3774,7 @@ void Jeu::gererCollisions() {
         gererFinDeMancheSiNecessaire();
     }
 }
+
 
 
 void Jeu::rendre() {

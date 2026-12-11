@@ -1,0 +1,12 @@
+modifs a faire:
+
+
+pixeliser les barres de vie des minions.  
+
+introduire WaterPriestest dans personnage.
+
+introduire nouveau niveau.
+
+introduire boss Golem de pierre.
+
+en solo, notre choix de personnage devrait afficher limage du personnage idle (.gif)
