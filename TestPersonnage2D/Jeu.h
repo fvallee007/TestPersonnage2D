@@ -39,6 +39,7 @@
 #include "InterfacePixel.h"
 #include "WaterPriestess.h"
 #include "Golem.h"
+#include "ApercuCombattant.h"
 
 class Jeu {
 public:
@@ -142,6 +143,7 @@ private:
     GestionnaireManette m_manetteJ2;
     GestionnaireTrophees m_trophees;
     InterfacePixel m_kitUi;
+    ApercuCombattant m_apercuSalonEnLigne;
 
     // État Réseau JcJ en Ligne
     GestionnaireReseau m_reseau;

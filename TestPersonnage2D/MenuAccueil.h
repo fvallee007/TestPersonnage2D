@@ -6,6 +6,7 @@
 #include "GestionnaireManette.h"
 #include "GestionnaireConfig.h"
 #include "InterfacePixel.h"
+#include "ApercuCombattant.h"
 
 enum class ActionMenuAccueil {
     Aucune = 0,
@@ -125,6 +126,7 @@ private:
     float m_cooldownNavManette;
 
     const InterfacePixel* m_kitUi;
+    ApercuCombattant m_apercuCombattant;
     sf::Font m_police;
 
     sf::RectangleShape m_voileFond;

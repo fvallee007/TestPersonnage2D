@@ -147,6 +147,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Animation.h" />
+    <ClInclude Include="ApercuCombattant.h" />
     <ClInclude Include="AppConstants.h" />
     <ClInclude Include="ChauveSouris.h" />
     <ClInclude Include="DecorArene.h" />
@@ -192,6 +193,7 @@
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Animation.cpp" />
+    <ClCompile Include="ApercuCombattant.cpp" />
     <ClCompile Include="ChauveSouris.cpp" />
     <ClCompile Include="DecorArene.cpp" />
     <ClCompile Include="Duelliste.cpp" />

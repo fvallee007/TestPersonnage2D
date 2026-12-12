@@ -154,6 +154,7 @@ bool Jeu::initialiser() {
 
     initialiserHud();
     m_kitUi.initialiser();
+    m_apercuSalonEnLigne.initialiser();
     Minion::definirKitUiGlobal(&m_kitUi);
     m_voileEcranTitre.setSize(sf::Vector2f(
         static_cast<float>(AppConstants::LARGEUR_FENETRE),
@@ -205,6 +206,7 @@ bool Jeu::initialiser() {
     m_audio.demarrerMusique();
     return true;
 }
+
 
 
 void Jeu::synchroniserDisponibiliteModeJeu() {
@@ -1095,7 +1097,7 @@ void Jeu::dessinerSalonEnLigne() {
     const float centreX = static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f;
 
     if (m_kitUi.estInitialisee()) {
-        const sf::FloatRect zonePanneau(centreX - 455.0f, 52.0f, 910.0f, 616.0f);
+        const sf::FloatRect zonePanneau(centreX - 595.0f, 52.0f, 1190.0f, 616.0f);
         m_kitUi.dessinerPanneauPierre(m_fenetre, zonePanneau, 3.0f, true);
         m_kitUi.dessinerOrnementsCoins(m_fenetre, zonePanneau, 3.0f, 8.0f);
 
@@ -1113,7 +1115,7 @@ void Jeu::dessinerSalonEnLigne() {
             sf::Color(145, 225, 255)
         );
 
-        m_kitUi.dessinerSeparateur(m_fenetre, centreX, 118.0f, 760.0f, 2.5f);
+        m_kitUi.dessinerSeparateur(m_fenetre, centreX, 118.0f, 1040.0f, 2.5f);
 
         std::string texteStatut = "Statut : " + m_reseau.getDernierStatut() + "  |  " + m_messageNotificationSalon;
         m_kitUi.getPoliceReguliere().dessinerTexteCentre(
@@ -1125,7 +1127,7 @@ void Jeu::dessinerSalonEnLigne() {
             m_reseau.estPairConnecte() ? sf::Color(140, 255, 165) : sf::Color(255, 215, 125)
         );
 
-        m_kitUi.dessinerSeparateur(m_fenetre, centreX, 162.0f, 760.0f, 2.5f);
+        m_kitUi.dessinerSeparateur(m_fenetre, centreX, 162.0f, 1040.0f, 2.5f);
 
         bool estClient = (m_reseau.getRole() == RoleReseauJcj::Client);
         ProtocoleReseau::TypeCombattantReseau monCombattant = estClient ? m_combattantClientReseau : m_combattantHoteReseau;
@@ -1134,12 +1136,32 @@ void Jeu::dessinerSalonEnLigne() {
         TypeMinionAssignation autreMinion = estClient ? m_minionHoteReseau : m_minionClientReseau;
 
         m_zonesClicSalon.clear();
-        const float gaucheContenu = zonePanneau.left + 42.0f;
-        const float largeurContenu = zonePanneau.width - 84.0f;
+        const float gaucheContenu = zonePanneau.left + 36.0f;
+        const float largeurContenu = 740.0f;
         const float droiteContenu = gaucheContenu + largeurContenu;
         float posY = 178.0f;
         const float hauteurLigne = 41.0f;
         const float espacementLigne = 4.0f;
+
+        // Cartouche face-à-face à droite pour visualiser les 2 combattants choisis en réseau
+        const sf::FloatRect zoneApercu(droiteContenu + 22.0f, 178.0f, zonePanneau.left + zonePanneau.width - 36.0f - (droiteContenu + 22.0f), 320.0f);
+        auto raccourcirLibelle = [](const std::string& libelle) -> std::string {
+            std::size_t posPar = libelle.find(" (");
+            return (posPar != std::string::npos) ? libelle.substr(0, posPar) : libelle;
+            };
+
+        m_apercuSalonEnLigne.dessinerFaceAFace(
+            m_fenetre,
+            &m_kitUi,
+            zoneApercu,
+            monCombattant,
+            "MOI",
+            raccourcirLibelle(getLibelleCombattantReseau(monCombattant)),
+            autreCombattant,
+            false,
+            "ADVERSAIRE",
+            raccourcirLibelle(getLibelleCombattantReseau(autreCombattant))
+        );
 
         {
             bool estSel = (m_indexSelectionSalon == 0);
@@ -1191,7 +1213,7 @@ void Jeu::dessinerSalonEnLigne() {
                 m_fenetre,
                 droiteContenu - 16.0f,
                 posY + hauteurLigne * 0.5f,
-                235.0f,
+                220.0f,
                 32.0f,
                 m_ipSaisieSalon,
                 m_saisieIpActive,
@@ -1203,7 +1225,7 @@ void Jeu::dessinerSalonEnLigne() {
 
             m_kitUi.getPolicePetite().dessinerTexteDroite(
                 m_fenetre,
-                m_saisieIpActive ? "Entrée : valider IP" : "IP Hôte (Tab/Clic) :",
+                m_saisieIpActive ? "Entrée : valider IP" : "IP Hôte :",
                 m_zoneChampIpSalon.left - 12.0f,
                 posY + (hauteurLigne - 11.0f * 1.75f) * 0.5f,
                 1.75f,
@@ -1230,7 +1252,7 @@ void Jeu::dessinerSalonEnLigne() {
                 estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
             );
 
-            std::string valeurCombattant = "< " + getLibelleCombattantReseau(monCombattant) + " >  (vs " + getLibelleCombattantReseau(autreCombattant) + ")";
+            std::string valeurCombattant = "< " + getLibelleCombattantReseau(monCombattant) + " >";
             m_kitUi.getPoliceReguliere().dessinerTexteDroite(
                 m_fenetre,
                 valeurCombattant,
@@ -1260,7 +1282,7 @@ void Jeu::dessinerSalonEnLigne() {
                 estSel ? sf::Color(255, 240, 165) : sf::Color(220, 226, 240)
             );
 
-            std::string valeurMinions = "Moi [" + getLibelleMinionCourt(monMinion) + "]  vs  Adversaire [" + getLibelleMinionCourt(autreMinion) + "]";
+            std::string valeurMinions = "Moi [" + getLibelleMinionCourt(monMinion) + "]  vs  Adv [" + getLibelleMinionCourt(autreMinion) + "]";
             m_kitUi.getPoliceReguliere().dessinerTexteDroite(
                 m_fenetre,
                 valeurMinions,
@@ -1348,7 +1370,7 @@ void Jeu::dessinerSalonEnLigne() {
             posY += hauteurLigne + espacementLigne;
         }
 
-        posY += 4.0f;
+        posY = std::max(posY + 4.0f, 514.0f);
 
         {
             bool estSel = (m_indexSelectionSalon == 6);
@@ -1416,103 +1438,8 @@ void Jeu::dessinerSalonEnLigne() {
         );
         return;
     }
-
-    sf::RectangleShape panneau(sf::Vector2f(840.0f, 560.0f));
-    panneau.setPosition(
-        (static_cast<float>(AppConstants::LARGEUR_FENETRE) - 840.0f) / 2.0f,
-        74.0f
-    );
-    panneau.setFillColor(sf::Color(16, 18, 28, 244));
-    panneau.setOutlineThickness(2.0f);
-    panneau.setOutlineColor(sf::Color(95, 195, 255));
-    m_fenetre.draw(panneau);
-
-    float gaucheContenu = panneau.getPosition().x + 40.0f;
-    float largeurContenu = panneau.getSize().x - 80.0f;
-
-    sf::Text titre;
-    titre.setFont(m_policeHud);
-    titre.setCharacterSize(27);
-    titre.setStyle(sf::Text::Bold);
-    titre.setFillColor(sf::Color(145, 220, 255));
-    titre.setString("SALON EN LIGNE JCJ  -  IP DIRECTE (8 COMBATTANTS SANS DOUBLON)");
-    titre.setPosition(gaucheContenu, panneau.getPosition().y + 18.0f);
-    m_fenetre.draw(titre);
-
-    sf::Text statutReseau;
-    statutReseau.setFont(m_policeHud);
-    statutReseau.setCharacterSize(15);
-    statutReseau.setFillColor(m_reseau.estPairConnecte() ? sf::Color(140, 255, 165) : sf::Color(255, 215, 125));
-    statutReseau.setString("Statut : " + m_reseau.getDernierStatut() + "  |  " + m_messageNotificationSalon);
-    statutReseau.setPosition(gaucheContenu, panneau.getPosition().y + 52.0f);
-    m_fenetre.draw(statutReseau);
-
-    bool estClient = (m_reseau.getRole() == RoleReseauJcj::Client);
-    ProtocoleReseau::TypeCombattantReseau monCombattant = estClient ? m_combattantClientReseau : m_combattantHoteReseau;
-    ProtocoleReseau::TypeCombattantReseau autreCombattant = estClient ? m_combattantHoteReseau : m_combattantClientReseau;
-    TypeMinionAssignation monMinion = estClient ? m_minionClientReseau : m_minionHoteReseau;
-    TypeMinionAssignation autreMinion = estClient ? m_minionHoteReseau : m_minionClientReseau;
-
-    std::string ipAffichee = m_saisieIpActive ? (m_ipSaisieSalon + "_") : m_ipSaisieSalon;
-
-    std::vector<std::string> lignes = {
-        "1. CREER UNE PARTIE (HOTE)  [IP Locale : " + GestionnaireReseau::getAdresseLocale() + ":" + std::to_string(m_portSaisiSalon) + "]",
-        "2. REJOINDRE UNE PARTIE     [IP Hote : " + ipAffichee + "  (Tab/Clic pour editer)]",
-        "3. Mon Combattant           : < " + getLibelleCombattantReseau(monCombattant) + " >  (Adversaire : " + getLibelleCombattantReseau(autreCombattant) + ")",
-        "4. Minions Aleatoires       : Moi [" + getLibelleMinionCourt(monMinion) + "]  vs  Adversaire [" + getLibelleMinionCourt(autreMinion) + "]  (Sans doublon)",
-        "5. Max Minions a l'ecran    : < " + std::to_string(m_gameplay.maxMinionsEcran) + " simultane(s) >",
-        "6. Max Minions / manche     : < " + std::to_string(m_gameplay.maxInvocationsManche) + " par manche >",
-        estClient ? "7. EN ATTENTE DU LANCEMENT PAR L'HOTE..." : "7. LANCER LE MATCH JCJ EN LIGNE (BEST OF 3)",
-        "< Quitter le salon et revenir a l'accueil"
-    };
-
-    m_zonesClicSalon.clear();
-    float posY = panneau.getPosition().y + 88.0f;
-    float hauteurLigne = 44.0f;
-
-    for (std::size_t i = 0; i < lignes.size(); ++i) {
-        bool estSel = (i == m_indexSelectionSalon);
-        bool estBoutonLancer = (i == 6);
-
-        sf::RectangleShape fond(sf::Vector2f(largeurContenu, hauteurLigne - 4.0f));
-        fond.setPosition(gaucheContenu, posY);
-
-        if (estBoutonLancer) {
-            bool pret = (m_reseau.getRole() == RoleReseauJcj::Hote && m_reseau.estPairConnecte());
-            fond.setFillColor(pret ? sf::Color(48, 125, 82, 235) : sf::Color(35, 45, 62, 200));
-            fond.setOutlineThickness(estSel ? 2.0f : 1.2f);
-            fond.setOutlineColor(pret ? sf::Color(150, 255, 175) : sf::Color(110, 125, 150));
-        }
-        else if (estSel) {
-            fond.setFillColor(sf::Color(50, 78, 122, 230));
-            fond.setOutlineThickness(1.5f);
-            fond.setOutlineColor(sf::Color(145, 220, 255));
-        }
-        else {
-            fond.setFillColor(sf::Color(26, 30, 44, 180));
-        }
-        m_fenetre.draw(fond);
-
-        sf::Text txt;
-        txt.setFont(m_policeHud);
-        txt.setCharacterSize(16);
-        txt.setFillColor(estSel ? sf::Color(255, 245, 175) : sf::Color(220, 225, 235));
-        txt.setString((estSel ? "> " : "  ") + lignes[i]);
-        txt.setPosition(gaucheContenu + 14.0f, posY + 10.0f);
-        m_fenetre.draw(txt);
-
-        m_zonesClicSalon.push_back(fond.getGlobalBounds());
-        posY += hauteurLigne;
-    }
-
-    sf::Text aide;
-    aide.setFont(m_policeHud);
-    aide.setCharacterSize(14);
-    aide.setFillColor(sf::Color(165, 180, 200));
-    aide.setString("Haut/Bas : Naviguer | Gauche/Droite : Changer combattant | Tab : Saisir IP | Entree : Valider | Echap : Accueil");
-    aide.setPosition(gaucheContenu, panneau.getPosition().y + panneau.getSize().y - 28.0f);
-    m_fenetre.draw(aide);
 }
+
 
 ProtocoleReseau::PaquetEntreesClient Jeu::capturerEntreesLocalesPourClient() {
     ProtocoleReseau::PaquetEntreesClient pkt;
@@ -2825,6 +2752,7 @@ void Jeu::mettreAJour(float dt) {
     }
 
     if (m_etatMatch == EtatMatch::SalonEnLigne) {
+        m_apercuSalonEnLigne.mettreAJour(dt);
         m_decor.mettreAJour(dt);
         return;
     }

@@ -28,6 +28,7 @@ MenuAccueil::MenuAccueil()
 void MenuAccueil::initialiser(const sf::Font& police, const InterfacePixel* kitUi) {
     m_police = police;
     m_kitUi = kitUi;
+    m_apercuCombattant.initialiser();
 
     m_voileFond.setSize(sf::Vector2f(
         static_cast<float>(AppConstants::LARGEUR_FENETRE),
@@ -64,6 +65,7 @@ void MenuAccueil::initialiser(const sf::Font& police, const InterfacePixel* kitU
     m_inviteDemarrerTitre.setCharacterSize(14);
     m_inviteDemarrerTitre.setFillColor(sf::Color(165, 175, 195));
 }
+
 
 void MenuAccueil::ouvrirAccueilPrincipal() {
     m_vueActuelle = VueAccueil::TitrePrincipal;
@@ -506,6 +508,10 @@ ActionMenuAccueil MenuAccueil::mettreAJour(
     const GestionnaireManette& manetteJ2,
     ParametresGameplay& gameplay)
 {
+    if (estEnPreparation()) {
+        m_apercuCombattant.mettreAJour(dt);
+    }
+
     if (m_cooldownNavManette > 0.0f) {
         m_cooldownNavManette = std::max(0.0f, m_cooldownNavManette - dt);
         return ActionMenuAccueil::Aucune;
@@ -560,6 +566,7 @@ ActionMenuAccueil MenuAccueil::mettreAJour(
 
     return ActionMenuAccueil::Aucune;
 }
+
 
 void MenuAccueil::dessiner(
     sf::RenderWindow& fenetre,
@@ -757,11 +764,11 @@ void MenuAccueil::dessinerEcranPreparation(
     const float centreX = static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f;
 
     if (m_kitUi != nullptr && m_kitUi->estInitialisee()) {
-        const sf::FloatRect zonePanneau(centreX - 420.0f, 44.0f, 840.0f, 632.0f);
+        const sf::FloatRect zonePanneau(centreX - 585.0f, 44.0f, 1170.0f, 632.0f);
         m_kitUi->dessinerPanneauPierre(fenetre, zonePanneau, 3.0f, true);
         m_kitUi->dessinerOrnementsCoins(fenetre, zonePanneau, 3.0f, 8.0f);
 
-        m_kitUi->dessinerRubanEntete(fenetre, centreX, 24.0f, 740.0f, 3.1f);
+        m_kitUi->dessinerRubanEntete(fenetre, centreX, 24.0f, 780.0f, 3.1f);
         m_kitUi->getPoliceTitre().dessinerTexteCentre(
             fenetre,
             estSolo ? "DUEL SOLO  -  PRÉPARATION" : "DUEL 1C1 LOCAL  -  PRÉPARATION",
@@ -771,7 +778,7 @@ void MenuAccueil::dessinerEcranPreparation(
             sf::Color(255, 232, 130)
         );
 
-        m_kitUi->dessinerSeparateur(fenetre, centreX, 110.0f, 680.0f, 2.5f);
+        m_kitUi->dessinerSeparateur(fenetre, centreX, 110.0f, 1020.0f, 2.5f);
 
         std::string texteSousTitre = estSolo
             ? "Configurez votre Héros, l'Arène et vos paramètres avant le combat"
@@ -789,19 +796,57 @@ void MenuAccueil::dessinerEcranPreparation(
             sf::Color(205, 220, 240)
         );
 
-        m_kitUi->dessinerSeparateur(fenetre, centreX, 152.0f, 680.0f, 2.5f);
+        m_kitUi->dessinerSeparateur(fenetre, centreX, 152.0f, 1020.0f, 2.5f);
 
         std::string texteMinion = (gameplay.modeMinion == ModeAttributionMinion::Aleatoire)
             ? "Aléatoire (Manche/Boss)"
             : "Fixe (Par Boss)";
 
         m_zonesClicPreparation.clear();
-        const float gaucheContenu = zonePanneau.left + 44.0f;
-        const float largeurContenu = zonePanneau.width - 88.0f;
+        const float gaucheContenu = zonePanneau.left + 36.0f;
+        const float largeurContenu = 720.0f;
         const float droiteContenu = gaucheContenu + largeurContenu;
         float posY = 166.0f;
         const float hauteurLigne = estSolo ? 41.0f : 37.0f;
         const float espacementLigne = estSolo ? 5.0f : 3.0f;
+
+        // Zone d'aperçu visuel à droite des options
+        const sf::FloatRect zoneApercu(droiteContenu + 22.0f, 166.0f, zonePanneau.left + zonePanneau.width - 36.0f - (droiteContenu + 22.0f), 344.0f);
+        ProtocoleReseau::TypeCombattantReseau typeHeroPreview = ProtocoleReseau::encoderHeros(gameplay.choixHeros);
+        std::string libelleHeroComplet = MenuPause::getLibelleChoixHeros(gameplay.choixHeros);
+        std::size_t posParHero = libelleHeroComplet.find(" (");
+        std::string nomHeroCourt = (posParHero != std::string::npos) ? libelleHeroComplet.substr(0, posParHero) : libelleHeroComplet;
+
+        if (estSolo) {
+            m_apercuCombattant.dessinerCombattantUnique(
+                fenetre,
+                m_kitUi,
+                zoneApercu,
+                typeHeroPreview,
+                "APERÇU DU HÉROS",
+                nomHeroCourt,
+                ApercuCombattant::getStatsCourtesCombattant(typeHeroPreview),
+                true
+            );
+        }
+        else {
+            bool bossAleatoire = (gameplay.choixBoss1v1 == ChoixBoss1v1::Aleatoire);
+            ProtocoleReseau::TypeCombattantReseau typeBossPreview = ApercuCombattant::convertirChoixBoss(gameplay.choixBoss1v1);
+            std::string nomBossCourt = bossAleatoire ? "Aléatoire" : MenuPause::getLibelleChoixBoss(gameplay.choixBoss1v1);
+
+            m_apercuCombattant.dessinerFaceAFace(
+                fenetre,
+                m_kitUi,
+                zoneApercu,
+                typeHeroPreview,
+                "JOUEUR 1",
+                nomHeroCourt,
+                typeBossPreview,
+                bossAleatoire,
+                "JOUEUR 2",
+                nomBossCourt
+            );
+        }
 
         auto dessinerOptionCyclique = [&](std::size_t idx, const std::string& libelle, const std::string& valeur) {
             bool estSel = (idx == m_indexSelectionPreparation);
@@ -936,12 +981,12 @@ void MenuAccueil::dessinerEcranPreparation(
             dessinerOptionStepper(6, "Max Minions / manche", gameplay.maxInvocationsManche, AppConstants::MIN_INVOCATIONS_MANCHE, AppConstants::MAX_INVOCATIONS_MANCHE, m_zonesStepperMaxManche);
         }
 
-        posY += 4.0f;
+        posY = std::max(posY + 4.0f, 522.0f);
 
         {
             bool estSel = (idxValider == m_indexSelectionPreparation);
             bool estSurvol = (static_cast<int>(idxValider) == m_indexSurvolPreparation);
-            sf::FloatRect zoneBtnValider(centreX - 270.0f, posY, 540.0f, 42.0f);
+            sf::FloatRect zoneBtnValider(centreX - 280.0f, posY, 560.0f, 42.0f);
 
             EtatBoutonPierre etatBtn = EtatBoutonPierre::Normal;
             if (estSel && m_clicMaintenuPreparation && estSurvol) etatBtn = EtatBoutonPierre::Pressed;
@@ -970,7 +1015,7 @@ void MenuAccueil::dessinerEcranPreparation(
             m_zonesClicPreparation.push_back(zoneBtnRetour);
         }
 
-        const sf::FloatRect zonePied(centreX - 360.0f, 622.0f, 720.0f, 34.0f);
+        const sf::FloatRect zonePied(centreX - 380.0f, 622.0f, 760.0f, 34.0f);
         m_kitUi->dessinerPanneauEncastre(fenetre, zonePied, 2.0f);
         m_kitUi->getPolicePetite().dessinerTexteCentre(
             fenetre,
