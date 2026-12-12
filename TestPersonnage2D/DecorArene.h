@@ -55,7 +55,7 @@ public:
     TypeArene getTypeAreneActive() const { return m_definitionCourante.typeArene; }
     const std::string& getNomAreneActive() const { return m_definitionCourante.nomAffichage; }
 
-    void dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes = false) const;
+    void dessiner(sf::RenderTarget& cible, bool afficherHitboxes = false) const;
 
     static DefinitionNiveau creerDefinitionNiveauCaverneFantastique();
 

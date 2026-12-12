@@ -29,6 +29,7 @@
 #include "MenuPause.h"
 #include "EcransMatch.h"
 #include "EcranSortie.h"
+#include "SplashScreen.h"
 #include "MenuAccueil.h"
 #include "GestionnaireAudio.h"
 #include "GestionnaireManette.h"
@@ -109,6 +110,18 @@ private:
     void mettreAJourScoreHud();
 
 private:
+
+    enum class ActionTransitionNoir {
+        Aucune = 0,
+        NouveauMatch,
+        MancheSuivante,
+        MatchEnLigneAutoritaire,
+        RetourEcranTitre
+    };
+
+    void declencherTransitionVersNoir(ActionTransitionNoir action);
+
+
     sf::RenderWindow m_fenetre;
     sf::View m_vueLogique;
     DecorArene m_decor;
@@ -134,10 +147,19 @@ private:
 
     std::vector<Projectile> m_projectiles;
     GestionnaireParticules m_particules;
+
     MenuPause m_menuPause;
     MenuAccueil m_menuAccueil;
     EcransMatch m_ecransMatch;
     EcranSortie m_ecranSortie;
+    SplashScreen m_splashScreen;
+
+    ActionTransitionNoir m_actionTransitionNoir;
+    bool m_transitionEnFermeture;
+    float m_timerTransitionNoir;
+    float m_dureeTransitionNoirTotale;
+
+
     GestionnaireAudio m_audio;
     GestionnaireManette m_manette;
     GestionnaireManette m_manetteJ2;

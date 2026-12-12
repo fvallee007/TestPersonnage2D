@@ -186,6 +186,7 @@
     <ClInclude Include="Rat.h" />
     <ClInclude Include="Slime.h" />
     <ClInclude Include="Sorciere.h" />
+    <ClInclude Include="SplashScreen.h" />
     <ClInclude Include="Squelette.h" />
     <ClInclude Include="Trophee.h" />
     <ClInclude Include="WaterPriestess.h" />
@@ -230,6 +231,7 @@
     <ClCompile Include="Rat.cpp" />
     <ClCompile Include="Slime.cpp" />
     <ClCompile Include="Sorciere.cpp" />
+    <ClCompile Include="SplashScreen.cpp" />
     <ClCompile Include="Squelette.cpp" />
     <ClCompile Include="Trophee.cpp" />
     <ClCompile Include="WaterPriestess.cpp" />

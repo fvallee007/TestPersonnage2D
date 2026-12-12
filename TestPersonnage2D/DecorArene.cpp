@@ -1182,44 +1182,44 @@ sf::FloatRect DecorArene::getHitboxPlateformeRepli() const {
     return m_plateformes.front();
 }
 
-void DecorArene::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) const {
+void DecorArene::dessiner(sf::RenderTarget& cible, bool afficherHitboxes) const {
     if (m_definitionCourante.typeArene == TypeArene::GouffreRocheux && m_aDecorRocky) {
         for (const auto& spr : m_spritesRockyArrierePlan) {
-            fenetre.draw(spr);
+            cible.draw(spr);
         }
     }
     else if (m_definitionCourante.typeArene == TypeArene::CaverneFantastique && m_aDecorCave) {
         for (const auto& forme : m_elementsFondCrypte) {
-            fenetre.draw(forme);
+            cible.draw(forme);
         }
         for (const auto& spr : m_spritesCaveArrierePlan) {
-            fenetre.draw(spr);
+            cible.draw(spr);
         }
     }
     else if (m_definitionCourante.typeArene == TypeArene::CrypteDonjon) {
         for (const auto& forme : m_elementsFondCrypte) {
-            fenetre.draw(forme);
+            cible.draw(forme);
         }
         for (const auto& arch : m_spritesArchitectureCrypte) {
-            fenetre.draw(arch);
+            cible.draw(arch);
         }
     }
     else if (m_definitionCourante.typeArene == TypeArene::ForetSombre && m_aFondForetSombre) {
         for (const auto& spr : m_spritesForetSombre) {
-            fenetre.draw(spr);
+            cible.draw(spr);
         }
     }
     else if (m_aBgPixelArt) {
         for (const auto& couche : m_spritesArrierePlan) {
-            fenetre.draw(couche);
+            cible.draw(couche);
         }
     }
     else {
-        fenetre.draw(m_cielDegradeSecours);
+        cible.draw(m_cielDegradeSecours);
     }
 
     for (const auto& mur : m_mursLateraux) {
-        fenetre.draw(mur);
+        cible.draw(mur);
     }
 
     if (m_aSpritesEclairage && !m_sourcesLumiere.empty()) {
@@ -1256,7 +1256,7 @@ void DecorArene::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) cons
             spr.setOrigin(origine);
             spr.setScale(src.echelle, src.echelle);
             spr.setPosition(std::round(src.position.x), std::round(src.position.y));
-            fenetre.draw(spr);
+            cible.draw(spr);
         }
 
         for (const auto& braise : m_braises) {
@@ -1265,29 +1265,29 @@ void DecorArene::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) cons
             sf::RectangleShape pointBraise(sf::Vector2f(3.0f, 3.0f));
             pointBraise.setPosition(braise.position);
             pointBraise.setFillColor(sf::Color(255, 195, 95, alpha));
-            fenetre.draw(pointBraise);
+            cible.draw(pointBraise);
         }
     }
 
-    fenetre.draw(m_remblaiSousSol);
+    cible.draw(m_remblaiSousSol);
 
     for (const auto& tuile : m_tuilesSol) {
-        fenetre.draw(tuile);
+        cible.draw(tuile);
     }
 
     for (const auto& spr : m_spritesRockyPremierPlan) {
-        fenetre.draw(spr);
+        cible.draw(spr);
     }
 
     for (const auto& spr : m_spritesCavePremierPlan) {
-        fenetre.draw(spr);
+        cible.draw(spr);
     }
 
     for (const auto& tuile : m_tuilesPlateformes) {
-        fenetre.draw(tuile);
+        cible.draw(tuile);
     }
     for (const auto& bordure : m_borduresPlateformes) {
-        fenetre.draw(bordure);
+        cible.draw(bordure);
     }
 
     if (afficherHitboxes) {
@@ -1297,7 +1297,7 @@ void DecorArene::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) cons
             rectPlat.setFillColor(sf::Color(255, 200, 50, 45));
             rectPlat.setOutlineThickness(1.5f);
             rectPlat.setOutlineColor(sf::Color(255, 200, 50));
-            fenetre.draw(rectPlat);
+            cible.draw(rectPlat);
         }
     }
 }

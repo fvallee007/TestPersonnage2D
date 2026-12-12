@@ -70,7 +70,11 @@ Jeu::Jeu()
     , m_sequenceEntreesClient(0)
     , m_timerEnvoiReseau(0.0f)
     , m_aSnapshotClientValide(false)
-    , m_etatMatch(EtatMatch::EcranTitre)
+    , m_etatMatch(EtatMatch::SplashScreen)
+    , m_actionTransitionNoir(ActionTransitionNoir::Aucune)
+    , m_transitionEnFermeture(false)
+    , m_timerTransitionNoir(0.0f)
+    , m_dureeTransitionNoirTotale(AppConstants::DUREE_FONDU_TRANSITION_OUVERTURE)
     , m_generateurAleatoire(std::random_device{}())
     , m_mancheActuelle(1)
     , m_victoiresHero(0)
@@ -107,6 +111,17 @@ Jeu::Jeu()
     m_squelettes.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
 }
 
+void Jeu::declencherTransitionVersNoir(ActionTransitionNoir action) {
+    if (m_transitionEnFermeture) {
+        return;
+    }
+
+    m_actionTransitionNoir = action;
+    m_transitionEnFermeture = true;
+    m_dureeTransitionNoirTotale = AppConstants::DUREE_FONDU_TRANSITION_FERMETURE;
+    m_timerTransitionNoir = m_dureeTransitionNoirTotale;
+    m_audio.jouerSon(IdSon::ParadeBouclier);
+}
 
 void Jeu::mettreAJourVueFenetre(unsigned int largeurFenetre, unsigned int hauteurFenetre) {
     if (largeurFenetre == 0 || hauteurFenetre == 0) {
@@ -176,7 +191,8 @@ bool Jeu::initialiser() {
     m_manetteJ2.copierBindingsDepuis(m_manette);
     synchroniserDisponibiliteModeJeu();
 
-    if (!m_ecranSortie.initialiser(m_policeHud, &m_kitUi) ||
+    if (!m_splashScreen.initialiser(m_policeHud, &m_kitUi) ||
+        !m_ecranSortie.initialiser(m_policeHud, &m_kitUi) ||
         !m_ecransMatch.initialiser(m_policeHud, &m_kitUi) ||
         !m_decor.initialiser() ||
         !m_chauveSouris.initialiser(m_policeHud)) {
@@ -204,9 +220,11 @@ bool Jeu::initialiser() {
     mettreAJourTexteHud();
     mettreAJourScoreHud();
     m_audio.demarrerMusique();
+
+    m_etatMatch = EtatMatch::SplashScreen;
+    m_splashScreen.demarrer();
     return true;
 }
-
 
 
 void Jeu::synchroniserDisponibiliteModeJeu() {
@@ -942,7 +960,7 @@ void Jeu::validerOptionSalonEnLigne() {
                 m_gameplay.maxInvocationsManche
             );
             m_reseau.envoyerDemarrerMatch();
-            demarrerMatchEnLigneAutoritaire();
+            declencherTransitionVersNoir(ActionTransitionNoir::MatchEnLigneAutoritaire);
         }
         else if (m_reseau.getRole() == RoleReseauJcj::Client) {
             m_messageNotificationSalon = "En attente du lancement par l'Hôte...";
@@ -955,7 +973,6 @@ void Jeu::validerOptionSalonEnLigne() {
         fermerSalonEnLigneEtRetourTitre();
     }
 }
-
 void Jeu::traiterEvenementsSalonEnLigne(const sf::Event& evenement, const sf::Vector2f& posSourisLogique) {
     constexpr std::size_t NB_OPTIONS_SALON = 8;
 
@@ -1810,7 +1827,7 @@ void Jeu::synchroniserReseau(float dt) {
             break;
 
         case ProtocoleReseau::TypeMessageTcp::DemarrerMatch:
-            demarrerMatchEnLigneAutoritaire();
+            declencherTransitionVersNoir(ActionTransitionNoir::MatchEnLigneAutoritaire);
             break;
 
         case ProtocoleReseau::TypeMessageTcp::EtatPauseHote:
@@ -1870,7 +1887,6 @@ void Jeu::synchroniserReseau(float dt) {
         }
     }
 }
-
 void Jeu::gererFinDeMancheSiNecessaire() {
     if (m_etatMatch != EtatMatch::EnCombat) {
         return;
@@ -2104,14 +2120,13 @@ void Jeu::declencherFermetureDouce() {
         issue = IssueSortieMatch::VictoireAdversaire;
     }
 
-    TypeAdversaire adversaireSortie = (m_etatMatch == EtatMatch::EcranTitre || m_etatMatch == EtatMatch::PreparationSolo || m_etatMatch == EtatMatch::Preparation1v1 || m_etatMatch == EtatMatch::SalonEnLigne)
+    TypeAdversaire adversaireSortie = (m_etatMatch == EtatMatch::SplashScreen || m_etatMatch == EtatMatch::EcranTitre || m_etatMatch == EtatMatch::PreparationSolo || m_etatMatch == EtatMatch::Preparation1v1 || m_etatMatch == EtatMatch::SalonEnLigne)
         ? m_dernierAdversaireAffronte
         : m_adversaireCourant->getTypeAdversaire();
 
     m_etatMatch = EtatMatch::EcranSortie;
     m_ecranSortie.demarrer(issue, m_heroCourant->getTypeHeros(), adversaireSortie, m_audio.getVolumeMusique());
 }
-
 
 
 
@@ -2239,6 +2254,11 @@ void Jeu::traiterEvenements() {
             continue;
         }
 
+        // Ignore les actions utilisateur pendant la phase de fermeture au noir
+        if (m_transitionEnFermeture) {
+            continue;
+        }
+
         sf::Vector2f posSourisLogique(-1.0f, -1.0f);
         if (evenement.type == sf::Event::MouseMoved) {
             posSourisLogique = convertirSourisVersLogique(evenement.mouseMove.x, evenement.mouseMove.y);
@@ -2250,6 +2270,13 @@ void Jeu::traiterEvenements() {
         if (m_etatMatch == EtatMatch::EcranSortie) {
             if (m_ecranSortie.traiterEvenement(evenement, m_manette)) {
                 m_fenetre.close();
+            }
+            continue;
+        }
+
+        if (m_etatMatch == EtatMatch::SplashScreen) {
+            if (m_splashScreen.traiterEvenement(evenement, m_manette)) {
+                m_audio.jouerSon(IdSon::ParadeBouclier);
             }
             continue;
         }
@@ -2294,7 +2321,7 @@ void Jeu::traiterEvenements() {
         if (m_ecransMatch.estPanneauInterMancheOuvert()) {
             ActionModal act = m_ecransMatch.traiterEvenement(evenement, m_manette, posSourisLogique);
             if (act == ActionModal::MancheSuivante) {
-                demarrerMancheSuivante();
+                declencherTransitionVersNoir(ActionTransitionNoir::MancheSuivante);
             }
             continue;
         }
@@ -2302,7 +2329,7 @@ void Jeu::traiterEvenements() {
         if (m_ecransMatch.estPanneauFinMatchOuvert()) {
             ActionModal act = m_ecransMatch.traiterEvenement(evenement, m_manette, posSourisLogique);
             if (act == ActionModal::RejouerMatch) {
-                demarrerNouveauMatch();
+                declencherTransitionVersNoir(ActionTransitionNoir::NouveauMatch);
             }
             else if (act == ActionModal::RetourAccueil) {
                 retournerEcranTitre();
@@ -2367,7 +2394,7 @@ void Jeu::traiterEvenements() {
                 }
                 sauvegarderConfiguration();
                 mettreAJourTexteHud();
-                demarrerNouveauMatch();
+                declencherTransitionVersNoir(ActionTransitionNoir::NouveauMatch);
             }
             else if (resultat == ResultatMenuPause::RetourEcranTitre) {
                 sauvegarderConfiguration();
@@ -2375,7 +2402,7 @@ void Jeu::traiterEvenements() {
                     mettreAJourTexteHud();
                 }
                 else {
-                    retournerEcranTitre();
+                    declencherTransitionVersNoir(ActionTransitionNoir::RetourEcranTitre);
                 }
             }
             else if (resultat == ResultatMenuPause::QuitterJeu) {
@@ -2410,7 +2437,7 @@ void Jeu::traiterEvenements() {
             }
             else if (actAccueil == ActionMenuAccueil::LancerMatch) {
                 sauvegarderConfiguration();
-                demarrerNouveauMatch();
+                declencherTransitionVersNoir(ActionTransitionNoir::NouveauMatch);
             }
             else if (actAccueil == ActionMenuAccueil::OuvrirSalonEnLigne) {
                 ouvrirSalonEnLigne();
@@ -2482,7 +2509,7 @@ void Jeu::traiterEvenements() {
                     continue;
                 }
                 if (evenement.key.code == sf::Keyboard::R) {
-                    demarrerNouveauMatch();
+                    declencherTransitionVersNoir(ActionTransitionNoir::NouveauMatch);
                     continue;
                 }
                 if (evenement.key.code == sf::Keyboard::F1) {
@@ -2684,6 +2711,47 @@ void Jeu::mettreAJour(float dt) {
         }
         return;
     }
+
+    if (m_etatMatch == EtatMatch::SplashScreen) {
+        m_decor.mettreAJour(dt);
+        if (m_splashScreen.mettreAJour(dt)) {
+            retournerEcranTitre();
+            m_transitionEnFermeture = false;
+            m_actionTransitionNoir = ActionTransitionNoir::Aucune;
+            m_dureeTransitionNoirTotale = 1.10f;
+            m_timerTransitionNoir = m_dureeTransitionNoirTotale;
+        }
+        return;
+    }
+
+    if (m_timerTransitionNoir > 0.0f) {
+        m_timerTransitionNoir = std::max(0.0f, m_timerTransitionNoir - dt);
+        if (m_transitionEnFermeture) {
+            if (m_timerTransitionNoir <= 0.0f) {
+                ActionTransitionNoir actionAExecuter = m_actionTransitionNoir;
+                m_actionTransitionNoir = ActionTransitionNoir::Aucune;
+                m_transitionEnFermeture = false;
+
+                if (actionAExecuter == ActionTransitionNoir::NouveauMatch) {
+                    demarrerNouveauMatch();
+                }
+                else if (actionAExecuter == ActionTransitionNoir::MancheSuivante) {
+                    demarrerMancheSuivante();
+                }
+                else if (actionAExecuter == ActionTransitionNoir::MatchEnLigneAutoritaire) {
+                    demarrerMatchEnLigneAutoritaire();
+                }
+                else if (actionAExecuter == ActionTransitionNoir::RetourEcranTitre) {
+                    retournerEcranTitre();
+                }
+
+                m_dureeTransitionNoirTotale = AppConstants::DUREE_FONDU_TRANSITION_OUVERTURE;
+                m_timerTransitionNoir = m_dureeTransitionNoirTotale;
+            }
+            return;
+        }
+    }
+
 
     if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ && m_enPauseReseauHote) {
         return;
@@ -3787,6 +3855,12 @@ void Jeu::rendre() {
         return;
     }
 
+    if (m_etatMatch == EtatMatch::SplashScreen) {
+        m_splashScreen.dessiner(m_fenetre);
+        m_fenetre.display();
+        return;
+    }
+
     if (m_etatMatch == EtatMatch::SalonEnLigne) {
         dessinerSalonEnLigne();
     }
@@ -3945,6 +4019,20 @@ void Jeu::rendre() {
     }
 
     m_ecransMatch.dessiner(m_fenetre, m_manette);
+
+    if (m_timerTransitionNoir > 0.0f && m_dureeTransitionNoirTotale > 0.0f) {
+        float progression = std::clamp(m_timerTransitionNoir / m_dureeTransitionNoirTotale, 0.0f, 1.0f);
+        float facteurNoir = m_transitionEnFermeture ? (1.0f - progression) : progression;
+        // Courbe smoothstep pour un fondu au noir soyeux à l'entrée comme à la sortie
+        float courbeNoir = facteurNoir * facteurNoir * (3.0f - 2.0f * facteurNoir);
+
+        sf::RectangleShape voileNoir(sf::Vector2f(
+            static_cast<float>(AppConstants::LARGEUR_FENETRE),
+            static_cast<float>(AppConstants::HAUTEUR_FENETRE)
+        ));
+        voileNoir.setFillColor(sf::Color(0, 0, 0, static_cast<sf::Uint8>(255.0f * courbeNoir)));
+        m_fenetre.draw(voileNoir);
+    }
 
     m_fenetre.display();
 }

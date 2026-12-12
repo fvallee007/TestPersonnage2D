@@ -1,13 +1,18 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include <array>
 #include <vector>
 #include <string>
+#include "AppConstants.h"
 #include "GestionnaireAudio.h"
 #include "GestionnaireManette.h"
 #include "GestionnaireConfig.h"
 #include "GestionnaireTrophees.h"
 #include "Minion.h"
 #include "InterfacePixel.h"
+#include "ApercuCombattant.h"
+#include "DecorArene.h"
+
 
 enum class ResultatMenuPause {
     Rien = 0,
@@ -108,7 +113,15 @@ private:
         GestionnaireAudio& audio,
         bool jouerApercuSon
     );
+
+    void dessinerApercuArene(
+        sf::RenderWindow& fenetre,
+        const sf::FloatRect& zoneCadre,
+        ChoixArene choixArene,
+        const std::string& etiquetteHaut
+    ) const;
     std::string construireBarreVisuelle(float ratio, int largeurSegments = 16) const;
+
 
 private:
     bool m_ouvert;
@@ -126,8 +139,13 @@ private:
     std::vector<ActionManette> m_actionsRemappables;
     float m_cooldownNavigationManette;
 
+
     const InterfacePixel* m_kitUi;
+    ApercuCombattant m_apercuCombattant;
+    std::array<sf::RenderTexture, AppConstants::NB_ARENES> m_texturesApercuArenes;
+    std::array<bool, AppConstants::NB_ARENES> m_apercuArenesCharges;
     sf::Font m_police;
+
     sf::RectangleShape m_voileFond;
     sf::RectangleShape m_panneauPrincipal;
     sf::Text m_titreMenu;

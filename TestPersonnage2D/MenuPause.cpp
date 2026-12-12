@@ -20,6 +20,7 @@ MenuPause::MenuPause()
     , m_cooldownNavigationManette(0.0f)
     , m_kitUi(nullptr)
 {
+    m_apercuArenesCharges.fill(false);
     m_actionsRemappables = {
         ActionManette::Sauter,
         ActionManette::Roulade,
@@ -34,6 +35,34 @@ MenuPause::MenuPause()
 void MenuPause::initialiser(const sf::Font& police, const InterfacePixel* kitUi) {
     m_police = police;
     m_kitUi = kitUi;
+    m_apercuCombattant.initialiser();
+
+    // Pré-rendu complet des 6 arènes via DecorArene (ciel, couches parallaxe, sol, plateformes et éclairages)
+    const std::array<TypeArene, AppConstants::NB_ARENES> typesArenes = {
+        TypeArene::RempartsCite,
+        TypeArene::CrypteDonjon,
+        TypeArene::CimesRocheuses,
+        TypeArene::ForetSombre,
+        TypeArene::GouffreRocheux,
+        TypeArene::CaverneFantastique
+    };
+
+    DecorArene decorApercu;
+    for (std::size_t i = 0; i < typesArenes.size(); ++i) {
+        if (m_texturesApercuArenes[i].create(AppConstants::LARGEUR_FENETRE, AppConstants::HAUTEUR_FENETRE) &&
+            decorApercu.chargerArene(typesArenes[i]))
+        {
+            decorApercu.mettreAJour(0.25f);
+            m_texturesApercuArenes[i].clear(sf::Color(12, 14, 24));
+            decorApercu.dessiner(m_texturesApercuArenes[i], false);
+            m_texturesApercuArenes[i].display();
+            m_texturesApercuArenes[i].setSmooth(true);
+            m_apercuArenesCharges[i] = true;
+        }
+        else {
+            m_apercuArenesCharges[i] = false;
+        }
+    }
 
     m_voileFond.setSize(sf::Vector2f(
         static_cast<float>(AppConstants::LARGEUR_FENETRE),
@@ -63,6 +92,7 @@ void MenuPause::initialiser(const sf::Font& police, const InterfacePixel* kitUi)
     m_aideNavigation.setCharacterSize(14);
     m_aideNavigation.setFillColor(sf::Color(165, 175, 195));
 }
+
 
 void MenuPause::ouvrir() {
     m_ouvert = true;
@@ -745,7 +775,17 @@ void MenuPause::mettreAJour(
     const GestionnaireManette& manetteJ2,
     ParametresGameplay& gameplay)
 {
-    if (!m_ouvert || m_enAttenteRemappage) {
+    if (!m_ouvert) {
+        return;
+    }
+
+    if (m_pageActuelle == PageMenu::GameplayHub ||
+        m_pageActuelle == PageMenu::GameplayHeros ||
+        m_pageActuelle == PageMenu::GameplayEnnemi) {
+        m_apercuCombattant.mettreAJour(dt);
+    }
+
+    if (m_enAttenteRemappage) {
         return;
     }
 
@@ -774,6 +814,121 @@ void MenuPause::mettreAJour(
         ajusterValeurHorizontale(1, audio, manette, manetteJ2, gameplay);
         m_cooldownNavigationManette = 0.16f;
     }
+}
+
+void MenuPause::dessinerApercuArene(
+    sf::RenderWindow& fenetre,
+    const sf::FloatRect& zoneCadre,
+    ChoixArene choixArene,
+    const std::string& etiquetteHaut) const
+{
+    if (m_kitUi == nullptr || !m_kitUi->estInitialisee()) {
+        return;
+    }
+
+    const float centreX = zoneCadre.left + zoneCadre.width * 0.5f;
+
+    m_kitUi->dessinerPanneauEncastre(fenetre, zoneCadre, 2.0f, sf::Color(175, 185, 215, 235));
+    m_kitUi->dessinerOrnementsCoins(fenetre, zoneCadre, 1.8f, 5.0f);
+
+    m_kitUi->getPolicePetite().dessinerTexteCentre(
+        fenetre,
+        etiquetteHaut,
+        centreX,
+        zoneCadre.top + 8.0f,
+        1.55f,
+        sf::Color(255, 222, 130)
+    );
+
+    m_kitUi->dessinerSeparateur(fenetre, centreX, zoneCadre.top + 28.0f, zoneCadre.width - 26.0f, 1.8f);
+
+    const sf::FloatRect zoneVignette(
+        zoneCadre.left + 16.0f,
+        zoneCadre.top + 36.0f,
+        zoneCadre.width - 32.0f,
+        zoneCadre.height - 86.0f
+    );
+
+    int indexTexture = -1;
+    std::string nomCourt = "Arène";
+
+    switch (choixArene) {
+    case ChoixArene::RempartsCite:
+        indexTexture = 0;
+        nomCourt = "Remparts Cité";
+        break;
+    case ChoixArene::CrypteDonjon:
+        indexTexture = 1;
+        nomCourt = "Crypte Donjon";
+        break;
+    case ChoixArene::CimesRocheuses:
+        indexTexture = 2;
+        nomCourt = "Cimes Rocheuses";
+        break;
+    case ChoixArene::ForetSombre:
+        indexTexture = 3;
+        nomCourt = "Forêt Sombre";
+        break;
+    case ChoixArene::GouffreRocheux:
+        indexTexture = 4;
+        nomCourt = "Gouffre Rocheux";
+        break;
+    case ChoixArene::CaverneFantastique:
+        indexTexture = 5;
+        nomCourt = "Caverne Fant.";
+        break;
+    case ChoixArene::Aleatoire:
+        nomCourt = "Aléatoire";
+        break;
+    case ChoixArene::ProgressionManche:
+    default:
+        nomCourt = "M1 -> M2 -> M3";
+        break;
+    }
+
+    // Fond encadré de la miniature
+    sf::RectangleShape cadreVignette(sf::Vector2f(zoneVignette.width, zoneVignette.height));
+    cadreVignette.setPosition(zoneVignette.left, zoneVignette.top);
+    cadreVignette.setFillColor(sf::Color(14, 18, 28, 240));
+    cadreVignette.setOutlineThickness(1.5f);
+    cadreVignette.setOutlineColor(sf::Color(125, 145, 185, 190));
+    fenetre.draw(cadreVignette);
+
+    if (indexTexture >= 0 &&
+        indexTexture < static_cast<int>(m_texturesApercuArenes.size()) &&
+        m_apercuArenesCharges[static_cast<std::size_t>(indexTexture)])
+    {
+        const sf::Texture& tex = m_texturesApercuArenes[static_cast<std::size_t>(indexTexture)].getTexture();
+        sf::Sprite sprArene(tex);
+        sf::FloatRect b = sprArene.getLocalBounds();
+        if (b.width > 1.0f && b.height > 1.0f) {
+            sprArene.setScale(zoneVignette.width / b.width, zoneVignette.height / b.height);
+            sprArene.setPosition(zoneVignette.left, zoneVignette.top);
+            fenetre.draw(sprArene);
+        }
+    }
+    else {
+        const float centreVignetteY = zoneVignette.top + zoneVignette.height * 0.5f;
+        m_kitUi->getPoliceTitre().dessinerTexteCentre(
+            fenetre,
+            (choixArene == ChoixArene::Aleatoire) ? "?" : "1-2-3",
+            centreX,
+            centreVignetteY - 14.0f,
+            1.75f,
+            sf::Color(255, 225, 125)
+        );
+    }
+
+    m_kitUi->dessinerSeparateur(fenetre, centreX, zoneCadre.top + zoneCadre.height - 42.0f, zoneCadre.width - 26.0f, 1.8f);
+
+    m_kitUi->getPolicePetite().dessinerTexteCentre(
+        fenetre,
+        nomCourt,
+        centreX,
+        zoneCadre.top + zoneCadre.height - 30.0f,
+        1.55f,
+        sf::Color(235, 242, 255)
+    );
 }
 
 std::string MenuPause::construireBarreVisuelle(float ratio, int largeurSegments) const {
@@ -1037,6 +1192,11 @@ void MenuPause::dessiner(
         m_zonesClicOptions.clear();
         float posY = 178.0f;
 
+        auto raccourcirNom = [](const std::string& libelle) -> std::string {
+            std::size_t posPar = libelle.find(" (");
+            return (posPar != std::string::npos) ? libelle.substr(0, posPar) : libelle;
+            };
+
         auto dessinerCarteAction = [&](std::size_t idx, const std::string& libelle, const std::string& badgeDroite = "", bool verrouillee = false, sf::Color teinteSpeciale = sf::Color::White) {
             bool estSel = (idx == m_indexSelection);
             bool estSurvol = (static_cast<int>(idx) == m_indexSurvol);
@@ -1122,6 +1282,47 @@ void MenuPause::dessiner(
             dessinerCarteAction(1, "Réglages Ennemi", "Boss 1v1 : " + getLibelleChoixBoss(gameplay.choixBoss1v1) + "  >");
             dessinerCarteAction(2, "Réglages Minions", "Max " + std::to_string(gameplay.maxMinionsEcran) + " écran / " + std::to_string(gameplay.maxInvocationsManche) + " manche  >");
             dessinerCarteAction(3, "Arène du Duel", labelArene, !m_modeParametresTitre);
+
+            // 3 cartouches côte à côte dans l'espace libre (Y = 362..546) : Héros | Boss 1v1 | Arène
+            const float espacementCartes = 16.0f;
+            const float largCarte = (largeurContenu - espacementCartes * 2.0f) / 3.0f;
+            const float hautCarte = 184.0f;
+            const float topCartes = 362.0f;
+
+            ProtocoleReseau::TypeCombattantReseau typeHeroPreview = ProtocoleReseau::encoderHeros(gameplay.choixHeros);
+            std::string nomHeroCourt = raccourcirNom(getLibelleChoixHeros(gameplay.choixHeros));
+            m_apercuCombattant.dessinerCombattantUnique(
+                fenetre,
+                m_kitUi,
+                sf::FloatRect(gaucheContenu, topCartes, largCarte, hautCarte),
+                typeHeroPreview,
+                "HÉROS",
+                nomHeroCourt,
+                ApercuCombattant::getStatsCourtesCombattant(typeHeroPreview),
+                true
+            );
+
+            bool bossAleatoire = (gameplay.choixBoss1v1 == ChoixBoss1v1::Aleatoire);
+            ProtocoleReseau::TypeCombattantReseau typeBossPreview = ApercuCombattant::convertirChoixBoss(gameplay.choixBoss1v1);
+            std::string nomBossCourt = bossAleatoire ? "Aléatoire" : getLibelleChoixBoss(gameplay.choixBoss1v1);
+            m_apercuCombattant.dessinerCombattantUnique(
+                fenetre,
+                m_kitUi,
+                sf::FloatRect(gaucheContenu + largCarte + espacementCartes, topCartes, largCarte, hautCarte),
+                typeBossPreview,
+                "BOSS 1V1",
+                nomBossCourt,
+                ApercuCombattant::getStatsCourtesCombattant(typeBossPreview),
+                false
+            );
+
+            dessinerApercuArene(
+                fenetre,
+                sf::FloatRect(gaucheContenu + (largCarte + espacementCartes) * 2.0f, topCartes, largCarte, hautCarte),
+                gameplay.choixArene,
+                "ARÈNE"
+            );
+
             dessinerBoutonRetourBas(4, libelleRetourPrincipal);
         }
         else if (m_pageActuelle == PageMenu::GameplayHeros) {
@@ -1134,6 +1335,21 @@ void MenuPause::dessiner(
 
             dessinerCarteAction(0, "Héros Joueur 1", labelHeros, !m_modeParametresTitre);
             dessinerCarteAction(1, "Mode de Jeu (J1 / 1v1)", labelMode, !m_modeParametresTitre || !manette.estConnectee());
+
+            // Grand aperçu centré du Héros sélectionné dans l'espace libre (Y = 276..546)
+            ProtocoleReseau::TypeCombattantReseau typeHeroPreview = ProtocoleReseau::encoderHeros(gameplay.choixHeros);
+            std::string nomHeroCourt = raccourcirNom(getLibelleChoixHeros(gameplay.choixHeros));
+            m_apercuCombattant.dessinerCombattantUnique(
+                fenetre,
+                m_kitUi,
+                sf::FloatRect(centreX - 180.0f, 276.0f, 360.0f, 270.0f),
+                typeHeroPreview,
+                "APERÇU DU HÉROS",
+                nomHeroCourt,
+                ApercuCombattant::getStatsCourtesCombattant(typeHeroPreview),
+                true
+            );
+
             dessinerBoutonRetourBas(2, "RETOUR AUX RÉGLAGES GAMEPLAY");
         }
         else if (m_pageActuelle == PageMenu::GameplayEnnemi) {
@@ -1179,6 +1395,21 @@ void MenuPause::dessiner(
             );
             m_zonesClicOptions.push_back(zoneLigne);
             posY += 45.0f;
+
+            // Grand aperçu centré du Boss sélectionné dans l'espace libre (Y = 276..546)
+            bool bossAleatoire = (gameplay.choixBoss1v1 == ChoixBoss1v1::Aleatoire);
+            ProtocoleReseau::TypeCombattantReseau typeBossPreview = ApercuCombattant::convertirChoixBoss(gameplay.choixBoss1v1);
+            std::string nomBossCourt = bossAleatoire ? "Aléatoire" : getLibelleChoixBoss(gameplay.choixBoss1v1);
+            m_apercuCombattant.dessinerCombattantUnique(
+                fenetre,
+                m_kitUi,
+                sf::FloatRect(centreX - 180.0f, 276.0f, 360.0f, 270.0f),
+                typeBossPreview,
+                "APERÇU DU BOSS",
+                nomBossCourt,
+                ApercuCombattant::getStatsCourtesCombattant(typeBossPreview),
+                false
+            );
 
             dessinerBoutonRetourBas(2, "RETOUR AUX RÉGLAGES GAMEPLAY");
         }
@@ -1380,6 +1611,7 @@ void MenuPause::dessiner(
             dessinerCarteAction(idxReset, "Réinitialiser les boutons PS4 par défaut");
             dessinerBoutonRetourBas(idxReset + 1, libelleRetourPrincipal);
         }
+
         const sf::FloatRect zonePied(centreX - 380.0f, 616.0f, 760.0f, 36.0f);
         m_kitUi->dessinerPanneauEncastre(fenetre, zonePied, 2.0f);
         m_kitUi->getPolicePetite().dessinerTexteCentre(

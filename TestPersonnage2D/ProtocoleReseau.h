@@ -12,6 +12,7 @@
 #include "GestionnaireParticules.h"
 
 enum class EtatMatch {
+    SplashScreen,
     EcranTitre,
     PreparationSolo,
     Preparation1v1,
@@ -23,6 +24,7 @@ enum class EtatMatch {
     FinMatch,
     EcranSortie
 };
+
 
 enum class TypeMinionAssignation {
     ChauveSouris,

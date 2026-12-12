@@ -3,6 +3,14 @@
 
 namespace AppConstants {
 
+    // Transitions et Écrans de fin
+    constexpr float DUREE_SPLASH_SCREEN = 3.40f;
+    constexpr float DUREE_FONDU_TRANSITION_FERMETURE = 0.45f;
+    constexpr float DUREE_FONDU_TRANSITION_OUVERTURE = 0.55f;
+    constexpr float DUREE_DELAI_PANNEAU_FIN_MANCHE = 1.85f;
+    constexpr float DUREE_FONDU_FIN_MATCH = 2.25f;
+    constexpr float DUREE_ECRAN_SORTIE = 2.40f;
+
 
     // Effectifs centralisés du Roster, des Arènes et des Minions (évite les modulos/clamps en dur)
     constexpr int NB_HEROS_JOUABLES = 5;            // HeroKnight, Guerrier, Duelliste, LeafRanger, WaterPriestess
@@ -137,11 +145,7 @@ namespace AppConstants {
     // Règles du Match (Best of 3 : premier à 2 manches gagnées)
     constexpr int MANCHES_POUR_VICTOIRE = 2;
 
-    // Transitions et Écrans de fin
-    constexpr float DUREE_DELAI_PANNEAU_FIN_MANCHE = 1.85f;
-    constexpr float DUREE_FONDU_FIN_MATCH = 2.25f;
-    constexpr float DUREE_ECRAN_SORTIE = 2.40f;
-
+  
     // Physique et Monde
     constexpr float GRAVITE = 1800.0f;          // Pixels / seconde²
     constexpr float POSITION_SOL_Y = 580.0f;    // Hauteur du sol virtuel

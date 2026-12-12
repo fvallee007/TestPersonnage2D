@@ -233,24 +233,27 @@ bool ApercuCombattant::initialiser() {
     {
         auto& m = m_modeles[static_cast<std::size_t>(TC::FireWorm)];
         m.charge = m.animIdle.chargerPlanche(AppConstants::CHEMIN_WORM_IDLE, AppConstants::NB_PLANS_WORM_IDLE, AppConstants::DUREE_PLAN_WORM_IDLE, true);
+        calculerPivotsPieds(AppConstants::CHEMIN_WORM_IDLE, AppConstants::NB_PLANS_WORM_IDLE, m.pivotsX, m.basPiedsY);
         m.echelle = AppConstants::ECHELLE_WORM;
-        m.decalageY = AppConstants::OFFSET_SOL_WORM_Y * 0.78f;
+        m.decalageY = 0.0f;
     }
 
     // 7. EvilWizard
     {
         auto& m = m_modeles[static_cast<std::size_t>(TC::EvilWizard)];
         m.charge = m.animIdle.chargerPlanche(AppConstants::CHEMIN_WIZARD_IDLE, AppConstants::NB_PLANS_WIZARD_IDLE, AppConstants::DUREE_PLAN_WIZARD_IDLE, true);
+        calculerPivotsPieds(AppConstants::CHEMIN_WIZARD_IDLE, AppConstants::NB_PLANS_WIZARD_IDLE, m.pivotsX, m.basPiedsY);
         m.echelle = AppConstants::ECHELLE_WIZARD;
-        m.decalageY = AppConstants::OFFSET_SOL_WIZARD_Y * 0.72f;
+        m.decalageY = -8.0f;
     }
 
     // 8. Sorciere
     {
         auto& m = m_modeles[static_cast<std::size_t>(TC::Sorciere)];
         m.charge = m.animIdle.chargerPlanche(AppConstants::CHEMIN_SORCIERE_IDLE, AppConstants::NB_PLANS_SORCIERE_IDLE, AppConstants::DUREE_PLAN_SORCIERE_IDLE, true);
+        calculerPivotsPieds(AppConstants::CHEMIN_SORCIERE_IDLE, AppConstants::NB_PLANS_SORCIERE_IDLE, m.pivotsX, m.basPiedsY);
         m.echelle = AppConstants::ECHELLE_SORCIERE;
-        m.decalageY = 74.0f;
+        m.decalageY = 0.0f;
     }
 
     // 9. EvilWizard2
@@ -291,6 +294,7 @@ bool ApercuCombattant::initialiser() {
 
     return true;
 }
+
 
 void ApercuCombattant::mettreAJour(float dt) {
     m_horlogeAnimation += dt;
@@ -388,17 +392,18 @@ void ApercuCombattant::dessinerCombattantUnique(
         fenetre,
         etiquetteHaut,
         centreX,
-        zoneCadre.top + 12.0f,
-        1.75f,
+        zoneCadre.top + 10.0f,
+        1.65f,
         sf::Color(150, 235, 255)
     );
 
-    kitUi->dessinerSeparateur(fenetre, centreX, zoneCadre.top + 36.0f, zoneCadre.width - 36.0f, 2.0f);
+    kitUi->dessinerSeparateur(fenetre, centreX, zoneCadre.top + 32.0f, zoneCadre.width - 30.0f, 2.0f);
 
-    // Socle lumineux sous les pieds du combattant
-    const float solPreviewY = zoneCadre.top + zoneCadre.height - 84.0f;
-    sf::CircleShape socle(46.0f);
-    socle.setOrigin(46.0f, 46.0f);
+    const float solPreviewY = zoneCadre.top + zoneCadre.height - 62.0f;
+    float multEchelle = (zoneCadre.height < 220.0f) ? 0.72f : 0.96f;
+
+    sf::CircleShape socle(42.0f * multEchelle);
+    socle.setOrigin(42.0f * multEchelle, 42.0f * multEchelle);
     socle.setScale(1.45f, 0.28f);
     socle.setPosition(centreX, solPreviewY - 2.0f);
     socle.setFillColor(sf::Color(95, 175, 245, 55));
@@ -406,16 +411,38 @@ void ApercuCombattant::dessinerCombattantUnique(
     socle.setOutlineColor(sf::Color(145, 215, 255, 110));
     fenetre.draw(socle);
 
-    dessinerSpriteModele(fenetre, type, centreX, solPreviewY, 1.05f, regarderADroite);
+    if (type == ProtocoleReseau::TypeCombattantReseau::Aucun) {
+        float pulsation = 0.5f + 0.5f * std::sin(m_horlogeAnimation * 4.5f);
+        float rayon = 30.0f * multEchelle;
+        sf::CircleShape medaillon(rayon);
+        medaillon.setOrigin(rayon, rayon);
+        medaillon.setPosition(centreX, solPreviewY - 46.0f * multEchelle);
+        medaillon.setFillColor(sf::Color(26, 32, 48, 230));
+        medaillon.setOutlineThickness(2.0f);
+        medaillon.setOutlineColor(sf::Color(245, 205, 95, static_cast<sf::Uint8>(155 + 90 * pulsation)));
+        fenetre.draw(medaillon);
 
-    kitUi->dessinerSeparateur(fenetre, centreX, zoneCadre.top + zoneCadre.height - 68.0f, zoneCadre.width - 36.0f, 2.0f);
+        kitUi->getPoliceTitre().dessinerTexteCentre(
+            fenetre,
+            "?",
+            centreX,
+            solPreviewY - 62.0f * multEchelle,
+            1.9f * multEchelle,
+            sf::Color(255, 230, 125)
+        );
+    }
+    else {
+        dessinerSpriteModele(fenetre, type, centreX, solPreviewY, multEchelle, regarderADroite);
+    }
+
+    kitUi->dessinerSeparateur(fenetre, centreX, zoneCadre.top + zoneCadre.height - 50.0f, zoneCadre.width - 30.0f, 2.0f);
 
     kitUi->getPoliceReguliere().dessinerTexteCentre(
         fenetre,
         nomAffiche,
         centreX,
-        zoneCadre.top + zoneCadre.height - 54.0f,
-        1.75f,
+        zoneCadre.top + zoneCadre.height - 40.0f,
+        1.65f,
         sf::Color(255, 236, 150)
     );
 
@@ -423,12 +450,11 @@ void ApercuCombattant::dessinerCombattantUnique(
         fenetre,
         sousInfo,
         centreX,
-        zoneCadre.top + zoneCadre.height - 28.0f,
-        1.65f,
+        zoneCadre.top + zoneCadre.height - 20.0f,
+        1.50f,
         sf::Color(185, 215, 235)
     );
 }
-
 void ApercuCombattant::dessinerFaceAFace(
     sf::RenderWindow& fenetre,
     const InterfacePixel* kitUi,
