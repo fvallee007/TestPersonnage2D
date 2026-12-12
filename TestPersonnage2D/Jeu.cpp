@@ -38,7 +38,11 @@ namespace {
 
 
 Jeu::Jeu()
-    : m_fenetre(sf::VideoMode(AppConstants::LARGEUR_FENETRE, AppConstants::HAUTEUR_FENETRE), AppConstants::TITRE_FENETRE)
+    : m_fenetre(
+        sf::VideoMode(AppConstants::LARGEUR_FENETRE, AppConstants::HAUTEUR_FENETRE),
+        AppConstants::TITRE_FENETRE,
+        sf::Style::None
+    )
     , m_vueLogique(sf::FloatRect(
         0.0f,
         0.0f,
@@ -85,7 +89,16 @@ Jeu::Jeu()
     , m_afficherHitboxes(false)
     , m_manetteEtaitConnectee(false)
     , m_manetteJ2EtaitConnectee(false)
+    , m_pleinEcran(false)
+    , m_deplacementFenetreActif(false)
+    , m_decalageDeplacementFenetre(0, 0)
 {
+    // Centrage propre de la fenêtre sans bordure sur l'écran principal
+    sf::VideoMode bureau = sf::VideoMode::getDesktopMode();
+    int posFenetreX = std::max(0, (static_cast<int>(bureau.width) - static_cast<int>(AppConstants::LARGEUR_FENETRE)) / 2);
+    int posFenetreY = std::max(0, (static_cast<int>(bureau.height) - static_cast<int>(AppConstants::HAUTEUR_FENETRE)) / 2);
+    m_fenetre.setPosition(sf::Vector2i(posFenetreX, posFenetreY));
+
     m_fenetre.setFramerateLimit(AppConstants::FPS_LIMITE);
     m_fenetre.setKeyRepeatEnabled(false);
     mettreAJourVueFenetre(AppConstants::LARGEUR_FENETRE, AppConstants::HAUTEUR_FENETRE);
@@ -109,6 +122,39 @@ Jeu::Jeu()
     m_rats.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
     m_mimics.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
     m_squelettes.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
+}
+
+void Jeu::basculerPleinEcran() {
+    m_pleinEcran = !m_pleinEcran;
+    m_deplacementFenetreActif = false;
+
+    if (m_pleinEcran) {
+        sf::VideoMode modePleinEcran = sf::VideoMode::getDesktopMode();
+        const auto& modesDisponibles = sf::VideoMode::getFullscreenModes();
+        if (!modePleinEcran.isValid() && !modesDisponibles.empty()) {
+            modePleinEcran = modesDisponibles.front();
+        }
+
+        m_fenetre.create(modePleinEcran, AppConstants::TITRE_FENETRE, sf::Style::Fullscreen);
+        m_fenetre.setFramerateLimit(AppConstants::FPS_LIMITE);
+        m_fenetre.setKeyRepeatEnabled(false);
+        mettreAJourVueFenetre(modePleinEcran.width, modePleinEcran.height);
+    }
+    else {
+        m_fenetre.create(
+            sf::VideoMode(AppConstants::LARGEUR_FENETRE, AppConstants::HAUTEUR_FENETRE),
+            AppConstants::TITRE_FENETRE,
+            sf::Style::None
+        );
+        sf::VideoMode bureau = sf::VideoMode::getDesktopMode();
+        int posFenetreX = std::max(0, (static_cast<int>(bureau.width) - static_cast<int>(AppConstants::LARGEUR_FENETRE)) / 2);
+        int posFenetreY = std::max(0, (static_cast<int>(bureau.height) - static_cast<int>(AppConstants::HAUTEUR_FENETRE)) / 2);
+        m_fenetre.setPosition(sf::Vector2i(posFenetreX, posFenetreY));
+
+        m_fenetre.setFramerateLimit(AppConstants::FPS_LIMITE);
+        m_fenetre.setKeyRepeatEnabled(false);
+        mettreAJourVueFenetre(AppConstants::LARGEUR_FENETRE, AppConstants::HAUTEUR_FENETRE);
+    }
 }
 
 void Jeu::declencherTransitionVersNoir(ActionTransitionNoir action) {
@@ -2238,6 +2284,43 @@ void Jeu::traiterEvenements() {
             continue;
         }
 
+        // Raccourci universel F11 ou Alt+Entrée pour basculer Fenêtré sans bordure <-> Plein Écran
+        if (evenement.type == sf::Event::KeyPressed) {
+            bool altMaintenu = evenement.key.alt || sf::Keyboard::isKeyPressed(sf::Keyboard::LAlt) || sf::Keyboard::isKeyPressed(sf::Keyboard::RAlt);
+            if (evenement.key.code == sf::Keyboard::F11 || (evenement.key.code == sf::Keyboard::Enter && altMaintenu)) {
+                basculerPleinEcran();
+                m_audio.jouerSon(IdSon::ParadeBouclier);
+                continue;
+            }
+        }
+
+        // Glisser-déposer de la fenêtre sans bordure (uniquement en mode fenêtré, bande haute Y <= 36 px ou Alt + Clic gauche)
+        if (!m_pleinEcran) {
+            if (evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
+                bool altMaintenu = sf::Keyboard::isKeyPressed(sf::Keyboard::LAlt) || sf::Keyboard::isKeyPressed(sf::Keyboard::RAlt);
+                if (evenement.mouseButton.y <= 36 || altMaintenu) {
+                    m_deplacementFenetreActif = true;
+                    sf::Vector2i sourisBureau = sf::Mouse::getPosition();
+                    m_decalageDeplacementFenetre = sourisBureau - m_fenetre.getPosition();
+                    continue;
+                }
+            }
+            else if (evenement.type == sf::Event::MouseMoved && m_deplacementFenetreActif) {
+                if (sf::Mouse::isButtonPressed(sf::Mouse::Left)) {
+                    sf::Vector2i sourisBureau = sf::Mouse::getPosition();
+                    m_fenetre.setPosition(sourisBureau - m_decalageDeplacementFenetre);
+                }
+                else {
+                    m_deplacementFenetreActif = false;
+                }
+                continue;
+            }
+            else if (evenement.type == sf::Event::MouseButtonReleased && evenement.mouseButton.button == sf::Mouse::Left && m_deplacementFenetreActif) {
+                m_deplacementFenetreActif = false;
+                continue;
+            }
+        }
+
         if (evenement.type == sf::Event::Closed) {
             if (m_etatMatch == EtatMatch::EcranSortie) {
                 m_fenetre.close();
@@ -2354,7 +2437,8 @@ void Jeu::traiterEvenements() {
                 m_manette,
                 m_manetteJ2,
                 m_gameplay,
-                posSourisLogique
+                posSourisLogique,
+                m_pleinEcran
             );
             m_manetteJ2.copierBindingsDepuis(m_manette);
 
@@ -2379,7 +2463,11 @@ void Jeu::traiterEvenements() {
                 sauvegarderConfiguration();
             }
 
-            if (resultat == ResultatMenuPause::ReprendreDuel) {
+            if (resultat == ResultatMenuPause::BasculerPleinEcran) {
+                basculerPleinEcran();
+                m_audio.jouerSon(IdSon::ParadeBouclier);
+            }
+            else if (resultat == ResultatMenuPause::ReprendreDuel) {
                 if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ && m_reseau.getRole() == RoleReseauJcj::Hote) {
                     m_enPauseReseauHote = false;
                     m_reseau.envoyerEtatPauseHote(false);
@@ -4014,7 +4102,8 @@ void Jeu::rendre() {
             m_manette,
             m_manetteJ2,
             m_trophees,
-            m_gameplay
+            m_gameplay,
+            m_pleinEcran
         );
     }
 
@@ -4034,8 +4123,22 @@ void Jeu::rendre() {
         m_fenetre.draw(voileNoir);
     }
 
+    // Fin liseré de contour autour de l'écran logique pour délimiter la fenêtre sans bordure
+    if (!m_pleinEcran) {
+        sf::RectangleShape cadreFenetre(sf::Vector2f(
+            static_cast<float>(AppConstants::LARGEUR_FENETRE) - 2.0f,
+            static_cast<float>(AppConstants::HAUTEUR_FENETRE) - 2.0f
+        ));
+        cadreFenetre.setPosition(1.0f, 1.0f);
+        cadreFenetre.setFillColor(sf::Color::Transparent);
+        cadreFenetre.setOutlineThickness(1.5f);
+        cadreFenetre.setOutlineColor(sf::Color(165, 145, 95, 195));
+        m_fenetre.draw(cadreFenetre);
+    }
+
     m_fenetre.display();
 }
+
 
 void Jeu::appliquerRepulsionMinionsTerrestres(float dt) {
     std::vector<Minion*> actifs;

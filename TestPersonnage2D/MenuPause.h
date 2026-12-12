@@ -19,8 +19,10 @@ enum class ResultatMenuPause {
     ReprendreDuel,
     RecommencerDuel,
     RetourEcranTitre,
-    QuitterJeu
+    QuitterJeu,
+    BasculerPleinEcran
 };
+
 
 class MenuPause {
 public:
@@ -40,7 +42,8 @@ public:
         GestionnaireManette& manette,
         const GestionnaireManette& manetteJ2,
         ParametresGameplay& gameplay,
-        const sf::Vector2f& posSourisLogique = sf::Vector2f(-1.0f, -1.0f)
+        const sf::Vector2f& posSourisLogique = sf::Vector2f(-1.0f, -1.0f),
+        bool pleinEcranActif = false
     );
 
     void mettreAJour(
@@ -57,8 +60,10 @@ public:
         const GestionnaireManette& manette,
         const GestionnaireManette& manetteJ2,
         const GestionnaireTrophees& trophees,
-        const ParametresGameplay& gameplay
+        const ParametresGameplay& gameplay,
+        bool pleinEcranActif = false
     ) const;
+
 
     static std::string getLibelleModeJeu(ModeJeu mode);
     static std::string getLibelleChoixBoss(ChoixBoss1v1 choix);

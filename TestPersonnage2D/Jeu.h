@@ -83,7 +83,8 @@ private:
     // Conversion coordonnées pixels fenêtre -> repère logique 1280x720 + maintien du ratio 16:9
     void mettreAJourVueFenetre(unsigned int largeurFenetre, unsigned int hauteurFenetre);
     sf::Vector2f convertirSourisVersLogique(int pixelX, int pixelY) const;
-
+    void basculerPleinEcran();
+    bool estEnPleinEcran() const { return m_pleinEcran; }
   
 
     // Salon & Combat JcJ en Ligne (Hôte / Client, 8 combattants sans doublon, minions distincts)
@@ -222,8 +223,9 @@ private:
     sf::RectangleShape m_fondScoreMatch;
 
     sf::RectangleShape m_voileEcranTitre;
-   
-  
-
     sf::RectangleShape m_voileFonduFinMatch;
+
+    bool m_pleinEcran;
+    bool m_deplacementFenetreActif;
+    sf::Vector2i m_decalageDeplacementFenetre;
 };

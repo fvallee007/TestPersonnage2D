@@ -229,7 +229,7 @@ std::string MenuPause::getLibelleChoixArene(ChoixArene arene) {
 std::size_t MenuPause::getNombreOptionsPage() const {
     switch (m_pageActuelle) {
     case PageMenu::Principal:
-        return m_modeParametresTitre ? 5 : 8;
+        return m_modeParametresTitre ? 6 : 9;
     case PageMenu::GameplayHub:
         return 5;
     case PageMenu::GameplayHeros:
@@ -248,6 +248,7 @@ std::size_t MenuPause::getNombreOptionsPage() const {
         return 1;
     }
 }
+
 
 void MenuPause::deplacerSelection(int delta) {
     std::size_t nb = getNombreOptionsPage();
@@ -468,15 +469,17 @@ ResultatMenuPause MenuPause::validerSelection(
                 ajusterValeurHorizontale(1, audio, manette, manetteJ2, gameplay);
                 return ResultatMenuPause::Rien;
             case 1:
+                return ResultatMenuPause::BasculerPleinEcran;
+            case 2:
                 changerPage(PageMenu::GameplayHub);
                 return ResultatMenuPause::Rien;
-            case 2:
+            case 3:
                 changerPage(PageMenu::ReglagesAudio);
                 return ResultatMenuPause::Rien;
-            case 3:
+            case 4:
                 changerPage(PageMenu::ReglagesManette);
                 return ResultatMenuPause::Rien;
-            case 4:
+            case 5:
                 fermer();
                 return ResultatMenuPause::RetourEcranTitre;
             default:
@@ -492,21 +495,23 @@ ResultatMenuPause MenuPause::validerSelection(
                 fermer();
                 return ResultatMenuPause::RecommencerDuel;
             case 2:
+                return ResultatMenuPause::BasculerPleinEcran;
+            case 3:
                 changerPage(PageMenu::GameplayHub);
                 return ResultatMenuPause::Rien;
-            case 3:
+            case 4:
                 changerPage(PageMenu::Trophees);
                 return ResultatMenuPause::Rien;
-            case 4:
+            case 5:
                 changerPage(PageMenu::ReglagesAudio);
                 return ResultatMenuPause::Rien;
-            case 5:
+            case 6:
                 changerPage(PageMenu::ReglagesManette);
                 return ResultatMenuPause::Rien;
-            case 6:
+            case 7:
                 fermer();
                 return ResultatMenuPause::RetourEcranTitre;
-            case 7:
+            case 8:
                 return ResultatMenuPause::QuitterJeu;
             default:
                 return ResultatMenuPause::Rien;
@@ -593,15 +598,16 @@ ResultatMenuPause MenuPause::validerSelection(
 
     return ResultatMenuPause::Rien;
 }
-
 ResultatMenuPause MenuPause::traiterEvenement(
     const sf::Event& evenement,
     GestionnaireAudio& audio,
     GestionnaireManette& manette,
     const GestionnaireManette& manetteJ2,
     ParametresGameplay& gameplay,
-    const sf::Vector2f& posSourisLogique)
+    const sf::Vector2f& posSourisLogique,
+    bool pleinEcranActif)
 {
+    (void)pleinEcranActif;
     if (!m_ouvert) {
         return ResultatMenuPause::Rien;
     }
@@ -654,9 +660,17 @@ ResultatMenuPause MenuPause::traiterEvenement(
             deplacerSelection(1);
         }
         else if (evenement.key.code == sf::Keyboard::Left || evenement.key.code == sf::Keyboard::A) {
+            if (m_pageActuelle == PageMenu::Principal &&
+                ((m_modeParametresTitre && m_indexSelection == 1) || (!m_modeParametresTitre && m_indexSelection == 2))) {
+                return ResultatMenuPause::BasculerPleinEcran;
+            }
             ajusterValeurHorizontale(-1, audio, manette, manetteJ2, gameplay);
         }
         else if (evenement.key.code == sf::Keyboard::Right || evenement.key.code == sf::Keyboard::D) {
+            if (m_pageActuelle == PageMenu::Principal &&
+                ((m_modeParametresTitre && m_indexSelection == 1) || (!m_modeParametresTitre && m_indexSelection == 2))) {
+                return ResultatMenuPause::BasculerPleinEcran;
+            }
             ajusterValeurHorizontale(1, audio, manette, manetteJ2, gameplay);
         }
         else if (evenement.key.code == sf::Keyboard::Enter || evenement.key.code == sf::Keyboard::Space) {
@@ -717,7 +731,6 @@ ResultatMenuPause MenuPause::traiterEvenement(
 
     return ResultatMenuPause::Rien;
 }
-
 void MenuPause::gererClicSouris(
     const sf::Vector2f& posSouris,
     GestionnaireAudio& audio,
@@ -948,7 +961,8 @@ void MenuPause::dessiner(
     const GestionnaireManette& manette,
     const GestionnaireManette& manetteJ2,
     const GestionnaireTrophees& trophees,
-    const ParametresGameplay& gameplay) const
+    const ParametresGameplay& gameplay,
+    bool pleinEcranActif) const
 {
     if (!m_ouvert) {
         return;
@@ -1047,11 +1061,13 @@ void MenuPause::dessiner(
         texteAideStr = "Haut/Bas : Choisir | Gauche/Droite : Arène | Entrée/Croix : Ouvrir | Échap/Rond : Retour";
     }
     else if (m_modeParametresTitre) {
-        texteAideStr = "Haut/Bas : Choisir | Gauche/Droite : Mode de jeu | Entrée/Croix : Valider | Échap/Rond : Retour";
+        texteAideStr = "Haut/Bas : Choisir | Gauche/Droite : Ajuster | F11 : Plein Écran | Échap/Rond : Retour";
     }
     else {
-        texteAideStr = "Haut/Bas : Choisir | Entrée/Croix : Valider | Échap / P / Options : Reprendre";
+        texteAideStr = "Haut/Bas : Choisir | Entrée/Croix : Valider | F11 : Plein Écran | Échap/P : Reprendre";
     }
+
+    std::string badgeAffichage = pleinEcranActif ? "< Plein Écran >" : "< Fenêtré sans bordure >";
 
     if (m_kitUi != nullptr && m_kitUi->estInitialisee()) {
         const float centreX = static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f;
@@ -1059,7 +1075,6 @@ void MenuPause::dessiner(
 
         m_kitUi->dessinerPanneauPierre(fenetre, zonePanneau, 3.0f, true);
         m_kitUi->dessinerOrnementsCoins(fenetre, zonePanneau, 3.0f, 8.0f);
-        m_kitUi->dessinerBanniereHud(fenetre, TypeBanniereHud::Paused, centreX, zonePanneau.top - 42.0f, 2.3f);
 
         m_kitUi->dessinerRubanEntete(fenetre, centreX, 32.0f, 760.0f, 3.1f);
         m_kitUi->getPoliceTitre().dessinerTexteCentre(
@@ -1197,15 +1212,17 @@ void MenuPause::dessiner(
             return (posPar != std::string::npos) ? libelle.substr(0, posPar) : libelle;
             };
 
+        bool estPrincipalEnMatch = (m_pageActuelle == PageMenu::Principal && !m_modeParametresTitre);
+
         auto dessinerCarteAction = [&](std::size_t idx, const std::string& libelle, const std::string& badgeDroite = "", bool verrouillee = false, sf::Color teinteSpeciale = sf::Color::White) {
             bool estSel = (idx == m_indexSelection);
             bool estSurvol = (static_cast<int>(idx) == m_indexSurvol);
-            float hLigne = (m_pageActuelle == PageMenu::ReglagesManette) ? 35.0f : 41.0f;
+            float hLigne = (m_pageActuelle == PageMenu::ReglagesManette || estPrincipalEnMatch) ? 35.0f : 41.0f;
             sf::FloatRect zoneLigne(gaucheContenu, posY, largeurContenu, hLigne);
 
             m_kitUi->dessinerLigneOption(fenetre, zoneLigne, estSel, estSurvol, 2.0f, teinteSpeciale);
 
-            float echelleTxt = (m_pageActuelle == PageMenu::ReglagesManette) ? 1.75f : 1.85f;
+            float echelleTxt = (m_pageActuelle == PageMenu::ReglagesManette || estPrincipalEnMatch) ? 1.75f : 1.85f;
             float posYTexte = posY + (hLigne - 14.0f * echelleTxt) * 0.5f;
 
             sf::Color colGauche = verrouillee
@@ -1236,7 +1253,7 @@ void MenuPause::dessiner(
             }
 
             m_zonesClicOptions.push_back(zoneLigne);
-            posY += hLigne + ((m_pageActuelle == PageMenu::ReglagesManette) ? 3.0f : 4.0f);
+            posY += hLigne + ((m_pageActuelle == PageMenu::ReglagesManette || estPrincipalEnMatch) ? 3.0f : 4.0f);
             };
 
         auto dessinerBoutonRetourBas = [&](std::size_t idxRetour, const std::string& libelleRetour) {
@@ -1258,20 +1275,22 @@ void MenuPause::dessiner(
             if (m_modeParametresTitre) {
                 std::string suffixeMode = !manette.estConnectee() ? " [Manette requise]" : "";
                 dessinerCarteAction(0, "Mode de Jeu", "< " + getLibelleModeJeu(gameplay.modeJeu) + " >" + suffixeMode, !manette.estConnectee());
-                dessinerCarteAction(1, "Réglages Gameplay (Héros / Ennemi / Minions / Arène)", ">");
-                dessinerCarteAction(2, "Réglages Audio & Égaliseur", ">");
-                dessinerCarteAction(3, "Réglages Manette PS4", ">");
-                dessinerBoutonRetourBas(4, "RETOUR À L'ÉCRAN TITRE");
+                dessinerCarteAction(1, "Affichage (F11)", badgeAffichage);
+                dessinerCarteAction(2, "Réglages Gameplay (Héros / Ennemi / Minions / Arène)", ">");
+                dessinerCarteAction(3, "Réglages Audio & Égaliseur", ">");
+                dessinerCarteAction(4, "Réglages Manette PS4", ">");
+                dessinerBoutonRetourBas(5, "RETOUR À L'ÉCRAN TITRE");
             }
             else {
                 dessinerCarteAction(0, "Reprendre le duel", "", false, sf::Color(200, 255, 215, 240));
                 dessinerCarteAction(1, "Recommencer le match (Best of 3)");
-                dessinerCarteAction(2, "Réglages Gameplay (Héros / Ennemi / Minions / Arène)", ">");
-                dessinerCarteAction(3, "Trophées & Réussites", ">");
-                dessinerCarteAction(4, "Réglages Audio & Égaliseur", ">");
-                dessinerCarteAction(5, "Réglages Manette PS4", ">");
-                dessinerCarteAction(6, "Retour à l'écran titre");
-                dessinerCarteAction(7, "Quitter le jeu", "", false, sf::Color(255, 195, 195, 235));
+                dessinerCarteAction(2, "Affichage (F11)", badgeAffichage);
+                dessinerCarteAction(3, "Réglages Gameplay (Héros / Ennemi / Minions / Arène)", ">");
+                dessinerCarteAction(4, "Trophées & Réussites", ">");
+                dessinerCarteAction(5, "Réglages Audio & Égaliseur", ">");
+                dessinerCarteAction(6, "Réglages Manette PS4", ">");
+                dessinerCarteAction(7, "Retour à l'écran titre");
+                dessinerCarteAction(8, "Quitter le jeu", "", false, sf::Color(255, 195, 195, 235));
             }
         }
         else if (m_pageActuelle == PageMenu::GameplayHub) {
@@ -1716,17 +1735,19 @@ void MenuPause::dessiner(
             std::string suffixeMode = !manette.estConnectee() ? " [Manette requise]" : "";
             lignes = {
                 "Mode de Jeu : < " + getLibelleModeJeu(gameplay.modeJeu) + " >" + suffixeMode,
+                "Affichage (F11) : " + badgeAffichage,
                 "Reglages Gameplay (Heros / Ennemi / Minions / Arene)  >",
                 "Reglages Audio  >",
                 "Reglages Manette  >",
                 "< Retour a l'ecran titre"
             };
-            lignesVerrouillees = { !manette.estConnectee(), false, false, false, false };
+            lignesVerrouillees = { !manette.estConnectee(), false, false, false, false, false };
         }
         else {
             lignes = {
                 "Reprendre",
                 "Recommencer le match (Best of 3)",
+                "Affichage (F11) : " + badgeAffichage,
                 "Reglages Gameplay (Heros / Ennemi / Minions / Arene)  >",
                 "Trophees & Reussites  >",
                 "Reglages Audio  >",

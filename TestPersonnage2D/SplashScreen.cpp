@@ -400,7 +400,7 @@ void SplashScreen::dessiner(sf::RenderWindow& fenetre) const {
 
         m_kitUi->getPoliceReguliere().dessinerTexteCentre(
             fenetre,
-            "5 HÉROS   •   6 BOSS   •   6 ARÈNES   •   SOLO, 1C1 & EN LIGNE",
+            "5 HÉROS  |  6 BOSS  |  6 ARÈNES  |  SOLO, 1C1 & EN LIGNE",
             centreX,
             154.0f,
             1.75f,
