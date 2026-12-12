@@ -8,8 +8,10 @@ enum class TypeProjectile {
     OrbeArcaniqueSorciere = 1,
     OrbeNecromancien = 2,
     FlecheLeafRanger = 3,
-    VoleeFlechesLeafRanger = 4
+    VoleeFlechesLeafRanger = 4,
+    BrasGolem = 5
 };
+
 
 class Projectile {
 public:

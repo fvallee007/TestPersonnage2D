@@ -351,6 +351,7 @@ void Personnage::rouler(const GestionnaireManette& manette, SourceControle sourc
     changerEtat(EtatPersonnage::Roll);
 }
 
+
 void Personnage::attaquer(int numeroAttaque) {
     if (m_etat == EtatPersonnage::Death || m_timerStun > 0.0f) {
         return;

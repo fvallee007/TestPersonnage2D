@@ -5,6 +5,13 @@
 #include <cmath>
 #include <cctype>
 
+std::array<std::unique_ptr<Personnage>, AppConstants::NB_HEROS_JOUABLES> m_heros;
+Personnage* m_heroCourant;
+
+
+std::array<std::unique_ptr<Ennemi>, AppConstants::NB_ENNEMIS_BOSS> m_ennemis;
+Ennemi* m_adversaireCourant;
+
 namespace {
     constexpr float INTERVALLE_INVOCATION_MINION_BOSS = 6.50f;
     constexpr float DELAI_INITIAL_INVOCATION_BOSS = 2.60f;
@@ -12,17 +19,20 @@ namespace {
     constexpr std::size_t NOMBRE_OPTIONS_PREP_SOLO = 8;
     constexpr std::size_t NOMBRE_OPTIONS_PREP_1V1 = 9;
 
-    const std::array<ProtocoleReseau::TypeCombattantReseau, 9> ROSTER_JCJ_COMPLET = {
-         ProtocoleReseau::TypeCombattantReseau::HeroKnight,
-         ProtocoleReseau::TypeCombattantReseau::Guerrier,
-         ProtocoleReseau::TypeCombattantReseau::Duelliste,
-         ProtocoleReseau::TypeCombattantReseau::LeafRanger,
-         ProtocoleReseau::TypeCombattantReseau::FireWorm,
-         ProtocoleReseau::TypeCombattantReseau::EvilWizard,
-         ProtocoleReseau::TypeCombattantReseau::Sorciere,
-         ProtocoleReseau::TypeCombattantReseau::EvilWizard2,
-         ProtocoleReseau::TypeCombattantReseau::Necromancien
+    const std::array<ProtocoleReseau::TypeCombattantReseau, 11> ROSTER_JCJ_COMPLET = {
+             ProtocoleReseau::TypeCombattantReseau::HeroKnight,
+             ProtocoleReseau::TypeCombattantReseau::Guerrier,
+             ProtocoleReseau::TypeCombattantReseau::Duelliste,
+             ProtocoleReseau::TypeCombattantReseau::LeafRanger,
+             ProtocoleReseau::TypeCombattantReseau::WaterPriestess,
+             ProtocoleReseau::TypeCombattantReseau::FireWorm,
+             ProtocoleReseau::TypeCombattantReseau::EvilWizard,
+             ProtocoleReseau::TypeCombattantReseau::Sorciere,
+             ProtocoleReseau::TypeCombattantReseau::EvilWizard2,
+             ProtocoleReseau::TypeCombattantReseau::Necromancien,
+             ProtocoleReseau::TypeCombattantReseau::Golem
     };
+
 }
 
 
@@ -80,6 +90,7 @@ Jeu::Jeu()
     m_heros[1] = std::make_unique<Guerrier>();
     m_heros[2] = std::make_unique<Duelliste>();
     m_heros[3] = std::make_unique<LeafRanger>();
+    m_heros[4] = std::make_unique<WaterPriestess>();
     m_heroCourant = m_heros[0].get();
 
     m_ennemis[0] = std::make_unique<Worm>();
@@ -87,7 +98,9 @@ Jeu::Jeu()
     m_ennemis[2] = std::make_unique<Sorciere>();
     m_ennemis[3] = std::make_unique<EvilWizard2>();
     m_ennemis[4] = std::make_unique<Necromancien>();
+    m_ennemis[5] = std::make_unique<Golem>();
     m_adversaireCourant = m_ennemis[0].get();
+
     m_slimes.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
     m_rats.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
     m_mimics.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
@@ -141,6 +154,7 @@ bool Jeu::initialiser() {
 
     initialiserHud();
     m_kitUi.initialiser();
+    Minion::definirKitUiGlobal(&m_kitUi);
     m_voileEcranTitre.setSize(sf::Vector2f(
         static_cast<float>(AppConstants::LARGEUR_FENETRE),
         static_cast<float>(AppConstants::HAUTEUR_FENETRE)
@@ -219,20 +233,24 @@ void Jeu::sauvegarderConfiguration() {
     );
 }
 
+
 std::string Jeu::getLibelleCombattantReseau(ProtocoleReseau::TypeCombattantReseau type) {
     switch (type) {
-    case ProtocoleReseau::TypeCombattantReseau::HeroKnight:   return "Chevalier (Hero Knight)";
-    case ProtocoleReseau::TypeCombattantReseau::Guerrier:     return "Guerrier (Lance & Epee)";
-    case ProtocoleReseau::TypeCombattantReseau::Duelliste:    return "Duelliste (Lame Cyan)";
-    case ProtocoleReseau::TypeCombattantReseau::LeafRanger:   return "Leaf Ranger (Arc & Dague)";
-    case ProtocoleReseau::TypeCombattantReseau::FireWorm:     return "Fire Worm (Boss)";
-    case ProtocoleReseau::TypeCombattantReseau::EvilWizard:   return "Evil Wizard (Boss)";
-    case ProtocoleReseau::TypeCombattantReseau::Sorciere:     return "Sorciere (Boss)";
-    case ProtocoleReseau::TypeCombattantReseau::EvilWizard2:  return "Sorcier d'Ombre (Boss)";
-    case ProtocoleReseau::TypeCombattantReseau::Necromancien: return "Necromancien (Boss)";
-    default:                                                  return "Aucun";
+    case ProtocoleReseau::TypeCombattantReseau::HeroKnight:     return "Chevalier (Hero Knight)";
+    case ProtocoleReseau::TypeCombattantReseau::Guerrier:       return "Guerrier (Lance & Epee)";
+    case ProtocoleReseau::TypeCombattantReseau::Duelliste:      return "Duelliste (Lame Cyan)";
+    case ProtocoleReseau::TypeCombattantReseau::LeafRanger:     return "Leaf Ranger (Arc & Dague)";
+    case ProtocoleReseau::TypeCombattantReseau::WaterPriestess: return "Water Priestess (Magie d'Eau)";
+    case ProtocoleReseau::TypeCombattantReseau::FireWorm:       return "Fire Worm (Boss)";
+    case ProtocoleReseau::TypeCombattantReseau::EvilWizard:     return "Evil Wizard (Boss)";
+    case ProtocoleReseau::TypeCombattantReseau::Sorciere:       return "Sorciere (Boss)";
+    case ProtocoleReseau::TypeCombattantReseau::EvilWizard2:    return "Sorcier d'Ombre (Boss)";
+    case ProtocoleReseau::TypeCombattantReseau::Necromancien:   return "Necromancien (Boss)";
+    case ProtocoleReseau::TypeCombattantReseau::Golem:          return "Golem de Pierre (Boss)";
+    default:                                                    return "Aucun";
     }
 }
+
 std::string Jeu::getLibelleMinionCourt(TypeMinionAssignation type) {
     switch (type) {
     case TypeMinionAssignation::ChauveSouris: return "BAT";
@@ -282,6 +300,9 @@ void Jeu::selectionnerAdversaireDebutMatch() {
         case ChoixBoss1v1::Necromancien:
             selectionnerAdversaire(TypeAdversaire::Necromancien);
             return;
+        case ChoixBoss1v1::Golem:
+            selectionnerAdversaire(TypeAdversaire::Golem);
+            return;
         default:
             break;
         }
@@ -299,6 +320,8 @@ TypeMinionAssignation Jeu::getMinionFixePourAdversaire(TypeAdversaire type) cons
         return TypeMinionAssignation::Rat;
     case TypeAdversaire::Necromancien:
         return TypeMinionAssignation::ChauveSouris;
+    case TypeAdversaire::Golem:
+        return TypeMinionAssignation::Slime;
     case TypeAdversaire::Sorciere:
     default:
         return TypeMinionAssignation::Mimic;
@@ -313,7 +336,7 @@ void Jeu::resoudreAttributionMinionManche() {
         m_minionAssignationManche = getMinionFixePourAdversaire(typeBoss);
     }
     else {
-        const std::array<TypeMinionAssignation, 4> candidats = {
+        const std::array<TypeMinionAssignation, AppConstants::NB_MINIONS_INVOCABLES_POOL> candidats = {
             TypeMinionAssignation::Slime,
             TypeMinionAssignation::ChauveSouris,
             TypeMinionAssignation::Rat,
@@ -324,10 +347,8 @@ void Jeu::resoudreAttributionMinionManche() {
     }
 }
 
-
-
 void Jeu::tirerMinionsDistinctsEnLigne() {
-    std::array<TypeMinionAssignation, 4> pool = {
+    std::array<TypeMinionAssignation, AppConstants::NB_MINIONS_INVOCABLES_POOL> pool = {
         TypeMinionAssignation::ChauveSouris,
         TypeMinionAssignation::Slime,
         TypeMinionAssignation::Rat,
@@ -337,7 +358,6 @@ void Jeu::tirerMinionsDistinctsEnLigne() {
     m_minionHoteReseau = pool[0];
     m_minionClientReseau = pool[1];
 }
-
 
 
 int Jeu::compterMinionsActifsEcran() const {
@@ -716,7 +736,7 @@ void Jeu::appliquerArenePourManche(int numeroManche) {
         areneCible = TypeArene::CaverneFantastique;
     }
     else if (m_gameplay.choixArene == ChoixArene::Aleatoire) {
-        std::uniform_int_distribution<int> dist(0, 5);
+        std::uniform_int_distribution<int> dist(0, AppConstants::NB_ARENES - 1);
         int tirage = dist(m_generateurAleatoire);
         if (tirage == 0) {
             areneCible = TypeArene::RempartsCite;
@@ -753,7 +773,6 @@ void Jeu::appliquerArenePourManche(int numeroManche) {
         m_decor.chargerArene(areneCible);
     }
 }
-
 
 void Jeu::demarrerMatchEnLigneAutoritaire() {
     m_ecransMatch.fermerTout();
@@ -3131,9 +3150,11 @@ void Jeu::mettreAJour(float dt) {
         EmissionProjectileEnnemi emissionProj;
         if (m_adversaireCourant->verifierEtRecupererProjectile(emissionProj)) {
             Projectile proj;
-            TypeProjectile typeProj = emissionProj.estOrbeNecromancien
-                ? TypeProjectile::OrbeNecromancien
-                : (emissionProj.estOrbeSorciere ? TypeProjectile::OrbeArcaniqueSorciere : TypeProjectile::BouleDeFeuWorm);
+            TypeProjectile typeProj = emissionProj.estBrasGolem
+                ? TypeProjectile::BrasGolem
+                : (emissionProj.estOrbeNecromancien
+                    ? TypeProjectile::OrbeNecromancien
+                    : (emissionProj.estOrbeSorciere ? TypeProjectile::OrbeArcaniqueSorciere : TypeProjectile::BouleDeFeuWorm));
             if (proj.initialiser(emissionProj.positionDepart, emissionProj.directionNormalisee, typeProj)) {
                 m_projectiles.push_back(std::move(proj));
                 m_audio.jouerSon(emissionProj.sonTir);

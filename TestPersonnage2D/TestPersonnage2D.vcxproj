@@ -166,6 +166,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClInclude>
     <ClInclude Include="GestionnaireTrophees.h" />
+    <ClInclude Include="Golem.h" />
     <ClInclude Include="Guerrier.h" />
     <ClInclude Include="HeroKnight.h" />
     <ClInclude Include="InterfacePixel.h" />
@@ -186,6 +187,7 @@
     <ClInclude Include="Sorciere.h" />
     <ClInclude Include="Squelette.h" />
     <ClInclude Include="Trophee.h" />
+    <ClInclude Include="WaterPriestess.h" />
     <ClInclude Include="Worm.h" />
   </ItemGroup>
   <ItemGroup>
@@ -206,6 +208,7 @@
     <ClCompile Include="GestionnaireParticules.cpp" />
     <ClCompile Include="GestionnaireReseau.cpp" />
     <ClCompile Include="GestionnaireTrophees.cpp" />
+    <ClCompile Include="Golem.cpp" />
     <ClCompile Include="Guerrier.cpp" />
     <ClCompile Include="HeroKnight.cpp" />
     <ClCompile Include="InterfacePixel.cpp" />
@@ -227,6 +230,7 @@
     <ClCompile Include="Sorciere.cpp" />
     <ClCompile Include="Squelette.cpp" />
     <ClCompile Include="Trophee.cpp" />
+    <ClCompile Include="WaterPriestess.cpp" />
     <ClCompile Include="Worm.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>

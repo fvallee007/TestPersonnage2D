@@ -26,8 +26,10 @@ struct EmissionProjectileEnnemi {
     sf::Vector2f directionNormalisee;
     bool estOrbeSorciere = false;
     bool estOrbeNecromancien = false;
+    bool estBrasGolem = false;
     IdSon sonTir = IdSon::TirBouleDeFeu;
 };
+
 
 struct EmissionZoneEnnemi {
     sf::Vector2f centre;

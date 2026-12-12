@@ -74,6 +74,14 @@ private:
     std::vector<float> m_pivotsLeafRangerDeathX;
     std::vector<float> m_basLeafRangerDeathY;
 
+    Animation m_animWaterPriestessIdle;
+    Animation m_animWaterPriestessDeath;
+
+    std::vector<float> m_pivotsWaterPriestessIdleX;
+    std::vector<float> m_basWaterPriestessIdleY;
+    std::vector<float> m_pivotsWaterPriestessDeathX;
+    std::vector<float> m_basWaterPriestessDeathY;
+
    
     Animation m_animWormIdle;
     Animation m_animWormDeath;
@@ -85,6 +93,9 @@ private:
     Animation m_animWizard2Death;
     Animation m_animNecromancienIdle;
     Animation m_animNecromancienDeath;
+    Animation m_animGolemIdle;
+    Animation m_animGolemDeath;
+
 
     std::vector<float> m_pivotsWizard2IdleX;
     std::vector<float> m_basWizard2IdleY;

@@ -146,13 +146,13 @@ bool MenuAccueil::ajusterOptionPreparation(
 {
     if (m_vueActuelle == VueAccueil::PreparationSolo) {
         if (m_indexSelectionPreparation == 0) {
-            int val = (static_cast<int>(gameplay.choixHeros) + direction) % 4;
-            if (val < 0) val += 4;
+            int val = (static_cast<int>(gameplay.choixHeros) + direction) % AppConstants::NB_HEROS_JOUABLES;
+            if (val < 0) val += AppConstants::NB_HEROS_JOUABLES;
             gameplay.choixHeros = static_cast<TypeHeros>(val);
         }
         else if (m_indexSelectionPreparation == 1) {
-            int val = (static_cast<int>(gameplay.choixArene) + direction) % NOMBRE_CHOIX_ARENE;
-            if (val < 0) val += NOMBRE_CHOIX_ARENE;
+            int val = (static_cast<int>(gameplay.choixArene) + direction) % AppConstants::NB_CHOIX_ARENE;
+            if (val < 0) val += AppConstants::NB_CHOIX_ARENE;
             gameplay.choixArene = static_cast<ChoixArene>(val);
         }
         else if (m_indexSelectionPreparation == 2) {
@@ -183,8 +183,8 @@ bool MenuAccueil::ajusterOptionPreparation(
     }
     else if (m_vueActuelle == VueAccueil::Preparation1v1) {
         if (m_indexSelectionPreparation == 0) {
-            int val = (static_cast<int>(gameplay.choixHeros) + direction) % 4;
-            if (val < 0) val += 4;
+            int val = (static_cast<int>(gameplay.choixHeros) + direction) % AppConstants::NB_HEROS_JOUABLES;
+            if (val < 0) val += AppConstants::NB_HEROS_JOUABLES;
             gameplay.choixHeros = static_cast<TypeHeros>(val);
         }
         else if (m_indexSelectionPreparation == 1) {
@@ -198,13 +198,13 @@ bool MenuAccueil::ajusterOptionPreparation(
             }
         }
         else if (m_indexSelectionPreparation == 2) {
-            int val = (static_cast<int>(gameplay.choixBoss1v1) + direction) % 6;
-            if (val < 0) val += 6;
+            int val = (static_cast<int>(gameplay.choixBoss1v1) + direction) % AppConstants::NB_CHOIX_BOSS_1V1;
+            if (val < 0) val += AppConstants::NB_CHOIX_BOSS_1V1;
             gameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(val);
         }
         else if (m_indexSelectionPreparation == 3) {
-            int val = (static_cast<int>(gameplay.choixArene) + direction) % NOMBRE_CHOIX_ARENE;
-            if (val < 0) val += NOMBRE_CHOIX_ARENE;
+            int val = (static_cast<int>(gameplay.choixArene) + direction) % AppConstants::NB_CHOIX_ARENE;
+            if (val < 0) val += AppConstants::NB_CHOIX_ARENE;
             gameplay.choixArene = static_cast<ChoixArene>(val);
         }
         else if (m_indexSelectionPreparation == 4) {
@@ -237,6 +237,7 @@ bool MenuAccueil::ajusterOptionPreparation(
     audio.jouerSon(IdSon::ParadeBouclier);
     return true;
 }
+
 
 ActionMenuAccueil MenuAccueil::validerOptionPreparation(
     GestionnaireAudio& audio,

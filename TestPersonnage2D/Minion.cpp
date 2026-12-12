@@ -5,6 +5,8 @@
 #include <cstdint>
 #include <cmath>
 
+const InterfacePixel* Minion::s_kitUi = nullptr;
+
 Minion::Minion(int pointsDeVieMax, float offsetBarreVieY, float largeurBarreVie, float hauteurBarreVie,
     sf::Color couleurVie, sf::Color couleurContour)
     : m_police(nullptr)
@@ -22,6 +24,7 @@ Minion::Minion(int pointsDeVieMax, float offsetBarreVieY, float largeurBarreVie,
     , m_couleurVie(couleurVie)
     , m_couleurContour(couleurContour)
 {
+    
 }
 
 
@@ -63,8 +66,39 @@ void Minion::dessinerBarreVie(sf::RenderTarget& cible, bool afficherTextePv, flo
     }
 
     float centreX = m_position.x + decalageX;
-    float x = centreX - m_largeurBarreVie / 2.0f;
     float y = m_position.y - m_offsetBarreVieY;
+    float ratioRetard = std::clamp(m_vieAfficheeRetard / static_cast<float>(m_pointsDeVieMax), 0.0f, 1.0f);
+    float ratioActuel = std::clamp(static_cast<float>(m_pointsDeVie) / static_cast<float>(m_pointsDeVieMax), 0.0f, 1.0f);
+
+    if (s_kitUi != nullptr && s_kitUi->estHudCombatCharge()) {
+        float largeurPixel = std::max(38.0f, m_largeurBarreVie + 6.0f);
+        float hauteurPixel = std::max(8.0f, m_hauteurBarreVie + 2.0f);
+
+        s_kitUi->dessinerBarreVieMinion(
+            cible,
+            centreX,
+            y,
+            largeurPixel,
+            hauteurPixel,
+            ratioActuel,
+            ratioRetard,
+            m_couleurVie
+        );
+
+        if (afficherTextePv) {
+            s_kitUi->dessinerChiffresHud(
+                cible,
+                std::to_string(m_pointsDeVie),
+                centreX,
+                y - 9.0f,
+                CouleurChiffresHud::Blanc,
+                1.05f
+            );
+        }
+        return;
+    }
+
+    float x = centreX - m_largeurBarreVie / 2.0f;
 
     sf::RectangleShape fond(sf::Vector2f(m_largeurBarreVie + 2.0f, m_hauteurBarreVie + 2.0f));
     fond.setPosition(x - 1.0f, y - 1.0f);
@@ -73,7 +107,6 @@ void Minion::dessinerBarreVie(sf::RenderTarget& cible, bool afficherTextePv, flo
     fond.setOutlineThickness(1.0f);
     cible.draw(fond);
 
-    float ratioRetard = std::clamp(m_vieAfficheeRetard / static_cast<float>(m_pointsDeVieMax), 0.0f, 1.0f);
     if (ratioRetard > 0.0f) {
         sf::RectangleShape barreRouge(sf::Vector2f(m_largeurBarreVie * ratioRetard, m_hauteurBarreVie));
         barreRouge.setPosition(x, y);
@@ -81,7 +114,6 @@ void Minion::dessinerBarreVie(sf::RenderTarget& cible, bool afficherTextePv, flo
         cible.draw(barreRouge);
     }
 
-    float ratioActuel = std::clamp(static_cast<float>(m_pointsDeVie) / static_cast<float>(m_pointsDeVieMax), 0.0f, 1.0f);
     if (ratioActuel > 0.0f) {
         sf::RectangleShape barreVie(sf::Vector2f(m_largeurBarreVie * ratioActuel, m_hauteurBarreVie));
         barreVie.setPosition(x, y);
@@ -98,6 +130,7 @@ void Minion::dessinerBarreVie(sf::RenderTarget& cible, bool afficherTextePv, flo
         cible.draw(textePv);
     }
 }
+
 
 void Minion::appliquerGraviteEtPlateformes(float dt, const std::vector<sf::FloatRect>& plateformes) {
     float ancienY = m_position.y;

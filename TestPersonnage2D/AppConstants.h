@@ -4,6 +4,16 @@
 namespace AppConstants {
 
 
+    // Effectifs centralisés du Roster, des Arènes et des Minions (évite les modulos/clamps en dur)
+    constexpr int NB_HEROS_JOUABLES = 5;            // HeroKnight, Guerrier, Duelliste, LeafRanger, WaterPriestess
+    constexpr int NB_ENNEMIS_BOSS = 6;              // FireWorm, EvilWizard, Sorciere, EvilWizard2, Necromancien, Golem
+    constexpr int NB_CHOIX_BOSS_1V1 = NB_ENNEMIS_BOSS + 1; // + Aleatoire (0)
+    constexpr int NB_ARENES = 6;                    // RempartsCite, CrypteDonjon, CimesRocheuses, ForetSombre, GouffreRocheux, CaverneFantastique
+    constexpr int NB_CHOIX_ARENE = NB_ARENES + 2;   // + ProgressionManche (0) et Aleatoire (1)
+    constexpr int NB_COMBATTANTS_RESEAU = NB_HEROS_JOUABLES + NB_ENNEMIS_BOSS;
+    constexpr int NB_MINIONS_INVOCABLES_POOL = 4;   // ChauveSouris, Slime, Rat, Mimic (hors Squelette exclusif Nécromancien)
+
+
     // --- Assets Interface Pixel Art (MenuUI & Font) ---
     constexpr const char* UI_STONE_PANEL = "assets/MenuUI/Window/Stone/panel_48x48.png";
     constexpr const char* UI_STONE_INSET_PANEL = "assets/MenuUI/Window/Stone/inset_panel_32x32.png";
@@ -543,6 +553,59 @@ namespace AppConstants {
     constexpr float VITESSE_FLECHE_LEAF_RANGER = 760.0f;
     constexpr float ECHELLE_FLECHE_LEAF_RANGER = 2.45f;
 
+    // Chemins et Paramètres de la Water Priestess (assets/Personnages/Water_Priestess/)
+    // Grille 32 colonnes x 15 lignes (cellules 288x128)
+    constexpr int PV_MAX_WATER_PRIESTESS = 110;
+    constexpr float ENDURANCE_MAX_WATER_PRIESTESS = 115.0f;
+    constexpr float OFFSET_BARRE_VIE_WATER_PRIESTESS_Y = 128.0f;
+    constexpr float ECHELLE_WATER_PRIESTESS = 2.45f;
+    constexpr float VITESSE_MARCHE_WATER_PRIESTESS = 235.0f;
+    constexpr float VITESSE_COURSE_WATER_PRIESTESS = 460.0f;
+    constexpr float VITESSE_ESQUIVE_WATER_PRIESTESS = 560.0f;
+    constexpr float COUT_ENDURANCE_ESQUIVE_WATER_PRIESTESS = 22.0f;
+
+    const std::string CHEMIN_WATER_PRIESTESS_SHEET = "assets/Personnages/Water_Priestess/water_FREE_SpriteSheet_288x128.png";
+    constexpr int COLONNES_WATER_PRIESTESS_SHEET = 32;
+    constexpr int LIGNES_WATER_PRIESTESS_SHEET = 15;
+
+    constexpr int LIGNE_WATER_PRIESTESS_IDLE = 0;
+    constexpr int NB_PLANS_WATER_PRIESTESS_IDLE = 8;
+    constexpr float DUREE_PLAN_WATER_PRIESTESS_IDLE = 0.095f;
+
+    constexpr int LIGNE_WATER_PRIESTESS_RUN = 1;
+    constexpr int NB_PLANS_WATER_PRIESTESS_RUN = 10;
+    constexpr float DUREE_PLAN_WATER_PRIESTESS_MARCHE = 0.085f;
+    constexpr float DUREE_PLAN_WATER_PRIESTESS_COURSE = 0.055f;
+
+    // Ligne 2 : Surf / Reflux aquatique (esquive vers l'arrière)
+    constexpr int LIGNE_WATER_PRIESTESS_ROLL = 2;
+    constexpr int NB_PLANS_WATER_PRIESTESS_ROLL = 8;
+    constexpr float DUREE_PLAN_WATER_PRIESTESS_ROLL = 0.052f;
+
+    // Ligne 7 : Attack 1
+    constexpr int LIGNE_WATER_PRIESTESS_ATTACK1 = 7;
+    constexpr int NB_PLANS_WATER_PRIESTESS_ATTACK1 = 7;
+    constexpr float DUREE_PLAN_WATER_PRIESTESS_ATTACK1 = 0.055f;
+
+    // Ligne 8 : Attack 2
+    constexpr int LIGNE_WATER_PRIESTESS_ATTACK2 = 8;
+    constexpr int NB_PLANS_WATER_PRIESTESS_ATTACK2 = 21;
+    constexpr float DUREE_PLAN_WATER_PRIESTESS_ATTACK2 = 0.044f;
+
+    // Ligne 10 : Attack 3 (Sphère d'eau & Raz-de-marée devant elle)
+    constexpr int LIGNE_WATER_PRIESTESS_ATTACK3 = 10;
+    constexpr int NB_PLANS_WATER_PRIESTESS_ATTACK3 = 32;
+    constexpr float DUREE_PLAN_WATER_PRIESTESS_ATTACK3 = 0.042f;
+
+    constexpr int LIGNE_WATER_PRIESTESS_HURT = 13;
+    constexpr int NB_PLANS_WATER_PRIESTESS_HURT = 7;
+    constexpr float DUREE_PLAN_WATER_PRIESTESS_HURT = 0.070f;
+
+    constexpr int LIGNE_WATER_PRIESTESS_DEATH = 14;
+    constexpr int NB_PLANS_WATER_PRIESTESS_DEATH = 16;
+    constexpr float DUREE_PLAN_WATER_PRIESTESS_DEATH = 0.085f;
+
+
     // Paramètres et Planches de Sprites du Worm
     constexpr float POSITION_DEPART_WORM_X = 900.0f;
     constexpr float OFFSET_SOL_WORM_Y = 75.0f;  // Compense la marge transparente sous le Worm
@@ -818,6 +881,89 @@ namespace AppConstants {
     constexpr float DUREE_PLAN_VFX_THUNDERSTRIKE = 0.055f;
     constexpr std::size_t PLAN_IMPACT_VFX_THUNDERSTRIKE = 6;
     constexpr float ECHELLE_VFX_THUNDERSTRIKE = 2.65f;
+
+
+    // Paramètres et Planches de Sprites du Golem de Pierre (assets/Ennemis/Golem/)
+    // Character_sheet.png : grille 10 colonnes x 10 lignes (cellules 100x100)
+    // Ligne 0: Idle (4), Ligne 1: Charge runique (8), Ligne 2: Tir bras (9),
+    // Ligne 3: Forteresse/Blocage (8), Ligne 4: Frappe melee (7), Ligne 5: Pose Laser (7),
+    // Ligne 6: Marche (10), Lignes 7-8: Mort (10 + 4 = 14)
+    constexpr int PV_MAX_GOLEM = 125;
+    constexpr float OFFSET_BARRE_VIE_GOLEM_Y = 146.0f;
+    constexpr float POSITION_DEPART_GOLEM_X = 905.0f;
+    constexpr float VITESSE_MARCHE_GOLEM = 145.0f;
+    constexpr float FORCE_SAUT_GOLEM = -690.0f;
+    constexpr float ECHELLE_GOLEM = 2.65f;
+    constexpr float HURTBOX_GOLEM_LARGEUR = 68.0f;
+    constexpr float HURTBOX_GOLEM_HAUTEUR = 118.0f;
+
+    constexpr int DEGATS_MELEE_GOLEM = 20;
+    constexpr int DEGATS_BRAS_GOLEM = 18;
+    constexpr int DEGATS_LASER_GOLEM = 24;
+
+    constexpr float DISTANCE_MELEE_GOLEM = 135.0f;
+    constexpr float COOLDOWN_MELEE_GOLEM = 1.45f;
+    constexpr float COOLDOWN_TIR_BRAS_GOLEM = 2.35f;
+    constexpr float COOLDOWN_LASER_GOLEM = 3.80f;
+    constexpr float COOLDOWN_FORTERESSE_GOLEM = 7.50f;
+    constexpr float DUREE_INVINCIBILITE_GOLEM = 2.00f;
+
+    constexpr float DECALAGE_TIR_BRAS_GOLEM_X = 68.0f;
+    constexpr float DECALAGE_TIR_BRAS_GOLEM_Y = -74.0f;
+    constexpr float VITESSE_BRAS_GOLEM = 560.0f;
+    constexpr float ECHELLE_BRAS_GOLEM = 2.65f;
+
+    const std::string CHEMIN_GOLEM_SHEET = "assets/Ennemis/Golem/Character_sheet.png";
+    constexpr int COLONNES_GOLEM_SHEET = 10;
+    constexpr int LIGNES_GOLEM_SHEET = 10;
+
+    constexpr int LIGNE_GOLEM_IDLE = 0;
+    constexpr int NB_PLANS_GOLEM_IDLE = 4;
+    constexpr float DUREE_PLAN_GOLEM_IDLE = 0.12f;
+
+    constexpr int LIGNE_GOLEM_GLOW = 1;
+    constexpr int NB_PLANS_GOLEM_GLOW = 8;
+
+    constexpr int LIGNE_GOLEM_SHOOT_ARM = 2;
+    constexpr int NB_PLANS_GOLEM_SHOOT_ARM = 9;
+    constexpr float DUREE_PLAN_GOLEM_SHOOT_ARM = 0.055f;
+    constexpr std::size_t PLAN_TIR_BRAS_GOLEM = 15; // 8 plans charge + 7 plans tir
+
+    constexpr int LIGNE_GOLEM_BLOCK = 3;
+    constexpr int NB_PLANS_GOLEM_BLOCK = 8;
+    constexpr float DUREE_PLAN_GOLEM_BLOCK = 0.06f;
+
+    constexpr int LIGNE_GOLEM_MELEE = 4;
+    constexpr int NB_PLANS_GOLEM_MELEE = 7;
+    constexpr float DUREE_PLAN_GOLEM_MELEE = 0.065f;
+
+    constexpr int LIGNE_GOLEM_LASER_POSE = 5;
+    constexpr int NB_PLANS_GOLEM_LASER_POSE = 7;
+    constexpr float DUREE_PLAN_GOLEM_LASER_POSE = 0.075f;
+
+    constexpr int LIGNE_GOLEM_MOVE = 6;
+    constexpr int NB_PLANS_GOLEM_MOVE = 10;
+    constexpr float DUREE_PLAN_GOLEM_MOVE = 0.085f;
+
+    constexpr int LIGNE_GOLEM_DEATH_1 = 7;
+    constexpr int NB_PLANS_GOLEM_DEATH_1 = 10;
+    constexpr int LIGNE_GOLEM_DEATH_2 = 8;
+    constexpr int NB_PLANS_GOLEM_DEATH_2 = 4;
+    constexpr float DUREE_PLAN_GOLEM_DEATH = 0.085f;
+
+    // Projectile bras-roquette lumineux (grille 3x3, 6 plans actifs)
+    const std::string CHEMIN_GOLEM_ARM_PROJECTILE = "assets/Ennemis/Golem/arm_projectile_glowing.png";
+    constexpr int COLONNES_GOLEM_ARM_PROJ = 3;
+    constexpr int LIGNES_GOLEM_ARM_PROJ = 3;
+    constexpr int NB_PLANS_GOLEM_ARM_PROJ = 6;
+    constexpr float DUREE_PLAN_GOLEM_ARM_PROJ = 0.055f;
+
+    // Rayon Laser (grille 1 colonne x 14 lignes : 8 charge + 6 rayon)
+    const std::string CHEMIN_GOLEM_LASER_SHEET = "assets/Ennemis/Golem/Laser_sheet.png";
+    constexpr int COLONNES_GOLEM_LASER_SHEET = 1;
+    constexpr int LIGNES_GOLEM_LASER_SHEET = 15;
+    constexpr int NB_PLANS_GOLEM_LASER_SHEET = 14;
+    constexpr float DUREE_PLAN_GOLEM_LASER_SHEET = 0.055f;
 
     // Paramètres et Planches de Sprites de l'Evil Wizard (Combattant rapproché + Lévitation + Champ Magnétique + Chauve-souris)
     constexpr float POSITION_DEPART_WIZARD_X = 880.0f;

@@ -275,6 +275,18 @@ public:
         bool afficherIcone = true
     ) const;
 
+    // --- Lot 2bis : Barre de vie compacte pixel art pour Minions ---
+    bool dessinerBarreVieMinion(
+        sf::RenderTarget& cible,
+        float centreX,
+        float hautY,
+        float largeurBarre,
+        float hauteurBarre,
+        float ratioActuel,
+        float ratioRetard,
+        sf::Color couleurVie
+    ) const;
+
     // --- Lot 3 : Barre de vie Boss (boss_frame_160x18 + damage_chip + fill) ---
     bool dessinerBarreVieBoss(
         sf::RenderTarget& cible,

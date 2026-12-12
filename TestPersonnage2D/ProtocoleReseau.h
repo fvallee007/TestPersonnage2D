@@ -42,11 +42,13 @@ namespace ProtocoleReseau {
         Guerrier,
         Duelliste,
         LeafRanger,
+        WaterPriestess,
         FireWorm,
         EvilWizard,
         Sorciere,
         EvilWizard2,
-        Necromancien
+        Necromancien,
+        Golem
     };
 
     enum class TypeMessageTcp : std::uint8_t {

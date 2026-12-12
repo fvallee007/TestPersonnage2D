@@ -11,7 +11,8 @@ enum class TypeHeros {
     HeroKnight = 0,
     Guerrier = 1,
     Duelliste = 2,
-    LeafRanger = 3
+    LeafRanger = 3,
+    WaterPriestess = 4
 };
 
 enum class EtatPersonnage {

@@ -4,11 +4,12 @@ namespace ProtocoleReseau {
 
     TypeCombattantReseau encoderHeros(TypeHeros type) {
         switch (type) {
-        case TypeHeros::HeroKnight: return TypeCombattantReseau::HeroKnight;
-        case TypeHeros::Guerrier:   return TypeCombattantReseau::Guerrier;
-        case TypeHeros::Duelliste:  return TypeCombattantReseau::Duelliste;
-        case TypeHeros::LeafRanger: return TypeCombattantReseau::LeafRanger;
-        default:                    return TypeCombattantReseau::HeroKnight;
+        case TypeHeros::HeroKnight:     return TypeCombattantReseau::HeroKnight;
+        case TypeHeros::Guerrier:       return TypeCombattantReseau::Guerrier;
+        case TypeHeros::Duelliste:      return TypeCombattantReseau::Duelliste;
+        case TypeHeros::LeafRanger:     return TypeCombattantReseau::LeafRanger;
+        case TypeHeros::WaterPriestess: return TypeCombattantReseau::WaterPriestess;
+        default:                        return TypeCombattantReseau::HeroKnight;
         }
     }
 
@@ -19,24 +20,28 @@ namespace ProtocoleReseau {
         case TypeAdversaire::Sorciere:     return TypeCombattantReseau::Sorciere;
         case TypeAdversaire::EvilWizard2:  return TypeCombattantReseau::EvilWizard2;
         case TypeAdversaire::Necromancien: return TypeCombattantReseau::Necromancien;
+        case TypeAdversaire::Golem:        return TypeCombattantReseau::Golem;
         default:                           return TypeCombattantReseau::FireWorm;
         }
     }
+
 
     bool estCombattantHeros(TypeCombattantReseau type) {
         return type == TypeCombattantReseau::HeroKnight ||
             type == TypeCombattantReseau::Guerrier ||
             type == TypeCombattantReseau::Duelliste ||
-            type == TypeCombattantReseau::LeafRanger;
+            type == TypeCombattantReseau::LeafRanger ||
+            type == TypeCombattantReseau::WaterPriestess;
     }
 
     TypeHeros decoderVersHeros(TypeCombattantReseau type) {
         switch (type) {
-        case TypeCombattantReseau::HeroKnight: return TypeHeros::HeroKnight;
-        case TypeCombattantReseau::Guerrier:   return TypeHeros::Guerrier;
-        case TypeCombattantReseau::Duelliste:  return TypeHeros::Duelliste;
-        case TypeCombattantReseau::LeafRanger: return TypeHeros::LeafRanger;
-        default:                               return TypeHeros::HeroKnight;
+        case TypeCombattantReseau::HeroKnight:     return TypeHeros::HeroKnight;
+        case TypeCombattantReseau::Guerrier:       return TypeHeros::Guerrier;
+        case TypeCombattantReseau::Duelliste:      return TypeHeros::Duelliste;
+        case TypeCombattantReseau::LeafRanger:     return TypeHeros::LeafRanger;
+        case TypeCombattantReseau::WaterPriestess: return TypeHeros::WaterPriestess;
+        default:                                   return TypeHeros::HeroKnight;
         }
     }
 
@@ -47,9 +52,11 @@ namespace ProtocoleReseau {
         case TypeCombattantReseau::Sorciere:     return TypeAdversaire::Sorciere;
         case TypeCombattantReseau::EvilWizard2:  return TypeAdversaire::EvilWizard2;
         case TypeCombattantReseau::Necromancien: return TypeAdversaire::Necromancien;
+        case TypeCombattantReseau::Golem:        return TypeAdversaire::Golem;
         default:                                 return TypeAdversaire::FireWorm;
         }
     }
+
 
     void ecrireEntreesClient(sf::Packet& paquet, const PaquetEntreesClient& entrees) {
         paquet.clear();

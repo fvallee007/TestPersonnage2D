@@ -37,6 +37,8 @@
 #include "ProtocoleReseau.h"
 #include "GestionnaireReseau.h"
 #include "InterfacePixel.h"
+#include "WaterPriestess.h"
+#include "Golem.h"
 
 class Jeu {
 public:
@@ -110,11 +112,11 @@ private:
     sf::View m_vueLogique;
     DecorArene m_decor;
 
-    std::array<std::unique_ptr<Personnage>, 4> m_heros;
+    std::array<std::unique_ptr<Personnage>, 5> m_heros;
     Personnage* m_heroCourant;
 
 
-    std::array<std::unique_ptr<Ennemi>, 5> m_ennemis;
+    std::array<std::unique_ptr<Ennemi>, 6> m_ennemis;
     Ennemi* m_adversaireCourant;
     TypeAdversaire m_dernierAdversaireAffronte;
 

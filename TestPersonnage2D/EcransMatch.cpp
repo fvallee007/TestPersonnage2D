@@ -231,6 +231,18 @@ bool EcransMatch::initialiser(const sf::Font& police, const InterfacePixel* kitU
         return false;
     }
 
+    if (!m_animWaterPriestessIdle.chargerLigneGrille(
+        AppConstants::CHEMIN_WATER_PRIESTESS_SHEET, AppConstants::COLONNES_WATER_PRIESTESS_SHEET, AppConstants::LIGNES_WATER_PRIESTESS_SHEET,
+        AppConstants::LIGNE_WATER_PRIESTESS_IDLE, AppConstants::NB_PLANS_WATER_PRIESTESS_IDLE, AppConstants::DUREE_PLAN_WATER_PRIESTESS_IDLE, true)) {
+        return false;
+    }
+
+    if (!m_animWaterPriestessDeath.chargerLigneGrille(
+        AppConstants::CHEMIN_WATER_PRIESTESS_SHEET, AppConstants::COLONNES_WATER_PRIESTESS_SHEET, AppConstants::LIGNES_WATER_PRIESTESS_SHEET,
+        AppConstants::LIGNE_WATER_PRIESTESS_DEATH, AppConstants::NB_PLANS_WATER_PRIESTESS_DEATH, AppConstants::DUREE_PLAN_WATER_PRIESTESS_DEATH, false)) {
+        return false;
+    }
+
     if (!m_animWormIdle.chargerPlanche(
         AppConstants::CHEMIN_WORM_IDLE, AppConstants::NB_PLANS_WORM_IDLE, AppConstants::DUREE_PLAN_WORM_IDLE, true)) {
         return false;
@@ -298,6 +310,15 @@ bool EcransMatch::initialiser(const sf::Font& police, const InterfacePixel* kitU
         AppConstants::LIGNE_LEAF_RANGER_DEATH, AppConstants::NB_PLANS_LEAF_RANGER_DEATH, m_pivotsLeafRangerDeathX, m_basLeafRangerDeathY
     );
 
+    calculerPivotsGrille(
+        AppConstants::CHEMIN_WATER_PRIESTESS_SHEET, AppConstants::COLONNES_WATER_PRIESTESS_SHEET, AppConstants::LIGNES_WATER_PRIESTESS_SHEET,
+        AppConstants::LIGNE_WATER_PRIESTESS_IDLE, AppConstants::NB_PLANS_WATER_PRIESTESS_IDLE, m_pivotsWaterPriestessIdleX, m_basWaterPriestessIdleY
+    );
+    calculerPivotsGrille(
+        AppConstants::CHEMIN_WATER_PRIESTESS_SHEET, AppConstants::COLONNES_WATER_PRIESTESS_SHEET, AppConstants::LIGNES_WATER_PRIESTESS_SHEET,
+        AppConstants::LIGNE_WATER_PRIESTESS_DEATH, AppConstants::NB_PLANS_WATER_PRIESTESS_DEATH, m_pivotsWaterPriestessDeathX, m_basWaterPriestessDeathY
+    );
+
     calculerPivotsPieds(AppConstants::CHEMIN_WIZARD2_IDLE, AppConstants::NB_PLANS_WIZARD2_IDLE, m_pivotsWizard2IdleX, m_basWizard2IdleY);
     calculerPivotsPieds(AppConstants::CHEMIN_WIZARD2_DEATH, AppConstants::NB_PLANS_WIZARD2_DEATH, m_pivotsWizard2DeathX, m_basWizard2DeathY);
 
@@ -335,7 +356,6 @@ bool EcransMatch::initialiser(const sf::Font& police, const InterfacePixel* kitU
 }
 
 
-
 void EcransMatch::fermerTout() {
     m_typeActif = TypeModal::Aucun;
     m_indexSurvol = -1;
@@ -367,6 +387,7 @@ void EcransMatch::ouvrirConfirmationQuitterMatch(TypeHeros heroActif, TypeAdvers
     m_animGuerrierIdle.reinitialiser();
     m_animDuellisteIdle.reinitialiser();
     m_animLeafRangerIdle.reinitialiser();
+    m_animWaterPriestessIdle.reinitialiser();
     m_animWormIdle.reinitialiser();
     m_animWizardIdle.reinitialiser();
     m_animSorciereIdle.reinitialiser();
@@ -374,7 +395,6 @@ void EcransMatch::ouvrirConfirmationQuitterMatch(TypeHeros heroActif, TypeAdvers
     m_animNecromancienIdle.reinitialiser();
     mettreAJourSprites();
 }
-
 
 
 bool EcransMatch::estConfirmationQuitterMatchOuverte() const {
@@ -402,6 +422,8 @@ void EcransMatch::ouvrirPanneauInterManche(TypeHeros heroManche, TypeAdversaire 
     m_animDuellisteDeath.reinitialiser();
     m_animLeafRangerIdle.reinitialiser();
     m_animLeafRangerDeath.reinitialiser();
+    m_animWaterPriestessIdle.reinitialiser();
+    m_animWaterPriestessDeath.reinitialiser();
     m_animWormIdle.reinitialiser();
     m_animWormDeath.reinitialiser();
     m_animWizardIdle.reinitialiser();
@@ -414,7 +436,6 @@ void EcransMatch::ouvrirPanneauInterManche(TypeHeros heroManche, TypeAdversaire 
     m_animNecromancienDeath.reinitialiser();
     mettreAJourSprites();
 }
-
 
 
 bool EcransMatch::estPanneauInterMancheOuvert() const {
@@ -441,10 +462,11 @@ void EcransMatch::ouvrirPanneauFinMatch(TypeHeros dernierHero, TypeAdversaire de
     m_animDuellisteDeath.reinitialiser();
     m_animLeafRangerIdle.reinitialiser();
     m_animLeafRangerDeath.reinitialiser();
+    m_animWaterPriestessIdle.reinitialiser();
+    m_animWaterPriestessDeath.reinitialiser();
     mettreAJourSprites();
     initialiserParticulesFinMatch();
 }
-
 
 
 bool EcransMatch::estPanneauFinMatchOuvert() const {
@@ -633,7 +655,11 @@ void EcransMatch::mettreAJour(float dt, const GestionnaireManette& manette) {
     }
 
     auto animerHeroActif = [&](bool enVie) {
-        if (m_heroAffiche == TypeHeros::LeafRanger) {
+        if (m_heroAffiche == TypeHeros::WaterPriestess) {
+            if (enVie) m_animWaterPriestessIdle.mettreAJour(dt);
+            else m_animWaterPriestessDeath.mettreAJour(dt);
+        }
+        else if (m_heroAffiche == TypeHeros::LeafRanger) {
             if (enVie) m_animLeafRangerIdle.mettreAJour(dt);
             else m_animLeafRangerDeath.mettreAJour(dt);
         }
@@ -673,6 +699,9 @@ void EcransMatch::mettreAJour(float dt, const GestionnaireManette& manette) {
     else if (m_typeActif == TypeModal::InterManche) {
         animerHeroActif(m_heroGagneManche);
         if (m_heroGagneManche) {
+            if (m_adversaireAffiche == TypeAdversaire::Golem) {
+                m_animGolemDeath.mettreAJour(dt);
+            }
             if (m_adversaireAffiche == TypeAdversaire::Necromancien) {
                 m_animNecromancienDeath.mettreAJour(dt);
             }
@@ -690,6 +719,9 @@ void EcransMatch::mettreAJour(float dt, const GestionnaireManette& manette) {
             }
         }
         else {
+            if (m_adversaireAffiche == TypeAdversaire::Golem) {
+                m_animGolemIdle.mettreAJour(dt);
+            }
             if (m_adversaireAffiche == TypeAdversaire::Necromancien) {
                 m_animNecromancienIdle.mettreAJour(dt);
             }
@@ -715,12 +747,28 @@ void EcransMatch::mettreAJour(float dt, const GestionnaireManette& manette) {
     }
 }
 
-
 void EcransMatch::mettreAJourSprites() {
     float centreX = static_cast<float>(AppConstants::LARGEUR_FENETRE) / 2.0f;
 
     auto configurerSpriteHero = [&](bool heroEnVie, float posX, float posY, float multEchelle) {
-        if (m_heroAffiche == TypeHeros::LeafRanger) {
+        if (m_heroAffiche == TypeHeros::WaterPriestess) {
+            const Animation& animWater = heroEnVie ? m_animWaterPriestessIdle : m_animWaterPriestessDeath;
+            const std::vector<float>& pivotsX = heroEnVie ? m_pivotsWaterPriestessIdleX : m_pivotsWaterPriestessDeathX;
+            const std::vector<float>& basY = heroEnVie ? m_basWaterPriestessIdleY : m_basWaterPriestessDeathY;
+
+            m_spriteHero.setTexture(animWater.getTextureActuelle(), true);
+            m_spriteHero.setTextureRect(animWater.getRectActuel());
+            sf::FloatRect bWater = m_spriteHero.getLocalBounds();
+            std::size_t idx = animWater.getIndexActuel();
+
+            float origX = (idx < pivotsX.size()) ? pivotsX[idx] : (bWater.width * 0.5f);
+            float origY = (idx < basY.size()) ? basY[idx] : bWater.height;
+
+            m_spriteHero.setOrigin(origX, origY);
+            m_spriteHero.setScale(AppConstants::ECHELLE_WATER_PRIESTESS * multEchelle, AppConstants::ECHELLE_WATER_PRIESTESS * multEchelle);
+            m_spriteHero.setPosition(posX, posY);
+        }
+        else if (m_heroAffiche == TypeHeros::LeafRanger) {
             const Animation& animRanger = heroEnVie ? m_animLeafRangerIdle : m_animLeafRangerDeath;
             const std::vector<float>& pivotsX = heroEnVie ? m_pivotsLeafRangerIdleX : m_pivotsLeafRangerDeathX;
             const std::vector<float>& basY = heroEnVie ? m_basLeafRangerIdleY : m_basLeafRangerDeathY;
@@ -853,7 +901,6 @@ void EcransMatch::mettreAJourSprites() {
         configurerSpriteHero(m_heroVainqueurMatch, centreX, 418.0f, 1.15f);
     }
 }
-
 
 
 
@@ -1006,6 +1053,11 @@ void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette&
         nomHeroTitre = "Leaf Ranger";
         deHeroMaj = "DU LEAF RANGER";
     }
+    else if (m_heroAffiche == TypeHeros::WaterPriestess) {
+        nomHeroMaj = "LA WATER PRIESTESS";
+        nomHeroTitre = "Water Priestess";
+        deHeroMaj = "DE LA WATER PRIESTESS";
+    }
 
     std::string nomEnnemi = "LE FIRE WORM";
     if (m_adversaireAffiche == TypeAdversaire::EvilWizard) {
@@ -1019,6 +1071,10 @@ void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette&
     }
     else if (m_adversaireAffiche == TypeAdversaire::Necromancien) {
         nomEnnemi = "LE NÉCROMANCIEN";
+    }
+
+    else if (m_adversaireAffiche == TypeAdversaire::Golem) {
+        nomEnnemi = "LE GOLEM ARCANIQUE";
     }
 
     std::string titreStr;

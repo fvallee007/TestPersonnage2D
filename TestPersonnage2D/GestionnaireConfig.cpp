@@ -85,15 +85,15 @@ bool GestionnaireConfig::charger(
                 );
             }
             else if (cle == AppConstants::CLE_CONFIG_CHOIX_BOSS_1V1) {
-                int valBoss = std::clamp(std::stoi(valeurStr), 0, 5);
+                int valBoss = std::clamp(std::stoi(valeurStr), 0, AppConstants::NB_CHOIX_BOSS_1V1 - 1);
                 outGameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(valBoss);
             }
             else if (cle == AppConstants::CLE_CONFIG_CHOIX_HEROS) {
-                int valHeros = std::clamp(std::stoi(valeurStr), 0, 3);
+                int valHeros = std::clamp(std::stoi(valeurStr), 0, AppConstants::NB_HEROS_JOUABLES - 1);
                 outGameplay.choixHeros = static_cast<TypeHeros>(valHeros);
             }
             else if (cle == AppConstants::CLE_CONFIG_CHOIX_ARENE) {
-                int valArene = std::clamp(std::stoi(valeurStr), 0, 7);
+                int valArene = std::clamp(std::stoi(valeurStr), 0, AppConstants::NB_CHOIX_ARENE - 1);
                 outGameplay.choixArene = static_cast<ChoixArene>(valArene);
             }
             else if (cle.rfind("balance_son_", 0) == 0) {
@@ -140,6 +140,7 @@ bool GestionnaireConfig::charger(
 
     return true;
 }
+
 
 bool GestionnaireConfig::sauvegarder(
     const std::string& cheminFichier,

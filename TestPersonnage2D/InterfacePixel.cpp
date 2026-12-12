@@ -1304,3 +1304,72 @@ bool InterfacePixel::dessinerInviteClignotanteTitre(
     cible.draw(spr);
     return true;
 }
+
+bool InterfacePixel::dessinerBarreVieMinion(
+    sf::RenderTarget& cible,
+    float centreX,
+    float hautY,
+    float largeurBarre,
+    float hauteurBarre,
+    float ratioActuel,
+    float ratioRetard,
+    sf::Color couleurVie
+) const {
+    if (!m_hudCombatCharge) {
+        return false;
+    }
+
+    float gaucheCadre = std::round(centreX - largeurBarre * 0.5f);
+    float hautCadre = std::round(hautY);
+
+    // 1. Cadre métallique pixel art 3-slice (bar_frame_64.png)
+    sf::Vector2u szFrame = m_texBarFrame64.getSize();
+    float echelleY = std::max(1.0f, hauteurBarre / static_cast<float>(std::max(1u, szFrame.y)));
+    float hauteurReelle = static_cast<float>(szFrame.y) * echelleY;
+    float hautCadreCentre = std::round(hautCadre - (hauteurReelle - hauteurBarre) * 0.5f);
+
+    dessiner3SliceHorizontal(
+        cible,
+        m_texBarFrame64,
+        gaucheCadre,
+        hautCadreCentre,
+        largeurBarre,
+        4,
+        4,
+        echelleY
+    );
+
+    float margeX = 2.0f * echelleY;
+    float margeY = 2.0f * echelleY;
+    float interieurW = std::max(0.0f, largeurBarre - margeX * 2.0f);
+    float interieurH = std::max(0.0f, hauteurReelle - margeY * 2.0f);
+    float debutFillX = gaucheCadre + margeX;
+    float debutFillY = hautCadreCentre + margeY;
+
+    // 2. Traînée rouge de dégâts encaissés
+    float rRetard = std::clamp(ratioRetard, 0.0f, 1.0f);
+    if (rRetard > 0.0f && interieurW > 0.0f && interieurH > 0.0f) {
+        sf::RectangleShape barreRetard(sf::Vector2f(std::round(interieurW * rRetard), interieurH));
+        barreRetard.setPosition(debutFillX, debutFillY);
+        barreRetard.setFillColor(sf::Color(220, 50, 50, 235));
+        cible.draw(barreRetard);
+    }
+
+    // 3. Remplissage pixel art (bar_fill_health teinté dans la couleur du minion)
+    float rActuel = std::clamp(ratioActuel, 0.0f, 1.0f);
+    if (rActuel > 0.0f && interieurW > 0.0f && interieurH > 0.0f) {
+        sf::Vector2u szFill = m_texBarFillHealth.getSize();
+        int srcW = std::max(1, static_cast<int>(std::round(static_cast<float>(szFill.x) * rActuel)));
+        sf::Sprite sprFill(m_texBarFillHealth);
+        sprFill.setTextureRect(sf::IntRect(0, 0, srcW, static_cast<int>(szFill.y)));
+        sprFill.setPosition(debutFillX, debutFillY);
+        sprFill.setScale(
+            (interieurW * rActuel) / static_cast<float>(srcW),
+            interieurH / static_cast<float>(std::max(1u, szFill.y))
+        );
+        sprFill.setColor(couleurVie);
+        cible.draw(sprFill);
+    }
+
+    return true;
+}

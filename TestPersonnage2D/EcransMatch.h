@@ -13,8 +13,10 @@ enum class TypeAdversaire {
     EvilWizard = 1,
     Sorciere = 2,
     EvilWizard2 = 3,
-    Necromancien = 4
+    Necromancien = 4,
+    Golem = 5
 };
+
 
 enum class ActionModal {
     Aucune = 0,
@@ -124,6 +126,14 @@ private:
     std::vector<float> m_pivotsLeafRangerDeathX;
     std::vector<float> m_basLeafRangerDeathY;
 
+    Animation m_animWaterPriestessIdle;
+    Animation m_animWaterPriestessDeath;
+
+    std::vector<float> m_pivotsWaterPriestessIdleX;
+    std::vector<float> m_basWaterPriestessIdleY;
+    std::vector<float> m_pivotsWaterPriestessDeathX;
+    std::vector<float> m_basWaterPriestessDeathY;
+
     Animation m_animWormIdle;
     Animation m_animWormDeath;
     Animation m_animWizardIdle;
@@ -144,6 +154,14 @@ private:
     std::vector<float> m_basNecromancienIdleY;
     std::vector<float> m_pivotsNecromancienDeathX;
     std::vector<float> m_basNecromancienDeathY;
+
+    Animation m_animGolemIdle;
+    Animation m_animGolemDeath;
+
+    std::vector<float> m_pivotsGolemIdleX;
+    std::vector<float> m_basGolemIdleY;
+    std::vector<float> m_pivotsGolemDeathX;
+    std::vector<float> m_basGolemDeathY;
 
     sf::Sprite m_spriteHero;
     sf::Sprite m_spriteAdversaire;

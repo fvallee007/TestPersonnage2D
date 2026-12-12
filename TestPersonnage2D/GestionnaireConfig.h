@@ -19,8 +19,10 @@ enum class ChoixBoss1v1 {
     EvilWizard = 2,
     Sorciere = 3,
     EvilWizard2 = 4,
-    Necromancien = 5
+    Necromancien = 5,
+    Golem = 6
 };
+
 
 enum class ChoixArene {
     ProgressionManche = 0,

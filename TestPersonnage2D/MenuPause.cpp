@@ -148,12 +148,13 @@ std::string MenuPause::getLibelleChoixBoss(ChoixBoss1v1 choix) {
         return "Sorcier d'Ombre";
     case ChoixBoss1v1::Necromancien:
         return "Nécromancien";
+    case ChoixBoss1v1::Golem:
+        return "Golem de Pierre";
     case ChoixBoss1v1::Aleatoire:
     default:
         return "Aléatoire (Match)";
     }
 }
-
 std::string MenuPause::getLibelleChoixHeros(TypeHeros heros) {
     switch (heros) {
     case TypeHeros::Guerrier:
@@ -162,11 +163,14 @@ std::string MenuPause::getLibelleChoixHeros(TypeHeros heros) {
         return "Duelliste (Lame Cyan)";
     case TypeHeros::LeafRanger:
         return "Leaf Ranger (Arc & Dague)";
+    case TypeHeros::WaterPriestess:
+        return "Water Priestess (Magie d'Eau)";
     case TypeHeros::HeroKnight:
     default:
         return "Chevalier (Hero Knight)";
     }
 }
+
 
 std::string MenuPause::getLibelleChoixArene(ChoixArene arene) {
     switch (arene) {
@@ -286,9 +290,9 @@ void MenuPause::ajusterValeurHorizontale(
     }
 
     if (m_pageActuelle == PageMenu::GameplayHub && m_indexSelection == 3 && m_modeParametresTitre) {
-        int val = (static_cast<int>(gameplay.choixArene) + direction) % 8;
+        int val = (static_cast<int>(gameplay.choixArene) + direction) % AppConstants::NB_CHOIX_ARENE;
         if (val < 0) {
-            val += 8;
+            val += AppConstants::NB_CHOIX_ARENE;
         }
         gameplay.choixArene = static_cast<ChoixArene>(val);
         audio.jouerSon(IdSon::ParadeBouclier);
@@ -297,9 +301,9 @@ void MenuPause::ajusterValeurHorizontale(
 
     if (m_pageActuelle == PageMenu::GameplayHeros) {
         if (m_indexSelection == 0 && m_modeParametresTitre) {
-            int val = (static_cast<int>(gameplay.choixHeros) + direction) % 4;
+            int val = (static_cast<int>(gameplay.choixHeros) + direction) % AppConstants::NB_HEROS_JOUABLES;
             if (val < 0) {
-                val += 4;
+                val += AppConstants::NB_HEROS_JOUABLES;
             }
             gameplay.choixHeros = static_cast<TypeHeros>(val);
             audio.jouerSon(IdSon::ParadeBouclier);
@@ -312,9 +316,9 @@ void MenuPause::ajusterValeurHorizontale(
 
     if (m_pageActuelle == PageMenu::GameplayEnnemi) {
         if (m_indexSelection == 0 && m_modeParametresTitre) {
-            int val = (static_cast<int>(gameplay.choixBoss1v1) + direction) % 6;
+            int val = (static_cast<int>(gameplay.choixBoss1v1) + direction) % AppConstants::NB_CHOIX_BOSS_1V1;
             if (val < 0) {
-                val += 6;
+                val += AppConstants::NB_CHOIX_BOSS_1V1;
             }
             gameplay.choixBoss1v1 = static_cast<ChoixBoss1v1>(val);
             audio.jouerSon(IdSon::ParadeBouclier);
