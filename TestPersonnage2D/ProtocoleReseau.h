@@ -31,7 +31,9 @@ enum class TypeMinionAssignation {
     Slime,
     Rat,
     Mimic,
-    Squelette
+    Squelette,
+    Undead,
+    FireDemon
 };
 
 namespace ProtocoleReseau {

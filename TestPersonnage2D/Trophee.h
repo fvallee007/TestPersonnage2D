@@ -9,6 +9,8 @@ enum class CategorieTrophee {
     Rat,
     Mimic,
     Squelette,
+    Undead,
+    FireDemon,
     MinionsGlobal,
     VictoiresMatch,
     NombreCategories

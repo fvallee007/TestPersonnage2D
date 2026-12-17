@@ -295,6 +295,22 @@ bool EcransMatch::initialiser(const sf::Font& police, const InterfacePixel* kitU
         return false;
     }
 
+    if (!m_animGolemIdle.chargerLigneGrille(
+        AppConstants::CHEMIN_GOLEM_SHEET, AppConstants::COLONNES_GOLEM_SHEET, AppConstants::LIGNES_GOLEM_SHEET,
+        AppConstants::LIGNE_GOLEM_IDLE, AppConstants::NB_PLANS_GOLEM_IDLE, AppConstants::DUREE_PLAN_GOLEM_IDLE, true)) {
+        return false;
+    }
+
+    if (!m_animGolemDeath.chargerSegmentsGrille(
+        AppConstants::CHEMIN_GOLEM_SHEET, AppConstants::COLONNES_GOLEM_SHEET, AppConstants::LIGNES_GOLEM_SHEET,
+        {
+            { AppConstants::LIGNE_GOLEM_DEATH_1, AppConstants::NB_PLANS_GOLEM_DEATH_1 },
+            { AppConstants::LIGNE_GOLEM_DEATH_2, AppConstants::NB_PLANS_GOLEM_DEATH_2 }
+        },
+        AppConstants::DUREE_PLAN_GOLEM_DEATH, false)) {
+        return false;
+    }
+
     calculerPivotsPieds(AppConstants::CHEMIN_GUERRIER_IDLE, AppConstants::NB_PLANS_GUERRIER_IDLE, m_pivotsGuerrierIdleX, m_basGuerrierIdleY);
     calculerPivotsPieds(AppConstants::CHEMIN_GUERRIER_DEATH, AppConstants::NB_PLANS_GUERRIER_DEATH, m_pivotsGuerrierDeathX, m_basGuerrierDeathY);
 
@@ -331,6 +347,15 @@ bool EcransMatch::initialiser(const sf::Font& police, const InterfacePixel* kitU
         AppConstants::LIGNE_NECROMANCIEN_DEATH, AppConstants::NB_PLANS_NECROMANCIEN_DEATH, m_pivotsNecromancienDeathX, m_basNecromancienDeathY
     );
 
+    calculerPivotsGrille(
+        AppConstants::CHEMIN_GOLEM_SHEET, AppConstants::COLONNES_GOLEM_SHEET, AppConstants::LIGNES_GOLEM_SHEET,
+        AppConstants::LIGNE_GOLEM_IDLE, AppConstants::NB_PLANS_GOLEM_IDLE, m_pivotsGolemIdleX, m_basGolemIdleY
+    );
+    calculerPivotsGrille(
+        AppConstants::CHEMIN_GOLEM_SHEET, AppConstants::COLONNES_GOLEM_SHEET, AppConstants::LIGNES_GOLEM_SHEET,
+        AppConstants::LIGNE_GOLEM_DEATH_1, AppConstants::NB_PLANS_GOLEM_DEATH_1 + AppConstants::NB_PLANS_GOLEM_DEATH_2, m_pivotsGolemDeathX, m_basGolemDeathY
+    );
+
     m_voileFond.setSize(sf::Vector2f(
         static_cast<float>(AppConstants::LARGEUR_FENETRE),
         static_cast<float>(AppConstants::HAUTEUR_FENETRE)
@@ -354,6 +379,7 @@ bool EcransMatch::initialiser(const sf::Font& police, const InterfacePixel* kitU
 
     return true;
 }
+
 
 
 void EcransMatch::fermerTout() {
@@ -393,8 +419,10 @@ void EcransMatch::ouvrirConfirmationQuitterMatch(TypeHeros heroActif, TypeAdvers
     m_animSorciereIdle.reinitialiser();
     m_animWizard2Idle.reinitialiser();
     m_animNecromancienIdle.reinitialiser();
+    m_animGolemIdle.reinitialiser();
     mettreAJourSprites();
 }
+
 
 
 bool EcransMatch::estConfirmationQuitterMatchOuverte() const {
@@ -434,9 +462,10 @@ void EcransMatch::ouvrirPanneauInterManche(TypeHeros heroManche, TypeAdversaire 
     m_animWizard2Death.reinitialiser();
     m_animNecromancienIdle.reinitialiser();
     m_animNecromancienDeath.reinitialiser();
+    m_animGolemIdle.reinitialiser();
+    m_animGolemDeath.reinitialiser();
     mettreAJourSprites();
 }
-
 
 bool EcransMatch::estPanneauInterMancheOuvert() const {
     return m_typeActif == TypeModal::InterManche;
@@ -679,7 +708,10 @@ void EcransMatch::mettreAJour(float dt, const GestionnaireManette& manette) {
 
     if (m_typeActif == TypeModal::QuitterMatch) {
         animerHeroActif(true);
-        if (m_adversaireAffiche == TypeAdversaire::Necromancien) {
+        if (m_adversaireAffiche == TypeAdversaire::Golem) {
+            m_animGolemIdle.mettreAJour(dt);
+        }
+        else if (m_adversaireAffiche == TypeAdversaire::Necromancien) {
             m_animNecromancienIdle.mettreAJour(dt);
         }
         else if (m_adversaireAffiche == TypeAdversaire::EvilWizard2) {
@@ -835,7 +867,24 @@ void EcransMatch::mettreAJourSprites() {
         configurerSpriteHero(heroEnVie, centreX - 145.0f, 415.0f, 1.0f);
 
         bool adversaireEnVie = (m_typeActif == TypeModal::QuitterMatch) || !m_heroGagneManche;
-        if (m_adversaireAffiche == TypeAdversaire::Necromancien) {
+        if (m_adversaireAffiche == TypeAdversaire::Golem) {
+            const Animation& animGolem = adversaireEnVie ? m_animGolemIdle : m_animGolemDeath;
+            const std::vector<float>& pivotsX = adversaireEnVie ? m_pivotsGolemIdleX : m_pivotsGolemDeathX;
+            const std::vector<float>& basY = adversaireEnVie ? m_basGolemIdleY : m_basGolemDeathY;
+
+            m_spriteAdversaire.setTexture(animGolem.getTextureActuelle(), true);
+            m_spriteAdversaire.setTextureRect(animGolem.getRectActuel());
+            sf::FloatRect bGolem = m_spriteAdversaire.getLocalBounds();
+            std::size_t idx = animGolem.getIndexActuel();
+
+            float origX = (idx < pivotsX.size()) ? pivotsX[idx] : (bGolem.width * 0.5f);
+            float origY = (idx < basY.size()) ? basY[idx] : (bGolem.height * 0.78f);
+
+            m_spriteAdversaire.setOrigin(origX, origY);
+            m_spriteAdversaire.setScale(-AppConstants::ECHELLE_GOLEM, AppConstants::ECHELLE_GOLEM);
+            m_spriteAdversaire.setPosition(centreX + 145.0f, 415.0f);
+        }
+        else if (m_adversaireAffiche == TypeAdversaire::Necromancien) {
             const Animation& animNecro = adversaireEnVie ? m_animNecromancienIdle : m_animNecromancienDeath;
             const std::vector<float>& pivotsX = adversaireEnVie ? m_pivotsNecromancienIdleX : m_pivotsNecromancienDeathX;
             const std::vector<float>& basY = adversaireEnVie ? m_basNecromancienIdleY : m_basNecromancienDeathY;
@@ -901,7 +950,6 @@ void EcransMatch::mettreAJourSprites() {
         configurerSpriteHero(m_heroVainqueurMatch, centreX, 418.0f, 1.15f);
     }
 }
-
 
 
 void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette& manette) const {
@@ -1072,7 +1120,6 @@ void EcransMatch::dessiner(sf::RenderWindow& fenetre, const GestionnaireManette&
     else if (m_adversaireAffiche == TypeAdversaire::Necromancien) {
         nomEnnemi = "LE NÉCROMANCIEN";
     }
-
     else if (m_adversaireAffiche == TypeAdversaire::Golem) {
         nomEnnemi = "LE GOLEM ARCANIQUE";
     }

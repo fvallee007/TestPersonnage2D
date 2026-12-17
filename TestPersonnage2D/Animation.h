@@ -23,6 +23,16 @@ public:
     // Méthode 5 : Charge et enchaîne plusieurs segments (ligne, nbPlans) d'une même grille 2D
     bool chargerSegmentsGrille(const std::string& cheminFichier, int colonnes, int lignes, const std::vector<std::pair<int, int>>& segmentsLignePlans, float dureeParPlan, bool enBoucle);
 
+    bool chargerSequenceNumerotee(
+        const std::string& prefixeChemin,
+        int nombrePlans,
+        int indexDepart,
+        int nbChiffres,
+        float dureeParPlan,
+        bool enBoucle = true,
+        const std::string& extension = ".png"
+    );
+    
     // Met à jour le chronomètre et change de plan si nécessaire
     void mettreAJour(float dt);
 

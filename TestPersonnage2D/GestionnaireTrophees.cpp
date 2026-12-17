@@ -63,6 +63,14 @@ GestionnaireTrophees::GestionnaireTrophees()
     );
 
     m_trophees.emplace_back(
+        CategorieTrophee::Undead,
+        "undeads_abattus",
+        "Chasseur de NightBorne",
+        "Undeads elimines",
+        paliersEspece
+    );
+
+    m_trophees.emplace_back(
         CategorieTrophee::MinionsGlobal,
         "minions_global_abattus",
         "Fleau des Sbires",
@@ -76,6 +84,14 @@ GestionnaireTrophees::GestionnaireTrophees()
         "Champion de l'Arene",
         "Matchs Best of 3 remportes",
         paliersVictoires
+    );
+
+    m_trophees.emplace_back(
+        CategorieTrophee::FireDemon,
+        "fire_demons_abattus",
+        "Dompteur de Braises",
+        "FireDemons elimines",
+        paliersEspece
     );
 }
 
@@ -156,6 +172,12 @@ std::vector<EvenementTrophee> GestionnaireTrophees::enregistrerEliminationMinion
         }
         else if (especeMinion == CategorieTrophee::Squelette) {
             nomCourt = "Squelette";
+        }
+        else if (especeMinion == CategorieTrophee::Undead) {
+            nomCourt = "Undead";
+        }
+        else if (especeMinion == CategorieTrophee::FireDemon) {
+            nomCourt = "FireDemon";
         }
 
         ajouterNotificationProgression(

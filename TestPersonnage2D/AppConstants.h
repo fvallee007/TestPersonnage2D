@@ -19,8 +19,7 @@ namespace AppConstants {
     constexpr int NB_ARENES = 6;                    // RempartsCite, CrypteDonjon, CimesRocheuses, ForetSombre, GouffreRocheux, CaverneFantastique
     constexpr int NB_CHOIX_ARENE = NB_ARENES + 2;   // + ProgressionManche (0) et Aleatoire (1)
     constexpr int NB_COMBATTANTS_RESEAU = NB_HEROS_JOUABLES + NB_ENNEMIS_BOSS;
-    constexpr int NB_MINIONS_INVOCABLES_POOL = 4;   // ChauveSouris, Slime, Rat, Mimic (hors Squelette exclusif Nécromancien)
-
+    constexpr int NB_MINIONS_INVOCABLES_POOL = 6;   // ChauveSouris, Slime, Rat, Mimic, Undead, FireDemon (hors Squelette exclusif Nécromancien)
 
     // --- Assets Interface Pixel Art (MenuUI & Font) ---
     constexpr const char* UI_STONE_PANEL = "assets/MenuUI/Window/Stone/panel_48x48.png";
@@ -145,7 +144,7 @@ namespace AppConstants {
     // Règles du Match (Best of 3 : premier à 2 manches gagnées)
     constexpr int MANCHES_POUR_VICTOIRE = 2;
 
-  
+
     // Physique et Monde
     constexpr float GRAVITE = 1800.0f;          // Pixels / seconde²
     constexpr float POSITION_SOL_Y = 580.0f;    // Hauteur du sol virtuel
@@ -251,6 +250,8 @@ namespace AppConstants {
     constexpr int PV_MAX_RAT = 30;
     constexpr int PV_MAX_MIMIC = 45;
     constexpr int PV_MAX_SQUELETTE = 42;
+    constexpr int PV_MAX_UNDEAD = 38;
+    constexpr int PV_MAX_FIRE_DEMON = 46;
     constexpr float DELAI_REGEN_PV_HERO = 2.50f;    // Répit sans attaquer ni subir de coup avant régénération
     constexpr float VITESSE_REGEN_PV_HERO = 3.5f;   // PV régénérés par seconde au calme
 
@@ -294,6 +295,8 @@ namespace AppConstants {
     constexpr int DEGATS_MORSURE_RAT = 11;
     constexpr int DEGATS_ATTAQUE_MIMIC = 15;
     constexpr int DEGATS_HACHE_SQUELETTE = 16;
+    constexpr int DEGATS_ATTAQUE_UNDEAD = 14;
+    constexpr int DEGATS_ATTAQUE_FIRE_DEMON = 16;
 
     // Barres de vie / d'endurance flottantes et retours visuels de dégâts
     constexpr float BARRE_VIE_LARGEUR = 92.0f;
@@ -308,9 +311,14 @@ namespace AppConstants {
     constexpr float BARRE_VIE_MIMIC_HAUTEUR = 6.0f;
     constexpr float BARRE_VIE_SQUELETTE_LARGEUR = 58.0f;
     constexpr float BARRE_VIE_SQUELETTE_HAUTEUR = 6.0f;
+    constexpr float BARRE_VIE_UNDEAD_LARGEUR = 54.0f;
+    constexpr float BARRE_VIE_UNDEAD_HAUTEUR = 6.0f;
+    constexpr float BARRE_VIE_FIRE_DEMON_LARGEUR = 60.0f;
+    constexpr float BARRE_VIE_FIRE_DEMON_HAUTEUR = 6.0f;
     constexpr float BARRE_ENDURANCE_HAUTEUR = 5.0f;
+
     constexpr float ESPACEMENT_BARRES_HERO_Y = 3.0f;
-    constexpr float OFFSET_BARRE_VIE_HERO_Y = 122.0f; // Au-dessus du casque du chevalier
+    constexpr float OFFSET_BARRE_VIE_HERO_Y = 130.0f; // Au-dessus du casque du chevalier
     constexpr float OFFSET_BARRE_VIE_GRANDE_TAILLE_Y = 142.0f; // Au-dessus de la tête du Guerrier et du Duelliste
     constexpr float OFFSET_BARRE_VIE_LEAF_RANGER_Y = 140.0f; // Au-dessus de la capuche du Leaf Ranger
     constexpr float OFFSET_BARRE_VIE_WORM_Y = 172.0f; // Au-dessus de la flamme du Worm (compensant l'offset sol)
@@ -323,6 +331,8 @@ namespace AppConstants {
     constexpr float OFFSET_BARRE_VIE_RAT_Y = 58.0f; // Juste au-dessus du Rat
     constexpr float OFFSET_BARRE_VIE_MIMIC_Y = 74.0f; // Juste au-dessus du Mimic
     constexpr float OFFSET_BARRE_VIE_SQUELETTE_Y = 82.0f; // Juste au-dessus du crâne du Squelette
+    constexpr float OFFSET_BARRE_VIE_UNDEAD_Y = 74.0f; // Juste au-dessus du NightBorne
+    constexpr float OFFSET_BARRE_VIE_FIRE_DEMON_Y = 100.0f; // Juste au-dessus du FireDemon
     constexpr float DELAI_PAUSE_TRAINEE_DEGAT = 0.35f; // Temps avant que la zone rouge ne commence à fondre
     constexpr float VITESSE_FONTE_TRAINEE_DEGAT = 75.0f; // PV / seconde pour la résorption de la zone rouge
     constexpr float DELAI_PAUSE_TRAINEE_ENDURANCE = 0.25f;
@@ -824,6 +834,79 @@ namespace AppConstants {
     const std::string CHEMIN_SQUELETTE_REACT = "assets/Ennemis/Necromancer/Skeleton/Skeleton React.png";
     constexpr int NB_PLANS_SQUELETTE_REACT = 4;
     constexpr float DUREE_PLAN_SQUELETTE_REACT = 0.09f;
+
+    // Paramètres et Planche de Sprites de l'Undead / NightBorne (assets/Monsters/NightBorne/NightBorne.png)
+    // Grille 23 colonnes x 5 lignes (cellules 80x80) :
+    // Ligne 0: Idle (9), Ligne 1: Run (6), Ligne 2: Attack (12), Ligne 3: Hurt (5), Ligne 4: Death (23)
+    constexpr float POSITION_DEPART_UNDEAD_X = 760.0f;
+    constexpr float OFFSET_SOL_UNDEAD_Y = 0.0f;
+    constexpr float VITESSE_UNDEAD = 215.0f;
+    constexpr float ECHELLE_UNDEAD = 2.15f;
+    constexpr float HURTBOX_UNDEAD_LARGEUR = 44.0f;
+    constexpr float HURTBOX_UNDEAD_HAUTEUR = 64.0f;
+    constexpr float DISTANCE_ATTAQUE_UNDEAD = 78.0f;
+    constexpr float HITBOX_ATTAQUE_UNDEAD_LARGEUR = 76.0f;
+    constexpr float HITBOX_ATTAQUE_UNDEAD_HAUTEUR = 66.0f;
+    constexpr float COOLDOWN_ATTAQUE_UNDEAD = 1.25f;
+    constexpr float DUREE_CADAVRE_UNDEAD = 0.45f;
+
+    const std::string CHEMIN_UNDEAD_SHEET = "assets/Monsters/NightBorne/NightBorne.png";
+    constexpr int COLONNES_UNDEAD_SHEET = 23;
+    constexpr int LIGNES_UNDEAD_SHEET = 5;
+
+    constexpr int LIGNE_UNDEAD_IDLE = 0;
+    constexpr int NB_PLANS_UNDEAD_IDLE = 9;
+    constexpr float DUREE_PLAN_UNDEAD_IDLE = 0.09f;
+
+    constexpr int LIGNE_UNDEAD_RUN = 1;
+    constexpr int NB_PLANS_UNDEAD_RUN = 6;
+    constexpr float DUREE_PLAN_UNDEAD_RUN = 0.07f;
+
+    constexpr int LIGNE_UNDEAD_ATTACK = 2;
+    constexpr int NB_PLANS_UNDEAD_ATTACK = 12;
+    constexpr float DUREE_PLAN_UNDEAD_ATTACK = 0.052f;
+
+    constexpr int LIGNE_UNDEAD_HURT = 3;
+    constexpr int NB_PLANS_UNDEAD_HURT = 5;
+    constexpr float DUREE_PLAN_UNDEAD_HURT = 0.075f;
+
+    constexpr int LIGNE_UNDEAD_DEATH = 4;
+    constexpr int NB_PLANS_UNDEAD_DEATH = 23;
+    constexpr float DUREE_PLAN_UNDEAD_DEATH = 0.045f;
+
+    // Paramètres et Séquences de Sprites du FireDemon (assets/Monsters/FireDemon/)
+    constexpr float POSITION_DEPART_FIRE_DEMON_X = 760.0f;
+    constexpr float OFFSET_SOL_FIRE_DEMON_Y = 0.0f;
+    constexpr float VITESSE_FIRE_DEMON = 195.0f;
+    constexpr float ECHELLE_FIRE_DEMON = 1.0f;
+    constexpr float HURTBOX_FIRE_DEMON_LARGEUR = 26.0f;
+    constexpr float HURTBOX_FIRE_DEMON_HAUTEUR = 40.0f;
+    constexpr float DISTANCE_ATTAQUE_FIRE_DEMON = 54.0f;
+    constexpr float HITBOX_ATTAQUE_FIRE_DEMON_LARGEUR = 46.0f;
+    constexpr float HITBOX_ATTAQUE_FIRE_DEMON_HAUTEUR = 40.0f;
+    constexpr float COOLDOWN_ATTAQUE_FIRE_DEMON = 1.35f;
+    constexpr float DUREE_CADAVRE_FIRE_DEMON = 0.55f;
+
+
+    const std::string CHEMIN_FIRE_DEMON_IDLE = "assets/Monsters/FireDemon/Idle/";
+    constexpr int NB_PLANS_FIRE_DEMON_IDLE = 6;
+    constexpr float DUREE_PLAN_FIRE_DEMON_IDLE = 0.10f;
+
+    const std::string CHEMIN_FIRE_DEMON_WALK = "assets/Monsters/FireDemon/Walk/";
+    constexpr int NB_PLANS_FIRE_DEMON_WALK = 12;
+    constexpr float DUREE_PLAN_FIRE_DEMON_WALK = 0.07f;
+
+    const std::string CHEMIN_FIRE_DEMON_ATTACK = "assets/Monsters/FireDemon/Attack/";
+    constexpr int NB_PLANS_FIRE_DEMON_ATTACK = 15;
+    constexpr float DUREE_PLAN_FIRE_DEMON_ATTACK = 0.052f;
+
+    const std::string CHEMIN_FIRE_DEMON_HURT = "assets/Monsters/FireDemon/Hurt/";
+    constexpr int NB_PLANS_FIRE_DEMON_HURT = 5;
+    constexpr float DUREE_PLAN_FIRE_DEMON_HURT = 0.075f;
+
+    const std::string CHEMIN_FIRE_DEMON_DEATH = "assets/Monsters/FireDemon/Death/";
+    constexpr int NB_PLANS_FIRE_DEMON_DEATH = 22;
+    constexpr float DUREE_PLAN_FIRE_DEMON_DEATH = 0.05f;
 
     // Paramètres et Planche de Sprites du Nécromancien (assets/Ennemis/Necromancer/Necromancer_creativekind-Sheet.png)
     // Grille 17 colonnes x 7 lignes :

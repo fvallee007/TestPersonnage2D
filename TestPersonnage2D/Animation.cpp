@@ -1,4 +1,6 @@
 #include "Animation.h"
+#include <iomanip>
+#include <sstream>
 #include <iostream>
 #include <algorithm>
 
@@ -194,4 +196,39 @@ bool Animation::chargerSegmentsGrille(const std::string& cheminFichier, int colo
 
     m_textures.push_back(std::move(texture));
     return !m_rectangles.empty();
+}
+
+bool Animation::chargerSequenceNumerotee(
+    const std::string& prefixeChemin,
+    int nombrePlans,
+    int indexDepart,
+    int nbChiffres,
+    float dureeParPlan,
+    bool enBoucle,
+    const std::string& extension)
+{
+    m_textures.clear();
+    m_rectangles.clear();
+    m_estPlancheUnique = false;
+    m_dureeParPlan = dureeParPlan;
+    m_enBoucle = enBoucle;
+    reinitialiser();
+
+    for (int i = 0; i < nombrePlans; ++i) {
+        std::ostringstream oss;
+        oss << std::setw(nbChiffres) << std::setfill('0') << (indexDepart + i);
+        std::string cheminComplet = prefixeChemin + oss.str() + extension;
+
+        auto texture = std::make_unique<sf::Texture>();
+        if (!texture->loadFromFile(cheminComplet)) {
+            std::cerr << "[Erreur] Impossible de charger la texture : " << cheminComplet << std::endl;
+            return false;
+        }
+
+        sf::Vector2u taille = texture->getSize();
+        m_rectangles.emplace_back(0, 0, static_cast<int>(taille.x), static_cast<int>(taille.y));
+        m_textures.push_back(std::move(texture));
+    }
+
+    return !m_textures.empty();
 }

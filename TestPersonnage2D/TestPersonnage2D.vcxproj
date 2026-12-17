@@ -159,6 +159,7 @@
     <ClInclude Include="EvilWizard2.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClInclude>
+    <ClInclude Include="FireDemon.h" />
     <ClInclude Include="GestionnaireAudio.h" />
     <ClInclude Include="GestionnaireConfig.h" />
     <ClInclude Include="GestionnaireManette.h" />
@@ -189,6 +190,7 @@
     <ClInclude Include="SplashScreen.h" />
     <ClInclude Include="Squelette.h" />
     <ClInclude Include="Trophee.h" />
+    <ClInclude Include="Undead.h" />
     <ClInclude Include="WaterPriestess.h" />
     <ClInclude Include="Worm.h" />
   </ItemGroup>
@@ -205,6 +207,7 @@
     <ClCompile Include="EvilWizard2.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>
+    <ClCompile Include="FireDemon.cpp" />
     <ClCompile Include="GestionnaireAudio.cpp" />
     <ClCompile Include="GestionnaireConfig.cpp" />
     <ClCompile Include="GestionnaireManette.cpp" />
@@ -234,6 +237,7 @@
     <ClCompile Include="SplashScreen.cpp" />
     <ClCompile Include="Squelette.cpp" />
     <ClCompile Include="Trophee.cpp" />
+    <ClCompile Include="Undead.cpp" />
     <ClCompile Include="WaterPriestess.cpp" />
     <ClCompile Include="Worm.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>

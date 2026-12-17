@@ -122,6 +122,8 @@ Jeu::Jeu()
     m_rats.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
     m_mimics.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
     m_squelettes.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
+    m_undeads.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
+    m_fireDemons.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
 }
 
 void Jeu::basculerPleinEcran() {
@@ -323,6 +325,8 @@ std::string Jeu::getLibelleMinionCourt(TypeMinionAssignation type) {
     case TypeMinionAssignation::Rat:          return "RAT";
     case TypeMinionAssignation::Mimic:        return "MIMIC";
     case TypeMinionAssignation::Squelette:    return "SQUELETTE";
+    case TypeMinionAssignation::Undead:       return "UNDEAD";
+    case TypeMinionAssignation::FireDemon:    return "FIRE DEMON";
     case TypeMinionAssignation::Slime:
     default:                                  return "SLIME";
     }
@@ -385,7 +389,7 @@ TypeMinionAssignation Jeu::getMinionFixePourAdversaire(TypeAdversaire type) cons
     case TypeAdversaire::EvilWizard2:
         return TypeMinionAssignation::Rat;
     case TypeAdversaire::Necromancien:
-        return TypeMinionAssignation::ChauveSouris;
+        return TypeMinionAssignation::Undead;
     case TypeAdversaire::Golem:
         return TypeMinionAssignation::Slime;
     case TypeAdversaire::Sorciere:
@@ -406,7 +410,9 @@ void Jeu::resoudreAttributionMinionManche() {
             TypeMinionAssignation::Slime,
             TypeMinionAssignation::ChauveSouris,
             TypeMinionAssignation::Rat,
-            TypeMinionAssignation::Mimic
+            TypeMinionAssignation::Mimic,
+            TypeMinionAssignation::Undead,
+            TypeMinionAssignation::FireDemon
         };
         std::uniform_int_distribution<std::size_t> dist(0, candidats.size() - 1);
         m_minionAssignationManche = candidats[dist(m_generateurAleatoire)];
@@ -418,7 +424,9 @@ void Jeu::tirerMinionsDistinctsEnLigne() {
         TypeMinionAssignation::ChauveSouris,
         TypeMinionAssignation::Slime,
         TypeMinionAssignation::Rat,
-        TypeMinionAssignation::Mimic
+        TypeMinionAssignation::Mimic,
+        TypeMinionAssignation::Undead,
+        TypeMinionAssignation::FireDemon
     };
     std::shuffle(pool.begin(), pool.end(), m_generateurAleatoire);
     m_minionHoteReseau = pool[0];
@@ -442,6 +450,12 @@ int Jeu::compterMinionsActifsEcran() const {
     }
     for (const auto& sq : m_squelettes) {
         if (sq && (sq->estVivant() || sq->estEnInvocation())) total++;
+    }
+    for (const auto& u : m_undeads) {
+        if (u && u->estVivant()) total++;
+    }
+    for (const auto& fd : m_fireDemons) {
+        if (fd && fd->estVivant()) total++;
     }
     return total;
 }
@@ -506,6 +520,24 @@ bool Jeu::invoquerMinionEnLignePourJoueur(bool estClient, const sf::Vector2f& po
         if (nouveauSquelette->initialiser(&m_policeHud)) {
             nouveauSquelette->invoquerA(positionSol, regardeADroite);
             m_squelettes.push_back(std::move(nouveauSquelette));
+            compteurInvoc++;
+            return true;
+        }
+    }
+    else if (espece == TypeMinionAssignation::Undead) {
+        auto nouvelUndead = std::make_unique<Undead>();
+        if (nouvelUndead->initialiser(&m_policeHud)) {
+            nouvelUndead->faireApparaitreA(positionSol, regardeADroite);
+            m_undeads.push_back(std::move(nouvelUndead));
+            compteurInvoc++;
+            return true;
+        }
+    }
+    else if (espece == TypeMinionAssignation::FireDemon) {
+        auto nouveauFd = std::make_unique<FireDemon>();
+        if (nouveauFd->initialiser(&m_policeHud)) {
+            nouveauFd->faireApparaitreA(positionSol, regardeADroite);
+            m_fireDemons.push_back(std::move(nouveauFd));
             compteurInvoc++;
             return true;
         }
@@ -594,6 +626,24 @@ bool Jeu::invoquerMinionAllie(const sf::Vector2f& positionSol, bool regardeADroi
     }
     else if (m_minionAssignationManche == TypeMinionAssignation::Squelette) {
         return invoquerSqueletteAllie(positionSol, regardeADroite);
+    }
+    else if (m_minionAssignationManche == TypeMinionAssignation::Undead) {
+        auto nouvelUndead = std::make_unique<Undead>();
+        if (nouvelUndead->initialiser(&m_policeHud)) {
+            nouvelUndead->faireApparaitreA(positionSol, regardeADroite);
+            m_undeads.push_back(std::move(nouvelUndead));
+            m_invocationsMinionManche++;
+            return true;
+        }
+    }
+    else if (m_minionAssignationManche == TypeMinionAssignation::FireDemon) {
+        auto nouveauFd = std::make_unique<FireDemon>();
+        if (nouveauFd->initialiser(&m_policeHud)) {
+            nouveauFd->faireApparaitreA(positionSol, regardeADroite);
+            m_fireDemons.push_back(std::move(nouveauFd));
+            m_invocationsMinionManche++;
+            return true;
+        }
     }
 
     return false;
@@ -877,6 +927,8 @@ void Jeu::demarrerMatchEnLigneAutoritaire() {
     m_rats.clear();
     m_mimics.clear();
     m_squelettes.clear();
+    m_undeads.clear();
+    m_fireDemons.clear();
     m_particules.vider();
 
     for (auto& hero : m_heros) {
@@ -1657,6 +1709,36 @@ ProtocoleReseau::SnapshotEtatJeu Jeu::construireSnapshotHote() {
         }
     }
 
+    for (const auto& u : m_undeads) {
+        if (u && !u->estTermine()) {
+            ProtocoleReseau::EtatMinionReseau em;
+            em.espece = TypeMinionAssignation::Undead;
+            em.appartientAuClient = (m_minionClientReseau == TypeMinionAssignation::Undead);
+            em.actif = u->estVivant();
+            em.position = u->getPosition();
+            em.regardeADroite = u->getRegardeADroite();
+            em.indexEtat = u->getIndexEtatReseau();
+            em.pointsDeVie = u->getPointsDeVie();
+            em.pointsDeVieMax = u->getPointsDeVieMax();
+            snap.minions.push_back(em);
+        }
+    }
+
+    for (const auto& fd : m_fireDemons) {
+        if (fd && !fd->estTermine()) {
+            ProtocoleReseau::EtatMinionReseau em;
+            em.espece = TypeMinionAssignation::FireDemon;
+            em.appartientAuClient = (m_minionClientReseau == TypeMinionAssignation::FireDemon);
+            em.actif = fd->estVivant();
+            em.position = fd->getPosition();
+            em.regardeADroite = fd->getRegardeADroite();
+            em.indexEtat = fd->getIndexEtatReseau();
+            em.pointsDeVie = fd->getPointsDeVie();
+            em.pointsDeVieMax = fd->getPointsDeVieMax();
+            snap.minions.push_back(em);
+        }
+    }
+
     snap.evenements = m_evenementsVisuelsTick;
     m_evenementsVisuelsTick.clear();
     return snap;
@@ -1728,6 +1810,8 @@ void Jeu::appliquerSnapshotClient(const ProtocoleReseau::SnapshotEtatJeu& snapsh
     std::size_t idxRat = 0;
     std::size_t idxMimic = 0;
     std::size_t idxSquelette = 0;
+    std::size_t idxUndead = 0;
+    std::size_t idxFireDemon = 0;
 
     for (const auto& em : snapshot.minions) {
         if (em.espece == TypeMinionAssignation::Slime) {
@@ -1794,12 +1878,46 @@ void Jeu::appliquerSnapshotClient(const ProtocoleReseau::SnapshotEtatJeu& snapsh
                 idxSquelette++;
             }
         }
+        else if (em.espece == TypeMinionAssignation::Undead) {
+            if (idxUndead >= m_undeads.size()) {
+                auto u = std::make_unique<Undead>();
+                if (u->initialiser(&m_policeHud)) {
+                    m_undeads.push_back(std::move(u));
+                }
+            }
+            if (idxUndead < m_undeads.size() && m_undeads[idxUndead]) {
+                m_undeads[idxUndead]->appliquerEtatReseau(
+                    em.position, em.regardeADroite, em.indexEtat,
+                    em.pointsDeVie, em.pointsDeVieMax,
+                    ProtocoleReseau::INTERVALLE_ENVOI_UDP_SEC
+                );
+                idxUndead++;
+            }
+        }
+        else if (em.espece == TypeMinionAssignation::FireDemon) {
+            if (idxFireDemon >= m_fireDemons.size()) {
+                auto fd = std::make_unique<FireDemon>();
+                if (fd->initialiser(&m_policeHud)) {
+                    m_fireDemons.push_back(std::move(fd));
+                }
+            }
+            if (idxFireDemon < m_fireDemons.size() && m_fireDemons[idxFireDemon]) {
+                m_fireDemons[idxFireDemon]->appliquerEtatReseau(
+                    em.position, em.regardeADroite, em.indexEtat,
+                    em.pointsDeVie, em.pointsDeVieMax,
+                    ProtocoleReseau::INTERVALLE_ENVOI_UDP_SEC
+                );
+                idxFireDemon++;
+            }
+        }
     }
 
     m_slimes.resize(idxSlime);
     m_rats.resize(idxRat);
     m_mimics.resize(idxMimic);
     m_squelettes.resize(idxSquelette);
+    m_undeads.resize(idxUndead);
+    m_fireDemons.resize(idxFireDemon);
 
     for (const auto& ev : snapshot.evenements) {
         if (ev.jouerSon) {
@@ -1967,6 +2085,16 @@ void Jeu::gererFinDeMancheSiNecessaire() {
                 squelette->tuerInstantane(&m_audio);
             }
         }
+        for (auto& undead : m_undeads) {
+            if (undead) {
+                undead->tuerInstantane(&m_audio);
+            }
+        }
+        for (auto& fd : m_fireDemons) {
+            if (fd) {
+                fd->tuerInstantane(&m_audio);
+            }
+        }
     }
 
     m_audio.jouerSon(IdSon::FinDuel);
@@ -2041,6 +2169,8 @@ void Jeu::demarrerNouveauMatch() {
     m_rats.clear();
     m_mimics.clear();
     m_squelettes.clear();
+    m_undeads.clear();
+    m_fireDemons.clear();
     m_particules.vider();
     for (auto& hero : m_heros) {
         hero->reinitialiserCombat();
@@ -2089,6 +2219,8 @@ void Jeu::demarrerMancheSuivante() {
     m_rats.clear();
     m_mimics.clear();
     m_squelettes.clear();
+    m_undeads.clear();
+    m_fireDemons.clear();
     m_particules.vider();
     m_heroCourant->reinitialiserCombat();
     for (auto& ennemi : m_ennemis) {
@@ -2126,6 +2258,8 @@ void Jeu::retournerEcranTitre() {
     m_rats.clear();
     m_mimics.clear();
     m_squelettes.clear();
+    m_undeads.clear();
+    m_fireDemons.clear();
     m_particules.vider();
     for (auto& hero : m_heros) {
         hero->reinitialiserCombat();
@@ -2236,6 +2370,20 @@ sf::Vector2f Jeu::calculerPositionInvocationDevantMaitre(float maitreX, float ma
             if (sq && (sq->estVivant() || sq->estEnInvocation()) &&
                 std::abs(sq->getPosition().y - spawnY) <= 24.0f &&
                 std::abs(sq->getPosition().x - testX) < seuilEspacement) {
+                return true;
+            }
+        }
+        for (const auto& u : m_undeads) {
+            if (u && u->estVivant() &&
+                std::abs(u->getPosition().y - spawnY) <= 24.0f &&
+                std::abs(u->getPosition().x - testX) < seuilEspacement) {
+                return true;
+            }
+        }
+        for (const auto& fd : m_fireDemons) {
+            if (fd && fd->estVivant() &&
+                std::abs(fd->getPosition().y - spawnY) <= 24.0f &&
+                std::abs(fd->getPosition().x - testX) < seuilEspacement) {
                 return true;
             }
         }
@@ -3208,12 +3356,42 @@ void Jeu::mettreAJour(float dt) {
         }
         squelette->mettreAJour(dt, sf::Vector2f(contexteCible.positionX, contexteCible.positionY), contexteCible.estMort, plateformesArene, m_particules, &m_audio);
     }
+
+    for (auto& undead : m_undeads) {
+        if (!undead) {
+            continue;
+        }
+        undead->mettreAJour(dt, sf::Vector2f(contexteCible.positionX, contexteCible.positionY), contexteCible.estMort, plateformesArene, m_particules, &m_audio);
+    }
+
+    for (auto& fd : m_fireDemons) {
+        if (!fd) {
+            continue;
+        }
+        fd->mettreAJour(dt, sf::Vector2f(contexteCible.positionX, contexteCible.positionY), contexteCible.estMort, plateformesArene, m_particules, &m_audio);
+    }
+
     appliquerRepulsionMinionsTerrestres(dt);
+
     m_squelettes.erase(
         std::remove_if(m_squelettes.begin(), m_squelettes.end(), [](const std::unique_ptr<Squelette>& sq) {
             return !sq || sq->estTermine();
             }),
         m_squelettes.end()
+    );
+
+    m_undeads.erase(
+        std::remove_if(m_undeads.begin(), m_undeads.end(), [](const std::unique_ptr<Undead>& u) {
+            return !u || u->estTermine();
+            }),
+        m_undeads.end()
+    );
+
+    m_fireDemons.erase(
+        std::remove_if(m_fireDemons.begin(), m_fireDemons.end(), [](const std::unique_ptr<FireDemon>& fd) {
+            return !fd || fd->estTermine();
+            }),
+        m_fireDemons.end()
     );
 
     if (combatInteractif) {
@@ -3380,6 +3558,8 @@ void Jeu::gererCollisions() {
         for (auto& rat : m_rats) { if (rat) bousculerMinionEnRoulade(*rat); }
         for (auto& mimic : m_mimics) { if (mimic) bousculerMinionEnRoulade(*mimic); }
         for (auto& squelette : m_squelettes) { if (squelette) bousculerMinionEnRoulade(*squelette); }
+        for (auto& undead : m_undeads) { if (undead) bousculerMinionEnRoulade(*undead); }
+        for (auto& fd : m_fireDemons) { if (fd) bousculerMinionEnRoulade(*fd); }
     }
 
     if (m_heroCourant->peutEtourdirParRoulade() && !m_adversaireCourant->estMort()) {
@@ -3535,6 +3715,54 @@ void Jeu::gererCollisions() {
                 else {
                     m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
                     enregistrerEliminationMinion(CategorieTrophee::Squelette, posSqAvantMort);
+                }
+                coupConsomme = true;
+                break;
+            }
+        }
+
+        for (auto& undead : m_undeads) {
+            if (!undead || !undead->estVivant()) {
+                continue;
+            }
+            sf::FloatRect zoneToucheeUndead;
+            if (hitboxEpee.intersects(undead->getHurtbox(), zoneToucheeUndead)) {
+                sf::Vector2f pointImpact(zoneToucheeUndead.left + zoneToucheeUndead.width / 2.0f, zoneToucheeUndead.top + zoneToucheeUndead.height / 2.0f);
+                int dirImpact = (pointImpact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
+
+                m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
+                m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.22f);
+                sf::Vector2f posUndeadAvantMort = undead->getPosition();
+                undead->subirDegats(degats, &m_audio);
+                if (undead->estVivant()) {
+                    undead->appliquerReculHorizontal(static_cast<float>(dirImpact) * reculMinion, plateformesArene);
+                }
+                else {
+                    enregistrerEliminationMinion(CategorieTrophee::Undead, posUndeadAvantMort);
+                }
+                coupConsomme = true;
+                break;
+            }
+        }
+
+        for (auto& fd : m_fireDemons) {
+            if (!fd || !fd->estVivant()) {
+                continue;
+            }
+            sf::FloatRect zoneToucheeFd;
+            if (hitboxEpee.intersects(fd->getHurtbox(), zoneToucheeFd)) {
+                sf::Vector2f pointImpact(zoneToucheeFd.left + zoneToucheeFd.width / 2.0f, zoneToucheeFd.top + zoneToucheeFd.height / 2.0f);
+                int dirImpact = (pointImpact.x >= m_heroCourant->getPositionX()) ? 1 : -1;
+
+                m_particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
+                m_audio.jouerSon(IdSon::ImpactEpeeChair, 1.08f);
+                sf::Vector2f posFdAvantMort = fd->getPosition();
+                fd->subirDegats(degats, &m_audio);
+                if (fd->estVivant()) {
+                    fd->appliquerReculHorizontal(static_cast<float>(dirImpact) * reculMinion, plateformesArene);
+                }
+                else {
+                    enregistrerEliminationMinion(CategorieTrophee::FireDemon, posFdAvantMort);
                 }
                 coupConsomme = true;
                 break;
@@ -3705,6 +3933,56 @@ void Jeu::gererCollisions() {
             }
         }
 
+        if (!aTouche || proj.getType() == TypeProjectile::VoleeFlechesLeafRanger) {
+            for (auto& undead : m_undeads) {
+                if (undead && undead->estVivant()) {
+                    sf::FloatRect hbUndead = undead->getHurtbox();
+                    if (hbProj.intersects(hbUndead)) {
+                        sf::Vector2f pos = undead->getPosition();
+                        m_particules.emettre(pos, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
+                        undead->subirDegats(proj.getDegats(), &m_audio);
+                        if (undead->estVivant()) {
+                            undead->appliquerReculHorizontal(static_cast<float>(dirImpact) * reculFleche, plateformesArene);
+                        }
+                        else {
+                            enregistrerEliminationMinion(CategorieTrophee::Undead, pos);
+                        }
+                        if (!aCentreHorizontalCible) {
+                            centreHorizontalCible = hbUndead.left + hbUndead.width * 0.5f;
+                            aCentreHorizontalCible = true;
+                        }
+                        aTouche = true;
+                        if (proj.getType() != TypeProjectile::VoleeFlechesLeafRanger) break;
+                    }
+                }
+            }
+        }
+
+        if (!aTouche || proj.getType() == TypeProjectile::VoleeFlechesLeafRanger) {
+            for (auto& fd : m_fireDemons) {
+                if (fd && fd->estVivant()) {
+                    sf::FloatRect hbFd = fd->getHurtbox();
+                    if (hbProj.intersects(hbFd)) {
+                        sf::Vector2f pos = fd->getPosition();
+                        m_particules.emettre(pos, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
+                        fd->subirDegats(proj.getDegats(), &m_audio);
+                        if (fd->estVivant()) {
+                            fd->appliquerReculHorizontal(static_cast<float>(dirImpact) * reculFleche, plateformesArene);
+                        }
+                        else {
+                            enregistrerEliminationMinion(CategorieTrophee::FireDemon, pos);
+                        }
+                        if (!aCentreHorizontalCible) {
+                            centreHorizontalCible = hbFd.left + hbFd.width * 0.5f;
+                            aCentreHorizontalCible = true;
+                        }
+                        aTouche = true;
+                        if (proj.getType() != TypeProjectile::VoleeFlechesLeafRanger) break;
+                    }
+                }
+            }
+        }
+
         if (aTouche) {
             if (proj.getType() == TypeProjectile::FlecheLeafRanger && aCentreHorizontalCible) {
                 proj.setPositionX(centreHorizontalCible);
@@ -3844,6 +4122,50 @@ void Jeu::gererCollisions() {
             }
         }
 
+        for (auto& undead : m_undeads) {
+            if (!undead || !undead->aUneAttaqueActive() || !undead->estVivant()) {
+                continue;
+            }
+            sf::FloatRect zoneImpact;
+            if (undead->getHitboxAttaque().intersects(m_heroCourant->getHurtbox(), zoneImpact)) {
+                undead->marquerAttaqueCommeTouchee();
+                sf::Vector2f pointImpact(zoneImpact.left + zoneImpact.width / 2.0f, zoneImpact.top + zoneImpact.height / 2.0f);
+                bool vientDeLaDroite = (undead->getPosition().x >= m_heroCourant->getPositionX());
+
+                if (m_heroCourant->recevoirImpactProjectile(vientDeLaDroite, AppConstants::DEGATS_ATTAQUE_UNDEAD)) {
+                    m_particules.emettre(pointImpact, TypeImpactParticule::OndePsychique, vientDeLaDroite ? -1 : 1);
+                    m_audio.jouerSon(IdSon::BlessureHero, 1.08f);
+                    vieModifiee = true;
+                }
+                else {
+                    m_particules.emettre(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite ? 1 : -1);
+                    m_audio.jouerSon(IdSon::ParadeBouclier);
+                }
+            }
+        }
+
+        for (auto& fd : m_fireDemons) {
+            if (!fd || !fd->aUneAttaqueActive() || !fd->estVivant()) {
+                continue;
+            }
+            sf::FloatRect zoneImpact;
+            if (fd->getHitboxAttaque().intersects(m_heroCourant->getHurtbox(), zoneImpact)) {
+                fd->marquerAttaqueCommeTouchee();
+                sf::Vector2f pointImpact(zoneImpact.left + zoneImpact.width / 2.0f, zoneImpact.top + zoneImpact.height / 2.0f);
+                bool vientDeLaDroite = (fd->getPosition().x >= m_heroCourant->getPositionX());
+
+                if (m_heroCourant->recevoirImpactProjectile(vientDeLaDroite, AppConstants::DEGATS_ATTAQUE_FIRE_DEMON)) {
+                    m_particules.emettre(pointImpact, TypeImpactParticule::FeuVersHero, vientDeLaDroite ? -1 : 1);
+                    m_audio.jouerSon(IdSon::BlessureHero, 0.98f);
+                    vieModifiee = true;
+                }
+                else {
+                    m_particules.emettre(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite ? 1 : -1);
+                    m_audio.jouerSon(IdSon::ParadeBouclier);
+                }
+            }
+        }
+
         sf::FloatRect hurtboxHero = m_heroCourant->getHurtbox();
         for (auto& proj : m_projectiles) {
             if (proj.estEnExplosion() || proj.estProjectileHeros()) {
@@ -3929,6 +4251,8 @@ void Jeu::rendre() {
     dessinerMinionsSol(m_rats);
     dessinerMinionsSol(m_mimics);
     dessinerMinionsSol(m_squelettes);
+    dessinerMinionsSol(m_undeads);
+    dessinerMinionsSol(m_fireDemons);
 
     for (const auto& proj : m_projectiles) {
         proj.dessiner(m_fenetre, m_afficherHitboxes);
@@ -4142,7 +4466,7 @@ void Jeu::rendre() {
 
 void Jeu::appliquerRepulsionMinionsTerrestres(float dt) {
     std::vector<Minion*> actifs;
-    actifs.reserve(m_slimes.size() + m_rats.size() + m_mimics.size() + m_squelettes.size());
+    actifs.reserve(m_slimes.size() + m_rats.size() + m_mimics.size() + m_squelettes.size() + m_undeads.size() + m_fireDemons.size());
 
     for (auto& s : m_slimes) {
         if (s && s->estVivant()) actifs.push_back(s.get());
@@ -4155,6 +4479,12 @@ void Jeu::appliquerRepulsionMinionsTerrestres(float dt) {
     }
     for (auto& sq : m_squelettes) {
         if (sq && sq->estVivant()) actifs.push_back(sq.get());
+    }
+    for (auto& u : m_undeads) {
+        if (u && u->estVivant()) actifs.push_back(u.get());
+    }
+    for (auto& fd : m_fireDemons) {
+        if (fd && fd->estVivant()) actifs.push_back(fd.get());
     }
 
     if (actifs.size() < 2) {

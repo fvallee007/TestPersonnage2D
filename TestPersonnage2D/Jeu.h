@@ -24,6 +24,8 @@
 #include "Rat.h"
 #include "Mimic.h"
 #include "Squelette.h"
+#include "Undead.h"
+#include "FireDemon.h"
 #include "Projectile.h"
 #include "GestionnaireParticules.h"
 #include "MenuPause.h"
@@ -85,7 +87,8 @@ private:
     sf::Vector2f convertirSourisVersLogique(int pixelX, int pixelY) const;
     void basculerPleinEcran();
     bool estEnPleinEcran() const { return m_pleinEcran; }
-  
+
+
 
     // Salon & Combat JcJ en Ligne (Hôte / Client, 8 combattants sans doublon, minions distincts)
     void ouvrirSalonEnLigne();
@@ -145,6 +148,8 @@ private:
     std::vector<std::unique_ptr<Rat>> m_rats;
     std::vector<std::unique_ptr<Mimic>> m_mimics;
     std::vector<std::unique_ptr<Squelette>> m_squelettes;
+    std::vector<std::unique_ptr<Undead>> m_undeads;
+    std::vector<std::unique_ptr<FireDemon>> m_fireDemons;
 
     std::vector<Projectile> m_projectiles;
     GestionnaireParticules m_particules;
