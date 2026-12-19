@@ -111,6 +111,11 @@ public:
     int getPointsDeVie() const;
     int getPointsDeVieMax() const;
 
+    void setPositionX(float x) {
+        m_position.x = x;
+        m_sprite.setPosition(m_position);
+    }
+
 protected:
     struct TexteDegatFlottant {
         sf::Text texte;

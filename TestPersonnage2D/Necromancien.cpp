@@ -615,8 +615,7 @@ void Necromancien::mettreAJour(
     m_position += m_velocite * dt;
 
     float margeBord = 75.0f;
-    m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_FENETRE) - margeBord);
-
+    m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_MONDE) - margeBord);
     m_surPlateforme = false;
     for (const auto& plat : plateformes) {
         if (m_velocite.y >= 0.0f &&
@@ -680,7 +679,7 @@ void Necromancien::mettreAJour(
             bool versDroite = (m_cibleActuelleX >= m_position.x);
             float dir = versDroite ? 1.0f : -1.0f;
             m_positionInvocation = sf::Vector2f(
-                std::clamp(m_position.x + dir * 82.0f, 80.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 80.0f),
+                std::clamp(m_position.x + dir * 82.0f, 80.0f, static_cast<float>(AppConstants::LARGEUR_MONDE) - 80.0f),
                 AppConstants::POSITION_SOL_Y
             );
             m_directionInvocation = versDroite;

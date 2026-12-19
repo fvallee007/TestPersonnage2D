@@ -274,7 +274,7 @@ bool Sorciere::invoquerZoneFoudre(float cibleX, float cibleY) {
     }
 
     float marge = AppConstants::RAYON_ZONE_FOUDRE_SORCIERE + 24.0f;
-    m_centreZoneFoudre.x = std::clamp(cibleX, marge, static_cast<float>(AppConstants::LARGEUR_FENETRE) - marge);
+    m_centreZoneFoudre.x = std::clamp(cibleX, marge, static_cast<float>(AppConstants::LARGEUR_MONDE) - marge);
     m_centreZoneFoudre.y = AppConstants::POSITION_SOL_Y;
 
     for (const auto& plat : m_plateformesCourantes) {
@@ -413,7 +413,7 @@ void Sorciere::mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const s
 
     float dx = cible.positionX - m_position.x;
     float distanceX = std::abs(dx);
-    float largeurFenetre = static_cast<float>(AppConstants::LARGEUR_FENETRE);
+    float largeurFenetre = static_cast<float>(AppConstants::LARGEUR_MONDE);
 
     if (m_timerCooldownZoneFoudre <= 0.0f && !m_zoneFoudreActive && distanceX >= 170.0f) {
         invoquerZoneFoudre(cible.positionX, cible.positionY);
@@ -568,8 +568,7 @@ void Sorciere::mettreAJour(
     m_position += m_velocite * dt;
 
     float margeBord = 75.0f;
-    m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_FENETRE) - margeBord);
-
+    m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_MONDE) - margeBord);
     m_surPlateforme = false;
     for (const auto& plat : plateformes) {
         if (m_velocite.y >= 0.0f &&

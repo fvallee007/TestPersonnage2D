@@ -111,6 +111,12 @@ public:
     int getPointsDeVieMax() const { return m_pointsDeVieMax; }
     float getEndurance() const { return m_endurance; }
     float getEnduranceMax() const { return m_enduranceMax; }
+
+    void setPositionX(float x) {
+        m_position.x = x;
+        m_sprite.setPosition(m_position);
+    }   
+
     bool estMort() const;
     bool estEtourdi() const;
     bool estEnRoulade() const;

@@ -1,6 +1,3 @@
-
-
-
 #include "DecorArene.h"
 #include "AppConstants.h"
 #include <algorithm>
@@ -24,13 +21,13 @@ DefinitionNiveau DecorArene::creerDefinitionNiveauCaverneFantastique() {
     def.id = "caverne_fantastique";
     def.nomAffichage = "Caverne Fantastique";
     def.positionSolY = AppConstants::POSITION_SOL_Y;
-    // 3 plateformes :
-    // - 2 passerelles en bois de mine à mi-hauteur gauche/droite (Y=442, accessibles depuis le sol Y=580)
-    // - 1 corniche rocheuse centrale en hauteur (Y=312, accessible depuis les 2 passerelles latérales)
+    // Zone centrale recentrée (+640 px) + 2 passerelles latérales dans les ailes gauche/droite
     def.plateformes = {
-        sf::FloatRect(145.0f, 442.0f, 224.0f, 24.0f),
-        sf::FloatRect(911.0f, 442.0f, 224.0f, 24.0f),
-        sf::FloatRect(512.0f, 312.0f, 256.0f, 28.0f)
+        sf::FloatRect(785.0f, 442.0f, 224.0f, 24.0f),
+        sf::FloatRect(1551.0f, 442.0f, 224.0f, 24.0f),
+        sf::FloatRect(1152.0f, 312.0f, 256.0f, 28.0f),
+        sf::FloatRect(210.0f, 442.0f, 224.0f, 24.0f),
+        sf::FloatRect(2126.0f, 442.0f, 224.0f, 24.0f)
     };
     def.teinteAmbiante = sf::Color::White;
     def.avecEclairageInterieur = true;
@@ -108,8 +105,10 @@ DefinitionNiveau DecorArene::creerDefinitionNiveauCimesRocheuses() {
     def.cheminTileMurDroit = AppConstants::CHEMIN_TILE_2;
     def.positionSolY = AppConstants::POSITION_SOL_Y;
     def.plateformes = {
-        sf::FloatRect(140.0f, 440.0f, 256.0f, 28.0f),
-        sf::FloatRect(884.0f, 440.0f, 256.0f, 28.0f)
+        sf::FloatRect(780.0f, 440.0f, 256.0f, 28.0f),
+        sf::FloatRect(1524.0f, 440.0f, 256.0f, 28.0f),
+        sf::FloatRect(200.0f, 440.0f, 256.0f, 28.0f),
+        sf::FloatRect(2104.0f, 440.0f, 256.0f, 28.0f)
     };
     def.teinteAmbiante = sf::Color(215, 232, 255);
     def.avecEclairageInterieur = false;
@@ -126,10 +125,12 @@ DefinitionNiveau DecorArene::creerDefinitionNiveauForetSombre() {
     def.cheminTileMurDroit = AppConstants::CHEMIN_TILE_2;
     def.positionSolY = AppConstants::POSITION_SOL_Y;
     def.plateformes = {
-        sf::FloatRect(110.0f, 445.0f, 224.0f, 28.0f),
-        sf::FloatRect(946.0f, 445.0f, 224.0f, 28.0f),
-        sf::FloatRect(334.0f, 310.0f, 224.0f, 28.0f),
-        sf::FloatRect(722.0f, 310.0f, 224.0f, 28.0f)
+        sf::FloatRect(750.0f, 445.0f, 224.0f, 28.0f),
+        sf::FloatRect(1586.0f, 445.0f, 224.0f, 28.0f),
+        sf::FloatRect(974.0f, 310.0f, 224.0f, 28.0f),
+        sf::FloatRect(1362.0f, 310.0f, 224.0f, 28.0f),
+        sf::FloatRect(210.0f, 445.0f, 224.0f, 28.0f),
+        sf::FloatRect(2126.0f, 445.0f, 224.0f, 28.0f)
     };
     def.teinteAmbiante = sf::Color(195, 200, 225);
     def.avecEclairageInterieur = false;
@@ -142,13 +143,13 @@ DefinitionNiveau DecorArene::creerDefinitionNiveauGouffreRocheux() {
     def.id = "gouffre_rocheux";
     def.nomAffichage = "Gouffre Rocheux";
     def.positionSolY = AppConstants::POSITION_SOL_Y;
-    // 3 plateformes :
-    // - 2 corniches rocheuses latérales basses (Y=442, accessibles depuis le sol Y=580)
-    // - 1 pont suspendu central en hauteur (Y=312, accessible depuis les 2 corniches latérales)
+    // Zone centrale recentrée (+640 px) + 2 corniches latérales dans les ailes
     def.plateformes = {
-        sf::FloatRect(150.0f, 442.0f, 224.0f, 28.0f),
-        sf::FloatRect(906.0f, 442.0f, 224.0f, 28.0f),
-        sf::FloatRect(512.0f, 312.0f, 256.0f, 24.0f)
+        sf::FloatRect(790.0f, 442.0f, 224.0f, 28.0f),
+        sf::FloatRect(1546.0f, 442.0f, 224.0f, 28.0f),
+        sf::FloatRect(1152.0f, 312.0f, 256.0f, 24.0f),
+        sf::FloatRect(220.0f, 442.0f, 224.0f, 28.0f),
+        sf::FloatRect(2116.0f, 442.0f, 224.0f, 28.0f)
     };
     def.teinteAmbiante = sf::Color::White;
     def.avecEclairageInterieur = false;
@@ -180,7 +181,7 @@ bool DecorArene::chargerArene(TypeArene typeArene) {
 
 
 
-void DecorArene::assemblerCouchesArrierePlan(float largeurFenetre, float hauteurSol) {
+void DecorArene::assemblerCouchesArrierePlan(float largeurMonde, float hauteurSol) {
     m_spritesArrierePlan.clear();
 
     auto ajouterCoucheRepetee = [&](const sf::Texture& tex, sf::Color teinte, float decalageBasY) {
@@ -191,7 +192,7 @@ void DecorArene::assemblerCouchesArrierePlan(float largeurFenetre, float hauteur
 
         float echelle = hauteurSol / static_cast<float>(sz.y);
         float largeurTuile = static_cast<float>(sz.x) * echelle;
-        int nbRepetitions = static_cast<int>(std::ceil(largeurFenetre / largeurTuile)) + 1;
+        int nbRepetitions = static_cast<int>(std::ceil(largeurMonde / largeurTuile)) + 1;
 
         for (int i = 0; i < nbRepetitions; ++i) {
             sf::Sprite spr(tex);
@@ -214,7 +215,7 @@ void DecorArene::assemblerCouchesArrierePlan(float largeurFenetre, float hauteur
 }
 
 
-bool DecorArene::construireAreneCaverneFantastique(float largeurFenetre, float hauteurSol) {
+bool DecorArene::construireAreneCaverneFantastique(float largeurMonde, float hauteurSol) {
     m_elementsFondCrypte.clear();
     m_spritesCaveArrierePlan.clear();
     m_spritesCavePremierPlan.clear();
@@ -238,12 +239,12 @@ bool DecorArene::construireAreneCaverneFantastique(float largeurFenetre, float h
     sf::Vector2u szP2 = m_texCaveProps2.getSize();
 
     // 1. Fond caverneux profond + voûte rocheuse
-    sf::RectangleShape fondGrotte(sf::Vector2f(largeurFenetre, hauteurSol));
+    sf::RectangleShape fondGrotte(sf::Vector2f(largeurMonde, hauteurSol));
     fondGrotte.setPosition(0.0f, 0.0f);
     fondGrotte.setFillColor(sf::Color(12, 13, 20));
     m_elementsFondCrypte.push_back(fondGrotte);
 
-    sf::RectangleShape vouteGrotte(sf::Vector2f(largeurFenetre, 34.0f));
+    sf::RectangleShape vouteGrotte(sf::Vector2f(largeurMonde, 34.0f));
     vouteGrotte.setPosition(0.0f, 0.0f);
     vouteGrotte.setFillColor(sf::Color(8, 9, 14));
     m_elementsFondCrypte.push_back(vouteGrotte);
@@ -262,8 +263,8 @@ bool DecorArene::construireAreneCaverneFantastique(float largeurFenetre, float h
         static_cast<int>(szP1.y * 0.405f)
     );
 
-    const float colsX[4] = { 175.0f, 475.0f, 805.0f, 1105.0f };
-    for (int i = 0; i < 4; ++i) {
+    const float colsX[8] = { 175.0f, 475.0f, 815.0f, 1115.0f, 1445.0f, 1745.0f, 2085.0f, 2385.0f };
+    for (int i = 0; i < 8; ++i) {
         const sf::IntRect& rCol = (i % 2 == 0) ? rectColonne1 : rectColonne2;
         sf::Sprite col(m_texCaveProps1, rCol);
         sf::FloatRect lb = col.getLocalBounds();
@@ -288,8 +289,8 @@ bool DecorArene::construireAreneCaverneFantastique(float largeurFenetre, float h
         static_cast<int>(szP1.x * 0.095f),
         static_cast<int>(szP1.y * 0.095f)
     );
-    const float stalX[5] = { 110.0f, 365.0f, 640.0f, 915.0f, 1170.0f };
-    for (int i = 0; i < 5; ++i) {
+    const float stalX[9] = { 150.0f, 430.0f, 750.0f, 1005.0f, 1280.0f, 1555.0f, 1810.0f, 2130.0f, 2410.0f };
+    for (int i = 0; i < 9; ++i) {
         const sf::IntRect& rStal = (i % 2 == 0) ? rectStalactiteA : rectStalactiteB;
         sf::Sprite stal(m_texCaveProps1, rStal);
         sf::FloatRect lb = stal.getLocalBounds();
@@ -331,7 +332,7 @@ bool DecorArene::construireAreneCaverneFantastique(float largeurFenetre, float h
         sf::FloatRect lbG = massifGauche.getLocalBounds();
         massifGauche.setOrigin(lbG.width * 0.5f, lbG.height);
         massifGauche.setScale(1.15f, 1.15f);
-        massifGauche.setPosition(230.0f, hauteurSol + 2.0f);
+        massifGauche.setPosition(870.0f, hauteurSol + 2.0f);
         massifGauche.setColor(sf::Color(155, 165, 175, 225));
         m_spritesCaveArrierePlan.push_back(massifGauche);
 
@@ -339,7 +340,7 @@ bool DecorArene::construireAreneCaverneFantastique(float largeurFenetre, float h
         sf::FloatRect lbD = massifDroite.getLocalBounds();
         massifDroite.setOrigin(lbD.width * 0.5f, lbD.height);
         massifDroite.setScale(0.95f, 0.95f);
-        massifDroite.setPosition(980.0f, hauteurSol + 2.0f);
+        massifDroite.setPosition(1620.0f, hauteurSol + 2.0f);
         massifDroite.setColor(sf::Color(145, 150, 170, 220));
         m_spritesCaveArrierePlan.push_back(massifDroite);
 
@@ -347,12 +348,12 @@ bool DecorArene::construireAreneCaverneFantastique(float largeurFenetre, float h
         sf::FloatRect lbA = arbre.getLocalBounds();
         arbre.setOrigin(lbA.width * 0.5f, lbA.height);
         arbre.setScale(1.30f, 1.30f);
-        arbre.setPosition(640.0f, hauteurSol + 2.0f);
+        arbre.setPosition(1280.0f, hauteurSol + 2.0f);
         arbre.setColor(sf::Color(150, 175, 165, 215));
         m_spritesCaveArrierePlan.push_back(arbre);
 
-        const float buissonsX[3] = { 115.0f, 525.0f, 1145.0f };
-        for (int i = 0; i < 3; ++i) {
+        const float buissonsX[5] = { 260.0f, 755.0f, 1165.0f, 1785.0f, 2300.0f };
+        for (int i = 0; i < 5; ++i) {
             sf::Sprite buisson(m_texCaveProps2, rectBuissonOasis);
             sf::FloatRect lbB = buisson.getLocalBounds();
             buisson.setOrigin(lbB.width * 0.5f, lbB.height);
@@ -392,7 +393,7 @@ bool DecorArene::construireAreneCaverneFantastique(float largeurFenetre, float h
     const float echelleSol = 2.1f;
 
     m_remblaiSousSol.setSize(sf::Vector2f(
-        largeurFenetre,
+        largeurMonde,
         static_cast<float>(AppConstants::HAUTEUR_FENETRE) - hauteurSol
     ));
     m_remblaiSousSol.setPosition(0.0f, hauteurSol);
@@ -400,7 +401,7 @@ bool DecorArene::construireAreneCaverneFantastique(float largeurFenetre, float h
 
     float largSousSol = static_cast<float>(rectSousSolCave.width) * echelleSol;
     if (largSousSol > 8.0f) {
-        int nbSousSol = static_cast<int>(std::ceil(largeurFenetre / largSousSol)) + 1;
+        int nbSousSol = static_cast<int>(std::ceil(largeurMonde / largSousSol)) + 1;
         for (int i = 0; i < nbSousSol; ++i) {
             sf::Sprite sousSol(m_texCaveMainBuild, rectSousSolCave);
             sousSol.setScale(echelleSol, 2.1f);
@@ -412,7 +413,7 @@ bool DecorArene::construireAreneCaverneFantastique(float largeurFenetre, float h
 
     float largTuileSol = static_cast<float>(rectSolRocheCave.width) * echelleSol;
     if (largTuileSol > 8.0f) {
-        int nbTuilesSol = static_cast<int>(std::ceil(largeurFenetre / largTuileSol)) + 1;
+        int nbTuilesSol = static_cast<int>(std::ceil(largeurMonde / largTuileSol)) + 1;
         for (int i = 0; i < nbTuilesSol; ++i) {
             sf::Sprite tuile(m_texCaveMainBuild, rectSolRocheCave);
             tuile.setScale(echelleSol, echelleSol);
@@ -422,13 +423,13 @@ bool DecorArene::construireAreneCaverneFantastique(float largeurFenetre, float h
         }
     }
 
-    // 6. Assemblage des 3 plateformes :
-    // - Plateformes 0 et 1 (basses gauche/droite) : passerelles en bois de mine
+    // 6. Assemblage des plateformes :
+    // - Plateformes latérales (p != 2) : passerelles en bois de mine
     // - Plateforme 2 (haute centrale) : corniche rocheuse suspendue
     for (std::size_t p = 0; p < m_plateformes.size(); ++p) {
         sf::FloatRect& plat = m_plateformes[p];
 
-        if (p < 2) {
+        if (p != 2) {
             float largSeg = static_cast<float>(rectPasserelleBois.width) * 1.25f;
             int nbSeg = std::max(1, static_cast<int>(std::round(plat.width / std::max(16.0f, largSeg))));
             plat.width = static_cast<float>(nbSeg) * largSeg;
@@ -466,16 +467,16 @@ bool DecorArene::construireAreneCaverneFantastique(float largeurFenetre, float h
     return true;
 }
 
-void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurSol) {
+void DecorArene::construireFondCrypteDonjon(float largeurMonde, float hauteurSol) {
     m_elementsFondCrypte.clear();
     m_spritesArchitectureCrypte.clear();
 
-    sf::RectangleShape fondCrypte(sf::Vector2f(largeurFenetre, hauteurSol));
+    sf::RectangleShape fondCrypte(sf::Vector2f(largeurMonde, hauteurSol));
     fondCrypte.setPosition(0.0f, 0.0f);
     fondCrypte.setFillColor(sf::Color(15, 14, 22));
     m_elementsFondCrypte.push_back(fondCrypte);
 
-    sf::RectangleShape vouteHaute(sf::Vector2f(largeurFenetre, 38.0f));
+    sf::RectangleShape vouteHaute(sf::Vector2f(largeurMonde, 38.0f));
     vouteHaute.setPosition(0.0f, 0.0f);
     vouteHaute.setFillColor(sf::Color(10, 10, 16));
     m_elementsFondCrypte.push_back(vouteHaute);
@@ -510,7 +511,7 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
         float largBrique = static_cast<float>(rectMurBriques.width) * echelleBrique;
         float hautBrique = static_cast<float>(rectMurBriques.height) * echelleBrique;
         if (largBrique > 8.0f && hautBrique > 8.0f) {
-            int nbCols = static_cast<int>(std::ceil(largeurFenetre / largBrique)) + 1;
+            int nbCols = static_cast<int>(std::ceil(largeurMonde / largBrique)) + 1;
             int nbLignes = static_cast<int>(std::ceil(hauteurSol / hautBrique)) + 1;
             for (int r = 0; r < nbLignes; ++r) {
                 for (int c = 0; c < nbCols; ++c) {
@@ -523,8 +524,8 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
             }
         }
 
-        const float posArchesX[3] = { 290.0f, 640.0f, 990.0f };
-        for (int i = 0; i < 3; ++i) {
+        const float posArchesX[6] = { 290.0f, 640.0f, 930.0f, 1280.0f, 1630.0f, 2270.0f };
+        for (int i = 0; i < 6; ++i) {
             sf::Sprite arche(m_texMainLevBuild, rectFenetresArches);
             sf::FloatRect lb = arche.getLocalBounds();
             arche.setOrigin(lb.width * 0.5f, 0.0f);
@@ -534,8 +535,8 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
             m_spritesArchitectureCrypte.push_back(arche);
         }
 
-        const float posColonnesX[4] = { 130.0f, 465.0f, 815.0f, 1150.0f };
-        for (int i = 0; i < 4; ++i) {
+        const float posColonnesX[8] = { 130.0f, 465.0f, 770.0f, 1105.0f, 1455.0f, 1790.0f, 2095.0f, 2430.0f };
+        for (int i = 0; i < 8; ++i) {
             float hautPilier = static_cast<float>(rectPilierPierre.height) * 2.5f;
             if (hautPilier > 10.0f) {
                 int nbSegments = static_cast<int>(std::ceil(hauteurSol / hautPilier));
@@ -575,8 +576,8 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
             static_cast<int>(szD.y * 0.125f)
         );
 
-        const float posBannieresX[2] = { 465.0f, 815.0f };
-        for (int i = 0; i < 2; ++i) {
+        const float posBannieresX[4] = { 465.0f, 1105.0f, 1455.0f, 2095.0f };
+        for (int i = 0; i < 4; ++i) {
             sf::Sprite banniere(m_texOtherDecorative, rectBannierePourpre);
             sf::FloatRect lb = banniere.getLocalBounds();
             banniere.setOrigin(lb.width * 0.5f, 0.0f);
@@ -591,7 +592,7 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
             sf::FloatRect lb = etagere.getLocalBounds();
             etagere.setOrigin(lb.width * 0.5f, lb.height);
             etagere.setScale(2.15f, 2.15f);
-            etagere.setPosition(1045.0f, hauteurSol);
+            etagere.setPosition(1685.0f, hauteurSol);
             etagere.setColor(sf::Color(200, 195, 215));
             m_spritesArchitectureCrypte.push_back(etagere);
         }
@@ -601,14 +602,14 @@ void DecorArene::construireFondCrypteDonjon(float largeurFenetre, float hauteurS
             sf::FloatRect lb = ratelier.getLocalBounds();
             ratelier.setOrigin(lb.width * 0.5f, lb.height);
             ratelier.setScale(2.15f, 2.15f);
-            ratelier.setPosition(235.0f, hauteurSol);
+            ratelier.setPosition(875.0f, hauteurSol);
             ratelier.setColor(sf::Color(200, 195, 215));
             m_spritesArchitectureCrypte.push_back(ratelier);
         }
     }
 }
 
-void DecorArene::construireFondForetSombre(float largeurFenetre, float hauteurSol) {
+void DecorArene::construireFondForetSombre(float largeurMonde, float hauteurSol) {
     m_spritesForetSombre.clear();
     m_aFondForetSombre = false;
 
@@ -634,7 +635,7 @@ void DecorArene::construireFondForetSombre(float largeurFenetre, float hauteurSo
 
     sf::Vector2u szBg = m_texForetLune.getSize();
     if (szBg.x > 0 && szBg.y > 0) {
-        float scaleX = largeurFenetre / static_cast<float>(szBg.x);
+        float scaleX = largeurMonde / static_cast<float>(szBg.x);
         float scaleY = hauteurSol / static_cast<float>(szBg.y);
         sf::Sprite ciel(m_texForetLune);
         ciel.setScale(scaleX, scaleY);
@@ -649,7 +650,7 @@ void DecorArene::construireFondForetSombre(float largeurFenetre, float hauteurSo
         }
         float echelle = hauteurCible / static_cast<float>(sz.y);
         float largeurBande = static_cast<float>(sz.x) * echelle;
-        int nbRep = static_cast<int>(std::ceil(largeurFenetre / largeurBande)) + 1;
+        int nbRep = static_cast<int>(std::ceil(largeurMonde / largeurBande)) + 1;
 
         for (int i = 0; i < nbRep; ++i) {
             sf::Sprite spr(tex);
@@ -674,7 +675,7 @@ void DecorArene::construireFondForetSombre(float largeurFenetre, float hauteurSo
 }
 
 
-bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float hauteurSol) {
+bool DecorArene::construireAreneGouffreRocheux(float largeurMonde, float hauteurSol) {
     m_spritesRockyArrierePlan.clear();
     m_spritesRockyPremierPlan.clear();
     m_mursLateraux.clear();
@@ -711,7 +712,7 @@ bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float haute
         }
         float echelle = hauteurSol / static_cast<float>(sz.y);
         float largeurBande = static_cast<float>(sz.x) * echelle;
-        int nbRep = static_cast<int>(std::ceil(largeurFenetre / largeurBande)) + 1;
+        int nbRep = static_cast<int>(std::ceil(largeurMonde / largeurBande)) + 1;
         for (int i = 0; i < nbRep; ++i) {
             sf::Sprite spr(tex);
             spr.setScale(echelle, echelle);
@@ -737,14 +738,14 @@ bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float haute
 
     // 2. Remblai minéral texturé sous le plancher jusqu'en bas de l'écran
     m_remblaiSousSol.setSize(sf::Vector2f(
-        largeurFenetre,
+        largeurMonde,
         static_cast<float>(AppConstants::HAUTEUR_FENETRE) - hauteurSol
     ));
     m_remblaiSousSol.setPosition(0.0f, hauteurSol);
     m_remblaiSousSol.setFillColor(sf::Color(11, 13, 18));
 
     float largSousSol = static_cast<float>(rectSousSolRoche.width) * echelleRoche;
-    int nbSousSol = static_cast<int>(std::ceil(largeurFenetre / largSousSol)) + 1;
+    int nbSousSol = static_cast<int>(std::ceil(largeurMonde / largSousSol)) + 1;
     for (int i = 0; i < nbSousSol; ++i) {
         sf::Sprite sousSol(m_texRockyMainBuild, rectSousSolRoche);
         sousSol.setScale(echelleRoche, 2.2f);
@@ -754,7 +755,7 @@ bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float haute
 
     // 3. Plancher rocheux pleine largeur à Y = hauteurSol (sans murs latéraux gauche ni droit)
     float largTuileSol = static_cast<float>(rectSolRoche.width) * echelleRoche;
-    int nbTuilesSol = static_cast<int>(std::ceil(largeurFenetre / largTuileSol)) + 1;
+    int nbTuilesSol = static_cast<int>(std::ceil(largeurMonde / largTuileSol)) + 1;
     for (int i = 0; i < nbTuilesSol; ++i) {
         sf::Sprite tuile(m_texRockyMainBuild, rectSolRoche);
         tuile.setScale(echelleRoche, echelleRoche);
@@ -769,9 +770,12 @@ bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float haute
     const sf::IntRect rectArbusteNoir(48, 368, 80, 112);
 
     {
-        const float stalX[4] = { 210.0f, 470.0f, 750.0f, 1010.0f };
-        const sf::IntRect stalRects[4] = { rectStalactite1, rectStalactite2, rectStalactite3, rectStalactite1 };
-        for (int i = 0; i < 4; ++i) {
+        const float stalX[8] = { 210.0f, 520.0f, 850.0f, 1110.0f, 1390.0f, 1650.0f, 2040.0f, 2350.0f };
+        const sf::IntRect stalRects[8] = {
+            rectStalactite1, rectStalactite2, rectStalactite3, rectStalactite1,
+            rectStalactite2, rectStalactite3, rectStalactite1, rectStalactite2
+        };
+        for (int i = 0; i < 8; ++i) {
             sf::Sprite stal(m_texRockyOtherBuild, stalRects[i]);
             stal.setScale(1.9f, 1.9f);
             stal.setPosition(stalX[i], 76.0f);
@@ -779,8 +783,8 @@ bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float haute
             m_spritesRockyArrierePlan.push_back(stal);
         }
 
-        const float arbustesX[2] = { 92.0f, 1110.0f };
-        for (int i = 0; i < 2; ++i) {
+        const float arbustesX[4] = { 140.0f, 732.0f, 1750.0f, 2420.0f };
+        for (int i = 0; i < 4; ++i) {
             sf::Sprite arb(m_texRockyOtherBuild, rectArbusteNoir);
             arb.setOrigin(40.0f, 112.0f);
             arb.setScale(1.45f, 1.45f);
@@ -791,8 +795,8 @@ bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float haute
     }
 
     // Touffes d'herbe sèche et éclats de cristaux posés sur le plancher rocheux
-    const float herbesX[5] = { 180.0f, 420.0f, 640.0f, 860.0f, 1060.0f };
-    for (int i = 0; i < 5; ++i) {
+    const float herbesX[9] = { 180.0f, 480.0f, 820.0f, 1060.0f, 1280.0f, 1500.0f, 1700.0f, 2080.0f, 2380.0f };
+    for (int i = 0; i < 9; ++i) {
         sf::Sprite herbe(m_texRockyMainBuild, rectHerbeSeche);
         herbe.setOrigin(24.0f, 16.0f);
         herbe.setScale(2.0f, 2.0f);
@@ -800,8 +804,8 @@ bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float haute
         m_spritesRockyPremierPlan.push_back(herbe);
     }
 
-    const float cristauxX[3] = { 315.0f, 755.0f, 980.0f };
-    for (int i = 0; i < 3; ++i) {
+    const float cristauxX[5] = { 320.0f, 955.0f, 1395.0f, 1620.0f, 2240.0f };
+    for (int i = 0; i < 5; ++i) {
         sf::Sprite cristal(m_texRockyMainBuild, rectCristauxBleus);
         cristal.setOrigin(16.0f, 16.0f);
         cristal.setScale(2.0f, 2.0f);
@@ -809,8 +813,8 @@ bool DecorArene::construireAreneGouffreRocheux(float largeurFenetre, float haute
         m_spritesRockyPremierPlan.push_back(cristal);
     }
 
-    // 5. Assemblage des 3 plateformes du Gouffre Rocheux :
-    // - Plateformes 0 et 1 (basses gauche/droite) : corniches rocheuses
+    // 5. Assemblage des plateformes du Gouffre Rocheux :
+    // - Plateformes latérales (p != 2) : corniches rocheuses
     // - Plateforme 2 (haute centrale) : pont suspendu en bois avec rambarde
     for (std::size_t p = 0; p < m_plateformes.size(); ++p) {
         sf::FloatRect& plat = m_plateformes[p];
@@ -858,7 +862,7 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
     m_definitionCourante = definition;
     m_plateformes = definition.plateformes;
 
-    float largeurFenetre = static_cast<float>(AppConstants::LARGEUR_FENETRE);
+    float largeurMonde = static_cast<float>(AppConstants::LARGEUR_MONDE);
     float hauteurSol = definition.positionSolY;
 
     m_spritesArrierePlan.clear();
@@ -878,12 +882,12 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         m_sourcesLumiere.clear();
         m_braises.clear();
         m_aSpritesEclairage = false;
-        return construireAreneGouffreRocheux(largeurFenetre, hauteurSol);
+        return construireAreneGouffreRocheux(largeurMonde, hauteurSol);
     }
 
     bool okCaverne = false;
     if (definition.typeArene == TypeArene::CaverneFantastique) {
-        okCaverne = construireAreneCaverneFantastique(largeurFenetre, hauteurSol);
+        okCaverne = construireAreneCaverneFantastique(largeurMonde, hauteurSol);
         if (!okCaverne) {
             return false;
         }
@@ -900,10 +904,10 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
         m_textureTile3.loadFromFile(AppConstants::CHEMIN_TILE_3);
 
         if (definition.typeArene == TypeArene::CrypteDonjon) {
-            construireFondCrypteDonjon(largeurFenetre, hauteurSol);
+            construireFondCrypteDonjon(largeurMonde, hauteurSol);
         }
         else if (definition.typeArene == TypeArene::ForetSombre) {
-            construireFondForetSombre(largeurFenetre, hauteurSol);
+            construireFondForetSombre(largeurMonde, hauteurSol);
             if (!m_aFondForetSombre) {
                 float hauteurHorizon = hauteurSol * 0.68f;
                 sf::Color couleurHaut(14, 15, 24);
@@ -911,13 +915,13 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
                 sf::Color couleurHorizon(48, 44, 48);
 
                 m_cielDegradeSecours[0] = sf::Vertex(sf::Vector2f(0.0f, 0.0f), couleurHaut);
-                m_cielDegradeSecours[1] = sf::Vertex(sf::Vector2f(largeurFenetre, 0.0f), couleurHaut);
-                m_cielDegradeSecours[2] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
+                m_cielDegradeSecours[1] = sf::Vertex(sf::Vector2f(largeurMonde, 0.0f), couleurHaut);
+                m_cielDegradeSecours[2] = sf::Vertex(sf::Vector2f(largeurMonde, hauteurHorizon), couleurMilieu);
                 m_cielDegradeSecours[3] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
 
                 m_cielDegradeSecours[4] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
-                m_cielDegradeSecours[5] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
-                m_cielDegradeSecours[6] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurSol), couleurHorizon);
+                m_cielDegradeSecours[5] = sf::Vertex(sf::Vector2f(largeurMonde, hauteurHorizon), couleurMilieu);
+                m_cielDegradeSecours[6] = sf::Vertex(sf::Vector2f(largeurMonde, hauteurSol), couleurHorizon);
                 m_cielDegradeSecours[7] = sf::Vertex(sf::Vector2f(0.0f, hauteurSol), couleurHorizon);
             }
         }
@@ -939,7 +943,7 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
             m_aBgPixelArt = okBg01 && okBg02 && okBg03 && okBg04 && okBg05;
 
             if (m_aBgPixelArt) {
-                assemblerCouchesArrierePlan(largeurFenetre, hauteurSol);
+                assemblerCouchesArrierePlan(largeurMonde, hauteurSol);
             }
             else {
                 float hauteurHorizon = hauteurSol * 0.68f;
@@ -948,13 +952,13 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
                 sf::Color couleurHorizon(42, 25, 22);
 
                 m_cielDegradeSecours[0] = sf::Vertex(sf::Vector2f(0.0f, 0.0f), couleurHaut);
-                m_cielDegradeSecours[1] = sf::Vertex(sf::Vector2f(largeurFenetre, 0.0f), couleurHaut);
-                m_cielDegradeSecours[2] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
+                m_cielDegradeSecours[1] = sf::Vertex(sf::Vector2f(largeurMonde, 0.0f), couleurHaut);
+                m_cielDegradeSecours[2] = sf::Vertex(sf::Vector2f(largeurMonde, hauteurHorizon), couleurMilieu);
                 m_cielDegradeSecours[3] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
 
                 m_cielDegradeSecours[4] = sf::Vertex(sf::Vector2f(0.0f, hauteurHorizon), couleurMilieu);
-                m_cielDegradeSecours[5] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurHorizon), couleurMilieu);
-                m_cielDegradeSecours[6] = sf::Vertex(sf::Vector2f(largeurFenetre, hauteurSol), couleurHorizon);
+                m_cielDegradeSecours[5] = sf::Vertex(sf::Vector2f(largeurMonde, hauteurHorizon), couleurMilieu);
+                m_cielDegradeSecours[6] = sf::Vertex(sf::Vector2f(largeurMonde, hauteurSol), couleurHorizon);
                 m_cielDegradeSecours[7] = sf::Vertex(sf::Vector2f(0.0f, hauteurSol), couleurHorizon);
             }
         }
@@ -1011,8 +1015,8 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
 
         if (m_aSpritesEclairage) {
             if (definition.typeArene == TypeArene::CaverneFantastique) {
-                const float posLanternesCaveX[3] = { 255.0f, 640.0f, 1025.0f };
-                for (int i = 0; i < 3; ++i) {
+                const float posLanternesCaveX[5] = { 290.0f, 895.0f, 1280.0f, 1665.0f, 2270.0f };
+                for (int i = 0; i < 5; ++i) {
                     SourceLumiereDecor lanterne;
                     lanterne.type = TypeEclairageDecor::LanterneSuspendue;
                     lanterne.position = sf::Vector2f(posLanternesCaveX[i], 0.0f);
@@ -1022,8 +1026,8 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
                 }
             }
             else {
-                const float posTorchesSolX[2] = { 360.0f, 920.0f };
-                for (int i = 0; i < 2; ++i) {
+                const float posTorchesSolX[4] = { 360.0f, 1000.0f, 1560.0f, 2200.0f };
+                for (int i = 0; i < 4; ++i) {
                     SourceLumiereDecor tSol;
                     tSol.type = TypeEclairageDecor::TorcheVerticale;
                     tSol.position = sf::Vector2f(posTorchesSolX[i], hauteurSol);
@@ -1032,8 +1036,8 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
                     m_sourcesLumiere.push_back(tSol);
                 }
 
-                const float posLanternesX[3] = { 290.0f, 640.0f, 990.0f };
-                for (int i = 0; i < 3; ++i) {
+                const float posLanternesX[5] = { 290.0f, 930.0f, 1280.0f, 1630.0f, 2270.0f };
+                for (int i = 0; i < 5; ++i) {
                     SourceLumiereDecor lanterne;
                     lanterne.type = TypeEclairageDecor::LanterneSuspendue;
                     lanterne.position = sf::Vector2f(posLanternesX[i], 0.0f);
@@ -1090,14 +1094,14 @@ bool DecorArene::chargerNiveau(const DefinitionNiveau& definition) {
     }
 
     m_remblaiSousSol.setSize(sf::Vector2f(
-        largeurFenetre,
+        largeurMonde,
         static_cast<float>(AppConstants::HAUTEUR_FENETRE) - hauteurSol
     ));
     m_remblaiSousSol.setPosition(0.0f, hauteurSol);
     m_remblaiSousSol.setFillColor(couleurSousSol);
 
     m_tuilesSol.clear();
-    int nbTuilesSol = static_cast<int>(std::ceil(largeurFenetre / largeurTuile)) + 1;
+    int nbTuilesSol = static_cast<int>(std::ceil(largeurMonde / largeurTuile)) + 1;
     for (int i = 0; i < nbTuilesSol; ++i) {
         sf::Sprite tuile;
         tuile.setTexture(m_textureTile1);

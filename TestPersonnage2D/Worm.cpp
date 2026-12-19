@@ -412,8 +412,7 @@ void Worm::mettreAJour(
         if (distanceX < AppConstants::DISTANCE_IA_WORM_MIN) {
             float dirFuite = heroEstADroite ? -1.0f : 1.0f;
             bool bloqueeAGauche = (dirFuite < 0.0f && m_position.x <= AppConstants::MARGE_BORD_RECUL_IA_WORM);
-            bool bloqueeADroite = (dirFuite > 0.0f && m_position.x >= static_cast<float>(AppConstants::LARGEUR_FENETRE) - AppConstants::MARGE_BORD_RECUL_IA_WORM);
-
+            bool bloqueeADroite = (dirFuite > 0.0f && m_position.x >= static_cast<float>(AppConstants::LARGEUR_MONDE) - AppConstants::MARGE_BORD_RECUL_IA_WORM);
             if (!bloqueeAGauche && !bloqueeADroite) {
                 m_velocite.x = dirFuite * vitesseDeplacementIA;
             }
@@ -450,8 +449,7 @@ void Worm::mettreAJour(
 
     // Limites de l'écran pour le Worm
     float demiLargeur = 70.0f;
-    m_position.x = std::clamp(m_position.x, demiLargeur, static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur);
-
+    m_position.x = std::clamp(m_position.x, demiLargeur, static_cast<float>(AppConstants::LARGEUR_MONDE) - demiLargeur);
     if (std::abs(m_velocite.x) > 0.1f) {
         m_etat = EtatWorm::Marche;
         m_animWalk.mettreAJour(dt * multiplicateurRage);

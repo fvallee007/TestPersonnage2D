@@ -115,6 +115,12 @@ private:
 
 private:
 
+    // Caméra monde (défilement horizontal sur LARGEUR_MONDE = 2560 px)
+    sf::View m_vueMonde;
+    float m_cameraCentreX;
+
+    void mettreAJourCameraMonde(float dt);
+
     enum class ActionTransitionNoir {
         Aucune = 0,
         NouveauMatch,

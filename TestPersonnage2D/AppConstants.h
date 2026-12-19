@@ -116,7 +116,8 @@ namespace AppConstants {
     // Fenêtre et Rendu
     constexpr unsigned int LARGEUR_FENETRE = 1280;
     constexpr unsigned int HAUTEUR_FENETRE = 720;
-    const std::string TITRE_FENETRE = "Test Personnage 2D - Hero Knight vs Arene";
+    constexpr unsigned int LARGEUR_MONDE = 2560; // 2 écrans de large (640 px de marge de chaque côté du centre)
+    const std::string TITRE_FENETRE = "Hero Knight Arene";
     constexpr unsigned int FPS_LIMITE = 60;
 
     // Fichier de configuration persistante (Audio, Égaliseur, Manette PS4, Trophées, Options)
@@ -207,28 +208,28 @@ namespace AppConstants {
     constexpr const char* DECOR_MAIN_LEV_BUILD = "assets/Decor/PixelPlateformer/main_lev_build.png";
     constexpr const char* DECOR_OTHER_DECORATIVE = "assets/Decor/PixelPlateformer/other_and_decorative.png";
 
-    // Géométrie des 2 plateformes en escalier de la Crypte du Donjon
+    // Géométrie des 2 plateformes en escalier de la Crypte du Donjon (centrées sur LARGEUR_MONDE = 2560)
     // (Sol = 580 ; saut max = 156 px -> Plateforme basse à Y=445 atteignable depuis le sol,
     //  Plateforme haute à Y=310 atteignable uniquement depuis la plateforme basse)
-    constexpr float CRYPTE_PLAT_BASSE_X = 150.0f;
+    constexpr float CRYPTE_PLAT_BASSE_X = 790.0f;
     constexpr float CRYPTE_PLAT_BASSE_Y = 445.0f;
     constexpr float CRYPTE_PLAT_BASSE_LARGEUR = 260.0f;
     constexpr float CRYPTE_PLAT_BASSE_HAUTEUR = 28.0f;
 
-    constexpr float CRYPTE_PLAT_HAUTE_X = 480.0f;
+    constexpr float CRYPTE_PLAT_HAUTE_X = 1120.0f;
     constexpr float CRYPTE_PLAT_HAUTE_Y = 310.0f;
     constexpr float CRYPTE_PLAT_HAUTE_LARGEUR = 240.0f;
     constexpr float CRYPTE_PLAT_HAUTE_HAUTEUR = 28.0f;
 
 
     constexpr float ECHELLE_TUILES_DECOR = 2.0f;
-    constexpr float PLATEFORME_REPLI_X = 120.0f;
+    constexpr float PLATEFORME_REPLI_X = 760.0f;
     constexpr float PLATEFORME_REPLI_Y = 435.0f;
     constexpr float PLATEFORME_REPLI_LARGEUR = 256.0f;
     constexpr float PLATEFORME_REPLI_HAUTEUR = 28.0f;
 
     // Déplacements et Roulade du Chevalier (Hero Knight)
-    constexpr float POSITION_DEPART_HERO_X = 380.0f;
+    constexpr float POSITION_DEPART_HERO_X = 1020.0f;
     constexpr float VITESSE_MARCHE = 220.0f;    // Pixels / seconde
     constexpr float VITESSE_COURSE = 450.0f;    // Pixels / seconde
     constexpr float VITESSE_ROULADE = 580.0f;   // Impulsion horizontale de l'esquive
@@ -621,7 +622,7 @@ namespace AppConstants {
 
 
     // Paramètres et Planches de Sprites du Worm
-    constexpr float POSITION_DEPART_WORM_X = 900.0f;
+    constexpr float POSITION_DEPART_WORM_X = 1540.0f;
     constexpr float OFFSET_SOL_WORM_Y = 75.0f;  // Compense la marge transparente sous le Worm
     constexpr float VITESSE_WORM = 160.0f;
     constexpr float ECHELLE_WORM = 2.5f;
@@ -913,7 +914,7 @@ namespace AppConstants {
     // Ligne 0: Idle (8), Ligne 1: Move (8), Ligne 2: Attack1/Malediction (13),
     // Ligne 3: Attack2/Invocation (13), Ligne 4: Attack3/Orbe cramoisi (17),
     // Ligne 5: Take Hit (5), Ligne 6: Death (9)
-    constexpr float POSITION_DEPART_NECROMANCIEN_X = 905.0f;
+    constexpr float POSITION_DEPART_NECROMANCIEN_X = 1545.0f;
     constexpr float VITESSE_MARCHE_NECROMANCIEN = 195.0f;
     constexpr float VITESSE_COURSE_NECROMANCIEN = 325.0f;
     constexpr float FORCE_SAUT_NECROMANCIEN = -730.0f;
@@ -977,7 +978,7 @@ namespace AppConstants {
     // Ligne 6: Marche (10), Lignes 7-8: Mort (10 + 4 = 14)
     constexpr int PV_MAX_GOLEM = 125;
     constexpr float OFFSET_BARRE_VIE_GOLEM_Y = 146.0f;
-    constexpr float POSITION_DEPART_GOLEM_X = 905.0f;
+    constexpr float POSITION_DEPART_GOLEM_X = 1545.0f;
     constexpr float VITESSE_MARCHE_GOLEM = 145.0f;
     constexpr float FORCE_SAUT_GOLEM = -690.0f;
     constexpr float ECHELLE_GOLEM = 2.65f;
@@ -1053,7 +1054,7 @@ namespace AppConstants {
     constexpr float DUREE_PLAN_GOLEM_LASER_SHEET = 0.055f;
 
     // Paramètres et Planches de Sprites de l'Evil Wizard (Combattant rapproché + Lévitation + Champ Magnétique + Chauve-souris)
-    constexpr float POSITION_DEPART_WIZARD_X = 880.0f;
+    constexpr float POSITION_DEPART_WIZARD_X = 1520.0f;
     constexpr float OFFSET_SOL_WIZARD_Y = 105.0f; // Lévitation équilibrée juste au-dessus du plancher
     constexpr float VITESSE_WIZARD_X = 215.0f;
     constexpr float VITESSE_WIZARD_LEVITATION_Y = 185.0f;
@@ -1091,7 +1092,7 @@ namespace AppConstants {
     constexpr float DUREE_PLAN_WIZARD_DEATH = 0.12f;
 
     // Paramètres et Planches de Sprites de la Sorcière (Evil Wizard 3 : Distance + Contrôle de Zone + VFX Arcaniques)
-    constexpr float POSITION_DEPART_SORCIERE_X = 910.0f;
+    constexpr float POSITION_DEPART_SORCIERE_X = 1550.0f;
     constexpr float VITESSE_MARCHE_SORCIERE = 185.0f;
     constexpr float VITESSE_COURSE_SORCIERE = 340.0f;
     constexpr float FORCE_SAUT_SORCIERE = -730.0f;
@@ -1159,7 +1160,7 @@ namespace AppConstants {
     constexpr float ECHELLE_VFX_ARCANE_RAIN = 1.75f;
 
     // Paramètres et Planches de Sprites du Sorcier d'Ombre (Evil Wizard 2 : Harceleur mobile + Spectre + Faucheuse)
-    constexpr float POSITION_DEPART_WIZARD2_X = 895.0f;
+    constexpr float POSITION_DEPART_WIZARD2_X = 1535.0f;
     constexpr float VITESSE_COURSE_WIZARD2 = 310.0f;
     constexpr float FORCE_SAUT_WIZARD2 = -740.0f;
     constexpr float ECHELLE_WIZARD2 = 2.40f;

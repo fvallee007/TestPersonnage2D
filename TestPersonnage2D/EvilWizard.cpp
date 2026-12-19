@@ -482,8 +482,7 @@ void EvilWizard::mettreAJour(
         m_position += m_velocite * dt;
 
         float margeBord = 75.0f;
-        m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_FENETRE) - margeBord);
-
+        m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_MONDE) - margeBord);
         m_surPlateforme = false;
         for (const auto& plat : plateformes) {
             if (m_velocite.y >= 0.0f &&
@@ -527,8 +526,7 @@ void EvilWizard::mettreAJour(
 
         m_position += m_velocite * dt;
         float margeBord = 75.0f;
-        m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_FENETRE) - margeBord);
-        m_position.y = std::clamp(m_position.y, plafondMinY, AppConstants::POSITION_SOL_Y);
+        m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_MONDE) - margeBord);        m_position.y = std::clamp(m_position.y, plafondMinY, AppConstants::POSITION_SOL_Y);
         m_estAuSol = (m_position.y >= AppConstants::POSITION_SOL_Y - 0.5f);
         m_surPlateforme = false;
 

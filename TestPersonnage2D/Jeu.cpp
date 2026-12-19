@@ -15,6 +15,7 @@ Ennemi* m_adversaireCourant;
 namespace {
     constexpr float INTERVALLE_INVOCATION_MINION_BOSS = 6.50f;
     constexpr float DELAI_INITIAL_INVOCATION_BOSS = 2.60f;
+    constexpr float VITESSE_LISSAGE_CAMERA = 6.5f;
     constexpr std::size_t NOMBRE_OPTIONS_ECRAN_TITRE = 6;
     constexpr std::size_t NOMBRE_OPTIONS_PREP_SOLO = 8;
     constexpr std::size_t NOMBRE_OPTIONS_PREP_1V1 = 9;
@@ -49,6 +50,13 @@ Jeu::Jeu()
         static_cast<float>(AppConstants::LARGEUR_FENETRE),
         static_cast<float>(AppConstants::HAUTEUR_FENETRE)
     ))
+    , m_vueMonde(sf::FloatRect(
+        static_cast<float>(AppConstants::LARGEUR_MONDE - AppConstants::LARGEUR_FENETRE) * 0.5f,
+        0.0f,
+        static_cast<float>(AppConstants::LARGEUR_FENETRE),
+        static_cast<float>(AppConstants::HAUTEUR_FENETRE)
+    ))
+    , m_cameraCentreX(static_cast<float>(AppConstants::LARGEUR_MONDE) * 0.5f)
     , m_heroCourant(nullptr)
     , m_adversaireCourant(nullptr)
     , m_dernierAdversaireAffronte(TypeAdversaire::FireWorm)
@@ -193,6 +201,8 @@ void Jeu::mettreAJourVueFenetre(unsigned int largeurFenetre, unsigned int hauteu
         viewportY = (1.0f - viewportHaut) * 0.5f;
     }
 
+    sf::FloatRect viewport(viewportX, viewportY, viewportLarg, viewportHaut);
+
     m_vueLogique.setSize(
         static_cast<float>(AppConstants::LARGEUR_FENETRE),
         static_cast<float>(AppConstants::HAUTEUR_FENETRE)
@@ -201,8 +211,48 @@ void Jeu::mettreAJourVueFenetre(unsigned int largeurFenetre, unsigned int hauteu
         static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f,
         static_cast<float>(AppConstants::HAUTEUR_FENETRE) * 0.5f
     );
-    m_vueLogique.setViewport(sf::FloatRect(viewportX, viewportY, viewportLarg, viewportHaut));
+    m_vueLogique.setViewport(viewport);
+
+    m_vueMonde.setSize(
+        static_cast<float>(AppConstants::LARGEUR_FENETRE),
+        static_cast<float>(AppConstants::HAUTEUR_FENETRE)
+    );
+    m_vueMonde.setCenter(
+        m_cameraCentreX,
+        static_cast<float>(AppConstants::HAUTEUR_FENETRE) * 0.5f
+    );
+    m_vueMonde.setViewport(viewport);
+
     m_fenetre.setView(m_vueLogique);
+}
+
+void Jeu::mettreAJourCameraMonde(float dt) {
+    const float demiVueX = static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f;
+    const float minCamX = demiVueX;
+    const float maxCamX = static_cast<float>(AppConstants::LARGEUR_MONDE) - demiVueX;
+
+    float cibleX = static_cast<float>(AppConstants::LARGEUR_MONDE) * 0.5f;
+    if (m_heroCourant && m_adversaireCourant &&
+        (m_etatMatch == EtatMatch::EnCombat || m_etatMatch == EtatMatch::TransitionFinManche ||
+            m_etatMatch == EtatMatch::FinManche || m_etatMatch == EtatMatch::FonduFinMatch)) {
+        cibleX = (m_heroCourant->getPositionX() + m_adversaireCourant->getPositionX()) * 0.5f;
+    }
+
+    cibleX = std::clamp(cibleX, minCamX, maxCamX);
+
+    if (dt <= 0.0f) {
+        m_cameraCentreX = cibleX;
+    }
+    else {
+        float facteur = std::clamp(1.0f - std::exp(-VITESSE_LISSAGE_CAMERA * dt), 0.0f, 1.0f);
+        m_cameraCentreX += (cibleX - m_cameraCentreX) * facteur;
+        m_cameraCentreX = std::clamp(m_cameraCentreX, minCamX, maxCamX);
+    }
+
+    m_vueMonde.setCenter(
+        std::round(m_cameraCentreX),
+        static_cast<float>(AppConstants::HAUTEUR_FENETRE) * 0.5f
+    );
 }
 
 sf::Vector2f Jeu::convertirSourisVersLogique(int pixelX, int pixelY) const {
@@ -265,6 +315,7 @@ bool Jeu::initialiser() {
     selectionnerAdversaire(TypeAdversaire::FireWorm);
     resoudreAttributionMinionManche();
     m_timerInvocationMinionAuto = DELAI_INITIAL_INVOCATION_BOSS;
+    mettreAJourCameraMonde(0.0f);
     mettreAJourTexteHud();
     mettreAJourScoreHud();
     m_audio.demarrerMusique();
@@ -940,6 +991,7 @@ void Jeu::demarrerMatchEnLigneAutoritaire() {
     m_chauveSouris.placerEnAttente();
 
     m_etatMatch = EtatMatch::EnCombat;
+    mettreAJourCameraMonde(0.0f);
     mettreAJourScoreHud();
     mettreAJourTexteHud();
 }
@@ -2179,6 +2231,7 @@ void Jeu::demarrerNouveauMatch() {
         ennemi->reinitialiserCombat();
     }
     m_chauveSouris.placerEnAttente();
+    mettreAJourCameraMonde(0.0f);
     mettreAJourScoreHud();
     mettreAJourTexteHud();
 }
@@ -2227,6 +2280,7 @@ void Jeu::demarrerMancheSuivante() {
         ennemi->reinitialiserCombat();
     }
     m_chauveSouris.placerEnAttente();
+    mettreAJourCameraMonde(0.0f);
     mettreAJourScoreHud();
     mettreAJourTexteHud();
 }
@@ -2271,6 +2325,7 @@ void Jeu::retournerEcranTitre() {
     mettreAJourScoreHud();
     mettreAJourTexteHud();
     m_etatMatch = EtatMatch::EcranTitre;
+    mettreAJourCameraMonde(0.0f);
 }
 void Jeu::declencherFermetureDouce() {
     if (m_etatMatch == EtatMatch::EcranSortie) {
@@ -2316,7 +2371,7 @@ sf::Vector2f Jeu::calculerPositionInvocationDevantMaitre(float maitreX, float ma
     float spawnX = maitreX + dir * decalageDevant;
     float spawnY = maitreY;
     float minX = 70.0f;
-    float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - 70.0f;
+    float maxX = static_cast<float>(AppConstants::LARGEUR_MONDE) - 70.0f;
     bool surPlateforme = false;
 
     // Si le maître est sur une plateforme, borner le minion sur cette même plateforme
@@ -3086,6 +3141,7 @@ void Jeu::mettreAJour(float dt) {
         cibleRepos.positionY = m_heroCourant->getPositionY();
         m_heroCourant->mettreAJour(dt, false, m_decor.getPlateformes(), m_manette);
         m_adversaireCourant->mettreAJour(dt, false, cibleRepos, false, m_decor.getPlateformes(), m_manette, m_audio);
+        mettreAJourCameraMonde(dt);
         return;
     }
 
@@ -3099,6 +3155,7 @@ void Jeu::mettreAJour(float dt) {
         cibleRepos.positionX = m_heroCourant->getPositionX();
         cibleRepos.positionY = m_heroCourant->getPositionY();
         m_adversaireCourant->mettreAJour(dt, false, cibleRepos, false, m_decor.getPlateformes(), m_manette, m_audio);
+        mettreAJourCameraMonde(dt);
         return;
     }
 
@@ -3194,7 +3251,7 @@ void Jeu::mettreAJour(float dt) {
         if (dirDeplClient != 0.0f && !m_adversaireCourant->estMort() && !m_adversaireCourant->estEtourdi()) {
             float vitesse = m_entreesClientCourantes.courir ? 280.0f : 185.0f;
             sf::Vector2f posActuelle(m_adversaireCourant->getPositionX(), m_adversaireCourant->getPositionY());
-            posActuelle.x = std::clamp(posActuelle.x + dirDeplClient * vitesse * dt, 70.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 70.0f);
+            posActuelle.x = std::clamp(posActuelle.x + dirDeplClient * vitesse * dt, 70.0f, static_cast<float>(AppConstants::LARGEUR_MONDE) - 70.0f);
             m_adversaireCourant->appliquerEtatReseau(
                 posActuelle,
                 sf::Vector2f(dirDeplClient * vitesse, m_adversaireCourant->getVelocite().y),
@@ -3219,6 +3276,27 @@ void Jeu::mettreAJour(float dt) {
         m_audio,
         sourceEnnemi
     );
+
+    // Maintient une distance maximale entre le héros et le boss pour qu'ils restent tous les deux à l'écran
+ // Maintient les combattants à l'intérieur du champ de la caméra sans jamais se traîner l'un l'autre
+    if (combatInteractif && m_heroCourant && m_adversaireCourant) {
+        const float demiVueX = static_cast<float>(AppConstants::LARGEUR_FENETRE) * 0.5f;
+        const float margeBordEcran = 60.0f;
+        const float minEcranX = std::max(margeBordEcran, m_cameraCentreX - demiVueX + margeBordEcran);
+        const float maxEcranX = std::min(static_cast<float>(AppConstants::LARGEUR_MONDE) - margeBordEcran, m_cameraCentreX + demiVueX - margeBordEcran);
+
+        float hx = m_heroCourant->getPositionX();
+        float hxClamp = std::clamp(hx, minEcranX, maxEcranX);
+        if (std::abs(hxClamp - hx) > 0.01f) {
+            m_heroCourant->setPositionX(hxClamp);
+        }
+
+        float ax = m_adversaireCourant->getPositionX();
+        float axClamp = std::clamp(ax, minEcranX, maxEcranX);
+        if (std::abs(axClamp - ax) > 0.01f) {
+            m_adversaireCourant->setPositionX(axClamp);
+        }
+    }
 
     if (auto* evilWizard = dynamic_cast<EvilWizard*>(m_adversaireCourant)) {
         sf::Vector2f posPiedsWizard(evilWizard->getPositionX(), evilWizard->getPositionY() - 6.0f);
@@ -3491,6 +3569,7 @@ void Jeu::mettreAJour(float dt) {
 
     gererCollisions();
     m_particules.mettreAJour(dt);
+    mettreAJourCameraMonde(dt);
 
     m_projectiles.erase(
         std::remove_if(m_projectiles.begin(), m_projectiles.end(),
@@ -4206,7 +4285,9 @@ void Jeu::gererCollisions() {
 
 void Jeu::rendre() {
     m_fenetre.clear(sf::Color(12, 14, 24));
-    m_fenetre.setView(m_vueLogique);
+
+    // Rendu de l'arène, des combattants, minions, projectiles et particules dans la vue monde
+    m_fenetre.setView(m_vueMonde);
 
     m_decor.dessiner(m_fenetre, m_afficherHitboxes);
     m_heroCourant->dessiner(m_fenetre, m_afficherHitboxes);
@@ -4259,6 +4340,9 @@ void Jeu::rendre() {
     }
 
     m_particules.dessiner(m_fenetre);
+
+    // Retour à la vue fixe 1280x720 pour le HUD, les notifications, les menus et les écrans de fin
+    m_fenetre.setView(m_vueLogique);
     m_trophees.dessinerNotifications(m_fenetre);
 
     if (m_etatMatch == EtatMatch::EcranSortie) {

@@ -287,7 +287,7 @@ void Projectile::mettreAJour(float dt) {
             m_position.y = AppConstants::POSITION_SOL_Y - 12.0f;
             declencherExplosion();
         }
-        else if (m_position.x < -100.0f || m_position.x > static_cast<float>(AppConstants::LARGEUR_FENETRE) + 100.0f ||
+        else if (m_position.x < -100.0f || m_position.x > static_cast<float>(AppConstants::LARGEUR_MONDE) + 100.0f ||
             m_position.y < -100.0f) {
             m_detruit = true;
         }

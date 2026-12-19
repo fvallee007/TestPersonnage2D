@@ -407,7 +407,7 @@ bool Personnage::recevoirImpactProjectile(bool vientDeLaDroite, int degats) {
 
     if (enGarde && faceAuProjectile) {
         float directionRecul = vientDeLaDroite ? -1.0f : 1.0f;
-        m_position.x = std::clamp(m_position.x + directionRecul * AppConstants::RECUL_PARADE_HERO, 60.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 60.0f);
+        m_position.x = std::clamp(m_position.x + directionRecul * AppConstants::RECUL_PARADE_HERO, 60.0f, static_cast<float>(AppConstants::LARGEUR_MONDE) - 60.0f);
 
         float ratioReduction = getReductionDegatsParade();
         int degatsResiduel = static_cast<int>(std::round(static_cast<float>(degats) * (1.0f - ratioReduction)));
@@ -436,7 +436,7 @@ bool Personnage::recevoirImpactProjectile(bool vientDeLaDroite, int degats) {
 
     m_regardeADroite = vientDeLaDroite;
     float directionRecul = vientDeLaDroite ? -1.0f : 1.0f;
-    m_position.x = std::clamp(m_position.x + directionRecul * AppConstants::RECUL_IMPACT_HERO, 60.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 60.0f);
+    m_position.x = std::clamp(m_position.x + directionRecul * AppConstants::RECUL_IMPACT_HERO, 60.0f, static_cast<float>(AppConstants::LARGEUR_MONDE) - 60.0f);
     subirDegat(degats);
     return true;
 }
@@ -455,7 +455,7 @@ bool Personnage::recevoirOndePsychique(float sourceX, int degats, float dureeStu
         m_position.x = std::clamp(
             m_position.x + directionRepulsion * AppConstants::RECUL_PSYCHIQUE_BLOQUE_HERO,
             60.0f,
-            static_cast<float>(AppConstants::LARGEUR_FENETRE) - 60.0f
+            static_cast<float>(AppConstants::LARGEUR_MONDE) - 60.0f
         );
         ajouterTexteDegatFlottant(0, true);
         changerEtat(EtatPersonnage::Block);
@@ -466,7 +466,7 @@ bool Personnage::recevoirOndePsychique(float sourceX, int degats, float dureeStu
     m_position.x = std::clamp(
         m_position.x + directionRepulsion * AppConstants::RECUL_PSYCHIQUE_HERO,
         60.0f,
-        static_cast<float>(AppConstants::LARGEUR_FENETRE) - 60.0f
+        static_cast<float>(AppConstants::LARGEUR_MONDE) - 60.0f
     );
     m_timerStun = std::max(m_timerStun, dureeStun);
     afficherNomAttaque("ETOURDI ! (2.0s)", sf::Color(205, 130, 255));
@@ -488,7 +488,7 @@ void Personnage::appliquerAttractionMagnetique(float sourceX, float forcePixelsS
     m_position.x = std::clamp(
         m_position.x + directionVersSource * forcePixelsSec * dt,
         60.0f,
-        static_cast<float>(AppConstants::LARGEUR_FENETRE) - 60.0f
+        static_cast<float>(AppConstants::LARGEUR_MONDE) - 60.0f
     );
 }
 
@@ -724,7 +724,7 @@ void Personnage::mettreAJour(
     m_position += m_velocite * dt;
 
     float margeBord = 60.0f;
-    m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_FENETRE) - margeBord);
+    m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_MONDE) - margeBord);
 
     bool surUnePlateforme = false;
     for (const auto& plat : plateformes) {
