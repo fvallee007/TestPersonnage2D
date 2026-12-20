@@ -2869,83 +2869,8 @@ void Jeu::traiterEvenements() {
                 }
             }
 
-            if (manetteHeroAutorisee && evenement.type == sf::Event::JoystickButtonPressed) {
-                ActionManette action = manetteHero->traduireBoutonPresse(evenement);
-                if (action == ActionManette::Sauter) {
-                    if (m_heroCourant->sauter()) {
-                        m_audio.jouerSon(IdSon::SautHero);
-                    }
-                }
-                else if (action == ActionManette::Roulade) {
-                    bool etaitEnRoulade = m_heroCourant->estEnRoulade();
-                    m_heroCourant->rouler(*manetteHero, sourceHero);
-                    if (!etaitEnRoulade && m_heroCourant->estEnRoulade()) {
-                        m_audio.jouerSon(IdSon::RouladeEsquive);
-                    }
-                }
-                else if (action == ActionManette::Attaque1) {
-                    int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
-                    m_heroCourant->attaquer(1);
-                    if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
-                        m_audio.jouerSon(IdSon::EpeeAttaque1);
-                    }
-                }
-                else if (action == ActionManette::Attaque2) {
-                    int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
-                    m_heroCourant->attaquer(2);
-                    if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
-                        m_audio.jouerSon(IdSon::EpeeAttaque2);
-                    }
-                }
-                else if (action == ActionManette::Attaque3) {
-                    int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
-                    m_heroCourant->attaquer(3);
-                    if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
-                        m_audio.jouerSon(IdSon::EpeeAttaque3);
-                    }
-                }
-            }
-            else if (clavierHeroAutorise && evenement.type == sf::Event::KeyPressed) {
-                if (evenement.key.code == sf::Keyboard::Space || evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
-                    if (m_heroCourant->sauter()) {
-                        m_audio.jouerSon(IdSon::SautHero);
-                    }
-                }
-                else if (evenement.key.code == sf::Keyboard::E || evenement.key.code == sf::Keyboard::LControl) {
-                    bool etaitEnRoulade = m_heroCourant->estEnRoulade();
-                    m_heroCourant->rouler(*manetteHero, sourceHero);
-                    if (!etaitEnRoulade && m_heroCourant->estEnRoulade()) {
-                        m_audio.jouerSon(IdSon::RouladeEsquive);
-                    }
-                }
-                else if (evenement.key.code == sf::Keyboard::J || evenement.key.code == sf::Keyboard::Num1 || evenement.key.code == sf::Keyboard::Numpad1) {
-                    int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
-                    m_heroCourant->attaquer(1);
-                    if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
-                        m_audio.jouerSon(IdSon::EpeeAttaque1);
-                    }
-                }
-                else if (evenement.key.code == sf::Keyboard::K || evenement.key.code == sf::Keyboard::Num2 || evenement.key.code == sf::Keyboard::Numpad2) {
-                    int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
-                    m_heroCourant->attaquer(2);
-                    if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
-                        m_audio.jouerSon(IdSon::EpeeAttaque2);
-                    }
-                }
-                else if (evenement.key.code == sf::Keyboard::L || evenement.key.code == sf::Keyboard::Num3 || evenement.key.code == sf::Keyboard::Numpad3 || evenement.key.code == sf::Keyboard::Enter) {
-                    int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
-                    m_heroCourant->attaquer(3);
-                    if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
-                        m_audio.jouerSon(IdSon::EpeeAttaque3);
-                    }
-                }
-            }
-            else if (clavierHeroAutorise && evenement.type == sf::Event::MouseButtonPressed && evenement.mouseButton.button == sf::Mouse::Left) {
-                int ancienDegat = m_heroCourant->getDegatsAttaqueActive();
-                m_heroCourant->attaquer(1);
-                if (ancienDegat == 0 && m_heroCourant->getDegatsAttaqueActive() > 0) {
-                    m_audio.jouerSon(IdSon::EpeeAttaque1);
-                }
+            if (auto commande = m_gestionnaireEntrees.traduireEvenement(evenement, *manetteHero, sourceHero)) {
+                commande->executer(*m_heroCourant, m_audio);
             }
         }
 
@@ -2979,7 +2904,10 @@ void Jeu::traiterEvenements() {
                 }
             }
 
-            m_adversaireCourant->traiterEvenementControle(evenement, contexteCible, *manetteEnnemi, m_audio, sourceEnnemi);
+            m_adversaireCourant->definirPositionCibleCombat(contexteCible.positionX, contexteCible.positionY);
+            if (auto commande = m_gestionnaireEntrees.traduireEvenement(evenement, *manetteEnnemi, sourceEnnemi)) {
+                commande->executer(*m_adversaireCourant, m_audio);
+            }
             gererFinDeMancheSiNecessaire();
         }
     }

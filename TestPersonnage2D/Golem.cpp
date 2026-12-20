@@ -993,3 +993,15 @@ sf::FloatRect Golem::getHurtbox() const {
         AppConstants::HURTBOX_GOLEM_HAUTEUR
     );
 }
+
+void Golem::attaquer(int numeroAttaque) {
+    if (numeroAttaque == 1) {
+        lancerFrappeMelee();
+    }
+    else if (numeroAttaque == 2) {
+        lancerBrasProjectile(m_cibleCombatX, m_cibleCombatY);
+    }
+    else {
+        lancerRayonLaser(m_cibleCombatX);
+    }
+}

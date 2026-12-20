@@ -2,11 +2,11 @@
 #include <SFML/Graphics.hpp>
 #include <vector>
 #include <string>
+#include "Entite.h"
 #include "Animation.h"
 #include "GestionnaireAudio.h"
 #include "GestionnaireManette.h"
 #include "EcransMatch.h"
-#include "Personnage.h"
 #include "InterfacePixel.h"
 
 struct ContexteCibleEnnemi {
@@ -40,23 +40,20 @@ struct EmissionZoneEnnemi {
     IdSon sonExplosion = IdSon::OndePsychiqueExplosion;
 };
 
-class Ennemi {
+class Ennemi : public Entite {
 public:
     Ennemi(int pointsDeVieMax, float offsetBarreVieY, sf::Color couleurBarreVie);
     virtual ~Ennemi() = default;
 
-    virtual bool initialiser(const sf::Font& police) = 0;
-    virtual void reinitialiserCombat() = 0;
     virtual TypeAdversaire getTypeAdversaire() const = 0;
-    virtual std::string getNomAffichage() const = 0;
 
-    virtual void subirDegat(int degats) = 0;
+    virtual void definirPositionCibleCombat(float cibleX, float cibleY) {
+        m_cibleCombatX = cibleX;
+        m_cibleCombatY = cibleY;
+    }
+
     virtual bool recevoirImpactRoulade(float dureeStun) = 0;
     virtual void actionTestMortOuRelever() {}
-
-    void definirEntreesReseau(const EntreesReseauCombattant& entrees) { m_entreesReseau = entrees; }
-
-    void definirKitUi(const InterfacePixel* kitUi) { m_kitUi = kitUi; }
 
     virtual void traiterEvenementControle(
         const sf::Event& evenement,
@@ -90,8 +87,6 @@ public:
     virtual float getForceChampMagnetique() const { return 0.0f; }
 
     virtual std::vector<sf::FloatRect> getHurtboxes() const = 0;
-    virtual bool estMort() const = 0;
-    virtual bool estEtourdi() const;
 
     void appliquerEtatReseau(
         const sf::Vector2f& position,
@@ -102,26 +97,7 @@ public:
         float dt
     );
 
-    virtual void dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes = false) const = 0;
-
-    float getPositionX() const;
-    float getPositionY() const;
-    sf::Vector2f getVelocite() const { return m_velocite; }
-    bool getRegardeADroite() const { return m_regardeADroite; }
-    int getPointsDeVie() const;
-    int getPointsDeVieMax() const;
-
-    void setPositionX(float x) {
-        m_position.x = x;
-        m_sprite.setPosition(m_position);
-    }
-
 protected:
-    struct TexteDegatFlottant {
-        sf::Text texte;
-        float tempsRestant = 0.0f;
-    };
-
     void initialiserHudEnnemi(const sf::Font& police);
     void reinitialiserHudEnnemi();
     void ajouterTexteDegatFlottant(int degats, float offsetVerticalSuppl = 18.0f);
@@ -130,30 +106,12 @@ protected:
     void dessinerBarreVieEnnemi(sf::RenderWindow& fenetre) const;
 
 protected:
-
-    const InterfacePixel* m_kitUi = nullptr;
-
-    sf::Sprite m_sprite;
-    sf::Font m_police;
-
-    sf::Vector2f m_position;
-    sf::Vector2f m_velocite;
-    bool m_regardeADroite;
-
-    int m_pointsDeVie;
-    int m_pointsDeVieMax;
-    float m_vieAfficheeRetard;
-    float m_timerPauseTrainee;
-
-    float m_timerStun;
     float m_timerImmuniteStun;
 
     float m_offsetBarreVieY;
     sf::Color m_couleurBarreVie;
 
-    EntreesReseauCombattant m_entreesReseau;
+    float m_cibleCombatX = 0.0f;
+    float m_cibleCombatY = 0.0f;
 
-    std::vector<TexteDegatFlottant> m_degatsFlottants;
-    sf::Text m_texteNomAttaque;
-    float m_timerNomAttaque;
 };

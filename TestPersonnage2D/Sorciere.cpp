@@ -804,3 +804,12 @@ sf::FloatRect Sorciere::getHurtbox() const {
         AppConstants::HURTBOX_SORCIERE_HAUTEUR
     );
 }
+
+void Sorciere::attaquer(int numeroAttaque) {
+    if (numeroAttaque == 1) {
+        attaquer();
+    }
+    else if (numeroAttaque == 2) {
+        invoquerZoneFoudre(m_cibleCombatX, m_cibleCombatY);
+    }
+}

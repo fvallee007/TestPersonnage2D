@@ -3,6 +3,7 @@
 #include <vector>
 #include <string>
 #include <cstddef>
+#include "Entite.h"
 #include "Animation.h"
 #include "GestionnaireManette.h"
 #include "InterfacePixel.h"
@@ -31,38 +32,29 @@ enum class EtatPersonnage {
     Death
 };
 
-struct EntreesReseauCombattant {
-    bool actif = false;
-    bool gauche = false;
-    bool droite = false;
-    bool haut = false;
-    bool bas = false;
-    bool courir = false;
-    bool garde = false;
-};
-
 struct EmissionProjectileHeros {
     sf::Vector2f positionDepart;
     sf::Vector2f directionNormalisee;
     bool estVoleeFleches = false;
 };
-class Personnage {
+
+class Personnage : public Entite {
 public:
     Personnage(int pvMax, float enduranceMax, float vitesseMarche, float vitesseCourse, float echelleSprite);
     virtual ~Personnage() = default;
 
     virtual void definirPositionCibleCombat(float cibleX, float cibleY) { (void)cibleX; (void)cibleY; }
 
-    virtual bool initialiser(const sf::Font& police) = 0;
     virtual TypeHeros getTypeHeros() const = 0;
-    virtual std::string getNomAffichage() const = 0;
 
-    void reinitialiserCombat();
-    void definirKitUi(const InterfacePixel* kitUi) { m_kitUi = kitUi; }
+    void reinitialiserCombat() override;
 
-    bool sauter();
+    bool sauter() override;
+    void esquiverOuDefendre(const GestionnaireManette& manette, SourceControle source = SourceControle::ClavierEtManette) override {
+        rouler(manette, source);
+    }
     virtual void rouler(const GestionnaireManette& manette, SourceControle source = SourceControle::ClavierEtManette);
-    virtual void attaquer(int numeroAttaque);
+    void attaquer(int numeroAttaque) override;
 
     virtual bool verifierEtRecupererProjectile(EmissionProjectileHeros& outEmission) { (void)outEmission; return false; }
 
@@ -70,12 +62,10 @@ public:
     virtual bool recevoirOndePsychique(float sourceX, int degats, float dureeStun);
     void appliquerAttractionMagnetique(float sourceX, float forcePixelsSec, float dt);
 
-    void subirDegat(int degats);
+    void subirDegat(int degats) override;
     void basculerMort();
     void marquerCoupPorte();
     void marquerImpactRouladeEffectue();
-
-    void definirEntreesReseau(const EntreesReseauCombattant& entrees) { m_entreesReseau = entrees; }
 
     void appliquerEtatReseau(
         const sf::Vector2f& position,
@@ -99,26 +89,14 @@ public:
         SourceControle source = SourceControle::ClavierEtManette
     );
 
-    void dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes = false) const;
+    void dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes = false) const override;
 
-    float getPositionX() const;
-    float getPositionY() const;
-    sf::Vector2f getVelocite() const { return m_velocite; }
-    bool getRegardeADroite() const { return m_regardeADroite; }
     bool getEstAuSol() const { return m_estAuSol; }
     EtatPersonnage getEtat() const { return m_etat; }
-    int getPointsDeVie() const;
-    int getPointsDeVieMax() const { return m_pointsDeVieMax; }
     float getEndurance() const { return m_endurance; }
     float getEnduranceMax() const { return m_enduranceMax; }
 
-    void setPositionX(float x) {
-        m_position.x = x;
-        m_sprite.setPosition(m_position);
-    }   
-
-    bool estMort() const;
-    bool estEtourdi() const;
+    bool estMort() const override;
     bool estEnRoulade() const;
     virtual bool peutEtourdirParRoulade() const;
     virtual bool estEnGardeActive() const;
@@ -129,12 +107,6 @@ public:
     virtual sf::FloatRect getHitboxAttaque() const;
 
 protected:
-    struct TexteDegatFlottant {
-        sf::Text texte;
-        float tempsRestant = 0.0f;
-    };
-
-
     void initialiserPoliceEtTextes(const sf::Font& police);
     void calculerPivotsVisibles(const std::string& cheminFichier, int nbPlans, std::vector<float>& outPivotsX);
     float mesurerOffsetSolDepuisPlanche(const std::string& cheminFichier, int nbPlans) const;
@@ -157,10 +129,6 @@ protected:
 
 protected:
     EtatPersonnage m_etat;
-    sf::Sprite m_sprite;
-    sf::Font m_police;
-
-    const InterfacePixel* m_kitUi = nullptr;
 
     Animation m_animIdle;
     Animation m_animRun;
@@ -175,11 +143,8 @@ protected:
     Animation m_animHurt;
     Animation m_animDeath;
 
-    sf::Vector2f m_position;
-    sf::Vector2f m_velocite;
     bool m_estAuSol;
     bool m_surPlateforme;
-    bool m_regardeADroite;
 
     float m_vitesseMarche;
     float m_vitesseCourse;
@@ -188,10 +153,6 @@ protected:
     float m_dureePlanMarche;
     float m_dureePlanCourse;
 
-    int m_pointsDeVie;
-    int m_pointsDeVieMax;
-    float m_vieAfficheeRetard;
-    float m_timerPauseTrainee;
     float m_timerSansActionSoin;
     float m_accumulateurRegenPv;
 
@@ -204,13 +165,6 @@ protected:
 
     float m_timerEsquiveRestant;
     float m_timerCooldownRoulade;
-    float m_timerStun;
     bool m_coupDejaPorte;
     bool m_rouladeDejaImpactee;
-
-    EntreesReseauCombattant m_entreesReseau;
-
-    std::vector<TexteDegatFlottant> m_degatsFlottants;
-    sf::Text m_texteNomAttaque;
-    float m_timerNomAttaque;
 };

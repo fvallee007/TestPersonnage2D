@@ -5,22 +5,16 @@
 #include <string>
 
 Personnage::Personnage(int pvMax, float enduranceMax, float vitesseMarche, float vitesseCourse, float echelleSprite)
-    : m_etat(EtatPersonnage::Idle)
-    , m_position(AppConstants::POSITION_DEPART_HERO_X, AppConstants::POSITION_SOL_Y)
-    , m_velocite(0.0f, 0.0f)
+    : Entite(pvMax, AppConstants::POSITION_DEPART_HERO_X, AppConstants::POSITION_SOL_Y, true)
+    , m_etat(EtatPersonnage::Idle)
     , m_estAuSol(true)
     , m_surPlateforme(false)
-    , m_regardeADroite(true)
     , m_vitesseMarche(vitesseMarche)
     , m_vitesseCourse(vitesseCourse)
     , m_echelleSprite(echelleSprite)
     , m_offsetSolPieds(0.0f)
     , m_dureePlanMarche(AppConstants::DUREE_PLAN_MARCHE)
     , m_dureePlanCourse(AppConstants::DUREE_PLAN_COURSE)
-    , m_pointsDeVie(pvMax)
-    , m_pointsDeVieMax(pvMax)
-    , m_vieAfficheeRetard(static_cast<float>(pvMax))
-    , m_timerPauseTrainee(0.0f)
     , m_timerSansActionSoin(0.0f)
     , m_accumulateurRegenPv(0.0f)
     , m_endurance(enduranceMax)
@@ -31,18 +25,13 @@ Personnage::Personnage(int pvMax, float enduranceMax, float vitesseMarche, float
     , m_courseEpuisee(false)
     , m_timerEsquiveRestant(0.0f)
     , m_timerCooldownRoulade(0.0f)
-    , m_timerStun(0.0f)
     , m_coupDejaPorte(false)
     , m_rouladeDejaImpactee(false)
-    , m_timerNomAttaque(0.0f)
 {
 }
 
 void Personnage::initialiserPoliceEtTextes(const sf::Font& police) {
-    m_police = police;
-    m_texteNomAttaque.setFont(m_police);
-    m_texteNomAttaque.setCharacterSize(15);
-    m_texteNomAttaque.setStyle(sf::Text::Bold);
+    initialiserPoliceEtTextesBase(police);
 }
 
 float Personnage::getOffsetBarreVieY() const {
@@ -124,9 +113,7 @@ void Personnage::calculerPivotsVisibles(const std::string& cheminFichier, int nb
 }
 
 void Personnage::reinitialiserCombat() {
-    m_pointsDeVie = m_pointsDeVieMax;
-    m_vieAfficheeRetard = static_cast<float>(m_pointsDeVieMax);
-    m_timerPauseTrainee = 0.0f;
+    reinitialiserVieEtTextesBase();
     m_timerSansActionSoin = 0.0f;
     m_accumulateurRegenPv = 0.0f;
 
@@ -138,7 +125,6 @@ void Personnage::reinitialiserCombat() {
 
     m_timerEsquiveRestant = 0.0f;
     m_timerCooldownRoulade = 0.0f;
-    m_timerStun = 0.0f;
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_HERO_X, AppConstants::POSITION_SOL_Y);
     m_velocite = sf::Vector2f(0.0f, 0.0f);
     m_estAuSol = true;
@@ -147,8 +133,6 @@ void Personnage::reinitialiserCombat() {
     m_coupDejaPorte = false;
     m_rouladeDejaImpactee = false;
     m_entreesReseau = EntreesReseauCombattant{};
-    m_degatsFlottants.clear();
-    m_timerNomAttaque = 0.0f;
     changerEtat(EtatPersonnage::Idle);
     mettreAJourSprite();
 }
@@ -233,41 +217,25 @@ void Personnage::changerEtat(EtatPersonnage nouvelEtat) {
 }
 
 void Personnage::ajouterTexteDegatFlottant(int degats, bool estBloque, bool estCritique) {
-    TexteDegatFlottant item;
-    item.texte.setFont(m_police);
-    item.texte.setStyle(sf::Text::Bold);
-
+    float posY = m_position.y - getOffsetBarreVieY() - 22.0f;
     if (estBloque && degats <= 0) {
-        item.texte.setCharacterSize(16);
-        item.texte.setFillColor(sf::Color(115, 205, 255));
-        item.texte.setString("BLOQUE");
+        ajouterTexteDegatFlottantBase("BLOQUE", sf::Color(115, 205, 255), 16, posY);
     }
     else if (estBloque) {
-        item.texte.setCharacterSize(16);
-        item.texte.setFillColor(sf::Color(135, 215, 255));
-        item.texte.setString("PARE -" + std::to_string(degats));
+        ajouterTexteDegatFlottantBase("PARE -" + std::to_string(degats), sf::Color(135, 215, 255), 16, posY);
     }
     else {
-        item.texte.setCharacterSize(estCritique ? 22 : 18);
-        item.texte.setFillColor(estCritique ? sf::Color(255, 220, 75) : sf::Color(255, 85, 85));
-        item.texte.setString("-" + std::to_string(degats));
+        ajouterTexteDegatFlottantBase(
+            "-" + std::to_string(degats),
+            estCritique ? sf::Color(255, 220, 75) : sf::Color(255, 85, 85),
+            estCritique ? 22 : 18,
+            posY
+        );
     }
-
-    sf::FloatRect bounds = item.texte.getLocalBounds();
-    item.texte.setOrigin(bounds.width / 2.0f, bounds.height / 2.0f);
-    item.texte.setPosition(m_position.x, m_position.y - getOffsetBarreVieY() - 22.0f);
-    item.tempsRestant = AppConstants::DUREE_AFFICHAGE_DEGAT_FLOTTANT;
-
-    m_degatsFlottants.push_back(std::move(item));
 }
 
 void Personnage::afficherNomAttaque(const std::string& nom, const sf::Color& couleur) {
-    m_texteNomAttaque.setString(nom);
-    m_texteNomAttaque.setFillColor(couleur);
-    sf::FloatRect bounds = m_texteNomAttaque.getLocalBounds();
-    m_texteNomAttaque.setOrigin(bounds.width / 2.0f, bounds.height / 2.0f);
-    m_texteNomAttaque.setPosition(m_position.x, m_position.y - getOffsetBarreVieY() - 40.0f);
-    m_timerNomAttaque = AppConstants::DUREE_AFFICHAGE_NOM_ATTAQUE;
+    afficherNomAttaqueBase(nom, couleur, m_position.y - getOffsetBarreVieY() - 40.0f);
 }
 
 float Personnage::getVitesseEsquive() const {
@@ -550,19 +518,6 @@ void Personnage::mettreAJourBarresEtTextes(float dt) {
         m_accumulateurRegenPv = 0.0f;
     }
 
-    float vieCible = static_cast<float>(m_pointsDeVie);
-    if (m_vieAfficheeRetard > vieCible) {
-        if (m_timerPauseTrainee > 0.0f) {
-            m_timerPauseTrainee = std::max(0.0f, m_timerPauseTrainee - dt);
-        }
-        else {
-            m_vieAfficheeRetard = std::max(vieCible, m_vieAfficheeRetard - AppConstants::VITESSE_FONTE_TRAINEE_DEGAT * dt);
-        }
-    }
-    else {
-        m_vieAfficheeRetard = vieCible;
-    }
-
     if (m_etat != EtatPersonnage::Death && m_etat != EtatPersonnage::Run && m_etat != EtatPersonnage::Roll &&
         m_etat != EtatPersonnage::Attack1 && m_etat != EtatPersonnage::Attack2 && m_etat != EtatPersonnage::Attack3) {
         if (m_timerRegenEndurance > 0.0f) {
@@ -588,30 +543,7 @@ void Personnage::mettreAJourBarresEtTextes(float dt) {
         m_enduranceAfficheeRetard = m_endurance;
     }
 
-    for (auto& item : m_degatsFlottants) {
-        item.tempsRestant -= dt;
-        item.texte.move(0.0f, -AppConstants::VITESSE_MONTEE_DEGAT_FLOTTANT * dt);
-
-        float ratioAlpha = std::clamp(item.tempsRestant / AppConstants::DUREE_AFFICHAGE_DEGAT_FLOTTANT, 0.0f, 1.0f);
-        sf::Color couleur = item.texte.getFillColor();
-        couleur.a = static_cast<sf::Uint8>(255.0f * ratioAlpha);
-        item.texte.setFillColor(couleur);
-    }
-
-    m_degatsFlottants.erase(
-        std::remove_if(m_degatsFlottants.begin(), m_degatsFlottants.end(),
-            [](const TexteDegatFlottant& item) { return item.tempsRestant <= 0.0f; }),
-        m_degatsFlottants.end()
-    );
-
-    if (m_timerNomAttaque > 0.0f) {
-        m_timerNomAttaque = std::max(0.0f, m_timerNomAttaque - dt);
-        m_texteNomAttaque.move(0.0f, -AppConstants::VITESSE_MONTEE_NOM_ATTAQUE * dt);
-        float ratioAlpha = std::clamp(m_timerNomAttaque / AppConstants::DUREE_AFFICHAGE_NOM_ATTAQUE, 0.0f, 1.0f);
-        sf::Color couleur = m_texteNomAttaque.getFillColor();
-        couleur.a = static_cast<sf::Uint8>(255.0f * ratioAlpha);
-        m_texteNomAttaque.setFillColor(couleur);
-    }
+    mettreAJourTraineeVieEtTextes(dt);
 }
 
 void Personnage::mettreAJour(
@@ -999,24 +931,8 @@ void Personnage::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) cons
     }
 }
 
-float Personnage::getPositionX() const {
-    return m_position.x;
-}
-
-float Personnage::getPositionY() const {
-    return m_position.y;
-}
-
-int Personnage::getPointsDeVie() const {
-    return m_pointsDeVie;
-}
-
 bool Personnage::estMort() const {
     return m_etat == EtatPersonnage::Death;
-}
-
-bool Personnage::estEtourdi() const {
-    return m_timerStun > 0.0f;
 }
 
 bool Personnage::estEnRoulade() const {

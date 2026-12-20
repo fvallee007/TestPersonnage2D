@@ -94,4 +94,6 @@ public:
     float getProgressionChargePsychique() const;
 
     void dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes = false) const override;
+
+    void attaquer(int numeroAttaque) override;
 };

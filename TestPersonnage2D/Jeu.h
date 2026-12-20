@@ -43,6 +43,7 @@
 #include "WaterPriestess.h"
 #include "Golem.h"
 #include "ApercuCombattant.h"
+#include "GestionnaireEntrees.h"
 
 class Jeu {
 public:
@@ -118,6 +119,8 @@ private:
     // Caméra monde (défilement horizontal sur LARGEUR_MONDE = 2560 px)
     sf::View m_vueMonde;
     float m_cameraCentreX;
+
+    GestionnaireEntrees m_gestionnaireEntrees;
 
     void mettreAJourCameraMonde(float dt);
 

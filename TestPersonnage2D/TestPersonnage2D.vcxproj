@@ -150,11 +150,13 @@
     <ClInclude Include="ApercuCombattant.h" />
     <ClInclude Include="AppConstants.h" />
     <ClInclude Include="ChauveSouris.h" />
+    <ClInclude Include="CommandesCombat.h" />
     <ClInclude Include="DecorArene.h" />
     <ClInclude Include="Duelliste.h" />
     <ClInclude Include="EcransMatch.h" />
     <ClInclude Include="EcranSortie.h" />
     <ClInclude Include="Ennemi.h" />
+    <ClInclude Include="Entite.h" />
     <ClInclude Include="EvilWizard.h" />
     <ClInclude Include="EvilWizard2.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
@@ -162,6 +164,7 @@
     <ClInclude Include="FireDemon.h" />
     <ClInclude Include="GestionnaireAudio.h" />
     <ClInclude Include="GestionnaireConfig.h" />
+    <ClInclude Include="GestionnaireEntrees.h" />
     <ClInclude Include="GestionnaireManette.h" />
     <ClInclude Include="GestionnaireParticules.h" />
     <ClInclude Include="GestionnaireReseau.h">
@@ -203,6 +206,7 @@
     <ClCompile Include="EcransMatch.cpp" />
     <ClCompile Include="EcranSortie.cpp" />
     <ClCompile Include="Ennemi.cpp" />
+    <ClCompile Include="Entite.cpp" />
     <ClCompile Include="EvilWizard.cpp" />
     <ClCompile Include="EvilWizard2.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
@@ -210,6 +214,7 @@
     <ClCompile Include="FireDemon.cpp" />
     <ClCompile Include="GestionnaireAudio.cpp" />
     <ClCompile Include="GestionnaireConfig.cpp" />
+    <ClCompile Include="GestionnaireEntrees.cpp" />
     <ClCompile Include="GestionnaireManette.cpp" />
     <ClCompile Include="GestionnaireParticules.cpp" />
     <ClCompile Include="GestionnaireReseau.cpp" />

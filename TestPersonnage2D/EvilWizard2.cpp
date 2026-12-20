@@ -730,3 +730,12 @@ sf::FloatRect EvilWizard2::getHurtbox() const {
         AppConstants::HURTBOX_WIZARD2_HAUTEUR
     );
 }
+
+void EvilWizard2::attaquer(int numeroAttaque) {
+    if (numeroAttaque == 1) {
+        attaquerSpectre();
+    }
+    else if (numeroAttaque == 2) {
+        attaquerFaucheuse();
+    }
+}

@@ -68,6 +68,9 @@ public:
     std::vector<sf::FloatRect> getHurtboxes() const override;
     sf::FloatRect getHurtbox() const;
 
+    bool sauter() override { return impulsionLevitation(); }
+    void attaquer(int numeroAttaque) override;
+
 private:
     void changerEtat(EtatWizard nouvelEtat);
     void mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const std::vector<sf::FloatRect>& plateformes);

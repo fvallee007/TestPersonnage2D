@@ -868,3 +868,16 @@ sf::FloatRect Necromancien::getHurtbox() const {
         AppConstants::HURTBOX_NECROMANCIEN_HAUTEUR
     );
 }
+
+
+void Necromancien::attaquer(int numeroAttaque) {
+    if (numeroAttaque == 1) {
+        lancerProjectileCramoisi(m_cibleCombatX, m_cibleCombatY);
+    }
+    else if (numeroAttaque == 2) {
+        lancerInvocationSquelette();
+    }
+    else {
+        lancerMalediction(m_cibleCombatX, m_cibleCombatY);
+    }
+}

@@ -24,7 +24,7 @@ public:
     std::string getNomAffichage() const override { return "NECROMANCIEN"; }
 
     // Actions spécifiques du Nécromancien
-    bool sauter();
+    //bool sauter();
     bool lancerMalediction(float cibleX, float cibleY);
     bool lancerInvocationSquelette();
     bool lancerProjectileCramoisi(float cibleX, float cibleY);
@@ -60,6 +60,9 @@ public:
 
     std::vector<sf::FloatRect> getHurtboxes() const override;
     sf::FloatRect getHurtbox() const;
+
+    bool sauter() override;
+    void attaquer(int numeroAttaque) override;
 
 private:
     void changerEtat(EtatNecromancien nouvelEtat);

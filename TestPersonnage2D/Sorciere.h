@@ -24,7 +24,7 @@ public:
     std::string getNomAffichage() const override { return "SORCIERE"; }
 
     // Actions spécifiques de la Sorcière
-    bool sauter();
+    //bool sauter();
     bool attaquer();
     bool invoquerZoneFoudre(float cibleX, float cibleY);
     void subirDegat(int degats) override;
@@ -58,6 +58,9 @@ public:
     bool aUneZoneFoudreEnPreparation() const;
     std::vector<sf::FloatRect> getHurtboxes() const override;
     sf::FloatRect getHurtbox() const;
+
+    bool sauter() override;
+    void attaquer(int numeroAttaque) override;
 
 private:
     void changerEtat(EtatSorciere nouvelEtat);

@@ -629,3 +629,31 @@ std::vector<sf::FloatRect> Worm::getHurtboxes() const {
 
     return { hbCorps, hbQueue };
 }
+
+void Worm::attaquer(int numeroAttaque) {
+    if (estMort() || estEtourdi() ||
+        m_etat == EtatWorm::Attaque ||
+        m_etat == EtatWorm::OndePsychique ||
+        m_etat == EtatWorm::Degat) {
+        return;
+    }
+
+    if (numeroAttaque == 1) {
+        float hauteurHeroAuDessusSol = AppConstants::POSITION_SOL_Y - m_cibleCombatY;
+        bool cibleEnHauteur = (hauteurHeroAuDessusSol > 55.0f);
+        sf::Vector2f pointVisee(m_cibleCombatX, m_cibleCombatY - 48.0f);
+        m_etat = EtatWorm::Attaque;
+        m_bouleTireePendantAttaque = false;
+        m_utiliseCibleTir = cibleEnHauteur;
+        m_cibleTirEnCours = pointVisee;
+        m_animAttack.reinitialiser();
+        afficherNomAttaqueFlottant("BOULE DE FEU", sf::Color(255, 165, 70));
+    }
+    else if (numeroAttaque == 2 && m_cooldownOndePsychique <= 0.0f) {
+        m_etat = EtatWorm::OndePsychique;
+        m_ondePsychiqueDeclenchee = false;
+        m_timerOndePsychique = 0.0f;
+        m_cooldownOndePsychique = AppConstants::COOLDOWN_PSYCHIQUE_WORM;
+        afficherNomAttaqueFlottant("AURA PSYCHIQUE", sf::Color(210, 130, 255));
+    }
+}

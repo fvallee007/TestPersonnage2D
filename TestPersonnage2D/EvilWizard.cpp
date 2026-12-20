@@ -723,3 +723,12 @@ sf::FloatRect EvilWizard::getHurtbox() const {
         AppConstants::HURTBOX_WIZARD_HAUTEUR
     );
 }
+
+void EvilWizard::attaquer(int numeroAttaque) {
+    if (numeroAttaque == 1) {
+        attaquer();
+    }
+    else if (numeroAttaque == 2) {
+        lancerChampMagnetique();
+    }
+}

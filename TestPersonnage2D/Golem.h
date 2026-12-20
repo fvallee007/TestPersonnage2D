@@ -24,7 +24,7 @@ public:
     std::string getNomAffichage() const override { return "GOLEM DE PIERRE"; }
 
     // Actions spécifiques du Golem de Pierre
-    bool sauter();
+    //bool sauter();
     bool lancerFrappeMelee();
     bool lancerBrasProjectile(float cibleX, float cibleY);
     bool lancerRayonLaser(float cibleX);
@@ -64,6 +64,14 @@ public:
 
     std::vector<sf::FloatRect> getHurtboxes() const override;
     sf::FloatRect getHurtbox() const;
+
+    bool sauter() override;
+    void attaquer(int numeroAttaque) override;
+    void esquiverOuDefendre(const GestionnaireManette& manette, SourceControle source = SourceControle::ClavierEtManette) override {
+        (void)manette;
+        (void)source;
+        activerForteresseRunique();
+    }
 
 private:
     void changerEtat(EtatGolem nouvelEtat);

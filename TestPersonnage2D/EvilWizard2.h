@@ -25,7 +25,7 @@ public:
     std::string getNomAffichage() const override { return "SORCIER D'OMBRE"; }
 
     // Actions spécifiques du Sorcier d'Ombre
-    bool sauter();
+    //bool sauter();
     bool attaquerSpectre();
     bool attaquerFaucheuse();
     void subirDegat(int degats) override;
@@ -61,6 +61,9 @@ public:
 
     std::vector<sf::FloatRect> getHurtboxes() const override;
     sf::FloatRect getHurtbox() const;
+
+    bool sauter() override;
+    void attaquer(int numeroAttaque) override;
 
 private:
     void changerEtat(EtatWizard2 nouvelEtat);
