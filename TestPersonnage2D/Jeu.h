@@ -44,6 +44,7 @@
 #include "GestionnaireEntrees.h"
 #include "GestionnaireCollisions.h"
 #include "GestionnaireSessionReseau.h"
+#include "GestionnaireProjectiles.h"
 #include "ProtocoleReseau.h"
 #include "InterfacePixel.h"
 #include "WaterPriestess.h"
@@ -152,7 +153,8 @@ private:
     int m_invocationsMinionManche;
     float m_timerInvocationMinionAuto;
 
-    std::vector<Projectile> m_projectiles;
+    GestionnaireProjectiles m_projectiles;
+
     GestionnaireParticules m_particules;
     GestionnaireMinions m_minions;
     GestionnaireCollisions m_collisions;

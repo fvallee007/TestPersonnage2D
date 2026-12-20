@@ -170,6 +170,7 @@
     <ClInclude Include="GestionnaireManette.h" />
     <ClInclude Include="GestionnaireMinions.h" />
     <ClInclude Include="GestionnaireParticules.h" />
+    <ClInclude Include="GestionnaireProjectiles.h" />
     <ClInclude Include="GestionnaireReseau.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClInclude>
@@ -225,6 +226,7 @@
     <ClCompile Include="GestionnaireManette.cpp" />
     <ClCompile Include="GestionnaireMinions.cpp" />
     <ClCompile Include="GestionnaireParticules.cpp" />
+    <ClCompile Include="GestionnaireProjectiles.cpp" />
     <ClCompile Include="GestionnaireReseau.cpp" />
     <ClCompile Include="GestionnaireSessionReseau.cpp" />
     <ClCompile Include="GestionnaireTrophees.cpp" />

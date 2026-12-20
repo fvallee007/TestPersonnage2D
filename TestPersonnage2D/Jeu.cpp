@@ -583,7 +583,7 @@ void Jeu::demarrerMatchEnLigneAutoritaire() {
     }
     m_dernierAdversaireAffronte = m_adversaireCourant->getTypeAdversaire();
 
-    m_projectiles.clear();
+    m_projectiles.vider();
     m_minions.vider();
     m_particules.vider();
 
@@ -829,7 +829,7 @@ ProtocoleReseau::SnapshotEtatJeu Jeu::construireSnapshotHote() {
     ctx.typeArene = m_decor.getTypeAreneActive();
     ctx.hero = m_heroCourant;
     ctx.adversaire = m_adversaireCourant;
-    ctx.projectiles = &m_projectiles;
+    ctx.projectiles = &m_projectiles.getProjectiles();
     ctx.minions = &m_minions;
 
     return m_sessionReseau.construireSnapshotHote(ctx);
@@ -848,7 +848,7 @@ void Jeu::appliquerSnapshotClient(const ProtocoleReseau::SnapshotEtatJeu& snapsh
     ctx.decor = &m_decor;
     ctx.hero = m_heroCourant;
     ctx.adversaire = m_adversaireCourant;
-    ctx.projectiles = &m_projectiles;
+    ctx.projectiles = &m_projectiles.getProjectiles();
     ctx.minions = &m_minions;
     ctx.policeHud = &m_policeHud;
     ctx.audio = &m_audio;
@@ -1124,7 +1124,7 @@ void Jeu::demarrerNouveauMatch() {
     m_dernierAdversaireAffronte = m_adversaireCourant->getTypeAdversaire();
     resoudreAttributionMinionManche();
 
-    m_projectiles.clear();
+    m_projectiles.vider();
     m_minions.vider();
     m_particules.vider();
     for (auto& hero : m_heros) {
@@ -1169,7 +1169,7 @@ void Jeu::demarrerMancheSuivante() {
         resoudreAttributionMinionManche();
     }
 
-    m_projectiles.clear();
+    m_projectiles.vider();
     m_minions.vider();
     m_particules.vider();
     m_heroCourant->reinitialiserCombat();
@@ -1203,7 +1203,7 @@ void Jeu::retournerEcranTitre() {
     selectionnerHeros(m_gameplay.choixHeros);
     selectionnerAdversaire(TypeAdversaire::FireWorm);
     resoudreAttributionMinionManche();
-    m_projectiles.clear();
+    m_projectiles.vider();
     m_minions.vider();
     m_particules.vider();
     for (auto& hero : m_heros) {
@@ -1876,9 +1876,7 @@ void Jeu::mettreAJour(float dt) {
     if (m_gameplay.modeJeu == ModeJeu::EnLigneJcJ && m_reseau.getRole() == RoleReseauJcj::Client) {
         m_decor.mettreAJour(dt);
         m_particules.mettreAJour(dt);
-        for (auto& proj : m_projectiles) {
-            proj.mettreAJour(dt);
-        }
+        m_projectiles.mettreAJour(dt);      
         ContexteCibleEnnemi cibleRepos;
         cibleRepos.positionX = m_heroCourant->getPositionX();
         cibleRepos.positionY = m_heroCourant->getPositionY();
@@ -2087,7 +2085,7 @@ void Jeu::mettreAJour(float dt) {
     }
 
     const auto& plateformesArene = m_decor.getPlateformes();
-    bool bossEnCanalisationOuStun = m_adversaireCourant->estChampMagnetiqueActif() || m_adversaireCourant->estEtourdi();
+    bool bossEnCanalisationOuStun = m_adversaireCourant && (m_adversaireCourant->estChampMagnetiqueActif() || m_adversaireCourant->estEtourdi());
     m_minions.mettreAJour(
         dt,
         contexteCible,
@@ -2110,7 +2108,7 @@ void Jeu::mettreAJour(float dt) {
                 ? TypeProjectile::VoleeFlechesLeafRanger
                 : TypeProjectile::FlecheLeafRanger;
             if (proj.initialiser(emissionHeros.positionDepart, emissionHeros.directionNormalisee, typeProj)) {
-                m_projectiles.push_back(std::move(proj));
+                m_projectiles.ajouter(std::move(proj));
                 m_audio.jouerSon(IdSon::PiqueChauveSouris, emissionHeros.estVoleeFleches ? 1.15f : 1.45f);
             }
         }
@@ -2124,7 +2122,7 @@ void Jeu::mettreAJour(float dt) {
                     ? TypeProjectile::OrbeNecromancien
                     : (emissionProj.estOrbeSorciere ? TypeProjectile::OrbeArcaniqueSorciere : TypeProjectile::BouleDeFeuWorm));
             if (proj.initialiser(emissionProj.positionDepart, emissionProj.directionNormalisee, typeProj)) {
-                m_projectiles.push_back(std::move(proj));
+                m_projectiles.ajouter(std::move(proj));
                 m_audio.jouerSon(emissionProj.sonTir);
             }
         }
@@ -2187,23 +2185,13 @@ void Jeu::mettreAJour(float dt) {
         }
     }
 
-    for (auto& proj : m_projectiles) {
-        bool etaitEnExplosion = proj.estEnExplosion();
-        proj.mettreAJour(dt);
-        if (!etaitEnExplosion && proj.estEnExplosion()) {
-            m_audio.jouerSon(IdSon::ExplosionBouleDeFeu, 0.92f);
-        }
-    }
+    m_projectiles.mettreAJour(dt, &m_audio);
 
     gererCollisions();
     m_particules.mettreAJour(dt);
     mettreAJourCameraMonde(dt);
 
-    m_projectiles.erase(
-        std::remove_if(m_projectiles.begin(), m_projectiles.end(),
-            [](const Projectile& p) { return p.estDetruit(); }),
-        m_projectiles.end()
-    );
+    m_projectiles.mettreAJour(dt, &m_audio);
 
     if (m_etatMatch == EtatMatch::TransitionFinManche) {
         m_tempsTransitionFin += dt;
@@ -2247,7 +2235,7 @@ void Jeu::gererCollisions() {
         *m_heroCourant,
         *m_adversaireCourant,
         m_minions,
-        m_projectiles,
+        m_projectiles.getProjectiles(),
         m_decor.getPlateformes(),
         m_particules,
         m_audio,
@@ -2352,9 +2340,7 @@ void Jeu::rendre() {
         : (m_minionAssignationManche == TypeMinionAssignation::ChauveSouris);
     m_minions.dessiner(m_fenetre, m_afficherHitboxes, dessinerBat);
 
-    for (const auto& proj : m_projectiles) {
-        proj.dessiner(m_fenetre, m_afficherHitboxes);
-    }
+    m_projectiles.dessiner(m_fenetre, m_afficherHitboxes);
 
     m_particules.dessiner(m_fenetre);
 
