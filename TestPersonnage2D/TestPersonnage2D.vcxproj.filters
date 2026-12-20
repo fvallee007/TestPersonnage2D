@@ -162,6 +162,9 @@
     <ClInclude Include="GestionnaireCollisions.h">
       <Filter>Fichiers d%27en-tête</Filter>
     </ClInclude>
+    <ClInclude Include="GestionnaireSessionReseau.h">
+      <Filter>Fichiers d%27en-tête</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <ClCompile Include="Animation.cpp">
@@ -303,6 +306,9 @@
       <Filter>Fichiers sources</Filter>
     </ClCompile>
     <ClCompile Include="GestionnaireCollisions.cpp">
+      <Filter>Fichiers sources</Filter>
+    </ClCompile>
+    <ClCompile Include="GestionnaireSessionReseau.cpp">
       <Filter>Fichiers sources</Filter>
     </ClCompile>
   </ItemGroup>

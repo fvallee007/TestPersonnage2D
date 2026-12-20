@@ -173,6 +173,7 @@
     <ClInclude Include="GestionnaireReseau.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClInclude>
+    <ClInclude Include="GestionnaireSessionReseau.h" />
     <ClInclude Include="GestionnaireTrophees.h" />
     <ClInclude Include="Golem.h" />
     <ClInclude Include="Guerrier.h" />
@@ -225,6 +226,7 @@
     <ClCompile Include="GestionnaireMinions.cpp" />
     <ClCompile Include="GestionnaireParticules.cpp" />
     <ClCompile Include="GestionnaireReseau.cpp" />
+    <ClCompile Include="GestionnaireSessionReseau.cpp" />
     <ClCompile Include="GestionnaireTrophees.cpp" />
     <ClCompile Include="Golem.cpp" />
     <ClCompile Include="Guerrier.cpp" />

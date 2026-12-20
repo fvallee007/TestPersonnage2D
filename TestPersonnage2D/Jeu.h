@@ -43,6 +43,7 @@
 #include "GestionnaireMinions.h"
 #include "GestionnaireEntrees.h"
 #include "GestionnaireCollisions.h"
+#include "GestionnaireSessionReseau.h"
 #include "ProtocoleReseau.h"
 #include "InterfacePixel.h"
 #include "WaterPriestess.h"
@@ -155,6 +156,7 @@ private:
     GestionnaireParticules m_particules;
     GestionnaireMinions m_minions;
     GestionnaireCollisions m_collisions;
+    GestionnaireSessionReseau m_sessionReseau;
 
     MenuPause m_menuPause;
     MenuAccueil m_menuAccueil;
@@ -188,17 +190,9 @@ private:
     int m_invocationsHoteReseau;
     int m_invocationsClientReseau;
     bool m_enPauseReseauHote;
-    std::uint32_t m_tickReseau;
-    std::uint32_t m_sequenceEntreesClient;
-    float m_timerEnvoiReseau;
-    ProtocoleReseau::PaquetEntreesClient m_entreesClientCourantes;
-    ProtocoleReseau::PaquetEntreesClient m_entreesClientPrecedentes;
-    std::vector<ProtocoleReseau::EvenementVisuelReseau> m_evenementsVisuelsTick;
     std::string m_messageNotificationSalon;
 
-    // État miroir côté Client pour affichage JcJ
-    ProtocoleReseau::SnapshotEtatJeu m_dernierSnapshotRecu;
-    bool m_aSnapshotClientValide;
+  
 
     EtatMatch m_etatMatch;
     std::mt19937 m_generateurAleatoire;
