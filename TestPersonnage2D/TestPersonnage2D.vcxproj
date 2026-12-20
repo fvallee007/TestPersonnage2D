@@ -168,6 +168,7 @@
     <ClInclude Include="GestionnaireConfig.h" />
     <ClInclude Include="GestionnaireEntrees.h" />
     <ClInclude Include="GestionnaireManette.h" />
+    <ClInclude Include="GestionnaireMatch.h" />
     <ClInclude Include="GestionnaireMinions.h" />
     <ClInclude Include="GestionnaireParticules.h" />
     <ClInclude Include="GestionnaireProjectiles.h" />
@@ -224,6 +225,7 @@
     <ClCompile Include="GestionnaireConfig.cpp" />
     <ClCompile Include="GestionnaireEntrees.cpp" />
     <ClCompile Include="GestionnaireManette.cpp" />
+    <ClCompile Include="GestionnaireMatch.cpp" />
     <ClCompile Include="GestionnaireMinions.cpp" />
     <ClCompile Include="GestionnaireParticules.cpp" />
     <ClCompile Include="GestionnaireProjectiles.cpp" />

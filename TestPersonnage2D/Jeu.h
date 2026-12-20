@@ -32,6 +32,7 @@
 #include "EcranSortie.h"
 #include "SplashScreen.h"
 #include "MenuAccueil.h"
+#include "GestionnaireMatch.h"
 #include "MenuSalonEnLigne.h"
 #include "GestionnaireParticules.h"
 #include "GestionnaireAffichage.h"
@@ -145,11 +146,8 @@ private:
 
     std::array<std::unique_ptr<Ennemi>, 6> m_ennemis;
     Ennemi* m_adversaireCourant;
-    TypeAdversaire m_dernierAdversaireAffronte;
 
-    std::vector<TypeAdversaire> m_ennemisElimines;
     ParametresGameplay m_gameplay;
-    TypeMinionAssignation m_minionAssignationManche;
     int m_invocationsMinionManche;
     float m_timerInvocationMinionAuto;
 
@@ -159,6 +157,8 @@ private:
     GestionnaireMinions m_minions;
     GestionnaireCollisions m_collisions;
     GestionnaireSessionReseau m_sessionReseau;
+
+    GestionnaireMatch m_match;
 
     MenuPause m_menuPause;
     MenuAccueil m_menuAccueil;
@@ -198,11 +198,7 @@ private:
 
     EtatMatch m_etatMatch;
     std::mt19937 m_generateurAleatoire;
-    int m_mancheActuelle;
-    int m_victoiresHero;
-    int m_victoiresAdversaire;
     float m_tempsTransitionFin;
-    bool m_heroGagneDerniereManche;
 
     bool m_controleHero;
     bool m_afficherHitboxes;
