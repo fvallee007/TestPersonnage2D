@@ -164,9 +164,11 @@
     <ClInclude Include="FireDemon.h" />
     <ClInclude Include="GestionnaireAffichage.h" />
     <ClInclude Include="GestionnaireAudio.h" />
+    <ClInclude Include="GestionnaireCollisions.h" />
     <ClInclude Include="GestionnaireConfig.h" />
     <ClInclude Include="GestionnaireEntrees.h" />
     <ClInclude Include="GestionnaireManette.h" />
+    <ClInclude Include="GestionnaireMinions.h" />
     <ClInclude Include="GestionnaireParticules.h" />
     <ClInclude Include="GestionnaireReseau.h">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
@@ -216,9 +218,11 @@
     <ClCompile Include="FireDemon.cpp" />
     <ClCompile Include="GestionnaireAffichage.cpp" />
     <ClCompile Include="GestionnaireAudio.cpp" />
+    <ClCompile Include="GestionnaireCollisions.cpp" />
     <ClCompile Include="GestionnaireConfig.cpp" />
     <ClCompile Include="GestionnaireEntrees.cpp" />
     <ClCompile Include="GestionnaireManette.cpp" />
+    <ClCompile Include="GestionnaireMinions.cpp" />
     <ClCompile Include="GestionnaireParticules.cpp" />
     <ClCompile Include="GestionnaireReseau.cpp" />
     <ClCompile Include="GestionnaireTrophees.cpp" />

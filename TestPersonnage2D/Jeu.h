@@ -27,25 +27,27 @@
 #include "Undead.h"
 #include "FireDemon.h"
 #include "Projectile.h"
-#include "GestionnaireParticules.h"
 #include "MenuPause.h"
 #include "EcransMatch.h"
 #include "EcranSortie.h"
 #include "SplashScreen.h"
 #include "MenuAccueil.h"
 #include "MenuSalonEnLigne.h"
+#include "GestionnaireParticules.h"
 #include "GestionnaireAffichage.h"
 #include "GestionnaireAudio.h"
 #include "GestionnaireManette.h"
 #include "GestionnaireConfig.h"
 #include "GestionnaireTrophees.h"
-#include "ProtocoleReseau.h"
 #include "GestionnaireReseau.h"
+#include "GestionnaireMinions.h"
+#include "GestionnaireEntrees.h"
+#include "GestionnaireCollisions.h"
+#include "ProtocoleReseau.h"
 #include "InterfacePixel.h"
 #include "WaterPriestess.h"
 #include "Golem.h"
 #include "ApercuCombattant.h"
-#include "GestionnaireEntrees.h"
 
 class Jeu {
 public:
@@ -148,16 +150,11 @@ private:
     TypeMinionAssignation m_minionAssignationManche;
     int m_invocationsMinionManche;
     float m_timerInvocationMinionAuto;
-    ChauveSouris m_chauveSouris;
-    std::vector<std::unique_ptr<Slime>> m_slimes;
-    std::vector<std::unique_ptr<Rat>> m_rats;
-    std::vector<std::unique_ptr<Mimic>> m_mimics;
-    std::vector<std::unique_ptr<Squelette>> m_squelettes;
-    std::vector<std::unique_ptr<Undead>> m_undeads;
-    std::vector<std::unique_ptr<FireDemon>> m_fireDemons;
 
     std::vector<Projectile> m_projectiles;
     GestionnaireParticules m_particules;
+    GestionnaireMinions m_minions;
+    GestionnaireCollisions m_collisions;
 
     MenuPause m_menuPause;
     MenuAccueil m_menuAccueil;

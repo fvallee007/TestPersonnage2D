@@ -178,7 +178,7 @@ void Minion::appliquerReculHorizontal(float deltaX, const std::vector<sf::FloatR
 
     float nouvelleX = m_position.x + deltaX;
     float minX = 28.0f;
-    float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - 28.0f;
+    float maxX = static_cast<float>(AppConstants::LARGEUR_MONDE) - 28.0f;
 
     if (m_surPlateforme) {
         for (const auto& plat : plateformes) {
@@ -195,6 +195,7 @@ void Minion::appliquerReculHorizontal(float deltaX, const std::vector<sf::FloatR
         m_position.x = std::clamp(nouvelleX, minX, maxX);
     }
 }
+
 
 
 void Minion::appliquerRepulsionAvec(Minion& autre, float distanceMin, float forceRepulsion, float dt, const std::vector<sf::FloatRect>& plateformes) {
