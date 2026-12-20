@@ -33,6 +33,8 @@
 #include "EcranSortie.h"
 #include "SplashScreen.h"
 #include "MenuAccueil.h"
+#include "MenuSalonEnLigne.h"
+#include "GestionnaireAffichage.h"
 #include "GestionnaireAudio.h"
 #include "GestionnaireManette.h"
 #include "GestionnaireConfig.h"
@@ -95,8 +97,6 @@ private:
     void ouvrirSalonEnLigne();
     void fermerSalonEnLigneEtRetourTitre();
     void traiterEvenementsSalonEnLigne(const sf::Event& evenement, const sf::Vector2f& posSourisLogique);
-    void ajusterOptionSalonEnLigne(int direction);
-    void validerOptionSalonEnLigne();
     void dessinerSalonEnLigne();
     void synchroniserReseau(float dt);
     void tirerMinionsDistinctsEnLigne();
@@ -116,11 +116,8 @@ private:
 
 private:
 
-    // Caméra monde (défilement horizontal sur LARGEUR_MONDE = 2560 px)
-    sf::View m_vueMonde;
-    float m_cameraCentreX;
-
     GestionnaireEntrees m_gestionnaireEntrees;
+    GestionnaireAffichage m_affichage;
 
     void mettreAJourCameraMonde(float dt);
 
@@ -136,7 +133,6 @@ private:
 
 
     sf::RenderWindow m_fenetre;
-    sf::View m_vueLogique;
     DecorArene m_decor;
 
     std::array<std::unique_ptr<Personnage>, 5> m_heros;
@@ -165,6 +161,7 @@ private:
 
     MenuPause m_menuPause;
     MenuAccueil m_menuAccueil;
+    MenuSalonEnLigne m_menuSalonEnLigne;
     EcransMatch m_ecransMatch;
     EcranSortie m_ecranSortie;
     SplashScreen m_splashScreen;
@@ -186,11 +183,6 @@ private:
     GestionnaireReseau m_reseau;
     std::string m_ipSaisieSalon;
     unsigned short m_portSaisiSalon;
-    bool m_saisieIpActive;
-    std::size_t m_indexSelectionSalon;
-    int m_indexSurvolSalon;
-    bool m_clicMaintenuSalon;
-    sf::Vector2f m_posSourisSalon;
     float m_horlogeUiSec;
     ProtocoleReseau::TypeCombattantReseau m_combattantHoteReseau;
     ProtocoleReseau::TypeCombattantReseau m_combattantClientReseau;
@@ -205,10 +197,6 @@ private:
     ProtocoleReseau::PaquetEntreesClient m_entreesClientCourantes;
     ProtocoleReseau::PaquetEntreesClient m_entreesClientPrecedentes;
     std::vector<ProtocoleReseau::EvenementVisuelReseau> m_evenementsVisuelsTick;
-    mutable std::vector<sf::FloatRect> m_zonesClicSalon;
-    mutable sf::FloatRect m_zoneChampIpSalon;
-    mutable ZonesClicStepper m_zonesStepperSalonMaxEcran;
-    mutable ZonesClicStepper m_zonesStepperSalonMaxManche;
     std::string m_messageNotificationSalon;
 
     // État miroir côté Client pour affichage JcJ
@@ -230,14 +218,7 @@ private:
 
 
     sf::Font m_policeHud;
-    sf::Text m_texteHud;
-    sf::RectangleShape m_fondHud;
-
-    sf::Text m_texteScoreMatch;
-    sf::RectangleShape m_fondScoreMatch;
-
     sf::RectangleShape m_voileEcranTitre;
-    sf::RectangleShape m_voileFonduFinMatch;
 
     bool m_pleinEcran;
     bool m_deplacementFenetreActif;

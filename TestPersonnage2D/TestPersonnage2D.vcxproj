@@ -162,6 +162,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClInclude>
     <ClInclude Include="FireDemon.h" />
+    <ClInclude Include="GestionnaireAffichage.h" />
     <ClInclude Include="GestionnaireAudio.h" />
     <ClInclude Include="GestionnaireConfig.h" />
     <ClInclude Include="GestionnaireEntrees.h" />
@@ -179,6 +180,7 @@
     <ClInclude Include="LeafRanger.h" />
     <ClInclude Include="MenuAccueil.h" />
     <ClInclude Include="MenuPause.h" />
+    <ClInclude Include="MenuSalonEnLigne.h" />
     <ClInclude Include="Mimic.h" />
     <ClInclude Include="Minion.h" />
     <ClInclude Include="Necromancien.h" />
@@ -212,6 +214,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="FireDemon.cpp" />
+    <ClCompile Include="GestionnaireAffichage.cpp" />
     <ClCompile Include="GestionnaireAudio.cpp" />
     <ClCompile Include="GestionnaireConfig.cpp" />
     <ClCompile Include="GestionnaireEntrees.cpp" />
@@ -230,6 +233,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MenuAccueil.cpp" />
     <ClCompile Include="MenuPause.cpp" />
+    <ClCompile Include="MenuSalonEnLigne.cpp" />
     <ClCompile Include="Mimic.cpp" />
     <ClCompile Include="Minion.cpp" />
     <ClCompile Include="Necromancien.cpp" />
