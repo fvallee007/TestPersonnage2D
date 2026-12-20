@@ -3147,25 +3147,20 @@ void Jeu::mettreAJour(float dt) {
         entClient.bas = m_entreesClientCourantes.bas;
         entClient.courir = m_entreesClientCourantes.courir;
         entClient.garde = m_entreesClientCourantes.gardeMaintenue;
+       
+        
         m_adversaireCourant->definirEntreesReseau(entClient);
 
+        m_adversaireCourant->definirPositionCibleCombat(contexteCible.positionX, contexteCible.positionY);
+
         if (m_entreesClientCourantes.attaque1Presse && !m_entreesClientPrecedentes.attaque1Presse) {
-            sf::Event ev;
-            ev.type = sf::Event::KeyPressed;
-            ev.key.code = sf::Keyboard::Num1;
-            m_adversaireCourant->traiterEvenementControle(ev, contexteCible, m_manette, m_audio, SourceControle::ClavierUniquement);
+            CommandeAttaquer(1).executer(*m_adversaireCourant, m_audio);
         }
         if (m_entreesClientCourantes.attaque2Presse && !m_entreesClientPrecedentes.attaque2Presse) {
-            sf::Event ev;
-            ev.type = sf::Event::KeyPressed;
-            ev.key.code = sf::Keyboard::Num2;
-            m_adversaireCourant->traiterEvenementControle(ev, contexteCible, m_manette, m_audio, SourceControle::ClavierUniquement);
+            CommandeAttaquer(2).executer(*m_adversaireCourant, m_audio);
         }
         if (m_entreesClientCourantes.sauterPresse && !m_entreesClientPrecedentes.sauterPresse) {
-            sf::Event ev;
-            ev.type = sf::Event::KeyPressed;
-            ev.key.code = sf::Keyboard::Space;
-            m_adversaireCourant->traiterEvenementControle(ev, contexteCible, m_manette, m_audio, SourceControle::ClavierUniquement);
+            CommandeSauter().executer(*m_adversaireCourant, m_audio);
         }
 
         float dirDeplClient = 0.0f;
