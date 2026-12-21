@@ -1,5 +1,6 @@
 #include "Projectile.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <cmath>
 #include <algorithm>
 
@@ -15,46 +16,6 @@ Projectile::Projectile()
     , m_degatsVoleeAppliques(false)
 {
 }
-sf::Vector2f Projectile::mesurerCentreRectangle(const sf::Image& img, const sf::IntRect& rect) {
-    if (rect.width <= 0 || rect.height <= 0) {
-        return sf::Vector2f(128.0f, 64.0f);
-    }
-
-    unsigned int debutX = static_cast<unsigned int>(std::max(0, rect.left));
-    unsigned int debutY = static_cast<unsigned int>(std::max(0, rect.top));
-    unsigned int finX = std::min(img.getSize().x, debutX + static_cast<unsigned int>(rect.width));
-    unsigned int finY = std::min(img.getSize().y, debutY + static_cast<unsigned int>(rect.height));
-
-    unsigned int minLocalX = static_cast<unsigned int>(rect.width);
-    unsigned int maxLocalX = 0;
-    unsigned int minLocalY = static_cast<unsigned int>(rect.height);
-    unsigned int maxLocalY = 0;
-    bool trouve = false;
-
-    for (unsigned int y = debutY; y < finY; ++y) {
-        for (unsigned int x = debutX; x < finX; ++x) {
-            if (img.getPixel(x, y).a > 15) {
-                unsigned int lx = x - debutX;
-                unsigned int ly = y - debutY;
-                if (lx < minLocalX) minLocalX = lx;
-                if (lx > maxLocalX) maxLocalX = lx;
-                if (ly < minLocalY) minLocalY = ly;
-                if (ly > maxLocalY) maxLocalY = ly;
-                trouve = true;
-            }
-        }
-    }
-
-    if (!trouve) {
-        return sf::Vector2f(static_cast<float>(rect.width) * 0.5f, static_cast<float>(rect.height) * 0.5f);
-    }
-
-    return sf::Vector2f(
-        (static_cast<float>(minLocalX) + static_cast<float>(maxLocalX)) * 0.5f,
-        (static_cast<float>(minLocalY) + static_cast<float>(maxLocalY)) * 0.5f
-    );
-}
-
 
 bool Projectile::initialiser(const sf::Vector2f& positionDepart, const sf::Vector2f& directionNormalisee, TypeProjectile type) {
     m_type = type;
@@ -80,26 +41,6 @@ bool Projectile::initialiser(const sf::Vector2f& positionDepart, const sf::Vecto
             false)) {
             return false;
         }
-
-        sf::Image imgBras;
-        if (imgBras.loadFromFile(AppConstants::CHEMIN_GOLEM_ARM_PROJECTILE)) {
-            int largCase = static_cast<int>(imgBras.getSize().x) / AppConstants::COLONNES_GOLEM_ARM_PROJ;
-            int hautCase = static_cast<int>(imgBras.getSize().y) / AppConstants::LIGNES_GOLEM_ARM_PROJ;
-            for (int i = 0; i < AppConstants::NB_PLANS_GOLEM_ARM_PROJ; ++i) {
-                int col = i % AppConstants::COLONNES_GOLEM_ARM_PROJ;
-                int lig = i / AppConstants::COLONNES_GOLEM_ARM_PROJ;
-                m_originesDeplacement.push_back(mesurerCentreRectangle(imgBras, sf::IntRect(col * largCase, lig * hautCase, largCase, hautCase)));
-            }
-        }
-        sf::Image imgExpl;
-        if (imgExpl.loadFromFile(AppConstants::CHEMIN_ORBE_SORCIERE_EXPLOSION) && AppConstants::NB_PLANS_ORBE_SORCIERE_EXPLOSION > 0) {
-            int largCaseExpl = static_cast<int>(imgExpl.getSize().x) / AppConstants::NB_PLANS_ORBE_SORCIERE_EXPLOSION;
-            int hautCaseExpl = static_cast<int>(imgExpl.getSize().y);
-            for (int i = 0; i < AppConstants::NB_PLANS_ORBE_SORCIERE_EXPLOSION; ++i) {
-                m_originesExplosion.push_back(mesurerCentreRectangle(imgExpl, sf::IntRect(i * largCaseExpl, 0, largCaseExpl, hautCaseExpl)));
-            }
-        }
-        m_aOriginePersonnalisee = (!m_originesDeplacement.empty() && !m_originesExplosion.empty());
     }
     else if (m_type == TypeProjectile::FlecheLeafRanger) {
         if (!m_animDeplacement.chargerSegmentsGrille(
@@ -112,27 +53,6 @@ bool Projectile::initialiser(const sf::Vector2f& positionDepart, const sf::Vecto
             3, 7, 0.045f, false)) {
             return false;
         }
-
-        sf::Image img;
-        if (img.loadFromFile(AppConstants::CHEMIN_LEAF_RANGER_PROJECTILES)) {
-            int largeurCase = static_cast<int>(img.getSize().x) / AppConstants::COLONNES_LEAF_RANGER_PROJ;
-            int hauteurCase = static_cast<int>(img.getSize().y) / AppConstants::LIGNES_LEAF_RANGER_PROJ;
-
-            m_originesDeplacement.push_back(mesurerCentreRectangle(img, sf::IntRect(0, 0, largeurCase, hauteurCase)));
-            for (int col = 0; col < 6; ++col) {
-                m_originesDeplacement.push_back(mesurerCentreRectangle(img, sf::IntRect(col * largeurCase, hauteurCase, largeurCase, hauteurCase)));
-            }
-
-            float ancrageYFixe = mesurerCentreRectangle(img, sf::IntRect(0, 3 * hauteurCase, largeurCase, hauteurCase)).y;
-            for (int col = 0; col < 7; ++col) {
-                sf::Vector2f bordGauche = mesurerAncrageGaucheRectangle(img, sf::IntRect(col * largeurCase, 3 * hauteurCase, largeurCase, hauteurCase));
-                m_originesExplosion.emplace_back(bordGauche.x + 32.0f, ancrageYFixe);
-            }
-        }
-        else {
-            m_originesExplosion.assign(7, sf::Vector2f(128.0f, 64.0f));
-        }
-        m_aOriginePersonnalisee = true;
     }
     else if (m_type == TypeProjectile::VoleeFlechesLeafRanger) {
         if (!m_animDeplacement.chargerLigneGrille(
@@ -145,18 +65,6 @@ bool Projectile::initialiser(const sf::Vector2f& positionDepart, const sf::Vecto
             7, 10, 0.065f, false)) {
             return false;
         }
-
-        sf::Vector2f centreVolee(128.0f, 64.0f);
-        sf::Image img;
-        if (img.loadFromFile(AppConstants::CHEMIN_LEAF_RANGER_PROJECTILES)) {
-            int largeurCase = static_cast<int>(img.getSize().x) / AppConstants::COLONNES_LEAF_RANGER_PROJ;
-            int hauteurCase = static_cast<int>(img.getSize().y) / AppConstants::LIGNES_LEAF_RANGER_PROJ;
-            centreVolee = mesurerCentreRectangle(img, sf::IntRect(4 * largeurCase, 7 * hauteurCase, largeurCase, hauteurCase));
-        }
-        sf::Vector2f ancrageVolee(centreVolee.x, 118.0f);
-        m_originesDeplacement.assign(10, ancrageVolee);
-        m_originesExplosion.assign(10, ancrageVolee);
-        m_aOriginePersonnalisee = true;
     }
     else if (m_type == TypeProjectile::OrbeArcaniqueSorciere || m_type == TypeProjectile::OrbeNecromancien) {
         if (!m_animDeplacement.chargerPlanche(
@@ -168,26 +76,6 @@ bool Projectile::initialiser(const sf::Vector2f& positionDepart, const sf::Vecto
             AppConstants::CHEMIN_ORBE_SORCIERE_EXPLOSION, AppConstants::NB_PLANS_ORBE_SORCIERE_EXPLOSION, AppConstants::DUREE_PLAN_ORBE_SORCIERE_EXPLOSION, false)) {
             return false;
         }
-
-        sf::Image imgMove;
-        if (imgMove.loadFromFile(AppConstants::CHEMIN_ORBE_SORCIERE_MOVE) && AppConstants::NB_PLANS_ORBE_SORCIERE_MOVE > 0) {
-            int largCaseMove = static_cast<int>(imgMove.getSize().x) / AppConstants::NB_PLANS_ORBE_SORCIERE_MOVE;
-            int hautCaseMove = static_cast<int>(imgMove.getSize().y);
-            for (int i = 0; i < AppConstants::NB_PLANS_ORBE_SORCIERE_MOVE; ++i) {
-                m_originesDeplacement.push_back(mesurerCentreRectangle(imgMove, sf::IntRect(i * largCaseMove, 0, largCaseMove, hautCaseMove)));
-            }
-        }
-
-        sf::Image imgExpl;
-        if (imgExpl.loadFromFile(AppConstants::CHEMIN_ORBE_SORCIERE_EXPLOSION) && AppConstants::NB_PLANS_ORBE_SORCIERE_EXPLOSION > 0) {
-            int largCaseExpl = static_cast<int>(imgExpl.getSize().x) / AppConstants::NB_PLANS_ORBE_SORCIERE_EXPLOSION;
-            int hautCaseExpl = static_cast<int>(imgExpl.getSize().y);
-            for (int i = 0; i < AppConstants::NB_PLANS_ORBE_SORCIERE_EXPLOSION; ++i) {
-                m_originesExplosion.push_back(mesurerCentreRectangle(imgExpl, sf::IntRect(i * largCaseExpl, 0, largCaseExpl, hautCaseExpl)));
-            }
-        }
-
-        m_aOriginePersonnalisee = (!m_originesDeplacement.empty() && !m_originesExplosion.empty());
     }
     else {
         if (!m_animDeplacement.chargerPlanche(
@@ -200,6 +88,11 @@ bool Projectile::initialiser(const sf::Vector2f& positionDepart, const sf::Vecto
             return false;
         }
     }
+
+    const OriginesProjectileCache& cacheOrigines = GestionnaireSprites::obtenirOriginesProjectile(m_type);
+    m_originesDeplacement = cacheOrigines.deplacement;
+    m_originesExplosion = cacheOrigines.explosion;
+    m_aOriginePersonnalisee = cacheOrigines.aOriginePersonnalisee;
 
     m_position = positionDepart;
 
@@ -226,8 +119,6 @@ bool Projectile::initialiser(const sf::Vector2f& positionDepart, const sf::Vecto
     return true;
 }
 
-
-
 void Projectile::appliquerEtatReseau(const sf::Vector2f& position, const sf::Vector2f& direction, bool enExplosion) {
     m_position = position;
     m_direction = direction;
@@ -235,7 +126,9 @@ void Projectile::appliquerEtatReseau(const sf::Vector2f& position, const sf::Vec
     constexpr float RAD_TO_DEG = 57.2957795f;
     float absX = std::max(0.001f, std::abs(m_direction.x));
     float angleElevation = std::atan2(m_direction.y, absX) * RAD_TO_DEG;
-    m_angleDegres = m_versLaDroite ? angleElevation : -angleElevation;
+    m_angleDegres = (m_type == TypeProjectile::VoleeFlechesLeafRanger)
+        ? 0.0f
+        : (m_versLaDroite ? angleElevation : -angleElevation);
 
     if (enExplosion && !m_enExplosion) {
         declencherExplosion();
@@ -361,7 +254,6 @@ void Projectile::mettreAJourSprite() {
     }
 }
 
-
 sf::FloatRect Projectile::getHitbox() const {
     if (m_type == TypeProjectile::VoleeFlechesLeafRanger) {
         if (m_degatsVoleeAppliques || m_animDeplacement.getIndexActuel() < 2) {
@@ -377,8 +269,6 @@ sf::FloatRect Projectile::getHitbox() const {
     }
     return sf::FloatRect(m_position.x - 16.0f, m_position.y - 16.0f, 32.0f, 32.0f);
 }
-
-
 
 TypeProjectile Projectile::getType() const {
     return m_type;
@@ -405,8 +295,6 @@ int Projectile::getDegats() const {
         ? AppConstants::DEGATS_ORBE_SORCIERE
         : AppConstants::DEGATS_FIREBALL;
 }
-
-
 
 bool Projectile::estProjectileHeros() const {
     return m_type == TypeProjectile::FlecheLeafRanger || m_type == TypeProjectile::VoleeFlechesLeafRanger;
@@ -446,47 +334,6 @@ void Projectile::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) cons
         }
     }
 }
-
-
-sf::Vector2f Projectile::mesurerAncrageGaucheRectangle(const sf::Image& img, const sf::IntRect& rect) {
-    if (rect.width <= 0 || rect.height <= 0) {
-        return sf::Vector2f(128.0f, 64.0f);
-    }
-
-    unsigned int debutX = static_cast<unsigned int>(std::max(0, rect.left));
-    unsigned int debutY = static_cast<unsigned int>(std::max(0, rect.top));
-    unsigned int finX = std::min(img.getSize().x, debutX + static_cast<unsigned int>(rect.width));
-    unsigned int finY = std::min(img.getSize().y, debutY + static_cast<unsigned int>(rect.height));
-
-    unsigned int minLocalX = static_cast<unsigned int>(rect.width);
-    unsigned int minLocalY = static_cast<unsigned int>(rect.height);
-    unsigned int maxLocalY = 0;
-    bool trouve = false;
-
-    for (unsigned int y = debutY; y < finY; ++y) {
-        for (unsigned int x = debutX; x < finX; ++x) {
-            if (img.getPixel(x, y).a > 15) {
-                unsigned int lx = x - debutX;
-                unsigned int ly = y - debutY;
-                if (lx < minLocalX) minLocalX = lx;
-                if (ly < minLocalY) minLocalY = ly;
-                if (ly > maxLocalY) maxLocalY = ly;
-                trouve = true;
-            }
-        }
-    }
-
-    if (!trouve) {
-        return sf::Vector2f(static_cast<float>(rect.width) * 0.5f, static_cast<float>(rect.height) * 0.5f);
-    }
-
-    return sf::Vector2f(
-        static_cast<float>(minLocalX),
-        (static_cast<float>(minLocalY) + static_cast<float>(maxLocalY)) * 0.5f
-    );
-}
-
-
 
 void Projectile::setPositionX(float x) {
     m_position.x = x;

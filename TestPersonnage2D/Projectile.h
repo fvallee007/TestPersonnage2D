@@ -1,6 +1,7 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <cstddef>
+#include <vector>
 #include "Animation.h"
 
 enum class TypeProjectile {
@@ -51,12 +52,7 @@ public:
     void setPositionX(float x);
 
 private:
-
-
     void mettreAJourSprite();
-    static sf::Vector2f mesurerCentreRectangle(const sf::Image& img, const sf::IntRect& rect);
-    static sf::Vector2f mesurerAncrageGaucheRectangle(const sf::Image& img, const sf::IntRect& rect);
-
 
 private:
     TypeProjectile m_type;
@@ -66,7 +62,6 @@ private:
 
     std::vector<sf::Vector2f> m_originesDeplacement;
     std::vector<sf::Vector2f> m_originesExplosion;
-
 
     bool m_aOriginePersonnalisee;
 
@@ -78,6 +73,4 @@ private:
     bool m_detruit;
 
     bool m_degatsVoleeAppliques;
-
-
 };

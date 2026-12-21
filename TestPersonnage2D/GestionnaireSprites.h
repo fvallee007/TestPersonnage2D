@@ -3,6 +3,7 @@
 #include <memory>
 #include <string>
 #include <unordered_map>
+#include <vector>
 #include "Animation.h"
 #include "ProtocoleReseau.h"
 
@@ -11,6 +12,8 @@ enum class ModeChargementSprite {
     LigneGrille,
     SequenceNumerotee
 };
+
+enum class TypeProjectile;
 
 struct DefinitionSpriteIdleMinion {
     ModeChargementSprite mode = ModeChargementSprite::PlancheHorizontale;
@@ -27,6 +30,12 @@ struct DefinitionSpriteIdleMinion {
     bool regardeGaucheParDefaut = false;
 };
 
+struct OriginesProjectileCache {
+    std::vector<sf::Vector2f> deplacement;
+    std::vector<sf::Vector2f> explosion;
+    bool aOriginePersonnalisee = false;
+};
+
 class GestionnaireSprites {
 public:
     GestionnaireSprites() = default;
@@ -40,8 +49,14 @@ public:
     static DefinitionSpriteIdleMinion getDefinitionIdleMinion(TypeMinionAssignation type);
     static bool chargerAnimationIdleMinion(Animation& anim, TypeMinionAssignation type);
 
+    // Cache d'origines précalculées pour les projectiles (évite les scans sf::Image à chaque tir)
+    static const OriginesProjectileCache& obtenirOriginesProjectile(TypeProjectile type);
+
     std::size_t getNombreTexturesEnCache() const { return m_cacheTextures.size(); }
 
 private:
+    static sf::Vector2f mesurerCentreRectangle(const sf::Image& img, const sf::IntRect& rect);
+    static sf::Vector2f mesurerAncrageGaucheRectangle(const sf::Image& img, const sf::IntRect& rect);
+
     std::unordered_map<std::string, std::unique_ptr<sf::Texture>> m_cacheTextures;
 };
