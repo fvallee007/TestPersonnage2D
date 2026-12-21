@@ -177,6 +177,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClInclude>
     <ClInclude Include="GestionnaireSessionReseau.h" />
+    <ClInclude Include="GestionnaireSprites.h" />
     <ClInclude Include="GestionnaireTransitions.h" />
     <ClInclude Include="GestionnaireTrophees.h" />
     <ClInclude Include="Golem.h" />
@@ -236,6 +237,7 @@
     <ClCompile Include="GestionnaireProjectiles.cpp" />
     <ClCompile Include="GestionnaireReseau.cpp" />
     <ClCompile Include="GestionnaireSessionReseau.cpp" />
+    <ClCompile Include="GestionnaireSprites.cpp" />
     <ClCompile Include="GestionnaireTransitions.cpp" />
     <ClCompile Include="GestionnaireTrophees.cpp" />
     <ClCompile Include="Golem.cpp" />

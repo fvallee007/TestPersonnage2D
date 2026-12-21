@@ -1,5 +1,6 @@
 #include "ApercuCombattant.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 
@@ -307,94 +308,37 @@ bool ApercuCombattant::initialiser() {
         m.echelle = AppConstants::ECHELLE_GOLEM;
     }
 
-    // --- Portraits Idle des Minions (HUD de combat) ---
-    // 0. ChauveSouris
-    {
-        auto& m = m_modelesMinions[0];
-        m.charge = m.animIdle.chargerPlanche(AppConstants::CHEMIN_BAT_FLY, AppConstants::NB_PLANS_BAT_FLY, AppConstants::DUREE_PLAN_BAT_FLY, true);
-        calculerPivotsPieds(AppConstants::CHEMIN_BAT_FLY, AppConstants::NB_PLANS_BAT_FLY, m.pivotsX, m.basPiedsY);
-        m.echelle = 1.45f;
-        m.decalageY = -8.0f;
-    }
-    // 1. Slime
-    {
-        auto& m = m_modelesMinions[1];
-        m.charge = m.animIdle.chargerPlanche(AppConstants::CHEMIN_SLIME_IDLE, AppConstants::NB_PLANS_SLIME_IDLE, AppConstants::DUREE_PLAN_SLIME_IDLE, true);
-        calculerPivotsPieds(AppConstants::CHEMIN_SLIME_IDLE, AppConstants::NB_PLANS_SLIME_IDLE, m.pivotsX, m.basPiedsY);
-        m.echelle = 1.20f;
-        m.decalageY = -12.0f;
-    }
-    // 2. Rat
-    {
-        auto& m = m_modelesMinions[2];
-        m.charge = m.animIdle.chargerPlanche(AppConstants::CHEMIN_RAT_IDLE, AppConstants::NB_PLANS_RAT_IDLE, AppConstants::DUREE_PLAN_RAT_IDLE, true);
-        calculerPivotsPieds(AppConstants::CHEMIN_RAT_IDLE, AppConstants::NB_PLANS_RAT_IDLE, m.pivotsX, m.basPiedsY);
-        m.echelle = 1.25f;
-        m.decalageY = -6.0f;
-    }
-    // 3. Mimic
-    {
-        auto& m = m_modelesMinions[3];
-        m.charge = m.animIdle.chargerPlanche(AppConstants::CHEMIN_MIMIC_IDLE_TRANSFORMED, AppConstants::NB_PLANS_MIMIC_IDLE_TRANSFORMED, AppConstants::DUREE_PLAN_MIMIC_IDLE_TRANSFORMED, true);
-        calculerPivotsPieds(AppConstants::CHEMIN_MIMIC_IDLE_TRANSFORMED, AppConstants::NB_PLANS_MIMIC_IDLE_TRANSFORMED, m.pivotsX, m.basPiedsY);
-        m.echelle = 1.35f;
-        m.decalageY = -6.0f;
-    }
-    // 4. Squelette
-    {
-        auto& m = m_modelesMinions[4];
-        m.charge = m.animIdle.chargerPlanche(AppConstants::CHEMIN_SQUELETTE_IDLE, AppConstants::NB_PLANS_SQUELETTE_IDLE, AppConstants::DUREE_PLAN_SQUELETTE_IDLE, true);
-        calculerPivotsPieds(AppConstants::CHEMIN_SQUELETTE_IDLE, AppConstants::NB_PLANS_SQUELETTE_IDLE, m.pivotsX, m.basPiedsY);
-        m.echelle = 1.50f;
-    }
-    // 5. Undead (NightBorne)
-    {
-        auto& m = m_modelesMinions[5];
-        m.charge = m.animIdle.chargerLigneGrille(
-            AppConstants::CHEMIN_UNDEAD_SHEET, AppConstants::COLONNES_UNDEAD_SHEET, AppConstants::LIGNES_UNDEAD_SHEET,
-            AppConstants::LIGNE_UNDEAD_IDLE, AppConstants::NB_PLANS_UNDEAD_IDLE, AppConstants::DUREE_PLAN_UNDEAD_IDLE, true
-        );
-        calculerPivotsGrille(
-            AppConstants::CHEMIN_UNDEAD_SHEET, AppConstants::COLONNES_UNDEAD_SHEET, AppConstants::LIGNES_UNDEAD_SHEET,
-            AppConstants::LIGNE_UNDEAD_IDLE, AppConstants::NB_PLANS_UNDEAD_IDLE, m.pivotsX, m.basPiedsY
-        );
-        m.echelle = 1.35f;
-    }
-    // 6. FireDemon (séquence 001.png..006.png, orienté vers la gauche par défaut)
-    {
-        auto& m = m_modelesMinions[6];
-        m.charge = m.animIdle.chargerSequenceNumerotee(
-            AppConstants::CHEMIN_FIRE_DEMON_IDLE,
-            AppConstants::NB_PLANS_FIRE_DEMON_IDLE,
-            1,
-            3,
-            AppConstants::DUREE_PLAN_FIRE_DEMON_IDLE,
-            true
-        );
-        m.echelle = 0.72f;
-        m.regardeGaucheParDefaut = true;
-    }
-    // 7. LittleWorm (planche droite, grille 8x8, ligne 0, 8 plans)
-    {
-        auto& m = m_modelesMinions[7];
-        const std::string cheminLw = "assets/Monsters/LittleWorm/Worm Sprite Sheet - Right.png";
-        m.charge = m.animIdle.chargerLigneGrille(cheminLw, 8, 8, 0, 8, 0.12f, true);
+    // --- Portraits Idle des Minions (HUD de combat via GestionnaireSprites) ---
+    constexpr std::array<TypeMinionAssignation, 9> ORDRE_MINIONS = {
+        TypeMinionAssignation::ChauveSouris,
+        TypeMinionAssignation::Slime,
+        TypeMinionAssignation::Rat,
+        TypeMinionAssignation::Mimic,
+        TypeMinionAssignation::Squelette,
+        TypeMinionAssignation::Undead,
+        TypeMinionAssignation::FireDemon,
+        TypeMinionAssignation::LittleWorm,
+        TypeMinionAssignation::Minotaure
+    };
+
+    for (std::size_t i = 0; i < ORDRE_MINIONS.size(); ++i) {
+        const TypeMinionAssignation type = ORDRE_MINIONS[i];
+        const DefinitionSpriteIdleMinion def = GestionnaireSprites::getDefinitionIdleMinion(type);
+        auto& m = m_modelesMinions[i];
+
+        m.charge = GestionnaireSprites::chargerAnimationIdleMinion(m.animIdle, type);
+        m.echelle = def.echellePortrait;
+        m.decalageY = def.decalageYPortrait;
+        m.regardeGaucheParDefaut = def.regardeGaucheParDefaut;
+
         if (m.charge) {
-            calculerPivotsGrille(cheminLw, 8, 8, 0, 8, m.pivotsX, m.basPiedsY);
+            if (def.mode == ModeChargementSprite::PlancheHorizontale) {
+                calculerPivotsPieds(def.chemin, def.nbPlans, m.pivotsX, m.basPiedsY);
+            }
+            else if (def.mode == ModeChargementSprite::LigneGrille) {
+                calculerPivotsGrille(def.chemin, def.colonnes, def.lignes, def.ligneCible, def.nbPlans, m.pivotsX, m.basPiedsY);
+            }
         }
-        m.echelle = 1.75f;
-        m.decalageY = -10.0f;
-    }
-    // 8. Minotaure (orienté vers la gauche par défaut sur la spritesheet 16x3)
-    {
-        auto& m = m_modelesMinions[8];
-        const std::string cheminMinotaure = "assets/Monsters/Minotaure/minotaur_288x160_SpriteSheet.png";
-        m.charge = m.animIdle.chargerLigneGrille(cheminMinotaure, 16, 3, 0, 16, 0.08f, true);
-        if (m.charge) {
-            calculerPivotsGrille(cheminMinotaure, 16, 3, 0, 16, m.pivotsX, m.basPiedsY);
-        }
-        m.echelle = 0.56f;
-        m.regardeGaucheParDefaut = true;
     }
 
     return true;
