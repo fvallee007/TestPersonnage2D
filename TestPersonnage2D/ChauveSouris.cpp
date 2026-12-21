@@ -1,5 +1,6 @@
 #include "ChauveSouris.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 
@@ -33,8 +34,7 @@ ChauveSouris::ChauveSouris()
 bool ChauveSouris::initialiser(const sf::Font& police) {
     initialiserBase(&police);
 
-    if (!m_animFly.chargerPlanche(
-        AppConstants::CHEMIN_BAT_FLY, AppConstants::NB_PLANS_BAT_FLY, AppConstants::DUREE_PLAN_BAT_FLY, true)) {
+    if (!GestionnaireSprites::chargerAnimationIdleMinion(m_animFly, TypeMinionAssignation::ChauveSouris)) {
         return false;
     }
 
@@ -94,7 +94,7 @@ void ChauveSouris::reinitialiserCombat() {
 
 void ChauveSouris::invoquerEnVol(float positionX, bool regardeADroite) {
     reinitialiserStatsVie();
-    float posClampedX = std::clamp(positionX, 80.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 80.0f);
+    float posClampedX = std::clamp(positionX, 80.0f, static_cast<float>(AppConstants::LARGEUR_MONDE) - 80.0f);
     m_position = sf::Vector2f(posClampedX, 135.0f);
     m_vitesse = sf::Vector2f(0.0f, 0.0f);
     m_regardeADroite = regardeADroite;
@@ -352,7 +352,7 @@ void ChauveSouris::mettreAJour(
 
     if (m_etat == EtatChauveSouris::Hurt) {
         m_position += m_vitesse * dt;
-        m_position.x = std::clamp(m_position.x, 70.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - 70.0f);
+        m_position.x = std::clamp(m_position.x, 70.0f, static_cast<float>(AppConstants::LARGEUR_MONDE) - 70.0f);
         m_position.y = std::clamp(m_position.y, 85.0f, AppConstants::POSITION_SOL_Y - 40.0f);
         m_animHurt.mettreAJour(dt);
         if (m_animHurt.estTerminee()) {
@@ -366,7 +366,7 @@ void ChauveSouris::mettreAJour(
         ? AppConstants::ALTITUDE_PATROUILLE_PLATEFORME_CHAUVE_SOURIS_Y
         : AppConstants::ALTITUDE_PATROUILLE_CHAUVE_SOURIS_Y;
 
-    const float largeurArene = static_cast<float>(AppConstants::LARGEUR_FENETRE);
+    const float largeurArene = static_cast<float>(AppConstants::LARGEUR_MONDE);
     const float margeBordX = 65.0f;
     auto calculerPositionAttenteX = [&]() -> float {
         float coteEffectif = m_cotePatrouille;

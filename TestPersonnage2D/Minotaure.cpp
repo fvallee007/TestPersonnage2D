@@ -4,10 +4,6 @@
 #include <cmath>
 
 namespace {
-    constexpr const char* CHEMIN_MINOTAURE = "assets/Monsters/Minotaure/minotaur_288x160_SpriteSheet.png";
-    constexpr int COLONNES_GRILLE = 16;
-    constexpr int LIGNES_GRILLE = 3;
-
     constexpr int NB_PLANS_LIGNE_0_IDLE = 16;
     constexpr int NB_PLANS_LIGNE_1_MARCHE = 12;
     constexpr int NB_PLANS_LIGNE_2_ATTAQUE = 16;
@@ -62,18 +58,28 @@ Minotaure::Minotaure()
     m_position = sf::Vector2f(0.0f, AppConstants::POSITION_SOL_Y);
 }
 
-bool Minotaure::initialiser(const sf::Font* police) {
+bool Minotaure::initialiser(const sf::Font* police, GestionnaireSprites* sprites) {
     initialiserBase(police);
 
-    if (!m_texture.loadFromFile(CHEMIN_MINOTAURE)) {
+    const DefinitionSpriteIdleMinion defIdle = GestionnaireSprites::getDefinitionIdleMinion(TypeMinionAssignation::Minotaure);
+
+    if (sprites != nullptr) {
+        m_texture = sprites->obtenirTexture(defIdle.chemin);
+    }
+    else {
+        static GestionnaireSprites cacheLocal;
+        m_texture = cacheLocal.obtenirTexture(defIdle.chemin);
+    }
+
+    if (!m_texture) {
         return false;
     }
 
-    sf::Vector2u taille = m_texture.getSize();
-    m_largeurFrame = static_cast<int>(taille.x) / COLONNES_GRILLE;
-    m_hauteurFrame = static_cast<int>(taille.y) / LIGNES_GRILLE;
+    sf::Vector2u taille = m_texture->getSize();
+    m_largeurFrame = static_cast<int>(taille.x) / defIdle.colonnes;
+    m_hauteurFrame = static_cast<int>(taille.y) / defIdle.lignes;
 
-    m_sprite.setTexture(m_texture, true);
+    m_sprite.setTexture(*m_texture, true);
     mettreAJourSprite();
     return true;
 }
@@ -254,11 +260,11 @@ void Minotaure::appliquerEtatReseau(sf::Vector2f position, bool regardeADroite, 
 }
 
 void Minotaure::mettreAJourSprite() {
-    if (m_etat == EtatMinotaure::Termine) {
+    if (m_etat == EtatMinotaure::Termine || !m_texture) {
         return;
     }
 
-    m_sprite.setTexture(m_texture, true);
+    m_sprite.setTexture(*m_texture, true);
 
     int ligne = 0;
     int col = 0;

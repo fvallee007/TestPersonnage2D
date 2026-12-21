@@ -1,5 +1,6 @@
 #include "Mimic.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 #include <iostream>
@@ -89,11 +90,16 @@ bool Mimic::initialiser(const sf::Font* police) {
         return true;
         };
 
+    const DefinitionSpriteIdleMinion defIdle = GestionnaireSprites::getDefinitionIdleMinion(TypeMinionAssignation::Mimic);
+    if (!GestionnaireSprites::chargerAnimationIdleMinion(m_animIdleTransformed, TypeMinionAssignation::Mimic)) {
+        journaliserDebugMimic("[Mimic::initialiser] ECHEC du chargement de l'animation IdleTransformed via GestionnaireSprites : " + defIdle.chemin);
+        return false;
+    }
+
     if (!chargerAvecLog(m_animIdleClosed, AppConstants::CHEMIN_MIMIC_IDLE_CLOSED, AppConstants::NB_PLANS_MIMIC_IDLE_CLOSED, AppConstants::DUREE_PLAN_MIMIC_IDLE_CLOSED, true) ||
         !chargerAvecLog(m_animOpening, AppConstants::CHEMIN_MIMIC_OPENING, AppConstants::NB_PLANS_MIMIC_OPENING, AppConstants::DUREE_PLAN_MIMIC_OPENING, false) ||
         !chargerAvecLog(m_animIdleOpen, AppConstants::CHEMIN_MIMIC_IDLE_OPEN, AppConstants::NB_PLANS_MIMIC_IDLE_OPEN, AppConstants::DUREE_PLAN_MIMIC_IDLE_OPEN, true) ||
         !chargerAvecLog(m_animTransform, AppConstants::CHEMIN_MIMIC_TRANSFORM, AppConstants::NB_PLANS_MIMIC_TRANSFORM, AppConstants::DUREE_PLAN_MIMIC_TRANSFORM, false) ||
-        !chargerAvecLog(m_animIdleTransformed, AppConstants::CHEMIN_MIMIC_IDLE_TRANSFORMED, AppConstants::NB_PLANS_MIMIC_IDLE_TRANSFORMED, AppConstants::DUREE_PLAN_MIMIC_IDLE_TRANSFORMED, true) ||
         !chargerAvecLog(m_animWalk, AppConstants::CHEMIN_MIMIC_WALK, AppConstants::NB_PLANS_MIMIC_WALK, AppConstants::DUREE_PLAN_MIMIC_WALK, true) ||
         !chargerAvecLog(m_animAttack1, AppConstants::CHEMIN_MIMIC_ATTACK1, AppConstants::NB_PLANS_MIMIC_ATTACK1, AppConstants::DUREE_PLAN_MIMIC_ATTACK1, false) ||
         !chargerAvecLog(m_animAttack2, AppConstants::CHEMIN_MIMIC_ATTACK2, AppConstants::NB_PLANS_MIMIC_ATTACK2, AppConstants::DUREE_PLAN_MIMIC_ATTACK2, false) ||
@@ -106,7 +112,7 @@ bool Mimic::initialiser(const sf::Font* police) {
     calculerBasPixelsVisibles(AppConstants::CHEMIN_MIMIC_OPENING, AppConstants::NB_PLANS_MIMIC_OPENING, m_basOpeningY);
     calculerBasPixelsVisibles(AppConstants::CHEMIN_MIMIC_IDLE_OPEN, AppConstants::NB_PLANS_MIMIC_IDLE_OPEN, m_basIdleOpenY);
     calculerBasPixelsVisibles(AppConstants::CHEMIN_MIMIC_TRANSFORM, AppConstants::NB_PLANS_MIMIC_TRANSFORM, m_basTransformY);
-    calculerBasPixelsVisibles(AppConstants::CHEMIN_MIMIC_IDLE_TRANSFORMED, AppConstants::NB_PLANS_MIMIC_IDLE_TRANSFORMED, m_basIdleTransformedY);
+    calculerBasPixelsVisibles(defIdle.chemin, defIdle.nbPlans, m_basIdleTransformedY);
     calculerBasPixelsVisibles(AppConstants::CHEMIN_MIMIC_WALK, AppConstants::NB_PLANS_MIMIC_WALK, m_basWalkY);
     calculerBasPixelsVisibles(AppConstants::CHEMIN_MIMIC_ATTACK1, AppConstants::NB_PLANS_MIMIC_ATTACK1, m_basAttack1Y);
     calculerBasPixelsVisibles(AppConstants::CHEMIN_MIMIC_ATTACK2, AppConstants::NB_PLANS_MIMIC_ATTACK2, m_basAttack2Y);
@@ -120,7 +126,7 @@ bool Mimic::initialiser(const sf::Font* police) {
 void Mimic::faireApparaitreA(sf::Vector2f positionSol, bool regardeADroite) {
     float demiLargeur = AppConstants::HURTBOX_MIMIC_LARGEUR / 2.0f;
     float minX = demiLargeur + 20.0f;
-    float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 20.0f;
+    float maxX = static_cast<float>(AppConstants::LARGEUR_MONDE) - demiLargeur - 20.0f;
 
     m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), std::min(positionSol.y, AppConstants::POSITION_SOL_Y));
     m_vitesse = sf::Vector2f(0.0f, 0.0f);
@@ -314,7 +320,7 @@ void Mimic::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     appliquerGraviteEtPlateformes(dt, plateformes);
 
     float demiLargeur = AppConstants::HURTBOX_MIMIC_LARGEUR / 2.0f;
-    m_position.x = std::clamp(m_position.x, demiLargeur + 10.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 10.0f);
+    m_position.x = std::clamp(m_position.x, demiLargeur + 10.0f, static_cast<float>(AppConstants::LARGEUR_MONDE) - demiLargeur - 10.0f);
 
     mettreAJourSprite();
 }

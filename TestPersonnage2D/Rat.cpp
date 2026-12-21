@@ -1,5 +1,6 @@
 #include "Rat.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 
@@ -65,7 +66,8 @@ void Rat::calculerBasPixelsVisibles(const std::string& cheminFichier, int nbPlan
 bool Rat::initialiser(const sf::Font* police) {
     initialiserBase(police);
 
-    if (!m_animIdle.chargerPlanche(AppConstants::CHEMIN_RAT_IDLE, AppConstants::NB_PLANS_RAT_IDLE, AppConstants::DUREE_PLAN_RAT_IDLE, true)) {
+    const DefinitionSpriteIdleMinion defIdle = GestionnaireSprites::getDefinitionIdleMinion(TypeMinionAssignation::Rat);
+    if (!GestionnaireSprites::chargerAnimationIdleMinion(m_animIdle, TypeMinionAssignation::Rat)) {
         return false;
     }
     if (!m_animRun.chargerPlanche(AppConstants::CHEMIN_RAT_RUN, AppConstants::NB_PLANS_RAT_RUN, AppConstants::DUREE_PLAN_RAT_RUN, true)) {
@@ -81,7 +83,7 @@ bool Rat::initialiser(const sf::Font* police) {
         return false;
     }
 
-    calculerBasPixelsVisibles(AppConstants::CHEMIN_RAT_IDLE, AppConstants::NB_PLANS_RAT_IDLE, m_basIdleY);
+    calculerBasPixelsVisibles(defIdle.chemin, defIdle.nbPlans, m_basIdleY);
     calculerBasPixelsVisibles(AppConstants::CHEMIN_RAT_RUN, AppConstants::NB_PLANS_RAT_RUN, m_basRunY);
     calculerBasPixelsVisibles(AppConstants::CHEMIN_RAT_ATTACK, AppConstants::NB_PLANS_RAT_ATTACK, m_basAttackY);
     calculerBasPixelsVisibles(AppConstants::CHEMIN_RAT_HURT, AppConstants::NB_PLANS_RAT_HURT, m_basHurtY);
@@ -94,7 +96,7 @@ bool Rat::initialiser(const sf::Font* police) {
 void Rat::faireApparaitreA(sf::Vector2f positionSol, bool regardeADroite) {
     float demiLargeur = AppConstants::HURTBOX_RAT_LARGEUR / 2.0f;
     float minX = demiLargeur + 20.0f;
-    float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 20.0f;
+    float maxX = static_cast<float>(AppConstants::LARGEUR_MONDE) - demiLargeur - 20.0f;
 
     m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), std::min(positionSol.y, AppConstants::POSITION_SOL_Y));
     m_vitesse = sf::Vector2f(0.0f, 0.0f);
@@ -230,7 +232,7 @@ void Rat::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     appliquerGraviteEtPlateformes(dt, plateformes);
 
     float demiLargeur = AppConstants::HURTBOX_RAT_LARGEUR / 2.0f;
-    m_position.x = std::clamp(m_position.x, demiLargeur + 10.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 10.0f);
+    m_position.x = std::clamp(m_position.x, demiLargeur + 10.0f, static_cast<float>(AppConstants::LARGEUR_MONDE) - demiLargeur - 10.0f);
 
     mettreAJourSprite();
 }

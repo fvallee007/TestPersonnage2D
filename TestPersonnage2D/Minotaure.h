@@ -3,6 +3,7 @@
 #include "Minion.h"
 #include "GestionnaireAudio.h"
 #include "GestionnaireParticules.h"
+#include "GestionnaireSprites.h"
 
 enum class EtatMinotaure {
     Repos,
@@ -16,7 +17,7 @@ class Minotaure : public Minion {
 private:
     EtatMinotaure m_etat;
 
-    sf::Texture m_texture;
+    const sf::Texture* m_texture = nullptr;
     int m_largeurFrame;
     int m_hauteurFrame;
 
@@ -35,7 +36,7 @@ private:
 public:
     Minotaure();
 
-    bool initialiser(const sf::Font* police = nullptr);
+    bool initialiser(const sf::Font* police = nullptr, GestionnaireSprites* sprites = nullptr);
     void faireApparaitreA(sf::Vector2f positionSol, bool regardeADroite);
 
     void mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,

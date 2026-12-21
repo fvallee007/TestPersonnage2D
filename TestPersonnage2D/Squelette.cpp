@@ -1,5 +1,6 @@
 #include "Squelette.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 
@@ -23,12 +24,10 @@ Squelette::Squelette()
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_SQUELETTE_X, AppConstants::POSITION_SOL_Y);
 }
 
-
-
 bool Squelette::initialiser(const sf::Font* police) {
     initialiserBase(police);
 
-    if (!m_animIdle.chargerPlanche(AppConstants::CHEMIN_SQUELETTE_IDLE, AppConstants::NB_PLANS_SQUELETTE_IDLE, AppConstants::DUREE_PLAN_SQUELETTE_IDLE, true)) {
+    if (!GestionnaireSprites::chargerAnimationIdleMinion(m_animIdle, TypeMinionAssignation::Squelette)) {
         return false;
     }
     if (!m_animWalk.chargerPlanche(AppConstants::CHEMIN_SQUELETTE_WALK, AppConstants::NB_PLANS_SQUELETTE_WALK, AppConstants::DUREE_PLAN_SQUELETTE_WALK, true)) {
@@ -54,7 +53,7 @@ bool Squelette::initialiser(const sf::Font* police) {
 void Squelette::invoquerA(sf::Vector2f positionSol, bool regardeADroite) {
     float demiLargeur = AppConstants::HURTBOX_SQUELETTE_LARGEUR / 2.0f;
     float minX = demiLargeur + 24.0f;
-    float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 24.0f;
+    float maxX = static_cast<float>(AppConstants::LARGEUR_MONDE) - demiLargeur - 24.0f;
 
     m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), std::min(positionSol.y, AppConstants::POSITION_SOL_Y));
     m_vitesse = sf::Vector2f(0.0f, 0.0f);
@@ -77,8 +76,6 @@ void Squelette::invoquerA(sf::Vector2f positionSol, bool regardeADroite) {
     m_animReact.reinitialiser();
     mettreAJourSprite();
 }
-
-
 
 void Squelette::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     const std::vector<sf::FloatRect>& plateformes,
@@ -220,13 +217,10 @@ void Squelette::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMor
     appliquerGraviteEtPlateformes(dt, plateformes);
 
     float demiLargeur = AppConstants::HURTBOX_SQUELETTE_LARGEUR / 2.0f;
-    m_position.x = std::clamp(m_position.x, demiLargeur + 14.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 14.0f);
+    m_position.x = std::clamp(m_position.x, demiLargeur + 14.0f, static_cast<float>(AppConstants::LARGEUR_MONDE) - demiLargeur - 14.0f);
 
     mettreAJourSprite();
 }
-
-
-
 
 void Squelette::mettreAJourSprite() {
     if (m_etat == EtatSquelette::Termine) {
@@ -283,8 +277,6 @@ void Squelette::mettreAJourSprite() {
         m_sprite.setColor(sf::Color::White);
     }
 }
-
-
 
 void Squelette::dessiner(sf::RenderTarget& cible) const {
     if (m_etat == EtatSquelette::Termine) {
@@ -346,7 +338,6 @@ void Squelette::subirDegats(int degats, GestionnaireAudio* audio) {
     }
 }
 
-
 void Squelette::appliquerEtatReseau(sf::Vector2f position, bool regardeADroite, int indexEtat, int pointsDeVie, int pointsDeVieMax, float dt) {
     m_position = position;
     m_regardeADroite = regardeADroite;
@@ -385,8 +376,6 @@ void Squelette::appliquerEtatReseau(sf::Vector2f position, bool regardeADroite, 
 
     mettreAJourSprite();
 }
-
-
 
 void Squelette::tuerInstantane(GestionnaireAudio* audio) {
     if (!estVivant() && m_etat != EtatSquelette::Invocation) {

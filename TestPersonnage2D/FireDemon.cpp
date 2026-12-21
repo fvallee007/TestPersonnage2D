@@ -1,5 +1,6 @@
 #include "FireDemon.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 #include <iomanip>
@@ -76,13 +77,8 @@ void FireDemon::calculerBasPixelsSequence(
 bool FireDemon::initialiser(const sf::Font* police) {
     initialiserBase(police);
 
-    if (!m_animIdle.chargerSequenceNumerotee(
-        AppConstants::CHEMIN_FIRE_DEMON_IDLE,
-        AppConstants::NB_PLANS_FIRE_DEMON_IDLE,
-        1,
-        3,
-        AppConstants::DUREE_PLAN_FIRE_DEMON_IDLE,
-        true)) {
+    const DefinitionSpriteIdleMinion defIdle = GestionnaireSprites::getDefinitionIdleMinion(TypeMinionAssignation::FireDemon);
+    if (!GestionnaireSprites::chargerAnimationIdleMinion(m_animIdle, TypeMinionAssignation::FireDemon)) {
         return false;
     }
     if (!m_animWalk.chargerSequenceNumerotee(
@@ -122,7 +118,7 @@ bool FireDemon::initialiser(const sf::Font* police) {
         return false;
     }
 
-    calculerBasPixelsSequence(AppConstants::CHEMIN_FIRE_DEMON_IDLE, AppConstants::NB_PLANS_FIRE_DEMON_IDLE, m_basIdleY);
+    calculerBasPixelsSequence(defIdle.chemin, defIdle.nbPlans, m_basIdleY);
     calculerBasPixelsSequence(AppConstants::CHEMIN_FIRE_DEMON_WALK, AppConstants::NB_PLANS_FIRE_DEMON_WALK, m_basWalkY);
     calculerBasPixelsSequence(AppConstants::CHEMIN_FIRE_DEMON_ATTACK, AppConstants::NB_PLANS_FIRE_DEMON_ATTACK, m_basAttackY);
     calculerBasPixelsSequence(AppConstants::CHEMIN_FIRE_DEMON_HURT, AppConstants::NB_PLANS_FIRE_DEMON_HURT, m_basHurtY);
@@ -132,11 +128,10 @@ bool FireDemon::initialiser(const sf::Font* police) {
     return true;
 }
 
-
 void FireDemon::faireApparaitreA(sf::Vector2f positionSol, bool regardeADroite) {
     float demiLargeur = AppConstants::HURTBOX_FIRE_DEMON_LARGEUR / 2.0f;
     float minX = demiLargeur + 20.0f;
-    float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 20.0f;
+    float maxX = static_cast<float>(AppConstants::LARGEUR_MONDE) - demiLargeur - 20.0f;
 
     m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), std::min(positionSol.y, AppConstants::POSITION_SOL_Y));
     m_vitesse = sf::Vector2f(0.0f, 0.0f);
@@ -280,7 +275,7 @@ void FireDemon::mettreAJour(
     m_position.x = std::clamp(
         m_position.x,
         demiLargeur + 10.0f,
-        static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 10.0f
+        static_cast<float>(AppConstants::LARGEUR_MONDE) - demiLargeur - 10.0f
     );
 
     mettreAJourSprite();
@@ -332,7 +327,6 @@ void FireDemon::mettreAJourSprite() {
     m_sprite.setScale(echelleX, AppConstants::ECHELLE_FIRE_DEMON);
     m_sprite.setPosition(m_position.x, m_position.y + AppConstants::OFFSET_SOL_FIRE_DEMON_Y);
 }
-
 
 void FireDemon::dessiner(sf::RenderTarget& cible) const {
     if (m_etat == EtatFireDemon::Termine) {

@@ -68,19 +68,28 @@ LittleWorm::LittleWorm()
     m_position = sf::Vector2f(0.0f, AppConstants::POSITION_SOL_Y);
 }
 
-bool LittleWorm::initialiser(const sf::Font* police) {
+bool LittleWorm::initialiser(const sf::Font* police, GestionnaireSprites* sprites) {
     initialiserBase(police);
 
-    if (!m_textureDroite.loadFromFile(CHEMIN_LITTLE_WORM_DROITE)) {
-        return false;
+    const DefinitionSpriteIdleMinion defIdle = GestionnaireSprites::getDefinitionIdleMinion(TypeMinionAssignation::LittleWorm);
+
+    if (sprites != nullptr) {
+        m_textureDroite = sprites->obtenirTexture(defIdle.chemin);
+        m_textureGauche = sprites->obtenirTexture(CHEMIN_LITTLE_WORM_GAUCHE);
     }
-    if (!m_textureGauche.loadFromFile(CHEMIN_LITTLE_WORM_GAUCHE)) {
+    else {
+        static GestionnaireSprites cacheLocal;
+        m_textureDroite = cacheLocal.obtenirTexture(defIdle.chemin);
+        m_textureGauche = cacheLocal.obtenirTexture(CHEMIN_LITTLE_WORM_GAUCHE);
+    }
+
+    if (!m_textureDroite || !m_textureGauche) {
         return false;
     }
 
-    sf::Vector2u taille = m_textureDroite.getSize();
-    m_largeurFrame = static_cast<int>(taille.x) / COLONNES_GRILLE;
-    m_hauteurFrame = static_cast<int>(taille.y) / LIGNES_GRILLE;
+    sf::Vector2u taille = m_textureDroite->getSize();
+    m_largeurFrame = static_cast<int>(taille.x) / defIdle.colonnes;
+    m_hauteurFrame = static_cast<int>(taille.y) / defIdle.lignes;
 
     mettreAJourSprite();
     mettreAJourSpritesTerre();
@@ -402,7 +411,11 @@ void LittleWorm::mettreAJourSprite() {
         return;
     }
 
-    const sf::Texture& tex = m_regardeADroite ? m_textureDroite : m_textureGauche;
+    const sf::Texture* texPtr = m_regardeADroite ? m_textureDroite : m_textureGauche;
+    if (!texPtr) {
+        return;
+    }
+    const sf::Texture& tex = *texPtr;
     m_sprite.setTexture(tex, true);
 
     int ligne = 0;
@@ -437,7 +450,11 @@ void LittleWorm::mettreAJourSpritesTerre() {
         return;
     }
 
-    const sf::Texture& tex = m_regardeADroite ? m_textureDroite : m_textureGauche;
+    const sf::Texture* texPtr = m_regardeADroite ? m_textureDroite : m_textureGauche;
+    if (!texPtr) {
+        return;
+    }
+    const sf::Texture& tex = *texPtr;
 
     int ligneFront = m_terreAnimee ? 6 : 4;
     int colFront = m_terreAnimee ? std::min(m_frameTerre, NB_PLANS_LIGNE_6_TERRE_FRONT - 1) : 0;

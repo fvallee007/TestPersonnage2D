@@ -3,6 +3,7 @@
 #include "Minion.h"
 #include "GestionnaireAudio.h"
 #include "GestionnaireParticules.h"
+#include "GestionnaireSprites.h"
 
 enum class EtatLittleWorm {
     Invocation,   // Monticule de terre apparaît et s'ouvre à la position de départ
@@ -18,8 +19,8 @@ class LittleWorm : public Minion {
 private:
     EtatLittleWorm m_etat;
 
-    sf::Texture m_textureDroite;
-    sf::Texture m_textureGauche;
+    const sf::Texture* m_textureDroite = nullptr;
+    const sf::Texture* m_textureGauche = nullptr;
     int m_largeurFrame;
     int m_hauteurFrame;
 
@@ -51,7 +52,7 @@ private:
 public:
     LittleWorm();
 
-    bool initialiser(const sf::Font* police = nullptr);
+    bool initialiser(const sf::Font* police = nullptr, GestionnaireSprites* sprites = nullptr);
     void invoquerA(sf::Vector2f positionSol, bool regardeADroite);
 
     void mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,

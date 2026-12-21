@@ -1,5 +1,6 @@
 #include "Undead.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 
@@ -75,14 +76,8 @@ void Undead::calculerBasPixelsGrille(
 bool Undead::initialiser(const sf::Font* police) {
     initialiserBase(police);
 
-    if (!m_animIdle.chargerLigneGrille(
-        AppConstants::CHEMIN_UNDEAD_SHEET,
-        AppConstants::COLONNES_UNDEAD_SHEET,
-        AppConstants::LIGNES_UNDEAD_SHEET,
-        AppConstants::LIGNE_UNDEAD_IDLE,
-        AppConstants::NB_PLANS_UNDEAD_IDLE,
-        AppConstants::DUREE_PLAN_UNDEAD_IDLE,
-        true)) {
+    const DefinitionSpriteIdleMinion defIdle = GestionnaireSprites::getDefinitionIdleMinion(TypeMinionAssignation::Undead);
+    if (!GestionnaireSprites::chargerAnimationIdleMinion(m_animIdle, TypeMinionAssignation::Undead)) {
         return false;
     }
     if (!m_animRun.chargerLigneGrille(
@@ -127,11 +122,11 @@ bool Undead::initialiser(const sf::Font* police) {
     }
 
     calculerBasPixelsGrille(
-        AppConstants::CHEMIN_UNDEAD_SHEET,
-        AppConstants::COLONNES_UNDEAD_SHEET,
-        AppConstants::LIGNES_UNDEAD_SHEET,
-        AppConstants::LIGNE_UNDEAD_IDLE,
-        AppConstants::NB_PLANS_UNDEAD_IDLE,
+        defIdle.chemin,
+        defIdle.colonnes,
+        defIdle.lignes,
+        defIdle.ligneCible,
+        defIdle.nbPlans,
         m_basIdleY
     );
     calculerBasPixelsGrille(
@@ -174,7 +169,7 @@ bool Undead::initialiser(const sf::Font* police) {
 void Undead::faireApparaitreA(sf::Vector2f positionSol, bool regardeADroite) {
     float demiLargeur = AppConstants::HURTBOX_UNDEAD_LARGEUR / 2.0f;
     float minX = demiLargeur + 20.0f;
-    float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 20.0f;
+    float maxX = static_cast<float>(AppConstants::LARGEUR_MONDE) - demiLargeur - 20.0f;
 
     m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), std::min(positionSol.y, AppConstants::POSITION_SOL_Y));
     m_vitesse = sf::Vector2f(0.0f, 0.0f);
@@ -318,7 +313,7 @@ void Undead::mettreAJour(
     m_position.x = std::clamp(
         m_position.x,
         demiLargeur + 10.0f,
-        static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 10.0f
+        static_cast<float>(AppConstants::LARGEUR_MONDE) - demiLargeur - 10.0f
     );
 
     mettreAJourSprite();

@@ -1,5 +1,6 @@
 #include "Slime.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 
@@ -23,12 +24,10 @@ Slime::Slime()
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_SLIME_X, AppConstants::POSITION_SOL_Y);
 }
 
-
-
 bool Slime::initialiser(const sf::Font* police) {
     initialiserBase(police);
 
-    if (!m_animIdle.chargerPlanche(AppConstants::CHEMIN_SLIME_IDLE, AppConstants::NB_PLANS_SLIME_IDLE, AppConstants::DUREE_PLAN_SLIME_IDLE, true)) {
+    if (!GestionnaireSprites::chargerAnimationIdleMinion(m_animIdle, TypeMinionAssignation::Slime)) {
         return false;
     }
     if (!m_animWalk.chargerPlanche(AppConstants::CHEMIN_SLIME_WALK, AppConstants::NB_PLANS_SLIME_WALK, AppConstants::DUREE_PLAN_SLIME_WALK, true)) {
@@ -48,11 +47,10 @@ bool Slime::initialiser(const sf::Font* police) {
     return true;
 }
 
-
 void Slime::invoquerA(sf::Vector2f positionSol, bool regardeADroite) {
     float demiLargeur = AppConstants::HURTBOX_SLIME_LARGEUR / 2.0f;
     float minX = demiLargeur + 20.0f;
-    float maxX = static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 20.0f;
+    float maxX = static_cast<float>(AppConstants::LARGEUR_MONDE) - demiLargeur - 20.0f;
 
     m_position = sf::Vector2f(std::clamp(positionSol.x, minX, maxX), std::min(positionSol.y, AppConstants::POSITION_SOL_Y));
     m_vitesse = sf::Vector2f(0.0f, 0.0f);
@@ -74,8 +72,6 @@ void Slime::invoquerA(sf::Vector2f positionSol, bool regardeADroite) {
     m_animDeath.reinitialiser();
     mettreAJourSprite();
 }
-
-
 
 void Slime::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     const std::vector<sf::FloatRect>& plateformes,
@@ -222,7 +218,7 @@ void Slime::mettreAJour(float dt, sf::Vector2f positionHero, bool heroEstMort,
     appliquerGraviteEtPlateformes(dt, plateformes);
 
     float demiLargeur = AppConstants::HURTBOX_SLIME_LARGEUR / 2.0f;
-    m_position.x = std::clamp(m_position.x, demiLargeur + 10.0f, static_cast<float>(AppConstants::LARGEUR_FENETRE) - demiLargeur - 10.0f);
+    m_position.x = std::clamp(m_position.x, demiLargeur + 10.0f, static_cast<float>(AppConstants::LARGEUR_MONDE) - demiLargeur - 10.0f);
 
     mettreAJourSprite();
 }
@@ -261,8 +257,6 @@ void Slime::appliquerEtatReseau(sf::Vector2f position, bool regardeADroite, int 
 
     mettreAJourSprite();
 }
-
-
 
 void Slime::mettreAJourSprite() {
     if (m_etat == EtatSlime::Invocation || m_etat == EtatSlime::Termine) {
