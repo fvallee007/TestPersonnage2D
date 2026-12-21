@@ -21,6 +21,7 @@ bool GestionnaireCollisions::resoudre(
     auto& undeads = minions.getUndeads();
     auto& fireDemons = minions.getFireDemons();
     auto& littleWorms = minions.getLittleWorms();
+    auto& minotaures = minions.getMinotaures();
 
     if (hero.estEnRoulade()) {
         sf::FloatRect hurtboxHero = hero.getHurtbox();
@@ -42,6 +43,7 @@ bool GestionnaireCollisions::resoudre(
         for (auto& undead : undeads) { if (undead) bousculerMinionEnRoulade(*undead); }
         for (auto& fd : fireDemons) { if (fd) bousculerMinionEnRoulade(*fd); }
         for (auto& lw : littleWorms) { if (lw) bousculerMinionEnRoulade(*lw); }
+        for (auto& mn : minotaures) { if (mn) bousculerMinionEnRoulade(*mn); }
     }
 
     if (hero.peutEtourdirParRoulade() && !adversaire.estMort()) {
@@ -267,6 +269,26 @@ bool GestionnaireCollisions::resoudre(
                 lw->subirDegats(degats, &audio);
                 if (lw->estVivant()) {
                     lw->appliquerReculHorizontal(static_cast<float>(dirImpact) * reculMinion, plateformesArene);
+                }
+                coupConsomme = true;
+                break;
+            }
+        }
+
+        for (auto& mn : minotaures) {
+            if (!mn || !mn->estVivant()) {
+                continue;
+            }
+            sf::FloatRect zoneToucheeMn;
+            if (hitboxEpee.intersects(mn->getHurtbox(), zoneToucheeMn)) {
+                sf::Vector2f pointImpact(zoneToucheeMn.left + zoneToucheeMn.width / 2.0f, zoneToucheeMn.top + zoneToucheeMn.height / 2.0f);
+                int dirImpact = (pointImpact.x >= hero.getPositionX()) ? 1 : -1;
+
+                particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
+                audio.jouerSon(IdSon::ImpactEpeeChair, 0.90f);
+                mn->subirDegats(degats, &audio);
+                if (mn->estVivant()) {
+                    mn->appliquerReculHorizontal(static_cast<float>(dirImpact) * (reculMinion * 0.65f), plateformesArene);
                 }
                 coupConsomme = true;
                 break;
@@ -511,6 +533,28 @@ bool GestionnaireCollisions::resoudre(
             }
         }
 
+        if (!aTouche || proj.getType() == TypeProjectile::VoleeFlechesLeafRanger) {
+            for (auto& mn : minotaures) {
+                if (mn && mn->estVivant()) {
+                    sf::FloatRect hbMn = mn->getHurtbox();
+                    if (hbProj.intersects(hbMn)) {
+                        sf::Vector2f pos = mn->getPosition();
+                        particules.emettre(pos, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
+                        mn->subirDegats(proj.getDegats(), &audio);
+                        if (mn->estVivant()) {
+                            mn->appliquerReculHorizontal(static_cast<float>(dirImpact) * (reculFleche * 0.65f), plateformesArene);
+                        }
+                        if (!aCentreHorizontalCible) {
+                            centreHorizontalCible = hbMn.left + hbMn.width * 0.5f;
+                            aCentreHorizontalCible = true;
+                        }
+                        aTouche = true;
+                        if (proj.getType() != TypeProjectile::VoleeFlechesLeafRanger) break;
+                    }
+                }
+            }
+        }
+
         if (aTouche) {
             if (proj.getType() == TypeProjectile::FlecheLeafRanger && aCentreHorizontalCible) {
                 proj.setPositionX(centreHorizontalCible);
@@ -713,6 +757,30 @@ bool GestionnaireCollisions::resoudre(
                 if (hero.recevoirImpactProjectile(vientDeLaDroite, degats)) {
                     particules.emettreInvocationSlime(pointImpact, 1.0f);
                     audio.jouerSon(IdSon::BlessureHero, 1.08f);
+                    vieModifiee = true;
+                }
+                else {
+                    particules.emettre(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite ? 1 : -1);
+                    audio.jouerSon(IdSon::ParadeBouclier);
+                }
+            }
+        }
+
+        // Double coup de hache du Minotaure
+        for (auto& mn : minotaures) {
+            if (!mn || !mn->aUneAttaqueActive() || !mn->estVivant()) {
+                continue;
+            }
+            sf::FloatRect zoneImpact;
+            if (mn->getHitboxAttaque().intersects(hero.getHurtbox(), zoneImpact)) {
+                int degats = mn->getDegatsAttaque();
+                mn->marquerAttaqueCommeTouchee();
+                sf::Vector2f pointImpact(zoneImpact.left + zoneImpact.width / 2.0f, zoneImpact.top + zoneImpact.height / 2.0f);
+                bool vientDeLaDroite = (mn->getPosition().x >= hero.getPositionX());
+
+                if (hero.recevoirImpactProjectile(vientDeLaDroite, degats)) {
+                    particules.emettre(pointImpact, TypeImpactParticule::FeuVersHero, vientDeLaDroite ? -1 : 1);
+                    audio.jouerSon(IdSon::BlessureHero, 0.88f);
                     vieModifiee = true;
                 }
                 else {

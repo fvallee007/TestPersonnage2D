@@ -15,6 +15,7 @@ void GestionnaireMinions::reserverCapacites() {
     m_undeads.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
     m_fireDemons.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
     m_littleWorms.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
+    m_minotaures.reserve(AppConstants::MAX_SLIMES_SIMULTANES);
 }
 
 void GestionnaireMinions::vider() {
@@ -25,6 +26,7 @@ void GestionnaireMinions::vider() {
     m_undeads.clear();
     m_fireDemons.clear();
     m_littleWorms.clear();
+    m_minotaures.clear();
     m_chauveSouris.placerEnAttente();
 }
 
@@ -117,6 +119,13 @@ sf::Vector2f GestionnaireMinions::calculerPositionInvocationDevantMaitre(
                 return true;
             }
         }
+        for (const auto& mn : m_minotaures) {
+            if (mn && mn->estVivant() &&
+                std::abs(mn->getPosition().y - spawnY) <= 24.0f &&
+                std::abs(mn->getPosition().x - testX) < seuilEspacement) {
+                return true;
+            }
+        }
         return false;
         };
 
@@ -157,6 +166,9 @@ int GestionnaireMinions::compterActifsEcran() const {
     }
     for (const auto& lw : m_littleWorms) {
         if (lw && (lw->estVivant() || lw->estEnInvocation())) total++;
+    }
+    for (const auto& mn : m_minotaures) {
+        if (mn && mn->estVivant()) total++;
     }
     return total;
 }
@@ -269,13 +281,26 @@ bool GestionnaireMinions::invoquerPourEspece(
             return true;
         }
     }
+    else if (espece == TypeMinionAssignation::Minotaure) {
+        auto nouveauMn = std::make_unique<Minotaure>();
+        if (nouveauMn->initialiser(policeHud)) {
+            nouveauMn->faireApparaitreA(positionSol, regardeADroite);
+            m_minotaures.push_back(std::move(nouveauMn));
+            compteurInvoc++;
+            return true;
+        }
+    }
 
     return false;
 }
 
 void GestionnaireMinions::appliquerRepulsionTerrestres(float dt, const std::vector<sf::FloatRect>& plateformes) {
     std::vector<Minion*> actifs;
-    actifs.reserve(m_slimes.size() + m_rats.size() + m_mimics.size() + m_squelettes.size() + m_undeads.size() + m_fireDemons.size() + m_littleWorms.size());
+    actifs.reserve(
+        m_slimes.size() + m_rats.size() + m_mimics.size() +
+        m_squelettes.size() + m_undeads.size() + m_fireDemons.size() +
+        m_littleWorms.size() + m_minotaures.size()
+    );
 
     for (auto& s : m_slimes) {
         if (s && s->estVivant()) actifs.push_back(s.get());
@@ -297,6 +322,9 @@ void GestionnaireMinions::appliquerRepulsionTerrestres(float dt, const std::vect
     }
     for (auto& lw : m_littleWorms) {
         if (lw && lw->estVivant()) actifs.push_back(lw.get());
+    }
+    for (auto& mn : m_minotaures) {
+        if (mn && mn->estVivant()) actifs.push_back(mn.get());
     }
 
     if (actifs.size() < 2) {
@@ -405,6 +433,11 @@ void GestionnaireMinions::mettreAJour(
         lw->mettreAJour(dt, posCible, contexteCible.estMort, plateformesArene, particules, &audio);
     }
 
+    for (auto& mn : m_minotaures) {
+        if (!mn) continue;
+        mn->mettreAJour(dt, posCible, contexteCible.estMort, plateformesArene, particules, &audio);
+    }
+
     appliquerRepulsionTerrestres(dt, plateformesArene);
 
     m_squelettes.erase(
@@ -433,6 +466,13 @@ void GestionnaireMinions::mettreAJour(
             return !lw || lw->estTermine();
             }),
         m_littleWorms.end()
+    );
+
+    m_minotaures.erase(
+        std::remove_if(m_minotaures.begin(), m_minotaures.end(), [](const std::unique_ptr<Minotaure>& mn) {
+            return !mn || mn->estTermine();
+            }),
+        m_minotaures.end()
     );
 }
 
@@ -474,4 +514,5 @@ void GestionnaireMinions::dessiner(sf::RenderWindow& cible, bool afficherHitboxe
     dessinerMinionsSol(m_undeads);
     dessinerMinionsSol(m_fireDemons);
     dessinerMinionsSol(m_littleWorms);
+    dessinerMinionsSol(m_minotaures);
 }

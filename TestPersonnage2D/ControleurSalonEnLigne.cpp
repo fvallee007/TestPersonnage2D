@@ -292,6 +292,7 @@ std::string ControleurSalonEnLigne::getLibelleMinionCourt(TypeMinionAssignation 
     case TypeMinionAssignation::Undead:       return "UNDEAD";
     case TypeMinionAssignation::FireDemon:    return "FIRE DEMON";
     case TypeMinionAssignation::LittleWorm:   return "LITTLE WORM";
+    case TypeMinionAssignation::Minotaure:    return "MINOTAURE";
     case TypeMinionAssignation::Slime:
     default:                                  return "SLIME";
     }

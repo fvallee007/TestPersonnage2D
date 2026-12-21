@@ -34,7 +34,8 @@ enum class TypeMinionAssignation {
     Squelette,
     Undead,
     FireDemon,
-    LittleWorm
+    LittleWorm,
+    Minotaure
 };
 
 namespace ProtocoleReseau {

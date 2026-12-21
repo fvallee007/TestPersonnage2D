@@ -688,6 +688,11 @@ void Jeu::gererFinDeMancheSiNecessaire() {
                 fd->tuerInstantane(&m_audio);
             }
         }
+        for (auto& mn : m_minions.getMinotaures()) {
+            if (mn) {
+                mn->tuerInstantane(&m_audio);
+            }
+        }
     }
 
     m_audio.jouerSon(IdSon::FinDuel);

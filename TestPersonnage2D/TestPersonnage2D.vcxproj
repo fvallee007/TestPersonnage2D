@@ -191,6 +191,7 @@
     <ClInclude Include="MenuSalonEnLigne.h" />
     <ClInclude Include="Mimic.h" />
     <ClInclude Include="Minion.h" />
+    <ClInclude Include="Minotaure.h" />
     <ClInclude Include="Necromancien.h" />
     <ClInclude Include="Personnage.h" />
     <ClInclude Include="Projectile.h" />
@@ -252,6 +253,7 @@
     <ClCompile Include="MenuSalonEnLigne.cpp" />
     <ClCompile Include="Mimic.cpp" />
     <ClCompile Include="Minion.cpp" />
+    <ClCompile Include="Minotaure.cpp" />
     <ClCompile Include="Necromancien.cpp" />
     <ClCompile Include="Personnage.cpp" />
     <ClCompile Include="Projectile.cpp" />

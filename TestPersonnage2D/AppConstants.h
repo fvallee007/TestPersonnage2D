@@ -19,7 +19,7 @@ namespace AppConstants {
     constexpr int NB_ARENES = 6;                    // RempartsCite, CrypteDonjon, CimesRocheuses, ForetSombre, GouffreRocheux, CaverneFantastique
     constexpr int NB_CHOIX_ARENE = NB_ARENES + 2;   // + ProgressionManche (0) et Aleatoire (1)
     constexpr int NB_COMBATTANTS_RESEAU = NB_HEROS_JOUABLES + NB_ENNEMIS_BOSS;
-    constexpr int NB_MINIONS_INVOCABLES_POOL = 7;   // ChauveSouris, Slime, Rat, Mimic, Undead, FireDemon (hors Squelette exclusif Nécromancien)
+    constexpr int NB_MINIONS_INVOCABLES_POOL = 8;   // ChauveSouris, Slime, Rat, Mimic, Undead, FireDemon (hors Squelette exclusif Nécromancien)
 
     // --- Assets Interface Pixel Art (MenuUI & Font) ---
     constexpr const char* UI_STONE_PANEL = "assets/MenuUI/Window/Stone/panel_48x48.png";
