@@ -151,6 +151,7 @@
     <ClInclude Include="AppConstants.h" />
     <ClInclude Include="ChauveSouris.h" />
     <ClInclude Include="CommandesCombat.h" />
+    <ClInclude Include="ControleurSalonEnLigne.h" />
     <ClInclude Include="DecorArene.h" />
     <ClInclude Include="Duelliste.h" />
     <ClInclude Include="EcransMatch.h" />
@@ -176,6 +177,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClInclude>
     <ClInclude Include="GestionnaireSessionReseau.h" />
+    <ClInclude Include="GestionnaireTransitions.h" />
     <ClInclude Include="GestionnaireTrophees.h" />
     <ClInclude Include="Golem.h" />
     <ClInclude Include="Guerrier.h" />
@@ -209,6 +211,7 @@
     <ClCompile Include="Animation.cpp" />
     <ClCompile Include="ApercuCombattant.cpp" />
     <ClCompile Include="ChauveSouris.cpp" />
+    <ClCompile Include="ControleurSalonEnLigne.cpp" />
     <ClCompile Include="DecorArene.cpp" />
     <ClCompile Include="Duelliste.cpp" />
     <ClCompile Include="EcransMatch.cpp" />
@@ -232,6 +235,7 @@
     <ClCompile Include="GestionnaireProjectiles.cpp" />
     <ClCompile Include="GestionnaireReseau.cpp" />
     <ClCompile Include="GestionnaireSessionReseau.cpp" />
+    <ClCompile Include="GestionnaireTransitions.cpp" />
     <ClCompile Include="GestionnaireTrophees.cpp" />
     <ClCompile Include="Golem.cpp" />
     <ClCompile Include="Guerrier.cpp" />

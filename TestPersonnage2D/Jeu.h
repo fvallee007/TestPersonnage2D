@@ -33,7 +33,8 @@
 #include "SplashScreen.h"
 #include "MenuAccueil.h"
 #include "GestionnaireMatch.h"
-#include "MenuSalonEnLigne.h"
+#include "ControleurSalonEnLigne.h"
+#include "GestionnaireTransitions.h"
 #include "GestionnaireParticules.h"
 #include "GestionnaireAffichage.h"
 #include "GestionnaireAudio.h"
@@ -50,13 +51,12 @@
 #include "InterfacePixel.h"
 #include "WaterPriestess.h"
 #include "Golem.h"
-#include "ApercuCombattant.h"
 
 class Jeu {
 public:
     Jeu();
 
-    // Prépare la fenêtre, le décor, les 3 héros, les 5 boss, les minions, les manettes, l'audio et l'interface
+    // Prépare la fenêtre, le décor, les 5 héros, les 6 boss, les minions, les manettes, l'audio et l'interface
     bool initialiser();
 
     // Boucle principale (événements -> mise à jour -> rendu)
@@ -98,7 +98,7 @@ private:
 
 
 
-    // Salon & Combat JcJ en Ligne (Hôte / Client, 8 combattants sans doublon, minions distincts)
+    // Salon & Combat JcJ en Ligne
     void ouvrirSalonEnLigne();
     void fermerSalonEnLigneEtRetourTitre();
     void traiterEvenementsSalonEnLigne(const sf::Event& evenement, const sf::Vector2f& posSourisLogique);
@@ -123,19 +123,9 @@ private:
 
     GestionnaireEntrees m_gestionnaireEntrees;
     GestionnaireAffichage m_affichage;
+    GestionnaireTransitions m_transitions;
 
     void mettreAJourCameraMonde(float dt);
-
-    enum class ActionTransitionNoir {
-        Aucune = 0,
-        NouveauMatch,
-        MancheSuivante,
-        MatchEnLigneAutoritaire,
-        RetourEcranTitre
-    };
-
-    void declencherTransitionVersNoir(ActionTransitionNoir action);
-
 
     sf::RenderWindow m_fenetre;
     DecorArene m_decor;
@@ -162,39 +152,23 @@ private:
 
     MenuPause m_menuPause;
     MenuAccueil m_menuAccueil;
-    MenuSalonEnLigne m_menuSalonEnLigne;
+    ControleurSalonEnLigne m_salonEnLigne;
     EcransMatch m_ecransMatch;
     EcranSortie m_ecranSortie;
     SplashScreen m_splashScreen;
-
-    ActionTransitionNoir m_actionTransitionNoir;
-    bool m_transitionEnFermeture;
-    float m_timerTransitionNoir;
-    float m_dureeTransitionNoirTotale;
-
 
     GestionnaireAudio m_audio;
     GestionnaireManette m_manette;
     GestionnaireManette m_manetteJ2;
     GestionnaireTrophees m_trophees;
     InterfacePixel m_kitUi;
-    ApercuCombattant m_apercuSalonEnLigne;
 
     // État Réseau JcJ en Ligne
     GestionnaireReseau m_reseau;
-    std::string m_ipSaisieSalon;
-    unsigned short m_portSaisiSalon;
     float m_horlogeUiSec;
-    ProtocoleReseau::TypeCombattantReseau m_combattantHoteReseau;
-    ProtocoleReseau::TypeCombattantReseau m_combattantClientReseau;
-    TypeMinionAssignation m_minionHoteReseau;
-    TypeMinionAssignation m_minionClientReseau;
     int m_invocationsHoteReseau;
     int m_invocationsClientReseau;
     bool m_enPauseReseauHote;
-    std::string m_messageNotificationSalon;
-
-  
 
     EtatMatch m_etatMatch;
     std::mt19937 m_generateurAleatoire;
@@ -204,7 +178,6 @@ private:
     bool m_afficherHitboxes;
     bool m_manetteEtaitConnectee;
     bool m_manetteJ2EtaitConnectee;
-
 
     sf::Font m_policeHud;
     sf::RectangleShape m_voileEcranTitre;
