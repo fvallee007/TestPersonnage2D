@@ -1,5 +1,6 @@
 #include "Necromancien.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 
@@ -25,97 +26,6 @@ Necromancien::Necromancien()
     , m_timerCooldownSautIa(1.50f)
 {
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_NECROMANCIEN_X, AppConstants::POSITION_SOL_Y);
-}
-void Necromancien::calculerPivotsGrille(
-    int ligneCible,
-    int nbPlansLigne,
-    std::vector<float>& outPivotsX,
-    std::vector<float>& outBasPiedsY)
-{
-    outPivotsX.clear();
-    outBasPiedsY.clear();
-
-    sf::Image img;
-    if (!img.loadFromFile(AppConstants::CHEMIN_NECROMANCIEN_SHEET) || nbPlansLigne <= 0) {
-        return;
-    }
-
-    unsigned int largeurTotale = img.getSize().x;
-    unsigned int hauteurTotale = img.getSize().y;
-    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(AppConstants::COLONNES_NECROMANCIEN_SHEET);
-    unsigned int hauteurCase = hauteurTotale / static_cast<unsigned int>(AppConstants::LIGNES_NECROMANCIEN_SHEET);
-    unsigned int debutY = static_cast<unsigned int>(ligneCible) * hauteurCase;
-    unsigned int finY = debutY + hauteurCase;
-
-    std::vector<float> pivotsMesuresX;
-    std::vector<float> basMesuresY;
-    pivotsMesuresX.reserve(nbPlansLigne);
-    basMesuresY.reserve(nbPlansLigne);
-
-    for (int col = 0; col < nbPlansLigne; ++col) {
-        unsigned int debutX = static_cast<unsigned int>(col) * largeurCase;
-        unsigned int finX = debutX + largeurCase;
-
-        unsigned int minY = finY;
-        unsigned int maxY = debutY;
-        bool pixelTrouve = false;
-
-        for (unsigned int y = debutY; y < finY; ++y) {
-            for (unsigned int x = debutX; x < finX; ++x) {
-                if (img.getPixel(x, y).a > 15) {
-                    if (y < minY) minY = y;
-                    if (y > maxY) maxY = y;
-                    pixelTrouve = true;
-                }
-            }
-        }
-
-        if (!pixelTrouve) {
-            continue;
-        }
-
-        float basLocalY = static_cast<float>((maxY - debutY) + 1);
-        unsigned int hauteurVisible = (maxY >= minY) ? (maxY - minY + 1) : 1;
-        unsigned int debutBandeBasseY = (maxY > debutY + static_cast<unsigned int>(hauteurVisible * 0.40f))
-            ? (maxY - static_cast<unsigned int>(hauteurVisible * 0.40f))
-            : minY;
-
-        unsigned int minBandeX = finX;
-        unsigned int maxBandeX = debutX;
-        bool pixelBandeTrouve = false;
-
-        for (unsigned int y = debutBandeBasseY; y <= maxY; ++y) {
-            for (unsigned int x = debutX; x < finX; ++x) {
-                if (img.getPixel(x, y).a > 15) {
-                    if (x < minBandeX) minBandeX = x;
-                    if (x > maxBandeX) maxBandeX = x;
-                    pixelBandeTrouve = true;
-                }
-            }
-        }
-
-        if (pixelBandeTrouve) {
-            float minLocalX = static_cast<float>(minBandeX - debutX);
-            float maxLocalX = static_cast<float>(maxBandeX - debutX);
-            pivotsMesuresX.push_back((minLocalX + maxLocalX) * 0.5f);
-        }
-        basMesuresY.push_back(basLocalY);
-    }
-
-    // Axe horizontal et ligne de base fixes pour toute la séquence afin d'éviter toute oscillation en X/Y
-    float pivotFixeX = static_cast<float>(largeurCase) * 0.5f;
-    if (!pivotsMesuresX.empty()) {
-        std::sort(pivotsMesuresX.begin(), pivotsMesuresX.end());
-        pivotFixeX = pivotsMesuresX[pivotsMesuresX.size() / 2];
-    }
-
-    float basFixeY = static_cast<float>(hauteurCase) * 0.78f;
-    if (!basMesuresY.empty()) {
-        basFixeY = *std::max_element(basMesuresY.begin(), basMesuresY.end());
-    }
-
-    outPivotsX.assign(nbPlansLigne, pivotFixeX);
-    outBasPiedsY.assign(nbPlansLigne, basFixeY);
 }
 
 bool Necromancien::initialiser(const sf::Font& police) {
@@ -154,19 +64,26 @@ bool Necromancien::initialiser(const sf::Font& police) {
         return false;
     }
 
-    calculerPivotsGrille(AppConstants::LIGNE_NECROMANCIEN_IDLE, AppConstants::NB_PLANS_NECROMANCIEN_IDLE, m_pivotsIdleX, m_basIdleY);
-    calculerPivotsGrille(AppConstants::LIGNE_NECROMANCIEN_MOVE, AppConstants::NB_PLANS_NECROMANCIEN_MOVE, m_pivotsMoveX, m_basMoveY);
-    calculerPivotsGrille(AppConstants::LIGNE_NECROMANCIEN_ATTACK1, AppConstants::NB_PLANS_NECROMANCIEN_ATTACK1, m_pivotsAttack1X, m_basAttack1Y);
-    calculerPivotsGrille(AppConstants::LIGNE_NECROMANCIEN_ATTACK2, AppConstants::NB_PLANS_NECROMANCIEN_ATTACK2, m_pivotsAttack2X, m_basAttack2Y);
-    calculerPivotsGrille(AppConstants::LIGNE_NECROMANCIEN_ATTACK3, AppConstants::NB_PLANS_NECROMANCIEN_ATTACK3, m_pivotsAttack3X, m_basAttack3Y);
-    calculerPivotsGrille(AppConstants::LIGNE_NECROMANCIEN_TAKE_HIT, AppConstants::NB_PLANS_NECROMANCIEN_TAKE_HIT, m_pivotsTakeHitX, m_basTakeHitY);
-    calculerPivotsGrille(AppConstants::LIGNE_NECROMANCIEN_DEATH, AppConstants::NB_PLANS_NECROMANCIEN_DEATH, m_pivotsDeathX, m_basDeathY);
+    const PivotsNecromancienCache& cachePivots = GestionnaireSprites::obtenirPivotsNecromancien();
+    m_pivotsIdleX = cachePivots.pivotsIdleX;
+    m_pivotsMoveX = cachePivots.pivotsMoveX;
+    m_pivotsAttack1X = cachePivots.pivotsAttack1X;
+    m_pivotsAttack2X = cachePivots.pivotsAttack2X;
+    m_pivotsAttack3X = cachePivots.pivotsAttack3X;
+    m_pivotsTakeHitX = cachePivots.pivotsTakeHitX;
+    m_pivotsDeathX = cachePivots.pivotsDeathX;
+
+    m_basIdleY = cachePivots.basIdleY;
+    m_basMoveY = cachePivots.basMoveY;
+    m_basAttack1Y = cachePivots.basAttack1Y;
+    m_basAttack2Y = cachePivots.basAttack2Y;
+    m_basAttack3Y = cachePivots.basAttack3Y;
+    m_basTakeHitY = cachePivots.basTakeHitY;
+    m_basDeathY = cachePivots.basDeathY;
 
     mettreAJourSprite();
     return true;
 }
-
-
 
 void Necromancien::reinitialiserCombat() {
     reinitialiserHudEnnemi();
@@ -191,6 +108,7 @@ void Necromancien::reinitialiserCombat() {
     changerEtat(EtatNecromancien::Idle);
     mettreAJourSprite();
 }
+
 void Necromancien::changerEtat(EtatNecromancien nouvelEtat) {
     if (m_etat == nouvelEtat) {
         return;
@@ -298,6 +216,7 @@ bool Necromancien::lancerMalediction(float cibleX, float cibleY) {
     changerEtat(EtatNecromancien::Attack1Malediction);
     return true;
 }
+
 void Necromancien::subirDegat(int degats) {
     if (m_etat == EtatNecromancien::Death) {
         return;
@@ -719,6 +638,7 @@ void Necromancien::mettreAJour(
 
     mettreAJourSprite();
 }
+
 bool Necromancien::verifierEtRecupererProjectile(EmissionProjectileEnnemi& outEmission) {
     if (!m_projectilePret) {
         return false;
@@ -830,9 +750,10 @@ void Necromancien::mettreAJourSprite() {
         m_spriteThunderstrike.setOrigin(bThunder.width * 0.5f, bThunder.height);
         m_spriteThunderstrike.setScale(AppConstants::ECHELLE_VFX_THUNDERSTRIKE, AppConstants::ECHELLE_VFX_THUNDERSTRIKE);
         m_spriteThunderstrike.setPosition(m_cibleMalediction.x, m_cibleMalediction.y + 4.0f);
-        m_spriteThunderstrike.setColor(sf::Color(255,0,0));
+        m_spriteThunderstrike.setColor(sf::Color(255, 0, 0));
     }
 }
+
 void Necromancien::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) const {
     fenetre.draw(m_sprite);
 
@@ -852,6 +773,7 @@ void Necromancien::dessiner(sf::RenderWindow& fenetre, bool afficherHitboxes) co
         fenetre.draw(rectHurt);
     }
 }
+
 bool Necromancien::estMort() const {
     return m_etat == EtatNecromancien::Death;
 }
@@ -868,7 +790,6 @@ sf::FloatRect Necromancien::getHurtbox() const {
         AppConstants::HURTBOX_NECROMANCIEN_HAUTEUR
     );
 }
-
 
 void Necromancien::attaquer(int numeroAttaque) {
     if (numeroAttaque == 1) {

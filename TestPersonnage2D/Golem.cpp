@@ -1,5 +1,6 @@
 #include "Golem.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 
@@ -25,104 +26,6 @@ Golem::Golem()
     , m_timerCooldownSautIa(1.80f)
 {
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_GOLEM_X, AppConstants::POSITION_SOL_Y);
-}
-
-void Golem::calculerPivotsSegments(
-    const std::vector<std::pair<int, int>>& segments,
-    std::vector<float>& outPivotsX,
-    std::vector<float>& outBasPiedsY)
-{
-    outPivotsX.clear();
-    outBasPiedsY.clear();
-
-    sf::Image img;
-    if (!img.loadFromFile(AppConstants::CHEMIN_GOLEM_SHEET) || segments.empty()) {
-        return;
-    }
-
-    unsigned int largeurCase = img.getSize().x / static_cast<unsigned int>(AppConstants::COLONNES_GOLEM_SHEET);
-    unsigned int hauteurCase = img.getSize().y / static_cast<unsigned int>(AppConstants::LIGNES_GOLEM_SHEET);
-
-    std::vector<float> pivotsMesuresX;
-    std::vector<float> basMesuresY;
-    int totalPlans = 0;
-
-    for (const auto& seg : segments) {
-        int ligneCible = seg.first;
-        int nbPlansLigne = seg.second;
-        if (ligneCible < 0 || ligneCible >= AppConstants::LIGNES_GOLEM_SHEET || nbPlansLigne <= 0) {
-            continue;
-        }
-
-        unsigned int debutY = static_cast<unsigned int>(ligneCible) * hauteurCase;
-        unsigned int finY = debutY + hauteurCase;
-        int nbCols = std::min(nbPlansLigne, AppConstants::COLONNES_GOLEM_SHEET);
-
-        for (int col = 0; col < nbCols; ++col) {
-            totalPlans++;
-            unsigned int debutX = static_cast<unsigned int>(col) * largeurCase;
-            unsigned int finX = debutX + largeurCase;
-
-            unsigned int minY = finY;
-            unsigned int maxY = debutY;
-            bool pixelTrouve = false;
-
-            for (unsigned int y = debutY; y < finY; ++y) {
-                for (unsigned int x = debutX; x < finX; ++x) {
-                    if (img.getPixel(x, y).a > 15) {
-                        if (y < minY) minY = y;
-                        if (y > maxY) maxY = y;
-                        pixelTrouve = true;
-                    }
-                }
-            }
-
-            if (!pixelTrouve) {
-                continue;
-            }
-
-            float basLocalY = static_cast<float>((maxY - debutY) + 1);
-            unsigned int hauteurVisible = (maxY >= minY) ? (maxY - minY + 1) : 1;
-            unsigned int debutBandeBasseY = (maxY > debutY + static_cast<unsigned int>(hauteurVisible * 0.40f))
-                ? (maxY - static_cast<unsigned int>(hauteurVisible * 0.40f))
-                : minY;
-
-            unsigned int minBandeX = finX;
-            unsigned int maxBandeX = debutX;
-            bool pixelBandeTrouve = false;
-
-            for (unsigned int y = debutBandeBasseY; y <= maxY; ++y) {
-                for (unsigned int x = debutX; x < finX; ++x) {
-                    if (img.getPixel(x, y).a > 15) {
-                        if (x < minBandeX) minBandeX = x;
-                        if (x > maxBandeX) maxBandeX = x;
-                        pixelBandeTrouve = true;
-                    }
-                }
-            }
-
-            if (pixelBandeTrouve) {
-                float minLocalX = static_cast<float>(minBandeX - debutX);
-                float maxLocalX = static_cast<float>(maxBandeX - debutX);
-                pivotsMesuresX.push_back((minLocalX + maxLocalX) * 0.5f);
-            }
-            basMesuresY.push_back(basLocalY);
-        }
-    }
-
-    float pivotFixeX = static_cast<float>(largeurCase) * 0.5f;
-    if (!pivotsMesuresX.empty()) {
-        std::sort(pivotsMesuresX.begin(), pivotsMesuresX.end());
-        pivotFixeX = pivotsMesuresX[pivotsMesuresX.size() / 2];
-    }
-
-    float basFixeY = static_cast<float>(hauteurCase) * 0.72f;
-    if (!basMesuresY.empty()) {
-        basFixeY = *std::max_element(basMesuresY.begin(), basMesuresY.end());
-    }
-
-    outPivotsX.assign(static_cast<std::size_t>(std::max(1, totalPlans)), pivotFixeX);
-    outBasPiedsY.assign(static_cast<std::size_t>(std::max(1, totalPlans)), basFixeY);
 }
 
 bool Golem::initialiser(const sf::Font& police) {
@@ -204,41 +107,25 @@ bool Golem::initialiser(const sf::Font& police) {
         return false;
     }
 
-    // Calibre le pivot fixe unique sur le cœur du faisceau (ligne 10 de la grille 1x15)
-    sf::Image imgLaser;
-    if (imgLaser.loadFromFile(AppConstants::CHEMIN_GOLEM_LASER_SHEET)) {
-        unsigned int caseW = imgLaser.getSize().x;
-        unsigned int caseH = imgLaser.getSize().y / static_cast<unsigned int>(AppConstants::LIGNES_GOLEM_LASER_SHEET);
-        unsigned int debY = 10 * caseH;
-        unsigned int finY = debY + caseH;
-        unsigned int minX = caseW;
-        unsigned int minY = finY;
-        unsigned int maxY = debY;
-        bool trouve = false;
+    const PivotsGolemCache& cachePivots = GestionnaireSprites::obtenirPivotsGolem();
+    m_pivotsIdleX = cachePivots.pivotsIdleX;
+    m_pivotsMoveX = cachePivots.pivotsMoveX;
+    m_pivotsAttack1X = cachePivots.pivotsAttack1X;
+    m_pivotsAttack2X = cachePivots.pivotsAttack2X;
+    m_pivotsAttack3X = cachePivots.pivotsAttack3X;
+    m_pivotsForteresseX = cachePivots.pivotsForteresseX;
+    m_pivotsDeathX = cachePivots.pivotsDeathX;
 
-        for (unsigned int y = debY; y < finY; ++y) {
-            for (unsigned int x = 0; x < caseW; ++x) {
-                if (imgLaser.getPixel(x, y).a > 15) {
-                    if (x < minX) minX = x;
-                    if (y < minY) minY = y;
-                    if (y > maxY) maxY = y;
-                    trouve = true;
-                }
-            }
-        }
-        if (trouve) {
-            m_origineLaserX = static_cast<float>(minX) + 8.0f;
-            m_origineLaserY = (static_cast<float>(minY - debY) + static_cast<float>(maxY - debY)) * 0.5f;
-        }
-    }
+    m_basIdleY = cachePivots.basIdleY;
+    m_basMoveY = cachePivots.basMoveY;
+    m_basAttack1Y = cachePivots.basAttack1Y;
+    m_basAttack2Y = cachePivots.basAttack2Y;
+    m_basAttack3Y = cachePivots.basAttack3Y;
+    m_basForteresseY = cachePivots.basForteresseY;
+    m_basDeathY = cachePivots.basDeathY;
 
-    calculerPivotsSegments(segIdle, m_pivotsIdleX, m_basIdleY);
-    calculerPivotsSegments(segMove, m_pivotsMoveX, m_basMoveY);
-    calculerPivotsSegments(segAttack1, m_pivotsAttack1X, m_basAttack1Y);
-    calculerPivotsSegments(segAttack2, m_pivotsAttack2X, m_basAttack2Y);
-    calculerPivotsSegments(segAttack3, m_pivotsAttack3X, m_basAttack3Y);
-    calculerPivotsSegments(segForteresse, m_pivotsForteresseX, m_basForteresseY);
-    calculerPivotsSegments(segDeath, m_pivotsDeathX, m_basDeathY);
+    m_origineLaserX = cachePivots.origineLaserX;
+    m_origineLaserY = cachePivots.origineLaserY;
 
     mettreAJourSprite();
     return true;

@@ -1,5 +1,6 @@
 #include "EvilWizard2.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -14,93 +15,6 @@ EvilWizard2::EvilWizard2()
     , m_timerCooldownSautIa(1.40f)
 {
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_WIZARD2_X, AppConstants::POSITION_SOL_Y);
-}
-
-void EvilWizard2::calculerPivotsVisibles(
-    const std::string& cheminFichier,
-    int nbPlans,
-    bool ancrerSurCorpsAvantEffet,
-    std::vector<float>& outPivotsX,
-    std::vector<float>& outBasPiedsY)
-{
-    outPivotsX.clear();
-    outBasPiedsY.clear();
-
-    sf::Image img;
-    if (!img.loadFromFile(cheminFichier) || nbPlans <= 0) {
-        return;
-    }
-
-    unsigned int largeurTotale = img.getSize().x;
-    unsigned int hauteurTotale = img.getSize().y;
-    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
-
-    for (int i = 0; i < nbPlans; ++i) {
-        unsigned int debutX = static_cast<unsigned int>(i) * largeurCase;
-        unsigned int finX = debutX + largeurCase;
-
-        unsigned int minY = hauteurTotale;
-        unsigned int maxY = 0;
-        bool pixelTrouve = false;
-
-        for (unsigned int y = 0; y < hauteurTotale; ++y) {
-            for (unsigned int x = debutX; x < finX; ++x) {
-                if (img.getPixel(x, y).a > 15) {
-                    if (y < minY) minY = y;
-                    if (y > maxY) maxY = y;
-                    pixelTrouve = true;
-                }
-            }
-        }
-
-        if (!pixelTrouve) {
-            outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
-            outBasPiedsY.push_back(static_cast<float>(hauteurTotale));
-            continue;
-        }
-
-        float basLocalY = static_cast<float>(maxY + 1);
-        unsigned int hauteurVisible = (maxY >= minY) ? (maxY - minY + 1) : 1;
-        // Mesure le centre horizontal sur les 38 % inférieurs de la hauteur visible (jambes et bas de robe),
-        // afin d'ignorer la flamme haute du bâton et les arcs d'attaque qui décentraient la hurtbox.
-        unsigned int debutBandeBasseY = (maxY > static_cast<unsigned int>(hauteurVisible * 0.38f))
-            ? (maxY - static_cast<unsigned int>(hauteurVisible * 0.38f))
-            : minY;
-
-        unsigned int minBandeX = finX;
-        unsigned int maxBandeX = debutX;
-        bool pixelBandeTrouve = false;
-
-        for (unsigned int y = debutBandeBasseY; y <= maxY; ++y) {
-            for (unsigned int x = debutX; x < finX; ++x) {
-                if (img.getPixel(x, y).a > 15) {
-                    if (x < minBandeX) minBandeX = x;
-                    if (x > maxBandeX) maxBandeX = x;
-                    pixelBandeTrouve = true;
-                }
-            }
-        }
-
-        if (!pixelBandeTrouve) {
-            outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
-            outBasPiedsY.push_back(basLocalY);
-            continue;
-        }
-
-        float minLocalX = static_cast<float>(minBandeX - debutX);
-        float maxLocalX = static_cast<float>(maxBandeX - debutX);
-
-        if (ancrerSurCorpsAvantEffet) {
-            // Sur Attack2, l'arc inférieur descend jusqu'aux pieds à droite : on borne à la largeur de la robe (~26 px)
-            float largeurRobe = std::min(maxLocalX - minLocalX, 26.0f);
-            outPivotsX.push_back(minLocalX + largeurRobe * 0.50f);
-        }
-        else {
-            outPivotsX.push_back((minLocalX + maxLocalX) / 2.0f);
-        }
-
-        outBasPiedsY.push_back(basLocalY);
-    }
 }
 
 bool EvilWizard2::initialiser(const sf::Font& police) {
@@ -146,14 +60,24 @@ bool EvilWizard2::initialiser(const sf::Font& police) {
         return false;
     }
 
-    calculerPivotsVisibles(AppConstants::CHEMIN_WIZARD2_IDLE, AppConstants::NB_PLANS_WIZARD2_IDLE, false, m_pivotsIdleX, m_basIdleY);
-    calculerPivotsVisibles(AppConstants::CHEMIN_WIZARD2_RUN, AppConstants::NB_PLANS_WIZARD2_RUN, false, m_pivotsRunX, m_basRunY);
-    calculerPivotsVisibles(AppConstants::CHEMIN_WIZARD2_JUMP, AppConstants::NB_PLANS_WIZARD2_JUMP, false, m_pivotsJumpX, m_basJumpY);
-    calculerPivotsVisibles(AppConstants::CHEMIN_WIZARD2_FALL, AppConstants::NB_PLANS_WIZARD2_FALL, false, m_pivotsFallX, m_basFallY);
-    calculerPivotsVisibles(AppConstants::CHEMIN_WIZARD2_ATTACK1, AppConstants::NB_PLANS_WIZARD2_ATTACK1, true, m_pivotsAttack1X, m_basAttack1Y);
-    calculerPivotsVisibles(AppConstants::CHEMIN_WIZARD2_ATTACK2, AppConstants::NB_PLANS_WIZARD2_ATTACK2, true, m_pivotsAttack2X, m_basAttack2Y);
-    calculerPivotsVisibles(AppConstants::CHEMIN_WIZARD2_TAKE_HIT, AppConstants::NB_PLANS_WIZARD2_TAKE_HIT, false, m_pivotsTakeHitX, m_basTakeHitY);
-    calculerPivotsVisibles(AppConstants::CHEMIN_WIZARD2_DEATH, AppConstants::NB_PLANS_WIZARD2_DEATH, false, m_pivotsDeathX, m_basDeathY);
+    const PivotsEvilWizard2Cache& cachePivots = GestionnaireSprites::obtenirPivotsEvilWizard2();
+    m_pivotsIdleX = cachePivots.pivotsIdleX;
+    m_pivotsRunX = cachePivots.pivotsRunX;
+    m_pivotsJumpX = cachePivots.pivotsJumpX;
+    m_pivotsFallX = cachePivots.pivotsFallX;
+    m_pivotsAttack1X = cachePivots.pivotsAttack1X;
+    m_pivotsAttack2X = cachePivots.pivotsAttack2X;
+    m_pivotsTakeHitX = cachePivots.pivotsTakeHitX;
+    m_pivotsDeathX = cachePivots.pivotsDeathX;
+
+    m_basIdleY = cachePivots.basIdleY;
+    m_basRunY = cachePivots.basRunY;
+    m_basJumpY = cachePivots.basJumpY;
+    m_basFallY = cachePivots.basFallY;
+    m_basAttack1Y = cachePivots.basAttack1Y;
+    m_basAttack2Y = cachePivots.basAttack2Y;
+    m_basTakeHitY = cachePivots.basTakeHitY;
+    m_basDeathY = cachePivots.basDeathY;
 
     mettreAJourSprite();
     return true;

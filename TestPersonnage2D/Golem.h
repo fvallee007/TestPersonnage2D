@@ -78,7 +78,6 @@ private:
     bool estEnActionVerrouillee() const;
     bool estInvincibleForteresse() const;
     void mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const std::vector<sf::FloatRect>& plateformes);
-    void calculerPivotsSegments(const std::vector<std::pair<int, int>>& segments, std::vector<float>& outPivotsX, std::vector<float>& outBasPiedsY);
     void mettreAJourSprite();
 
 private:

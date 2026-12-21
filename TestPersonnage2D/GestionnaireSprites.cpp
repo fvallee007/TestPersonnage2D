@@ -241,6 +241,396 @@ sf::Vector2f GestionnaireSprites::mesurerAncrageGaucheRectangle(const sf::Image&
     );
 }
 
+void GestionnaireSprites::calculerPivotsVisiblesHorizontaux(const std::string& cheminFichier, int nbPlans, bool ignorerJetFlammeAvant, std::vector<float>& outPivotsX) {
+    outPivotsX.clear();
+
+    sf::Image img;
+    if (!img.loadFromFile(cheminFichier) || nbPlans <= 0) {
+        return;
+    }
+
+    unsigned int largeurTotale = img.getSize().x;
+    unsigned int hauteurTotale = img.getSize().y;
+    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
+
+    for (int i = 0; i < nbPlans; ++i) {
+        unsigned int debutX = static_cast<unsigned int>(i) * largeurCase;
+        unsigned int finX = debutX + largeurCase;
+
+        unsigned int minX = finX;
+        unsigned int maxX = debutX;
+        bool pixelTrouve = false;
+
+        for (unsigned int y = 0; y < hauteurTotale; ++y) {
+            for (unsigned int x = debutX; x < finX; ++x) {
+                if (img.getPixel(x, y).a > 15) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    pixelTrouve = true;
+                }
+            }
+        }
+
+        if (!pixelTrouve) {
+            outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
+            continue;
+        }
+
+        float minLocalX = static_cast<float>(minX - debutX);
+        float maxLocalX = static_cast<float>(maxX - debutX);
+
+        if (ignorerJetFlammeAvant) {
+            float largeurSilhouette = std::min(maxLocalX - minLocalX, 48.0f);
+            outPivotsX.push_back(minLocalX + largeurSilhouette * 0.52f);
+        }
+        else {
+            outPivotsX.push_back((minLocalX + maxLocalX) / 2.0f);
+        }
+    }
+}
+
+void GestionnaireSprites::calculerPivotsEtBasPiedsVisibles(
+    const std::string& cheminFichier,
+    int nbPlans,
+    bool ancrerSurCorpsAvantEffet,
+    std::vector<float>& outPivotsX,
+    std::vector<float>& outBasPiedsY)
+{
+    outPivotsX.clear();
+    outBasPiedsY.clear();
+
+    sf::Image img;
+    if (!img.loadFromFile(cheminFichier) || nbPlans <= 0) {
+        return;
+    }
+
+    unsigned int largeurTotale = img.getSize().x;
+    unsigned int hauteurTotale = img.getSize().y;
+    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
+
+    for (int i = 0; i < nbPlans; ++i) {
+        unsigned int debutX = static_cast<unsigned int>(i) * largeurCase;
+        unsigned int finX = debutX + largeurCase;
+
+        unsigned int minY = hauteurTotale;
+        unsigned int maxY = 0;
+        bool pixelTrouve = false;
+
+        for (unsigned int y = 0; y < hauteurTotale; ++y) {
+            for (unsigned int x = debutX; x < finX; ++x) {
+                if (img.getPixel(x, y).a > 15) {
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                    pixelTrouve = true;
+                }
+            }
+        }
+
+        if (!pixelTrouve) {
+            outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
+            outBasPiedsY.push_back(static_cast<float>(hauteurTotale));
+            continue;
+        }
+
+        float basLocalY = static_cast<float>(maxY + 1);
+        unsigned int hauteurVisible = (maxY >= minY) ? (maxY - minY + 1) : 1;
+        // Mesure le centre horizontal sur les 38 % inférieurs de la hauteur visible (jambes et bas de robe),
+        // afin d'ignorer la flamme haute du bâton et les arcs d'attaque qui décentraient la hurtbox.
+        unsigned int debutBandeBasseY = (maxY > static_cast<unsigned int>(hauteurVisible * 0.38f))
+            ? (maxY - static_cast<unsigned int>(hauteurVisible * 0.38f))
+            : minY;
+
+        unsigned int minBandeX = finX;
+        unsigned int maxBandeX = debutX;
+        bool pixelBandeTrouve = false;
+
+        for (unsigned int y = debutBandeBasseY; y <= maxY; ++y) {
+            for (unsigned int x = debutX; x < finX; ++x) {
+                if (img.getPixel(x, y).a > 15) {
+                    if (x < minBandeX) minBandeX = x;
+                    if (x > maxBandeX) maxBandeX = x;
+                    pixelBandeTrouve = true;
+                }
+            }
+        }
+
+        if (!pixelBandeTrouve) {
+            outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
+            outBasPiedsY.push_back(basLocalY);
+            continue;
+        }
+
+        float minLocalX = static_cast<float>(minBandeX - debutX);
+        float maxLocalX = static_cast<float>(maxBandeX - debutX);
+
+        if (ancrerSurCorpsAvantEffet) {
+            // Sur Attack2, l'arc inférieur descend jusqu'aux pieds à droite : on borne à la largeur de la robe (~26 px)
+            float largeurRobe = std::min(maxLocalX - minLocalX, 26.0f);
+            outPivotsX.push_back(minLocalX + largeurRobe * 0.50f);
+        }
+        else {
+            outPivotsX.push_back((minLocalX + maxLocalX) / 2.0f);
+        }
+
+        outBasPiedsY.push_back(basLocalY);
+    }
+}
+
+void GestionnaireSprites::calculerPivotsEtBasPiedsSorciere(
+    const std::string& cheminFichier,
+    int nbPlans,
+    bool ancrerSurCorpsAvantProjection,
+    std::vector<float>& outPivotsX,
+    std::vector<float>& outBasPiedsY)
+{
+    outPivotsX.clear();
+    outBasPiedsY.clear();
+
+    sf::Image img;
+    if (!img.loadFromFile(cheminFichier) || nbPlans <= 0) {
+        return;
+    }
+
+    unsigned int largeurTotale = img.getSize().x;
+    unsigned int hauteurTotale = img.getSize().y;
+    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
+
+    for (int i = 0; i < nbPlans; ++i) {
+        unsigned int debutX = static_cast<unsigned int>(i) * largeurCase;
+        unsigned int finX = debutX + largeurCase;
+
+        unsigned int minX = finX;
+        unsigned int maxX = debutX;
+        unsigned int maxY = 0;
+        bool pixelTrouve = false;
+
+        for (unsigned int y = 0; y < hauteurTotale; ++y) {
+            for (unsigned int x = debutX; x < finX; ++x) {
+                if (img.getPixel(x, y).a > 15) {
+                    if (x < minX) minX = x;
+                    if (x > maxX) maxX = x;
+                    if (y > maxY) maxY = y;
+                    pixelTrouve = true;
+                }
+            }
+        }
+
+        if (!pixelTrouve) {
+            outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
+            outBasPiedsY.push_back(static_cast<float>(hauteurTotale));
+            continue;
+        }
+
+        float minLocalX = static_cast<float>(minX - debutX);
+        float maxLocalX = static_cast<float>(maxX - debutX);
+        float basLocalY = static_cast<float>(maxY + 1);
+
+        if (ancrerSurCorpsAvantProjection) {
+            float largeurCorps = std::min(maxLocalX - minLocalX, 36.0f);
+            outPivotsX.push_back(minLocalX + largeurCorps * 0.50f);
+        }
+        else {
+            outPivotsX.push_back((minLocalX + maxLocalX) / 2.0f);
+        }
+
+        outBasPiedsY.push_back(basLocalY);
+    }
+}
+
+void GestionnaireSprites::calculerPivotsSegmentsGrille(
+    const sf::Image& img,
+    int colonnes,
+    int lignes,
+    const std::vector<std::pair<int, int>>& segments,
+    std::vector<float>& outPivotsX,
+    std::vector<float>& outBasPiedsY)
+{
+    outPivotsX.clear();
+    outBasPiedsY.clear();
+
+    if (colonnes <= 0 || lignes <= 0 || segments.empty()) {
+        return;
+    }
+
+    unsigned int largeurCase = img.getSize().x / static_cast<unsigned int>(colonnes);
+    unsigned int hauteurCase = img.getSize().y / static_cast<unsigned int>(lignes);
+
+    std::vector<float> pivotsMesuresX;
+    std::vector<float> basMesuresY;
+    int totalPlans = 0;
+
+    for (const auto& seg : segments) {
+        int ligneCible = seg.first;
+        int nbPlansLigne = seg.second;
+        if (ligneCible < 0 || ligneCible >= lignes || nbPlansLigne <= 0) {
+            continue;
+        }
+
+        unsigned int debutY = static_cast<unsigned int>(ligneCible) * hauteurCase;
+        unsigned int finY = debutY + hauteurCase;
+        int nbCols = std::min(nbPlansLigne, colonnes);
+
+        for (int col = 0; col < nbCols; ++col) {
+            totalPlans++;
+            unsigned int debutX = static_cast<unsigned int>(col) * largeurCase;
+            unsigned int finX = debutX + largeurCase;
+
+            unsigned int minY = finY;
+            unsigned int maxY = debutY;
+            bool pixelTrouve = false;
+
+            for (unsigned int y = debutY; y < finY; ++y) {
+                for (unsigned int x = debutX; x < finX; ++x) {
+                    if (img.getPixel(x, y).a > 15) {
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                        pixelTrouve = true;
+                    }
+                }
+            }
+
+            if (!pixelTrouve) {
+                continue;
+            }
+
+            float basLocalY = static_cast<float>((maxY - debutY) + 1);
+            unsigned int hauteurVisible = (maxY >= minY) ? (maxY - minY + 1) : 1;
+            unsigned int debutBandeBasseY = (maxY > debutY + static_cast<unsigned int>(hauteurVisible * 0.40f))
+                ? (maxY - static_cast<unsigned int>(hauteurVisible * 0.40f))
+                : minY;
+
+            unsigned int minBandeX = finX;
+            unsigned int maxBandeX = debutX;
+            bool pixelBandeTrouve = false;
+
+            for (unsigned int y = debutBandeBasseY; y <= maxY; ++y) {
+                for (unsigned int x = debutX; x < finX; ++x) {
+                    if (img.getPixel(x, y).a > 15) {
+                        if (x < minBandeX) minBandeX = x;
+                        if (x > maxBandeX) maxBandeX = x;
+                        pixelBandeTrouve = true;
+                    }
+                }
+            }
+
+            if (pixelBandeTrouve) {
+                float minLocalX = static_cast<float>(minBandeX - debutX);
+                float maxLocalX = static_cast<float>(maxBandeX - debutX);
+                pivotsMesuresX.push_back((minLocalX + maxLocalX) * 0.5f);
+            }
+            basMesuresY.push_back(basLocalY);
+        }
+    }
+
+    float pivotFixeX = static_cast<float>(largeurCase) * 0.5f;
+    if (!pivotsMesuresX.empty()) {
+        std::sort(pivotsMesuresX.begin(), pivotsMesuresX.end());
+        pivotFixeX = pivotsMesuresX[pivotsMesuresX.size() / 2];
+    }
+
+    float basFixeY = static_cast<float>(hauteurCase) * 0.72f;
+    if (!basMesuresY.empty()) {
+        basFixeY = *std::max_element(basMesuresY.begin(), basMesuresY.end());
+    }
+
+    outPivotsX.assign(static_cast<std::size_t>(std::max(1, totalPlans)), pivotFixeX);
+    outBasPiedsY.assign(static_cast<std::size_t>(std::max(1, totalPlans)), basFixeY);
+}
+
+void GestionnaireSprites::calculerPivotsLigneGrille(
+    const sf::Image& img,
+    int colonnes,
+    int lignes,
+    int ligneCible,
+    int nbPlansLigne,
+    std::vector<float>& outPivotsX,
+    std::vector<float>& outBasPiedsY)
+{
+    outPivotsX.clear();
+    outBasPiedsY.clear();
+
+    if (colonnes <= 0 || lignes <= 0 || ligneCible < 0 || ligneCible >= lignes || nbPlansLigne <= 0) {
+        return;
+    }
+
+    unsigned int largeurTotale = img.getSize().x;
+    unsigned int hauteurTotale = img.getSize().y;
+    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(colonnes);
+    unsigned int hauteurCase = hauteurTotale / static_cast<unsigned int>(lignes);
+    unsigned int debutY = static_cast<unsigned int>(ligneCible) * hauteurCase;
+    unsigned int finY = debutY + hauteurCase;
+
+    std::vector<float> pivotsMesuresX;
+    std::vector<float> basMesuresY;
+    pivotsMesuresX.reserve(nbPlansLigne);
+    basMesuresY.reserve(nbPlansLigne);
+
+    for (int col = 0; col < nbPlansLigne; ++col) {
+        unsigned int debutX = static_cast<unsigned int>(col) * largeurCase;
+        unsigned int finX = debutX + largeurCase;
+
+        unsigned int minY = finY;
+        unsigned int maxY = debutY;
+        bool pixelTrouve = false;
+
+        for (unsigned int y = debutY; y < finY; ++y) {
+            for (unsigned int x = debutX; x < finX; ++x) {
+                if (img.getPixel(x, y).a > 15) {
+                    if (y < minY) minY = y;
+                    if (y > maxY) maxY = y;
+                    pixelTrouve = true;
+                }
+            }
+        }
+
+        if (!pixelTrouve) {
+            continue;
+        }
+
+        float basLocalY = static_cast<float>((maxY - debutY) + 1);
+        unsigned int hauteurVisible = (maxY >= minY) ? (maxY - minY + 1) : 1;
+        unsigned int debutBandeBasseY = (maxY > debutY + static_cast<unsigned int>(hauteurVisible * 0.40f))
+            ? (maxY - static_cast<unsigned int>(hauteurVisible * 0.40f))
+            : minY;
+
+        unsigned int minBandeX = finX;
+        unsigned int maxBandeX = debutX;
+        bool pixelBandeTrouve = false;
+
+        for (unsigned int y = debutBandeBasseY; y <= maxY; ++y) {
+            for (unsigned int x = debutX; x < finX; ++x) {
+                if (img.getPixel(x, y).a > 15) {
+                    if (x < minBandeX) minBandeX = x;
+                    if (x > maxBandeX) maxBandeX = x;
+                    pixelBandeTrouve = true;
+                }
+            }
+        }
+
+        if (pixelBandeTrouve) {
+            float minLocalX = static_cast<float>(minBandeX - debutX);
+            float maxLocalX = static_cast<float>(maxBandeX - debutX);
+            pivotsMesuresX.push_back((minLocalX + maxLocalX) * 0.5f);
+        }
+        basMesuresY.push_back(basLocalY);
+    }
+
+    // Axe horizontal et ligne de base fixes pour toute la séquence afin d'éviter toute oscillation en X/Y
+    float pivotFixeX = static_cast<float>(largeurCase) * 0.5f;
+    if (!pivotsMesuresX.empty()) {
+        std::sort(pivotsMesuresX.begin(), pivotsMesuresX.end());
+        pivotFixeX = pivotsMesuresX[pivotsMesuresX.size() / 2];
+    }
+
+    float basFixeY = static_cast<float>(hauteurCase) * 0.78f;
+    if (!basMesuresY.empty()) {
+        basFixeY = *std::max_element(basMesuresY.begin(), basMesuresY.end());
+    }
+
+    outPivotsX.assign(nbPlansLigne, pivotFixeX);
+    outBasPiedsY.assign(nbPlansLigne, basFixeY);
+}
+
 const OriginesProjectileCache& GestionnaireSprites::obtenirOriginesProjectile(TypeProjectile type) {
     static std::unordered_map<int, OriginesProjectileCache> s_cacheOrigines;
 
@@ -332,4 +722,161 @@ const OriginesProjectileCache& GestionnaireSprites::obtenirOriginesProjectile(Ty
 
     auto res = s_cacheOrigines.emplace(cle, std::move(cache));
     return res.first->second;
+}
+
+const PivotsEvilWizardCache& GestionnaireSprites::obtenirPivotsEvilWizard() {
+    static PivotsEvilWizardCache s_cachePivots;
+    static bool s_initialise = false;
+
+    if (!s_initialise) {
+        calculerPivotsVisiblesHorizontaux(AppConstants::CHEMIN_WIZARD_IDLE, AppConstants::NB_PLANS_WIZARD_IDLE, false, s_cachePivots.idle);
+        calculerPivotsVisiblesHorizontaux(AppConstants::CHEMIN_WIZARD_MOVE, AppConstants::NB_PLANS_WIZARD_MOVE, false, s_cachePivots.move);
+        calculerPivotsVisiblesHorizontaux(AppConstants::CHEMIN_WIZARD_ATTACK, AppConstants::NB_PLANS_WIZARD_ATTACK, true, s_cachePivots.attack);
+        calculerPivotsVisiblesHorizontaux(AppConstants::CHEMIN_WIZARD_TAKE_HIT, AppConstants::NB_PLANS_WIZARD_TAKE_HIT, false, s_cachePivots.takeHit);
+        calculerPivotsVisiblesHorizontaux(AppConstants::CHEMIN_WIZARD_DEATH, AppConstants::NB_PLANS_WIZARD_DEATH, false, s_cachePivots.death);
+        s_initialise = true;
+    }
+
+    return s_cachePivots;
+}
+
+const PivotsEvilWizard2Cache& GestionnaireSprites::obtenirPivotsEvilWizard2() {
+    static PivotsEvilWizard2Cache s_cachePivots;
+    static bool s_initialise = false;
+
+    if (!s_initialise) {
+        calculerPivotsEtBasPiedsVisibles(AppConstants::CHEMIN_WIZARD2_IDLE, AppConstants::NB_PLANS_WIZARD2_IDLE, false, s_cachePivots.pivotsIdleX, s_cachePivots.basIdleY);
+        calculerPivotsEtBasPiedsVisibles(AppConstants::CHEMIN_WIZARD2_RUN, AppConstants::NB_PLANS_WIZARD2_RUN, false, s_cachePivots.pivotsRunX, s_cachePivots.basRunY);
+        calculerPivotsEtBasPiedsVisibles(AppConstants::CHEMIN_WIZARD2_JUMP, AppConstants::NB_PLANS_WIZARD2_JUMP, false, s_cachePivots.pivotsJumpX, s_cachePivots.basJumpY);
+        calculerPivotsEtBasPiedsVisibles(AppConstants::CHEMIN_WIZARD2_FALL, AppConstants::NB_PLANS_WIZARD2_FALL, false, s_cachePivots.pivotsFallX, s_cachePivots.basFallY);
+        calculerPivotsEtBasPiedsVisibles(AppConstants::CHEMIN_WIZARD2_ATTACK1, AppConstants::NB_PLANS_WIZARD2_ATTACK1, true, s_cachePivots.pivotsAttack1X, s_cachePivots.basAttack1Y);
+        calculerPivotsEtBasPiedsVisibles(AppConstants::CHEMIN_WIZARD2_ATTACK2, AppConstants::NB_PLANS_WIZARD2_ATTACK2, true, s_cachePivots.pivotsAttack2X, s_cachePivots.basAttack2Y);
+        calculerPivotsEtBasPiedsVisibles(AppConstants::CHEMIN_WIZARD2_TAKE_HIT, AppConstants::NB_PLANS_WIZARD2_TAKE_HIT, false, s_cachePivots.pivotsTakeHitX, s_cachePivots.basTakeHitY);
+        calculerPivotsEtBasPiedsVisibles(AppConstants::CHEMIN_WIZARD2_DEATH, AppConstants::NB_PLANS_WIZARD2_DEATH, false, s_cachePivots.pivotsDeathX, s_cachePivots.basDeathY);
+        s_initialise = true;
+    }
+
+    return s_cachePivots;
+}
+
+const PivotsGolemCache& GestionnaireSprites::obtenirPivotsGolem() {
+    static PivotsGolemCache s_cachePivots;
+    static bool s_initialise = false;
+
+    if (!s_initialise) {
+        const int cols = AppConstants::COLONNES_GOLEM_SHEET;
+        const int ligs = AppConstants::LIGNES_GOLEM_SHEET;
+
+        sf::Image imgGolem;
+        if (imgGolem.loadFromFile(AppConstants::CHEMIN_GOLEM_SHEET)) {
+            const std::vector<std::pair<int, int>> segIdle = {
+                { AppConstants::LIGNE_GOLEM_IDLE, AppConstants::NB_PLANS_GOLEM_IDLE }
+            };
+            const std::vector<std::pair<int, int>> segMove = {
+                { AppConstants::LIGNE_GOLEM_MOVE, AppConstants::NB_PLANS_GOLEM_MOVE }
+            };
+            const std::vector<std::pair<int, int>> segAttack1 = {
+                { AppConstants::LIGNE_GOLEM_MELEE, AppConstants::NB_PLANS_GOLEM_MELEE }
+            };
+            const std::vector<std::pair<int, int>> segAttack2 = {
+                { AppConstants::LIGNE_GOLEM_GLOW, AppConstants::NB_PLANS_GOLEM_GLOW },
+                { AppConstants::LIGNE_GOLEM_SHOOT_ARM, AppConstants::NB_PLANS_GOLEM_SHOOT_ARM }
+            };
+            const std::vector<std::pair<int, int>> segAttack3 = {
+                { AppConstants::LIGNE_GOLEM_GLOW, AppConstants::NB_PLANS_GOLEM_GLOW },
+                { AppConstants::LIGNE_GOLEM_LASER_POSE, AppConstants::NB_PLANS_GOLEM_LASER_POSE }
+            };
+            const std::vector<std::pair<int, int>> segForteresse = {
+                { AppConstants::LIGNE_GOLEM_GLOW, AppConstants::NB_PLANS_GOLEM_GLOW },
+                { AppConstants::LIGNE_GOLEM_BLOCK, AppConstants::NB_PLANS_GOLEM_BLOCK }
+            };
+            const std::vector<std::pair<int, int>> segDeath = {
+                { AppConstants::LIGNE_GOLEM_DEATH_1, AppConstants::NB_PLANS_GOLEM_DEATH_1 },
+                { AppConstants::LIGNE_GOLEM_DEATH_2, AppConstants::NB_PLANS_GOLEM_DEATH_2 }
+            };
+
+            calculerPivotsSegmentsGrille(imgGolem, cols, ligs, segIdle, s_cachePivots.pivotsIdleX, s_cachePivots.basIdleY);
+            calculerPivotsSegmentsGrille(imgGolem, cols, ligs, segMove, s_cachePivots.pivotsMoveX, s_cachePivots.basMoveY);
+            calculerPivotsSegmentsGrille(imgGolem, cols, ligs, segAttack1, s_cachePivots.pivotsAttack1X, s_cachePivots.basAttack1Y);
+            calculerPivotsSegmentsGrille(imgGolem, cols, ligs, segAttack2, s_cachePivots.pivotsAttack2X, s_cachePivots.basAttack2Y);
+            calculerPivotsSegmentsGrille(imgGolem, cols, ligs, segAttack3, s_cachePivots.pivotsAttack3X, s_cachePivots.basAttack3Y);
+            calculerPivotsSegmentsGrille(imgGolem, cols, ligs, segForteresse, s_cachePivots.pivotsForteresseX, s_cachePivots.basForteresseY);
+            calculerPivotsSegmentsGrille(imgGolem, cols, ligs, segDeath, s_cachePivots.pivotsDeathX, s_cachePivots.basDeathY);
+        }
+
+        // Calibre le pivot fixe unique sur le cœur du faisceau (ligne 10 de la grille 1x15)
+        sf::Image imgLaser;
+        if (imgLaser.loadFromFile(AppConstants::CHEMIN_GOLEM_LASER_SHEET)) {
+            unsigned int caseW = imgLaser.getSize().x;
+            unsigned int caseH = imgLaser.getSize().y / static_cast<unsigned int>(AppConstants::LIGNES_GOLEM_LASER_SHEET);
+            unsigned int debY = 10 * caseH;
+            unsigned int finY = debY + caseH;
+            unsigned int minX = caseW;
+            unsigned int minY = finY;
+            unsigned int maxY = debY;
+            bool trouve = false;
+
+            for (unsigned int y = debY; y < finY; ++y) {
+                for (unsigned int x = 0; x < caseW; ++x) {
+                    if (imgLaser.getPixel(x, y).a > 15) {
+                        if (x < minX) minX = x;
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                        trouve = true;
+                    }
+                }
+            }
+            if (trouve) {
+                s_cachePivots.origineLaserX = static_cast<float>(minX) + 8.0f;
+                s_cachePivots.origineLaserY = (static_cast<float>(minY - debY) + static_cast<float>(maxY - debY)) * 0.5f;
+            }
+        }
+
+        s_initialise = true;
+    }
+
+    return s_cachePivots;
+}
+
+const PivotsSorciereCache& GestionnaireSprites::obtenirPivotsSorciere() {
+    static PivotsSorciereCache s_cachePivots;
+    static bool s_initialise = false;
+
+    if (!s_initialise) {
+        calculerPivotsEtBasPiedsSorciere(AppConstants::CHEMIN_SORCIERE_IDLE, AppConstants::NB_PLANS_SORCIERE_IDLE, false, s_cachePivots.pivotsIdleX, s_cachePivots.basIdleY);
+        calculerPivotsEtBasPiedsSorciere(AppConstants::CHEMIN_SORCIERE_WALK, AppConstants::NB_PLANS_SORCIERE_WALK, false, s_cachePivots.pivotsWalkX, s_cachePivots.basWalkY);
+        calculerPivotsEtBasPiedsSorciere(AppConstants::CHEMIN_SORCIERE_RUN, AppConstants::NB_PLANS_SORCIERE_RUN, false, s_cachePivots.pivotsRunX, s_cachePivots.basRunY);
+        calculerPivotsEtBasPiedsSorciere(AppConstants::CHEMIN_SORCIERE_JUMP, AppConstants::NB_PLANS_SORCIERE_JUMP, false, s_cachePivots.pivotsJumpX, s_cachePivots.basJumpY);
+        calculerPivotsEtBasPiedsSorciere(AppConstants::CHEMIN_SORCIERE_ATTACK, AppConstants::NB_PLANS_SORCIERE_ATTACK, true, s_cachePivots.pivotsAttackX, s_cachePivots.basAttackY);
+        calculerPivotsEtBasPiedsSorciere(AppConstants::CHEMIN_SORCIERE_GET_HIT, AppConstants::NB_PLANS_SORCIERE_GET_HIT, false, s_cachePivots.pivotsGetHitX, s_cachePivots.basGetHitY);
+        calculerPivotsEtBasPiedsSorciere(AppConstants::CHEMIN_SORCIERE_DEATH, AppConstants::NB_PLANS_SORCIERE_DEATH, false, s_cachePivots.pivotsDeathX, s_cachePivots.basDeathY);
+        s_initialise = true;
+    }
+
+    return s_cachePivots;
+}
+
+const PivotsNecromancienCache& GestionnaireSprites::obtenirPivotsNecromancien() {
+    static PivotsNecromancienCache s_cachePivots;
+    static bool s_initialise = false;
+
+    if (!s_initialise) {
+        const int cols = AppConstants::COLONNES_NECROMANCIEN_SHEET;
+        const int ligs = AppConstants::LIGNES_NECROMANCIEN_SHEET;
+
+        sf::Image img;
+        if (img.loadFromFile(AppConstants::CHEMIN_NECROMANCIEN_SHEET)) {
+            calculerPivotsLigneGrille(img, cols, ligs, AppConstants::LIGNE_NECROMANCIEN_IDLE, AppConstants::NB_PLANS_NECROMANCIEN_IDLE, s_cachePivots.pivotsIdleX, s_cachePivots.basIdleY);
+            calculerPivotsLigneGrille(img, cols, ligs, AppConstants::LIGNE_NECROMANCIEN_MOVE, AppConstants::NB_PLANS_NECROMANCIEN_MOVE, s_cachePivots.pivotsMoveX, s_cachePivots.basMoveY);
+            calculerPivotsLigneGrille(img, cols, ligs, AppConstants::LIGNE_NECROMANCIEN_ATTACK1, AppConstants::NB_PLANS_NECROMANCIEN_ATTACK1, s_cachePivots.pivotsAttack1X, s_cachePivots.basAttack1Y);
+            calculerPivotsLigneGrille(img, cols, ligs, AppConstants::LIGNE_NECROMANCIEN_ATTACK2, AppConstants::NB_PLANS_NECROMANCIEN_ATTACK2, s_cachePivots.pivotsAttack2X, s_cachePivots.basAttack2Y);
+            calculerPivotsLigneGrille(img, cols, ligs, AppConstants::LIGNE_NECROMANCIEN_ATTACK3, AppConstants::NB_PLANS_NECROMANCIEN_ATTACK3, s_cachePivots.pivotsAttack3X, s_cachePivots.basAttack3Y);
+            calculerPivotsLigneGrille(img, cols, ligs, AppConstants::LIGNE_NECROMANCIEN_TAKE_HIT, AppConstants::NB_PLANS_NECROMANCIEN_TAKE_HIT, s_cachePivots.pivotsTakeHitX, s_cachePivots.basTakeHitY);
+            calculerPivotsLigneGrille(img, cols, ligs, AppConstants::LIGNE_NECROMANCIEN_DEATH, AppConstants::NB_PLANS_NECROMANCIEN_DEATH, s_cachePivots.pivotsDeathX, s_cachePivots.basDeathY);
+        }
+
+        s_initialise = true;
+    }
+
+    return s_cachePivots;
 }

@@ -1,5 +1,6 @@
 #include "Sorciere.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -20,67 +21,6 @@ Sorciere::Sorciere()
     , m_timerCooldownSautIa(1.50f)
 {
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_SORCIERE_X, AppConstants::POSITION_SOL_Y);
-}
-
-void Sorciere::calculerPivotsVisibles(
-    const std::string& cheminFichier,
-    int nbPlans,
-    bool ancrerSurCorpsAvantProjection,
-    std::vector<float>& outPivotsX,
-    std::vector<float>& outBasPiedsY)
-{
-    outPivotsX.clear();
-    outBasPiedsY.clear();
-
-    sf::Image img;
-    if (!img.loadFromFile(cheminFichier) || nbPlans <= 0) {
-        return;
-    }
-
-    unsigned int largeurTotale = img.getSize().x;
-    unsigned int hauteurTotale = img.getSize().y;
-    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
-
-    for (int i = 0; i < nbPlans; ++i) {
-        unsigned int debutX = static_cast<unsigned int>(i) * largeurCase;
-        unsigned int finX = debutX + largeurCase;
-
-        unsigned int minX = finX;
-        unsigned int maxX = debutX;
-        unsigned int maxY = 0;
-        bool pixelTrouve = false;
-
-        for (unsigned int y = 0; y < hauteurTotale; ++y) {
-            for (unsigned int x = debutX; x < finX; ++x) {
-                if (img.getPixel(x, y).a > 15) {
-                    if (x < minX) minX = x;
-                    if (x > maxX) maxX = x;
-                    if (y > maxY) maxY = y;
-                    pixelTrouve = true;
-                }
-            }
-        }
-
-        if (!pixelTrouve) {
-            outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
-            outBasPiedsY.push_back(static_cast<float>(hauteurTotale));
-            continue;
-        }
-
-        float minLocalX = static_cast<float>(minX - debutX);
-        float maxLocalX = static_cast<float>(maxX - debutX);
-        float basLocalY = static_cast<float>(maxY + 1);
-
-        if (ancrerSurCorpsAvantProjection) {
-            float largeurCorps = std::min(maxLocalX - minLocalX, 36.0f);
-            outPivotsX.push_back(minLocalX + largeurCorps * 0.50f);
-        }
-        else {
-            outPivotsX.push_back((minLocalX + maxLocalX) / 2.0f);
-        }
-
-        outBasPiedsY.push_back(basLocalY);
-    }
 }
 
 bool Sorciere::initialiser(const sf::Font& police) {
@@ -141,13 +81,22 @@ bool Sorciere::initialiser(const sf::Font& police) {
         return false;
     }
 
-    calculerPivotsVisibles(AppConstants::CHEMIN_SORCIERE_IDLE, AppConstants::NB_PLANS_SORCIERE_IDLE, false, m_pivotsIdleX, m_basIdleY);
-    calculerPivotsVisibles(AppConstants::CHEMIN_SORCIERE_WALK, AppConstants::NB_PLANS_SORCIERE_WALK, false, m_pivotsWalkX, m_basWalkY);
-    calculerPivotsVisibles(AppConstants::CHEMIN_SORCIERE_RUN, AppConstants::NB_PLANS_SORCIERE_RUN, false, m_pivotsRunX, m_basRunY);
-    calculerPivotsVisibles(AppConstants::CHEMIN_SORCIERE_JUMP, AppConstants::NB_PLANS_SORCIERE_JUMP, false, m_pivotsJumpX, m_basJumpY);
-    calculerPivotsVisibles(AppConstants::CHEMIN_SORCIERE_ATTACK, AppConstants::NB_PLANS_SORCIERE_ATTACK, true, m_pivotsAttackX, m_basAttackY);
-    calculerPivotsVisibles(AppConstants::CHEMIN_SORCIERE_GET_HIT, AppConstants::NB_PLANS_SORCIERE_GET_HIT, false, m_pivotsGetHitX, m_basGetHitY);
-    calculerPivotsVisibles(AppConstants::CHEMIN_SORCIERE_DEATH, AppConstants::NB_PLANS_SORCIERE_DEATH, false, m_pivotsDeathX, m_basDeathY);
+    const PivotsSorciereCache& cachePivots = GestionnaireSprites::obtenirPivotsSorciere();
+    m_pivotsIdleX = cachePivots.pivotsIdleX;
+    m_pivotsWalkX = cachePivots.pivotsWalkX;
+    m_pivotsRunX = cachePivots.pivotsRunX;
+    m_pivotsJumpX = cachePivots.pivotsJumpX;
+    m_pivotsAttackX = cachePivots.pivotsAttackX;
+    m_pivotsGetHitX = cachePivots.pivotsGetHitX;
+    m_pivotsDeathX = cachePivots.pivotsDeathX;
+
+    m_basIdleY = cachePivots.basIdleY;
+    m_basWalkY = cachePivots.basWalkY;
+    m_basRunY = cachePivots.basRunY;
+    m_basJumpY = cachePivots.basJumpY;
+    m_basAttackY = cachePivots.basAttackY;
+    m_basGetHitY = cachePivots.basGetHitY;
+    m_basDeathY = cachePivots.basDeathY;
 
     mettreAJourSprite();
     mettreAJourVfx(0.0f);

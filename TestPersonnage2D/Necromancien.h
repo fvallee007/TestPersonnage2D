@@ -68,7 +68,6 @@ private:
     void changerEtat(EtatNecromancien nouvelEtat);
     bool estEnActionVerrouillee() const;
     void mettreAJourIa(float dt, const ContexteCibleEnnemi& cible, const std::vector<sf::FloatRect>& plateformes);
-    void calculerPivotsGrille(int ligneCible, int nbPlansLigne, std::vector<float>& outPivotsX, std::vector<float>& outBasPiedsY);
     void mettreAJourSprite();
 
 private:

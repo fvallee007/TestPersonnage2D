@@ -1,5 +1,6 @@
 #include "EvilWizard.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -20,54 +21,6 @@ EvilWizard::EvilWizard()
     , m_hauteurCibleLevitation(AppConstants::POSITION_SOL_Y)
 {
     m_position = sf::Vector2f(AppConstants::POSITION_DEPART_WIZARD_X, AppConstants::POSITION_SOL_Y);
-}
-
-void EvilWizard::calculerPivotsVisibles(const std::string& cheminFichier, int nbPlans, bool ignorerJetFlammeAvant, std::vector<float>& outPivotsX) {
-    outPivotsX.clear();
-
-    sf::Image img;
-    if (!img.loadFromFile(cheminFichier) || nbPlans <= 0) {
-        return;
-    }
-
-    unsigned int largeurTotale = img.getSize().x;
-    unsigned int hauteurTotale = img.getSize().y;
-    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
-
-    for (int i = 0; i < nbPlans; ++i) {
-        unsigned int debutX = static_cast<unsigned int>(i) * largeurCase;
-        unsigned int finX = debutX + largeurCase;
-
-        unsigned int minX = finX;
-        unsigned int maxX = debutX;
-        bool pixelTrouve = false;
-
-        for (unsigned int y = 0; y < hauteurTotale; ++y) {
-            for (unsigned int x = debutX; x < finX; ++x) {
-                if (img.getPixel(x, y).a > 15) {
-                    if (x < minX) minX = x;
-                    if (x > maxX) maxX = x;
-                    pixelTrouve = true;
-                }
-            }
-        }
-
-        if (!pixelTrouve) {
-            outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
-            continue;
-        }
-
-        float minLocalX = static_cast<float>(minX - debutX);
-        float maxLocalX = static_cast<float>(maxX - debutX);
-
-        if (ignorerJetFlammeAvant) {
-            float largeurSilhouette = std::min(maxLocalX - minLocalX, 48.0f);
-            outPivotsX.push_back(minLocalX + largeurSilhouette * 0.52f);
-        }
-        else {
-            outPivotsX.push_back((minLocalX + maxLocalX) / 2.0f);
-        }
-    }
 }
 
 float EvilWizard::getCentreCorpsX() const {
@@ -106,11 +59,12 @@ bool EvilWizard::initialiser(const sf::Font& police) {
         return false;
     }
 
-    calculerPivotsVisibles(AppConstants::CHEMIN_WIZARD_IDLE, AppConstants::NB_PLANS_WIZARD_IDLE, false, m_pivotsIdleX);
-    calculerPivotsVisibles(AppConstants::CHEMIN_WIZARD_MOVE, AppConstants::NB_PLANS_WIZARD_MOVE, false, m_pivotsMoveX);
-    calculerPivotsVisibles(AppConstants::CHEMIN_WIZARD_ATTACK, AppConstants::NB_PLANS_WIZARD_ATTACK, true, m_pivotsAttackX);
-    calculerPivotsVisibles(AppConstants::CHEMIN_WIZARD_TAKE_HIT, AppConstants::NB_PLANS_WIZARD_TAKE_HIT, false, m_pivotsTakeHitX);
-    calculerPivotsVisibles(AppConstants::CHEMIN_WIZARD_DEATH, AppConstants::NB_PLANS_WIZARD_DEATH, false, m_pivotsDeathX);
+    const PivotsEvilWizardCache& cachePivots = GestionnaireSprites::obtenirPivotsEvilWizard();
+    m_pivotsIdleX = cachePivots.idle;
+    m_pivotsMoveX = cachePivots.move;
+    m_pivotsAttackX = cachePivots.attack;
+    m_pivotsTakeHitX = cachePivots.takeHit;
+    m_pivotsDeathX = cachePivots.death;
 
     mettreAJourSprite();
     return true;
@@ -526,7 +480,8 @@ void EvilWizard::mettreAJour(
 
         m_position += m_velocite * dt;
         float margeBord = 75.0f;
-        m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_MONDE) - margeBord);        m_position.y = std::clamp(m_position.y, plafondMinY, AppConstants::POSITION_SOL_Y);
+        m_position.x = std::clamp(m_position.x, margeBord, static_cast<float>(AppConstants::LARGEUR_MONDE) - margeBord);
+        m_position.y = std::clamp(m_position.y, plafondMinY, AppConstants::POSITION_SOL_Y);
         m_estAuSol = (m_position.y >= AppConstants::POSITION_SOL_Y - 0.5f);
         m_surPlateforme = false;
 
