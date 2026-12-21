@@ -18,6 +18,8 @@ MenuPause::MenuPause()
     , m_indexSonEqualizer(0)
     , m_enAttenteRemappage(false)
     , m_cooldownNavigationManette(0.0f)
+    , m_scrollTrophees(0.0f)
+    , m_scrollTropheesMax(0.0f)
     , m_kitUi(nullptr)
 {
     m_apercuArenesCharges.fill(false);
@@ -150,6 +152,8 @@ void MenuPause::changerPage(PageMenu nouvellePage) {
     m_clicMaintenu = false;
     m_indexSliderEnGlissement = -1;
     m_enAttenteRemappage = false;
+    m_scrollTrophees = 0.0f;
+    m_scrollTropheesMax = 0.0f;
 }
 
 std::string MenuPause::getLibelleModeJeu(ModeJeu mode) {
@@ -649,14 +653,34 @@ ResultatMenuPause MenuPause::traiterEvenement(
         return ResultatMenuPause::Rien;
         };
 
+    if (evenement.type == sf::Event::MouseWheelScrolled && m_pageActuelle == PageMenu::Trophees) {
+        if (evenement.mouseWheelScroll.wheel == sf::Mouse::VerticalWheel) {
+            constexpr float pasMolette = 48.0f;
+            m_scrollTrophees = std::clamp(
+                m_scrollTrophees - evenement.mouseWheelScroll.delta * pasMolette,
+                0.0f,
+                m_scrollTropheesMax
+            );
+            return ResultatMenuPause::Rien;
+        }
+    }
+
     if (evenement.type == sf::Event::KeyPressed) {
         if (evenement.key.code == sf::Keyboard::Escape || evenement.key.code == sf::Keyboard::P) {
             return revenirEnArriere();
         }
         else if (evenement.key.code == sf::Keyboard::Up || evenement.key.code == sf::Keyboard::W) {
+            if (m_pageActuelle == PageMenu::Trophees) {
+                m_scrollTrophees = std::clamp(m_scrollTrophees - 48.0f, 0.0f, m_scrollTropheesMax);
+                return ResultatMenuPause::Rien;
+            }
             deplacerSelection(-1);
         }
         else if (evenement.key.code == sf::Keyboard::Down || evenement.key.code == sf::Keyboard::S) {
+            if (m_pageActuelle == PageMenu::Trophees) {
+                m_scrollTrophees = std::clamp(m_scrollTrophees + 48.0f, 0.0f, m_scrollTropheesMax);
+                return ResultatMenuPause::Rien;
+            }
             deplacerSelection(1);
         }
         else if (evenement.key.code == sf::Keyboard::Left || evenement.key.code == sf::Keyboard::A) {
@@ -808,6 +832,18 @@ void MenuPause::mettreAJour(
     }
 
     if (!manette.estConnectee()) {
+        return;
+    }
+
+    if (m_pageActuelle == PageMenu::Trophees) {
+        if (manette.estHautMaintenu()) {
+            m_scrollTrophees = std::clamp(m_scrollTrophees - 48.0f, 0.0f, m_scrollTropheesMax);
+            m_cooldownNavigationManette = 0.10f;
+        }
+        else if (manette.estBasMaintenu()) {
+            m_scrollTrophees = std::clamp(m_scrollTrophees + 48.0f, 0.0f, m_scrollTropheesMax);
+            m_cooldownNavigationManette = 0.10f;
+        }
         return;
     }
 
@@ -1044,7 +1080,7 @@ void MenuPause::dessiner(
 
     std::string texteAideStr;
     if (m_pageActuelle == PageMenu::Trophees) {
-        texteAideStr = "Entrée / Croix / Échap / Rond : Retour";
+        texteAideStr = "Haut/Bas/Molette : Défiler | Entrée / Croix / Échap / Rond : Retour";
     }
     else if (m_pageActuelle == PageMenu::ReglagesAudio) {
         texteAideStr = "Haut/Bas : Choisir | Gauche/Droite/Glisser : Régler | Entrée/Croix : Écouter | Échap/Rond : Retour";
@@ -1103,72 +1139,119 @@ void MenuPause::dessiner(
 
         if (m_pageActuelle == PageMenu::Trophees) {
             m_zonesClicOptions.clear();
-            float posY = 176.0f;
             const auto& listeTrophees = trophees.getTrophees();
             const float hauteurCarte = (listeTrophees.size() > 4) ? 55.0f : 70.0f;
             const float espacementCarte = (listeTrophees.size() > 4) ? 4.0f : 6.0f;
 
+            const sf::FloatRect zoneListe(gaucheContenu, 174.0f, largeurContenu, 376.0f);
+            float hauteurTotale = 0.0f;
+            if (!listeTrophees.empty()) {
+                hauteurTotale = static_cast<float>(listeTrophees.size()) * (hauteurCarte + espacementCarte) - espacementCarte;
+            }
+            m_scrollTropheesMax = std::max(0.0f, hauteurTotale - zoneListe.height);
+            m_scrollTrophees = std::clamp(m_scrollTrophees, 0.0f, m_scrollTropheesMax);
+
+            const float largeurBarreScroll = (m_scrollTropheesMax > 0.0f) ? 14.0f : 0.0f;
+            const float largeurCarte = largeurContenu - largeurBarreScroll;
+            const float droiteCarte = gaucheContenu + largeurCarte;
+
+            sf::View vueOriginale = fenetre.getView();
+            const sf::Vector2f tailleVue = vueOriginale.getSize();
+            const sf::FloatRect vpOriginal = vueOriginale.getViewport();
+
+            sf::View vueClip(zoneListe);
+            vueClip.setViewport(sf::FloatRect(
+                vpOriginal.left + (zoneListe.left / tailleVue.x) * vpOriginal.width,
+                vpOriginal.top + (zoneListe.top / tailleVue.y) * vpOriginal.height,
+                (zoneListe.width / tailleVue.x) * vpOriginal.width,
+                (zoneListe.height / tailleVue.y) * vpOriginal.height
+            ));
+            fenetre.setView(vueClip);
+
+            float posY = zoneListe.top - m_scrollTrophees;
             for (const auto& t : listeTrophees) {
-                sf::FloatRect zoneCarte(gaucheContenu, posY, largeurContenu, hauteurCarte);
-                bool debloque = (t.getPalierActuel() > 0);
-                sf::Color colPalier = t.getCouleurNiveauActuel();
+                if (posY + hauteurCarte >= zoneListe.top && posY <= zoneListe.top + zoneListe.height) {
+                    sf::FloatRect zoneCarte(gaucheContenu, posY, largeurCarte, hauteurCarte);
+                    bool debloque = (t.getPalierActuel() > 0);
+                    sf::Color colPalier = t.getCouleurNiveauActuel();
 
-                sf::Color teinteCarte = debloque
-                    ? sf::Color(235, 240, 255, 248)
-                    : sf::Color(185, 190, 210, 215);
-                m_kitUi->dessinerPanneauEncastre(fenetre, zoneCarte, 2.0f, teinteCarte);
+                    sf::Color teinteCarte = debloque
+                        ? sf::Color(235, 240, 255, 248)
+                        : sf::Color(185, 190, 210, 215);
+                    m_kitUi->dessinerPanneauEncastre(fenetre, zoneCarte, 2.0f, teinteCarte);
 
-                if (debloque) {
-                    sf::RectangleShape bordPalier(sf::Vector2f(largeurContenu - 4.0f, hauteurCarte - 4.0f));
-                    bordPalier.setPosition(gaucheContenu + 2.0f, posY + 2.0f);
-                    bordPalier.setFillColor(sf::Color(colPalier.r, colPalier.g, colPalier.b, 18));
-                    bordPalier.setOutlineThickness(1.4f);
-                    bordPalier.setOutlineColor(sf::Color(colPalier.r, colPalier.g, colPalier.b, 200));
-                    fenetre.draw(bordPalier);
+                    if (debloque) {
+                        sf::RectangleShape bordPalier(sf::Vector2f(largeurCarte - 4.0f, hauteurCarte - 4.0f));
+                        bordPalier.setPosition(gaucheContenu + 2.0f, posY + 2.0f);
+                        bordPalier.setFillColor(sf::Color(colPalier.r, colPalier.g, colPalier.b, 18));
+                        bordPalier.setOutlineThickness(1.4f);
+                        bordPalier.setOutlineColor(sf::Color(colPalier.r, colPalier.g, colPalier.b, 200));
+                        fenetre.draw(bordPalier);
+                    }
+
+                    m_kitUi->dessinerIconeTrophee(
+                        fenetre,
+                        gaucheContenu + 28.0f,
+                        posY + hauteurCarte * 0.5f,
+                        colPalier,
+                        debloque,
+                        2.6f
+                    );
+
+                    int compteur = t.getCompteur();
+                    int prochain = t.getProchainPalier();
+                    std::string progStr = std::to_string(compteur) + (prochain > 0 ? (" / " + std::to_string(prochain)) : " (MAX)");
+
+                    float texteX = gaucheContenu + 54.0f;
+                    m_kitUi->getPoliceReguliere().dessinerTexte(
+                        fenetre,
+                        t.getTitre(),
+                        texteX,
+                        posY + 7.0f,
+                        1.85f,
+                        debloque ? colPalier : sf::Color(200, 208, 225)
+                    );
+
+                    m_kitUi->getPoliceReguliere().dessinerTexteDroite(
+                        fenetre,
+                        "[" + t.getNomNiveauActuel() + "]  " + progStr,
+                        droiteCarte - 16.0f,
+                        posY + 7.0f,
+                        1.75f,
+                        debloque ? colPalier : sf::Color(155, 165, 185)
+                    );
+
+                    m_kitUi->getPolicePetite().dessinerTexte(
+                        fenetre,
+                        t.getDescription(),
+                        texteX,
+                        posY + 32.0f,
+                        1.75f,
+                        sf::Color(195, 205, 225)
+                    );
                 }
 
-                m_kitUi->dessinerIconeTrophee(
-                    fenetre,
-                    gaucheContenu + 28.0f,
-                    posY + hauteurCarte * 0.5f,
-                    colPalier,
-                    debloque,
-                    2.6f
-                );
-
-                int compteur = t.getCompteur();
-                int prochain = t.getProchainPalier();
-                std::string progStr = std::to_string(compteur) + (prochain > 0 ? (" / " + std::to_string(prochain)) : " (MAX)");
-
-                float texteX = gaucheContenu + 54.0f;
-                m_kitUi->getPoliceReguliere().dessinerTexte(
-                    fenetre,
-                    t.getTitre(),
-                    texteX,
-                    posY + 7.0f,
-                    1.85f,
-                    debloque ? colPalier : sf::Color(200, 208, 225)
-                );
-
-                m_kitUi->getPoliceReguliere().dessinerTexteDroite(
-                    fenetre,
-                    "[" + t.getNomNiveauActuel() + "]  " + progStr,
-                    droiteContenu - 16.0f,
-                    posY + 7.0f,
-                    1.75f,
-                    debloque ? colPalier : sf::Color(155, 165, 185)
-                );
-
-                m_kitUi->getPolicePetite().dessinerTexte(
-                    fenetre,
-                    t.getDescription(),
-                    texteX,
-                    posY + 32.0f,
-                    1.75f,
-                    sf::Color(195, 205, 225)
-                );
-
                 posY += hauteurCarte + espacementCarte;
+            }
+
+            fenetre.setView(vueOriginale);
+
+            if (m_scrollTropheesMax > 0.0f) {
+                float railX = droiteContenu - 8.0f;
+                sf::RectangleShape rail(sf::Vector2f(6.0f, zoneListe.height));
+                rail.setPosition(railX, zoneListe.top);
+                rail.setFillColor(sf::Color(28, 32, 46, 210));
+                fenetre.draw(rail);
+
+                float ratioVisible = std::clamp(zoneListe.height / hauteurTotale, 0.1f, 1.0f);
+                float hauteurPouce = std::max(28.0f, zoneListe.height * ratioVisible);
+                float ratioScroll = m_scrollTrophees / m_scrollTropheesMax;
+                float pouceY = zoneListe.top + (zoneListe.height - hauteurPouce) * ratioScroll;
+
+                sf::RectangleShape pouce(sf::Vector2f(6.0f, hauteurPouce));
+                pouce.setPosition(railX, pouceY);
+                pouce.setFillColor(sf::Color(245, 210, 105, 225));
+                fenetre.draw(pouce);
             }
 
             std::string libelleRetourTrophees = m_accesDirectTropheesTitre
@@ -1662,49 +1745,99 @@ void MenuPause::dessiner(
 
     if (m_pageActuelle == PageMenu::Trophees) {
         m_zonesClicOptions.clear();
-        float posY = boundsPanneau.top + 96.0f;
         const auto& listeTrophees = trophees.getTrophees();
         float hauteurCarte = (listeTrophees.size() > 4) ? 58.0f : 74.0f;
-        float espacementCarte = (listeTrophees.size() > 4) ? 64.0f : 82.0f;
+        float espacementCarte = (listeTrophees.size() > 4) ? 6.0f : 8.0f;
 
+        const float topListe = boundsPanneau.top + 96.0f;
+        const float bottomListe = boundsPanneau.top + boundsPanneau.height - 96.0f;
+        const sf::FloatRect zoneListe(gaucheContenu, topListe, largeurContenu, bottomListe - topListe);
+
+        float hauteurTotale = 0.0f;
+        if (!listeTrophees.empty()) {
+            hauteurTotale = static_cast<float>(listeTrophees.size()) * (hauteurCarte + espacementCarte) - espacementCarte;
+        }
+        m_scrollTropheesMax = std::max(0.0f, hauteurTotale - zoneListe.height);
+        m_scrollTrophees = std::clamp(m_scrollTrophees, 0.0f, m_scrollTropheesMax);
+
+        const float largeurBarreScroll = (m_scrollTropheesMax > 0.0f) ? 14.0f : 0.0f;
+        const float largeurCarte = largeurContenu - largeurBarreScroll;
+
+        sf::View vueOriginale = fenetre.getView();
+        const sf::Vector2f tailleVue = vueOriginale.getSize();
+        const sf::FloatRect vpOriginal = vueOriginale.getViewport();
+
+        sf::View vueClip(zoneListe);
+        vueClip.setViewport(sf::FloatRect(
+            vpOriginal.left + (zoneListe.left / tailleVue.x) * vpOriginal.width,
+            vpOriginal.top + (zoneListe.top / tailleVue.y) * vpOriginal.height,
+            (zoneListe.width / tailleVue.x) * vpOriginal.width,
+            (zoneListe.height / tailleVue.y) * vpOriginal.height
+        ));
+        fenetre.setView(vueClip);
+
+        float posY = zoneListe.top - m_scrollTrophees;
         for (const auto& t : listeTrophees) {
-            sf::RectangleShape carte(sf::Vector2f(largeurContenu, hauteurCarte));
-            carte.setPosition(gaucheContenu, posY);
-            carte.setFillColor(sf::Color(26, 30, 44, 195));
-            carte.setOutlineThickness(1.2f);
-            carte.setOutlineColor(t.getPalierActuel() > 0 ? t.getCouleurNiveauActuel() : sf::Color(75, 82, 105));
-            fenetre.draw(carte);
+            if (posY + hauteurCarte >= zoneListe.top && posY <= zoneListe.top + zoneListe.height) {
+                sf::RectangleShape carte(sf::Vector2f(largeurCarte, hauteurCarte));
+                carte.setPosition(gaucheContenu, posY);
+                carte.setFillColor(sf::Color(26, 30, 44, 195));
+                carte.setOutlineThickness(1.2f);
+                carte.setOutlineColor(t.getPalierActuel() > 0 ? t.getCouleurNiveauActuel() : sf::Color(75, 82, 105));
+                fenetre.draw(carte);
 
-            int compteur = t.getCompteur();
-            int prochain = t.getProchainPalier();
-            std::string progStr = std::to_string(compteur) + (prochain > 0 ? (" / " + std::to_string(prochain)) : " (MAX)");
+                int compteur = t.getCompteur();
+                int prochain = t.getProchainPalier();
+                std::string progStr = std::to_string(compteur) + (prochain > 0 ? (" / " + std::to_string(prochain)) : " (MAX)");
 
-            sf::Text txtTitre;
-            txtTitre.setFont(m_police);
-            txtTitre.setCharacterSize(15);
-            txtTitre.setStyle(sf::Text::Bold);
-            txtTitre.setFillColor(t.getCouleurNiveauActuel());
-            txtTitre.setString(t.getTitre() + "  [" + t.getNomNiveauActuel() + "]");
-            txtTitre.setPosition(gaucheContenu + 14.0f, posY + 7.0f);
-            fenetre.draw(txtTitre);
+                sf::Text txtTitre;
+                txtTitre.setFont(m_police);
+                txtTitre.setCharacterSize(15);
+                txtTitre.setStyle(sf::Text::Bold);
+                txtTitre.setFillColor(t.getCouleurNiveauActuel());
+                txtTitre.setString(t.getTitre() + "  [" + t.getNomNiveauActuel() + "]");
+                txtTitre.setPosition(gaucheContenu + 14.0f, posY + 7.0f);
+                fenetre.draw(txtTitre);
 
-            sf::Text txtDesc;
-            txtDesc.setFont(m_police);
-            txtDesc.setCharacterSize(13);
-            txtDesc.setFillColor(sf::Color(205, 212, 228));
-            txtDesc.setString(t.getDescription() + " : " + progStr);
-            txtDesc.setPosition(gaucheContenu + 14.0f, posY + 31.0f);
-            fenetre.draw(txtDesc);
+                sf::Text txtDesc;
+                txtDesc.setFont(m_police);
+                txtDesc.setCharacterSize(13);
+                txtDesc.setFillColor(sf::Color(205, 212, 228));
+                txtDesc.setString(t.getDescription() + " : " + progStr);
+                txtDesc.setPosition(gaucheContenu + 14.0f, posY + 31.0f);
+                fenetre.draw(txtDesc);
+            }
 
-            posY += espacementCarte;
+            posY += hauteurCarte + espacementCarte;
+        }
+
+        fenetre.setView(vueOriginale);
+
+        if (m_scrollTropheesMax > 0.0f) {
+            float railX = gaucheContenu + largeurContenu - 8.0f;
+            sf::RectangleShape rail(sf::Vector2f(6.0f, zoneListe.height));
+            rail.setPosition(railX, zoneListe.top);
+            rail.setFillColor(sf::Color(28, 32, 46, 210));
+            fenetre.draw(rail);
+
+            float ratioVisible = std::clamp(zoneListe.height / hauteurTotale, 0.1f, 1.0f);
+            float hauteurPouce = std::max(28.0f, zoneListe.height * ratioVisible);
+            float ratioScroll = m_scrollTrophees / m_scrollTropheesMax;
+            float pouceY = zoneListe.top + (zoneListe.height - hauteurPouce) * ratioScroll;
+
+            sf::RectangleShape pouce(sf::Vector2f(6.0f, hauteurPouce));
+            pouce.setPosition(railX, pouceY);
+            pouce.setFillColor(sf::Color(245, 210, 105, 225));
+            fenetre.draw(pouce);
         }
 
         std::string libelleRetourTrophees = m_accesDirectTropheesTitre
             ? "< Retour a l'ecran titre"
             : libelleRetourPrincipal;
 
+        const float posRetourY = bottomListe + 12.0f;
         sf::RectangleShape fondRetour(sf::Vector2f(largeurContenu, 42.0f));
-        fondRetour.setPosition(gaucheContenu, posY + 4.0f);
+        fondRetour.setPosition(gaucheContenu, posRetourY);
         fondRetour.setFillColor(sf::Color(55, 75, 115, 210));
         fondRetour.setOutlineThickness(1.5f);
         fondRetour.setOutlineColor(sf::Color(245, 210, 105));
@@ -1715,7 +1848,7 @@ void MenuPause::dessiner(
         txtRetour.setCharacterSize(17);
         txtRetour.setFillColor(sf::Color(255, 240, 165));
         txtRetour.setString("> " + libelleRetourTrophees);
-        txtRetour.setPosition(gaucheContenu + 14.0f, posY + 12.0f);
+        txtRetour.setPosition(gaucheContenu + 14.0f, posRetourY + 8.0f);
         fenetre.draw(txtRetour);
 
         m_zonesClicOptions.push_back(fondRetour.getGlobalBounds());

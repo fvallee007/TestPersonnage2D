@@ -144,6 +144,8 @@ private:
     std::vector<ActionManette> m_actionsRemappables;
     float m_cooldownNavigationManette;
 
+    mutable float m_scrollTrophees;
+    mutable float m_scrollTropheesMax;
 
     const InterfacePixel* m_kitUi;
     ApercuCombattant m_apercuCombattant;

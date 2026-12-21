@@ -71,6 +71,30 @@ GestionnaireTrophees::GestionnaireTrophees()
     );
 
     m_trophees.emplace_back(
+        CategorieTrophee::FireDemon,
+        "fire_demons_abattus",
+        "Dompteur de Braises",
+        "FireDemons elimines",
+        paliersEspece
+    );
+
+    m_trophees.emplace_back(
+        CategorieTrophee::LittleWorm,
+        "little_worms_abattus",
+        "Chasseur de Vers",
+        "LittleWorms elimines",
+        paliersEspece
+    );
+
+    m_trophees.emplace_back(
+        CategorieTrophee::Minotaure,
+        "minotaures_abattus",
+        "Dompteur du Labyrinthe",
+        "Minotaures elimines",
+        paliersEspece
+    );
+
+    m_trophees.emplace_back(
         CategorieTrophee::MinionsGlobal,
         "minions_global_abattus",
         "Fleau des Sbires",
@@ -86,13 +110,7 @@ GestionnaireTrophees::GestionnaireTrophees()
         paliersVictoires
     );
 
-    m_trophees.emplace_back(
-        CategorieTrophee::FireDemon,
-        "fire_demons_abattus",
-        "Dompteur de Braises",
-        "FireDemons elimines",
-        paliersEspece
-    );
+  
 }
 
 void GestionnaireTrophees::initialiser(const sf::Font& police) {
@@ -178,6 +196,12 @@ std::vector<EvenementTrophee> GestionnaireTrophees::enregistrerEliminationMinion
         }
         else if (especeMinion == CategorieTrophee::FireDemon) {
             nomCourt = "FireDemon";
+        }
+        else if (especeMinion == CategorieTrophee::LittleWorm) {
+            nomCourt = "LittleWorm";
+        }
+        else if (especeMinion == CategorieTrophee::Minotaure) {
+            nomCourt = "Minotaure";
         }
 
         ajouterNotificationProgression(

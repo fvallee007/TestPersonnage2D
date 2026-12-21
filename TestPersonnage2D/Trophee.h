@@ -11,6 +11,8 @@ enum class CategorieTrophee {
     Squelette,
     Undead,
     FireDemon,
+    LittleWorm,
+    Minotaure,
     MinionsGlobal,
     VictoiresMatch,
     NombreCategories
