@@ -1,9 +1,11 @@
 #pragma once
 #include <SFML/Graphics.hpp>
 #include <array>
+#include <memory>
 #include <string>
 #include <vector>
 
+class GestionnaireSprites;
 
 enum class TypeArene {
     RempartsCite = 0,
@@ -36,6 +38,7 @@ struct DefinitionNiveau {
 class DecorArene {
 public:
     DecorArene();
+    ~DecorArene();
 
     bool initialiser();
     bool chargerArene(TypeArene typeArene);
@@ -46,6 +49,7 @@ public:
     static DefinitionNiveau creerDefinitionNiveauCimesRocheuses();
     static DefinitionNiveau creerDefinitionNiveauForetSombre();
     static DefinitionNiveau creerDefinitionNiveauGouffreRocheux();
+    static DefinitionNiveau creerDefinitionNiveauCaverneFantastique();
 
     void mettreAJour(float dt);
 
@@ -56,8 +60,6 @@ public:
     const std::string& getNomAreneActive() const { return m_definitionCourante.nomAffichage; }
 
     void dessiner(sf::RenderTarget& cible, bool afficherHitboxes = false) const;
-
-    static DefinitionNiveau creerDefinitionNiveauCaverneFantastique();
 
 private:
     enum class TypeEclairageDecor {
@@ -81,73 +83,47 @@ private:
         float dureeVie = 1.5f;
     };
 
-    void assemblerCouchesArrierePlan(float largeurFenetre, float hauteurSol);
-    void construireFondCrypteDonjon(float largeurFenetre, float hauteurSol);
-    void construireFondForetSombre(float largeurFenetre, float hauteurSol);
-    bool construireAreneGouffreRocheux(float largeurFenetre, float hauteurSol);
-
-    bool construireAreneCaverneFantastique(float largeurFenetre, float hauteurSol);
+    const sf::Texture* chargerTextureDecor(const std::string& chemin);
+    void construireCielDegradeSecours(float largeurMonde, float hauteurSol, sf::Color haut, sf::Color milieu, sf::Color horizon);
+    void assemblerCouchesArrierePlan(
+        float largeurMonde,
+        float hauteurSol,
+        const sf::Texture* tex01,
+        const sf::Texture* tex02,
+        const sf::Texture* tex03,
+        const sf::Texture* tex04,
+        const sf::Texture* tex05
+    );
+    void construireFondCrypteDonjon(float largeurMonde, float hauteurSol);
+    void construireFondForetSombre(float largeurMonde, float hauteurSol);
+    bool construireAreneGouffreRocheux(float largeurMonde, float hauteurSol);
+    bool construireAreneCaverneFantastique(float largeurMonde, float hauteurSol);
 
 private:
     DefinitionNiveau m_definitionCourante;
+    std::unique_ptr<GestionnaireSprites> m_cacheSprites;
 
-    sf::Texture m_texBg01;
-    sf::Texture m_texBg02;
-    sf::Texture m_texBg03;
-    sf::Texture m_texBg04;
-    sf::Texture m_texBg05;
-    bool m_aBgPixelArt;
-    std::vector<sf::Sprite> m_spritesArrierePlan;
-
-    sf::Texture m_texMainLevBuild;
-    sf::Texture m_texOtherDecorative;
-    std::vector<sf::RectangleShape> m_elementsFondCrypte;
-    std::vector<sf::Sprite> m_spritesArchitectureCrypte;
-
-    // Couches dédiées à la Forêt Sombre (main_background.png + bgrd_tree1..5.png)
-    sf::Texture m_texForetLune;
-    std::array<sf::Texture, 5> m_texForetArbres;
-    std::vector<sf::Sprite> m_spritesForetSombre;
-    bool m_aFondForetSombre;
-
-    // Textures et couches dédiées au Gouffre Rocheux (assets/Decor/Rocky Level/)
-    std::array<sf::Texture, 3> m_texRockyBg;
-    sf::Texture m_texRockyMainBuild;
-    sf::Texture m_texRockyOtherBuild;
-    std::vector<sf::Sprite> m_spritesRockyArrierePlan;
-    std::vector<sf::Sprite> m_spritesRockyPremierPlan;
-    bool m_aDecorRocky;
-
-    std::array<sf::Texture, 4> m_framesLanterne;
-    std::array<sf::Texture, 4> m_framesTorcheA;
-    std::array<sf::Texture, 4> m_framesTorcheB;
-    std::array<sf::Texture, 4> m_framesTorcheC;
-    bool m_aSpritesEclairage;
-
-    sf::Texture m_textureTile0;
-    sf::Texture m_textureTile1;
-    sf::Texture m_textureTile2;
-    sf::Texture m_textureTile3;
-
+    // Couches génériques unifiées
+    std::vector<sf::RectangleShape> m_elementsFondFormes;
+    std::vector<sf::Sprite> m_coucheFondSprites;
+    std::vector<sf::Sprite> m_couchePremierPlanSprites;
     sf::VertexArray m_cielDegradeSecours;
+    bool m_utiliserCielDegradeSecours;
 
-    std::vector<sf::Sprite> m_mursLateraux;
+    // Éclairage dynamique (torches & lanternes)
+    std::array<const sf::Texture*, 4> m_framesLanterne;
+    std::array<const sf::Texture*, 4> m_framesTorcheA;
+    std::array<const sf::Texture*, 4> m_framesTorcheB;
+    std::array<const sf::Texture*, 4> m_framesTorcheC;
+    bool m_aSpritesEclairage;
     std::vector<SourceLumiereDecor> m_sourcesLumiere;
     std::vector<BraiseAmbiance> m_braises;
     float m_tempsAnimationDecor;
 
+    // Sol et plateformes
     sf::RectangleShape m_remblaiSousSol;
     std::vector<sf::Sprite> m_tuilesSol;
     std::vector<sf::Sprite> m_tuilesPlateformes;
     std::vector<sf::RectangleShape> m_borduresPlateformes;
     std::vector<sf::FloatRect> m_plateformes;
-
-    // Textures et couches dédiées à la Caverne Fantastique (assets/Decor/FantasyCave/)
-    sf::Texture m_texCaveMainBuild;
-    sf::Texture m_texCaveProps1;
-    sf::Texture m_texCaveProps2;
-    std::vector<sf::Sprite> m_spritesCaveArrierePlan;
-    std::vector<sf::Sprite> m_spritesCavePremierPlan;
-    bool m_aDecorCave;
-
 };
