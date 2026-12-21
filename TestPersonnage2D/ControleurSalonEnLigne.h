@@ -25,6 +25,8 @@ public:
     bool initialiser();
     void mettreAJour(float dt);
 
+    const ApercuCombattant& getApercu() const { return m_apercuSalonEnLigne; }
+
     void ouvrir(
         ParametresGameplay& gameplay,
         GestionnaireMatch& match,

@@ -175,6 +175,50 @@ void GestionnaireAffichage::setAlphaVoileFonduFinMatch(sf::Uint8 alpha) {
     m_voileFonduFinMatch.setFillColor(sf::Color(6, 8, 14, alpha));
 }
 
+void GestionnaireAffichage::dessinerEncadreMinion(
+    sf::RenderWindow& fenetre,
+    const InterfacePixel& kitUi,
+    const sf::FloatRect& zoneCadre,
+    int restants,
+    int maximum,
+    const std::function<void(sf::RenderWindow&, const sf::FloatRect&, bool)>& callbackPortrait,
+    bool regarderADroite) const
+{
+    const float centreX = zoneCadre.left + zoneCadre.width * 0.5f;
+    const bool epuise = (restants <= 0);
+
+    sf::Color teinteBordure = epuise ? sf::Color(110, 115, 130, 190) : sf::Color(195, 175, 115, 240);
+    kitUi.dessinerPanneauEncastre(fenetre, zoneCadre, 2.0f, teinteBordure);
+    kitUi.dessinerOrnementsCoins(fenetre, zoneCadre, 1.8f, 5.0f);
+
+    if (callbackPortrait) {
+        callbackPortrait(fenetre, zoneCadre, regarderADroite);
+    }
+
+    if (epuise) {
+        sf::RectangleShape voileEpuise(sf::Vector2f(zoneCadre.width - 4.0f, zoneCadre.height - 4.0f));
+        voileEpuise.setPosition(zoneCadre.left + 2.0f, zoneCadre.top + 2.0f);
+        voileEpuise.setFillColor(sf::Color(12, 14, 22, 145));
+        fenetre.draw(voileEpuise);
+    }
+
+    // Compteur d'invocations restantes juste sous l'encadré
+    const sf::FloatRect zoneCompteur(zoneCadre.left, zoneCadre.top + zoneCadre.height + 2.0f, zoneCadre.width, 22.0f);
+    kitUi.dessinerPanneauPierre(fenetre, zoneCompteur, 1.6f, false);
+
+    std::string texteCompteur = std::to_string(std::max(0, restants)) + "/" + std::to_string(std::max(0, maximum));
+    sf::Color couleurTexte = epuise ? sf::Color(150, 155, 170) : sf::Color(255, 232, 135);
+
+    kitUi.getPolicePetite().dessinerTexteCentre(
+        fenetre,
+        texteCompteur,
+        centreX,
+        zoneCompteur.top + 4.0f,
+        1.55f,
+        couleurTexte
+    );
+}
+
 void GestionnaireAffichage::dessinerHudCombat(sf::RenderWindow& fenetre, const InterfacePixel& kitUi, const DonneesHudCombat& donnees) const {
     if (kitUi.estInitialisee()) {
         const float largeurFenetre = static_cast<float>(AppConstants::LARGEUR_FENETRE);
@@ -239,9 +283,10 @@ void GestionnaireAffichage::dessinerHudCombat(sf::RenderWindow& fenetre, const I
             sf::Color(175, 200, 195)
         );
 
+        // Bandeau de score épuré : uniquement les pastilles et le nom de l'ennemi
         kitUi.getPoliceReguliere().dessinerTexteDroite(
             fenetre,
-            construirePastilles(donnees.victoiresAdversaire) + "   " + donnees.nomDroite + "  " + donnees.infoMinionDroite,
+            construirePastilles(donnees.victoiresAdversaire) + "   " + donnees.nomDroite,
             zoneScore.left + zoneScore.width - 26.0f,
             zoneScore.top + 14.0f,
             1.75f,
@@ -255,6 +300,41 @@ void GestionnaireAffichage::dessinerHudCombat(sf::RenderWindow& fenetre, const I
             1.45f,
             sf::Color(175, 185, 205)
         );
+
+        // Encadrés de minions collés sous la limite basse du HUD de score (y = 84 px)
+        const float basHudScoreY = zoneScore.top + zoneScore.height;
+        const float tailleCadreMinion = 72.0f;
+
+        if (donnees.afficherMinionGauche) {
+            sf::FloatRect zoneMinionGauche(zoneScore.left, basHudScoreY, tailleCadreMinion, tailleCadreMinion);
+            dessinerEncadreMinion(
+                fenetre,
+                kitUi,
+                zoneMinionGauche,
+                donnees.restantsMinionGauche,
+                donnees.maxMinionGauche,
+                donnees.dessinerPortraitMinionGauche,
+                true
+            );
+        }
+
+        if (donnees.afficherMinionDroite) {
+            sf::FloatRect zoneMinionDroite(
+                zoneScore.left + zoneScore.width - tailleCadreMinion,
+                basHudScoreY,
+                tailleCadreMinion,
+                tailleCadreMinion
+            );
+            dessinerEncadreMinion(
+                fenetre,
+                kitUi,
+                zoneMinionDroite,
+                donnees.restantsMinionDroite,
+                donnees.maxMinionDroite,
+                donnees.dessinerPortraitMinionDroite,
+                false
+            );
+        }
     }
     else {
         fenetre.draw(m_fondScoreMatch);

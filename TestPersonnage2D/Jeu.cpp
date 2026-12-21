@@ -1810,7 +1810,7 @@ void Jeu::mettreAJour(float dt) {
             }
         }
     }
-
+    m_salonEnLigne.mettreAJour(dt);
     m_projectiles.mettreAJour(dt, &m_audio);
 
     gererCollisions();
@@ -2011,6 +2011,31 @@ void Jeu::rendre() {
         donneesHud.infoMinionDroite = donneesHud.estEnLigne
             ? ("+ " + getLibelleMinionCourt(m_salonEnLigne.getMinionClient()))
             : ("+ " + getLibelleMinionCourt(m_match.getMinionAssignationManche()) + " (" + std::to_string(restants) + "/" + std::to_string(m_gameplay.maxInvocationsManche) + ")");
+
+        const TypeMinionAssignation minionDroite = donneesHud.estEnLigne
+            ? m_salonEnLigne.getMinionClient()
+            : m_match.getMinionAssignationManche();
+        const int restantsDroite = donneesHud.estEnLigne
+            ? std::max(0, m_gameplay.maxInvocationsManche - m_invocationsClientReseau)
+            : std::max(0, m_gameplay.maxInvocationsManche - m_invocationsMinionManche);
+
+        donneesHud.afficherMinionDroite = true;
+        donneesHud.restantsMinionDroite = restantsDroite;
+        donneesHud.maxMinionDroite = m_gameplay.maxInvocationsManche;
+        donneesHud.dessinerPortraitMinionDroite = [this, minionDroite](sf::RenderWindow& fen, const sf::FloatRect& zone, bool aDroite) {
+            m_salonEnLigne.getApercu().dessinerPortraitMinion(fen, zone, minionDroite, aDroite);
+            };
+
+        if (donneesHud.estEnLigne) {
+            const TypeMinionAssignation minionGauche = m_salonEnLigne.getMinionHote();
+            donneesHud.afficherMinionGauche = true;
+            donneesHud.restantsMinionGauche = std::max(0, m_gameplay.maxInvocationsManche - m_invocationsHoteReseau);
+            donneesHud.maxMinionGauche = m_gameplay.maxInvocationsManche;
+            donneesHud.dessinerPortraitMinionGauche = [this, minionGauche](sf::RenderWindow& fen, const sf::FloatRect& zone, bool aDroite) {
+                m_salonEnLigne.getApercu().dessinerPortraitMinion(fen, zone, minionGauche, aDroite);
+                };
+        }
+
 
         m_affichage.dessinerHudCombat(m_fenetre, m_kitUi, donneesHud);
 

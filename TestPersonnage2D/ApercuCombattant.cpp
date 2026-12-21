@@ -8,6 +8,21 @@ ApercuCombattant::ApercuCombattant()
 {
 }
 
+int ApercuCombattant::getIndexModeleMinion(TypeMinionAssignation type) {
+    switch (type) {
+    case TypeMinionAssignation::ChauveSouris: return 0;
+    case TypeMinionAssignation::Slime:        return 1;
+    case TypeMinionAssignation::Rat:          return 2;
+    case TypeMinionAssignation::Mimic:        return 3;
+    case TypeMinionAssignation::Squelette:    return 4;
+    case TypeMinionAssignation::Undead:       return 5;
+    case TypeMinionAssignation::FireDemon:    return 6;
+    case TypeMinionAssignation::LittleWorm:   return 7;
+    case TypeMinionAssignation::Minotaure:    return 8;
+    default:                                  return -1;
+    }
+}
+
 void ApercuCombattant::calculerPivotsPieds(
     const std::string& cheminFichier,
     int nbPlans,
@@ -292,9 +307,98 @@ bool ApercuCombattant::initialiser() {
         m.echelle = AppConstants::ECHELLE_GOLEM;
     }
 
+    // --- Portraits Idle des Minions (HUD de combat) ---
+    // 0. ChauveSouris
+    {
+        auto& m = m_modelesMinions[0];
+        m.charge = m.animIdle.chargerPlanche(AppConstants::CHEMIN_BAT_FLY, AppConstants::NB_PLANS_BAT_FLY, AppConstants::DUREE_PLAN_BAT_FLY, true);
+        calculerPivotsPieds(AppConstants::CHEMIN_BAT_FLY, AppConstants::NB_PLANS_BAT_FLY, m.pivotsX, m.basPiedsY);
+        m.echelle = 1.45f;
+        m.decalageY = -8.0f;
+    }
+    // 1. Slime
+    {
+        auto& m = m_modelesMinions[1];
+        m.charge = m.animIdle.chargerPlanche(AppConstants::CHEMIN_SLIME_IDLE, AppConstants::NB_PLANS_SLIME_IDLE, AppConstants::DUREE_PLAN_SLIME_IDLE, true);
+        calculerPivotsPieds(AppConstants::CHEMIN_SLIME_IDLE, AppConstants::NB_PLANS_SLIME_IDLE, m.pivotsX, m.basPiedsY);
+        m.echelle = 1.20f;
+        m.decalageY = -12.0f;
+    }
+    // 2. Rat
+    {
+        auto& m = m_modelesMinions[2];
+        m.charge = m.animIdle.chargerPlanche(AppConstants::CHEMIN_RAT_IDLE, AppConstants::NB_PLANS_RAT_IDLE, AppConstants::DUREE_PLAN_RAT_IDLE, true);
+        calculerPivotsPieds(AppConstants::CHEMIN_RAT_IDLE, AppConstants::NB_PLANS_RAT_IDLE, m.pivotsX, m.basPiedsY);
+        m.echelle = 1.25f;
+        m.decalageY = -6.0f;
+    }
+    // 3. Mimic
+    {
+        auto& m = m_modelesMinions[3];
+        m.charge = m.animIdle.chargerPlanche(AppConstants::CHEMIN_MIMIC_IDLE_TRANSFORMED, AppConstants::NB_PLANS_MIMIC_IDLE_TRANSFORMED, AppConstants::DUREE_PLAN_MIMIC_IDLE_TRANSFORMED, true);
+        calculerPivotsPieds(AppConstants::CHEMIN_MIMIC_IDLE_TRANSFORMED, AppConstants::NB_PLANS_MIMIC_IDLE_TRANSFORMED, m.pivotsX, m.basPiedsY);
+        m.echelle = 1.35f;
+        m.decalageY = -6.0f;
+    }
+    // 4. Squelette
+    {
+        auto& m = m_modelesMinions[4];
+        m.charge = m.animIdle.chargerPlanche(AppConstants::CHEMIN_SQUELETTE_IDLE, AppConstants::NB_PLANS_SQUELETTE_IDLE, AppConstants::DUREE_PLAN_SQUELETTE_IDLE, true);
+        calculerPivotsPieds(AppConstants::CHEMIN_SQUELETTE_IDLE, AppConstants::NB_PLANS_SQUELETTE_IDLE, m.pivotsX, m.basPiedsY);
+        m.echelle = 1.50f;
+    }
+    // 5. Undead (NightBorne)
+    {
+        auto& m = m_modelesMinions[5];
+        m.charge = m.animIdle.chargerLigneGrille(
+            AppConstants::CHEMIN_UNDEAD_SHEET, AppConstants::COLONNES_UNDEAD_SHEET, AppConstants::LIGNES_UNDEAD_SHEET,
+            AppConstants::LIGNE_UNDEAD_IDLE, AppConstants::NB_PLANS_UNDEAD_IDLE, AppConstants::DUREE_PLAN_UNDEAD_IDLE, true
+        );
+        calculerPivotsGrille(
+            AppConstants::CHEMIN_UNDEAD_SHEET, AppConstants::COLONNES_UNDEAD_SHEET, AppConstants::LIGNES_UNDEAD_SHEET,
+            AppConstants::LIGNE_UNDEAD_IDLE, AppConstants::NB_PLANS_UNDEAD_IDLE, m.pivotsX, m.basPiedsY
+        );
+        m.echelle = 1.35f;
+    }
+    // 6. FireDemon (séquence 001.png..006.png, orienté vers la gauche par défaut)
+    {
+        auto& m = m_modelesMinions[6];
+        m.charge = m.animIdle.chargerSequenceNumerotee(
+            AppConstants::CHEMIN_FIRE_DEMON_IDLE,
+            AppConstants::NB_PLANS_FIRE_DEMON_IDLE,
+            1,
+            3,
+            AppConstants::DUREE_PLAN_FIRE_DEMON_IDLE,
+            true
+        );
+        m.echelle = 0.72f;
+        m.regardeGaucheParDefaut = true;
+    }
+    // 7. LittleWorm (planche droite, grille 8x8, ligne 0, 8 plans)
+    {
+        auto& m = m_modelesMinions[7];
+        const std::string cheminLw = "assets/Monsters/LittleWorm/Worm Sprite Sheet - Right.png";
+        m.charge = m.animIdle.chargerLigneGrille(cheminLw, 8, 8, 0, 8, 0.12f, true);
+        if (m.charge) {
+            calculerPivotsGrille(cheminLw, 8, 8, 0, 8, m.pivotsX, m.basPiedsY);
+        }
+        m.echelle = 1.75f;
+        m.decalageY = -10.0f;
+    }
+    // 8. Minotaure (orienté vers la gauche par défaut sur la spritesheet 16x3)
+    {
+        auto& m = m_modelesMinions[8];
+        const std::string cheminMinotaure = "assets/Monsters/Minotaure/minotaur_288x160_SpriteSheet.png";
+        m.charge = m.animIdle.chargerLigneGrille(cheminMinotaure, 16, 3, 0, 16, 0.08f, true);
+        if (m.charge) {
+            calculerPivotsGrille(cheminMinotaure, 16, 3, 0, 16, m.pivotsX, m.basPiedsY);
+        }
+        m.echelle = 0.56f;
+        m.regardeGaucheParDefaut = true;
+    }
+
     return true;
 }
-
 
 void ApercuCombattant::mettreAJour(float dt) {
     m_horlogeAnimation += dt;
@@ -303,6 +407,52 @@ void ApercuCombattant::mettreAJour(float dt) {
             m.animIdle.mettreAJour(dt);
         }
     }
+    for (auto& m : m_modelesMinions) {
+        if (m.charge) {
+            m.animIdle.mettreAJour(dt);
+        }
+    }
+}
+
+void ApercuCombattant::dessinerPortraitMinion(
+    sf::RenderWindow& fenetre,
+    const sf::FloatRect& zoneCadre,
+    TypeMinionAssignation type,
+    bool regarderADroite) const
+{
+    int idx = getIndexModeleMinion(type);
+    if (idx < 0 || static_cast<std::size_t>(idx) >= m_modelesMinions.size()) {
+        return;
+    }
+
+    const ModeleApercu& modele = m_modelesMinions[static_cast<std::size_t>(idx)];
+    if (!modele.charge) {
+        return;
+    }
+
+    sf::Sprite sprite;
+    sprite.setTexture(modele.animIdle.getTextureActuelle(), true);
+    sprite.setTextureRect(modele.animIdle.getRectActuel());
+
+    sf::FloatRect bounds = sprite.getLocalBounds();
+    std::size_t idxPlan = modele.animIdle.getIndexActuel();
+    float origX = (idxPlan < modele.pivotsX.size()) ? modele.pivotsX[idxPlan] : (bounds.width * 0.5f);
+    float origY = (idxPlan < modele.basPiedsY.size()) ? modele.basPiedsY[idxPlan] : bounds.height;
+
+    sprite.setOrigin(origX, origY);
+
+    float scaleAbs = modele.echelle;
+    float scaleX = regarderADroite
+        ? (modele.regardeGaucheParDefaut ? -scaleAbs : scaleAbs)
+        : (modele.regardeGaucheParDefaut ? scaleAbs : -scaleAbs);
+
+    sprite.setScale(scaleX, scaleAbs);
+    sprite.setPosition(
+        zoneCadre.left + zoneCadre.width * 0.5f,
+        zoneCadre.top + zoneCadre.height - 10.0f + modele.decalageY
+    );
+
+    fenetre.draw(sprite);
 }
 
 ProtocoleReseau::TypeCombattantReseau ApercuCombattant::convertirChoixBoss(ChoixBoss1v1 choix) {
@@ -455,6 +605,7 @@ void ApercuCombattant::dessinerCombattantUnique(
         sf::Color(185, 215, 235)
     );
 }
+
 void ApercuCombattant::dessinerFaceAFace(
     sf::RenderWindow& fenetre,
     const InterfacePixel* kitUi,

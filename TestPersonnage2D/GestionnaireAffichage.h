@@ -1,5 +1,6 @@
 #pragma once
 #include <SFML/Graphics.hpp>
+#include <functional>
 #include <string>
 #include "InterfacePixel.h"
 
@@ -15,6 +16,17 @@ struct DonneesHudCombat {
     std::string nomDroite;
     std::string infoMinionDroite;
     std::string libellePause;
+
+    // Portraits de minions sous le bandeau de score
+    bool afficherMinionGauche = false;
+    int restantsMinionGauche = 0;
+    int maxMinionGauche = 0;
+    std::function<void(sf::RenderWindow&, const sf::FloatRect&, bool)> dessinerPortraitMinionGauche;
+
+    bool afficherMinionDroite = false;
+    int restantsMinionDroite = 0;
+    int maxMinionDroite = 0;
+    std::function<void(sf::RenderWindow&, const sf::FloatRect&, bool)> dessinerPortraitMinionDroite;
 };
 
 class GestionnaireAffichage {
@@ -44,6 +56,17 @@ public:
     void dessinerVoileFonduFinMatch(sf::RenderWindow& fenetre) const;
     void dessinerTransitionNoir(sf::RenderWindow& fenetre, float timerTransitionNoir, float dureeTotale, bool enFermeture) const;
     void dessinerCadreFenetre(sf::RenderWindow& fenetre, bool pleinEcran) const;
+
+private:
+    void dessinerEncadreMinion(
+        sf::RenderWindow& fenetre,
+        const InterfacePixel& kitUi,
+        const sf::FloatRect& zoneCadre,
+        int restants,
+        int maximum,
+        const std::function<void(sf::RenderWindow&, const sf::FloatRect&, bool)>& callbackPortrait,
+        bool regarderADroite
+    ) const;
 
 private:
     sf::View m_vueLogique;

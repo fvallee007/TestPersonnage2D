@@ -43,6 +43,14 @@ public:
         const std::string& nomDroite
     ) const;
 
+    // Dessine le portrait Idle animé d'un minion dans un cadre HUD
+    void dessinerPortraitMinion(
+        sf::RenderWindow& fenetre,
+        const sf::FloatRect& zoneCadre,
+        TypeMinionAssignation type,
+        bool regarderADroite = true
+    ) const;
+
     static ProtocoleReseau::TypeCombattantReseau convertirChoixBoss(ChoixBoss1v1 choix);
     static std::string getStatsCourtesCombattant(ProtocoleReseau::TypeCombattantReseau type);
 
@@ -53,6 +61,7 @@ private:
         std::vector<float> basPiedsY;
         float echelle = 2.0f;
         float decalageY = 0.0f;
+        bool regardeGaucheParDefaut = false;
         bool charge = false;
     };
 
@@ -67,7 +76,10 @@ private:
         bool regarderADroite
     ) const;
 
+    static int getIndexModeleMinion(TypeMinionAssignation type);
+
 private:
     std::array<ModeleApercu, 12> m_modeles;
+    std::array<ModeleApercu, 9> m_modelesMinions;
     float m_horlogeAnimation;
 };
