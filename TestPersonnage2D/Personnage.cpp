@@ -1,5 +1,6 @@
 #include "Personnage.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 #include <string>
@@ -39,77 +40,11 @@ float Personnage::getOffsetBarreVieY() const {
 }
 
 float Personnage::mesurerOffsetSolDepuisPlanche(const std::string& cheminFichier, int nbPlans) const {
-    sf::Image img;
-    if (!img.loadFromFile(cheminFichier) || nbPlans <= 0) {
-        return 0.0f;
-    }
-
-    unsigned int largeurTotale = img.getSize().x;
-    unsigned int hauteurTotale = img.getSize().y;
-    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
-
-    unsigned int maxYGlobal = 0;
-    bool pixelTrouve = false;
-
-    for (unsigned int y = 0; y < hauteurTotale; ++y) {
-        for (unsigned int x = 0; x < largeurCase; ++x) {
-            if (img.getPixel(x, y).a > 15) {
-                if (y > maxYGlobal) {
-                    maxYGlobal = y;
-                }
-                pixelTrouve = true;
-            }
-        }
-    }
-
-    if (!pixelTrouve || hauteurTotale == 0) {
-        return 0.0f;
-    }
-
-    float margeTransparenteBasPx = static_cast<float>((hauteurTotale - 1) - maxYGlobal);
-    return margeTransparenteBasPx * m_echelleSprite;
+    return GestionnaireSprites::obtenirOffsetSolDepuisPlanche(cheminFichier, nbPlans, m_echelleSprite);
 }
 
 void Personnage::calculerPivotsVisibles(const std::string& cheminFichier, int nbPlans, std::vector<float>& outPivotsX) {
-    outPivotsX.clear();
-
-    sf::Image img;
-    if (!img.loadFromFile(cheminFichier) || nbPlans <= 0) {
-        return;
-    }
-
-    unsigned int largeurTotale = img.getSize().x;
-    unsigned int hauteurTotale = img.getSize().y;
-    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
-
-    for (int i = 0; i < nbPlans; ++i) {
-        unsigned int debutX = static_cast<unsigned int>(i) * largeurCase;
-        unsigned int finX = debutX + largeurCase;
-
-        unsigned int minX = finX;
-        unsigned int maxX = debutX;
-        bool pixelTrouve = false;
-
-        for (unsigned int y = 0; y < hauteurTotale; ++y) {
-            for (unsigned int x = debutX; x < finX; ++x) {
-                if (img.getPixel(x, y).a > 15) {
-                    if (x < minX) minX = x;
-                    if (x > maxX) maxX = x;
-                    pixelTrouve = true;
-                }
-            }
-        }
-
-        if (!pixelTrouve) {
-            outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
-            continue;
-        }
-
-        float minLocalX = static_cast<float>(minX - debutX);
-        float maxLocalX = static_cast<float>(maxX - debutX);
-        float largeurCorporelle = std::min(maxLocalX - minLocalX, 34.0f);
-        outPivotsX.push_back(minLocalX + largeurCorporelle * 0.50f);
-    }
+    outPivotsX = GestionnaireSprites::obtenirPivotsVisiblesPersonnage(cheminFichier, nbPlans);
 }
 
 void Personnage::reinitialiserCombat() {

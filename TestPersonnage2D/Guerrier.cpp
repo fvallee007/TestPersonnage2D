@@ -1,5 +1,6 @@
 #include "Guerrier.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 
@@ -18,52 +19,6 @@ Guerrier::Guerrier()
 
 float Guerrier::getOffsetBarreVieY() const {
     return AppConstants::OFFSET_BARRE_VIE_GRANDE_TAILLE_Y;
-}
-
-void Guerrier::calculerPivotsCorporels(const std::string& cheminFichier, int nbPlans, bool ignorerPixelsBlancs, std::vector<float>& outPivotsX) const {
-    outPivotsX.clear();
-
-    sf::Image img;
-    if (!img.loadFromFile(cheminFichier) || nbPlans <= 0) {
-        return;
-    }
-
-    unsigned int largeurTotale = img.getSize().x;
-    unsigned int hauteurTotale = img.getSize().y;
-    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
-
-    unsigned int bandeHautY = (hauteurTotale * 34) / 100;
-    unsigned int bandeBasY = (hauteurTotale * 66) / 100;
-
-    for (int i = 0; i < nbPlans; ++i) {
-        unsigned int debutX = static_cast<unsigned int>(i) * largeurCase;
-        unsigned int finX = debutX + largeurCase;
-
-        unsigned int minX = finX;
-        unsigned int maxX = debutX;
-        bool pixelTrouve = false;
-
-        for (unsigned int y = bandeHautY; y < bandeBasY; ++y) {
-            for (unsigned int x = debutX; x < finX; ++x) {
-                sf::Color px = img.getPixel(x, y);
-                bool estEffetLame = ignorerPixelsBlancs && (px.r > 215 && px.g > 215 && px.b > 215);
-                if (px.a > 15 && !estEffetLame) {
-                    if (x < minX) minX = x;
-                    if (x > maxX) maxX = x;
-                    pixelTrouve = true;
-                }
-            }
-        }
-
-        if (!pixelTrouve) {
-            outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
-            continue;
-        }
-
-        float minLocalX = static_cast<float>(minX - debutX);
-        float maxLocalX = static_cast<float>(maxX - debutX);
-        outPivotsX.push_back((minLocalX + maxLocalX) * 0.50f);
-    }
 }
 
 bool Guerrier::initialiser(const sf::Font& police) {
@@ -106,15 +61,15 @@ bool Guerrier::initialiser(const sf::Font& police) {
 
     m_offsetSolPieds = mesurerOffsetSolDepuisPlanche(AppConstants::CHEMIN_GUERRIER_IDLE, AppConstants::NB_PLANS_GUERRIER_IDLE);
 
-    calculerPivotsCorporels(AppConstants::CHEMIN_GUERRIER_IDLE, AppConstants::NB_PLANS_GUERRIER_IDLE, true, m_pivotsIdleX);
-    calculerPivotsCorporels(AppConstants::CHEMIN_GUERRIER_RUN, AppConstants::NB_PLANS_GUERRIER_RUN, true, m_pivotsRunX);
-    calculerPivotsCorporels(AppConstants::CHEMIN_GUERRIER_JUMP, AppConstants::NB_PLANS_GUERRIER_JUMP, true, m_pivotsJumpX);
-    calculerPivotsCorporels(AppConstants::CHEMIN_GUERRIER_FALL, AppConstants::NB_PLANS_GUERRIER_FALL, true, m_pivotsFallX);
-    calculerPivotsCorporels(AppConstants::CHEMIN_GUERRIER_ATTACK1, AppConstants::NB_PLANS_GUERRIER_ATTACK1, true, m_pivotsAttack1X);
-    calculerPivotsCorporels(AppConstants::CHEMIN_GUERRIER_ATTACK2, AppConstants::NB_PLANS_GUERRIER_ATTACK2, true, m_pivotsAttack2X);
-    calculerPivotsCorporels(AppConstants::CHEMIN_GUERRIER_ATTACK3, AppConstants::NB_PLANS_GUERRIER_ATTACK3, true, m_pivotsAttack3X);
-    calculerPivotsCorporels(AppConstants::CHEMIN_GUERRIER_HURT, AppConstants::NB_PLANS_GUERRIER_HURT, false, m_pivotsHurtX);
-    calculerPivotsCorporels(AppConstants::CHEMIN_GUERRIER_DEATH, AppConstants::NB_PLANS_GUERRIER_DEATH, true, m_pivotsDeathX);
+    m_pivotsIdleX = GestionnaireSprites::obtenirPivotsCorporelsGuerrier(AppConstants::CHEMIN_GUERRIER_IDLE, AppConstants::NB_PLANS_GUERRIER_IDLE, true);
+    m_pivotsRunX = GestionnaireSprites::obtenirPivotsCorporelsGuerrier(AppConstants::CHEMIN_GUERRIER_RUN, AppConstants::NB_PLANS_GUERRIER_RUN, true);
+    m_pivotsJumpX = GestionnaireSprites::obtenirPivotsCorporelsGuerrier(AppConstants::CHEMIN_GUERRIER_JUMP, AppConstants::NB_PLANS_GUERRIER_JUMP, true);
+    m_pivotsFallX = GestionnaireSprites::obtenirPivotsCorporelsGuerrier(AppConstants::CHEMIN_GUERRIER_FALL, AppConstants::NB_PLANS_GUERRIER_FALL, true);
+    m_pivotsAttack1X = GestionnaireSprites::obtenirPivotsCorporelsGuerrier(AppConstants::CHEMIN_GUERRIER_ATTACK1, AppConstants::NB_PLANS_GUERRIER_ATTACK1, true);
+    m_pivotsAttack2X = GestionnaireSprites::obtenirPivotsCorporelsGuerrier(AppConstants::CHEMIN_GUERRIER_ATTACK2, AppConstants::NB_PLANS_GUERRIER_ATTACK2, true);
+    m_pivotsAttack3X = GestionnaireSprites::obtenirPivotsCorporelsGuerrier(AppConstants::CHEMIN_GUERRIER_ATTACK3, AppConstants::NB_PLANS_GUERRIER_ATTACK3, true);
+    m_pivotsHurtX = GestionnaireSprites::obtenirPivotsCorporelsGuerrier(AppConstants::CHEMIN_GUERRIER_HURT, AppConstants::NB_PLANS_GUERRIER_HURT, false);
+    m_pivotsDeathX = GestionnaireSprites::obtenirPivotsCorporelsGuerrier(AppConstants::CHEMIN_GUERRIER_DEATH, AppConstants::NB_PLANS_GUERRIER_DEATH, true);
 
     mettreAJourSprite();
     return true;

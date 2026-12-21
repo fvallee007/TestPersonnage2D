@@ -1,5 +1,6 @@
 #include "WaterPriestess.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 
@@ -28,86 +29,6 @@ float WaterPriestess::getVitesseEsquive() const {
 
 float WaterPriestess::getCoutEnduranceEsquive() const {
     return AppConstants::COUT_ENDURANCE_ESQUIVE_WATER_PRIESTESS;
-}
-
-void WaterPriestess::calculerAncrageFixeLigne(int ligneCible, int nbPlansLigne, float& outPivotX, float& outBasPiedsY) const {
-    sf::Image img;
-    if (!img.loadFromFile(AppConstants::CHEMIN_WATER_PRIESTESS_SHEET) || nbPlansLigne <= 0) {
-        outPivotX = 144.0f;
-        outBasPiedsY = 128.0f;
-        return;
-    }
-
-    unsigned int largeurCase = img.getSize().x / static_cast<unsigned int>(AppConstants::COLONNES_WATER_PRIESTESS_SHEET);
-    unsigned int hauteurCase = img.getSize().y / static_cast<unsigned int>(AppConstants::LIGNES_WATER_PRIESTESS_SHEET);
-    unsigned int debutY = static_cast<unsigned int>(ligneCible) * hauteurCase;
-    unsigned int finY = debutY + hauteurCase;
-
-    std::vector<float> pivotsMesuresX;
-    std::vector<float> basMesuresY;
-    pivotsMesuresX.reserve(nbPlansLigne);
-    basMesuresY.reserve(nbPlansLigne);
-
-    for (int col = 0; col < nbPlansLigne; ++col) {
-        unsigned int debutX = static_cast<unsigned int>(col) * largeurCase;
-        unsigned int finX = debutX + largeurCase;
-
-        unsigned int minY = finY;
-        unsigned int maxY = debutY;
-        bool pixelTrouve = false;
-
-        for (unsigned int y = debutY; y < finY; ++y) {
-            for (unsigned int x = debutX; x < finX; ++x) {
-                if (img.getPixel(x, y).a > 15) {
-                    if (y < minY) minY = y;
-                    if (y > maxY) maxY = y;
-                    pixelTrouve = true;
-                }
-            }
-        }
-
-        if (!pixelTrouve) {
-            continue;
-        }
-
-        float basLocalY = static_cast<float>((maxY - debutY) + 1);
-        unsigned int hauteurVisible = (maxY >= minY) ? (maxY - minY + 1) : 1;
-        unsigned int debutBandeBasseY = (maxY > debutY + static_cast<unsigned int>(hauteurVisible * 0.42f))
-            ? (maxY - static_cast<unsigned int>(hauteurVisible * 0.42f))
-            : minY;
-
-        unsigned int minBandeX = finX;
-        unsigned int maxBandeX = debutX;
-        bool pixelBandeTrouve = false;
-
-        for (unsigned int y = debutBandeBasseY; y <= maxY; ++y) {
-            for (unsigned int x = debutX; x < finX; ++x) {
-                if (img.getPixel(x, y).a > 15) {
-                    if (x < minBandeX) minBandeX = x;
-                    if (x > maxBandeX) maxBandeX = x;
-                    pixelBandeTrouve = true;
-                }
-            }
-        }
-
-        if (pixelBandeTrouve) {
-            float minLocalX = static_cast<float>(minBandeX - debutX);
-            float maxLocalX = static_cast<float>(maxBandeX - debutX);
-            pivotsMesuresX.push_back((minLocalX + maxLocalX) * 0.5f);
-        }
-        basMesuresY.push_back(basLocalY);
-    }
-
-    outPivotX = static_cast<float>(largeurCase) * 0.5f;
-    if (!pivotsMesuresX.empty()) {
-        std::sort(pivotsMesuresX.begin(), pivotsMesuresX.end());
-        outPivotX = pivotsMesuresX[pivotsMesuresX.size() / 2];
-    }
-
-    outBasPiedsY = static_cast<float>(hauteurCase);
-    if (!basMesuresY.empty()) {
-        outBasPiedsY = *std::max_element(basMesuresY.begin(), basMesuresY.end());
-    }
 }
 
 bool WaterPriestess::initialiser(const sf::Font& police) {
@@ -146,7 +67,11 @@ bool WaterPriestess::initialiser(const sf::Font& police) {
         return false;
     }
 
-    calculerAncrageFixeLigne(AppConstants::LIGNE_WATER_PRIESTESS_IDLE, AppConstants::NB_PLANS_WATER_PRIESTESS_IDLE, m_pivotFixeX, m_basPiedsFixeY);
+    const AncrageFixeLigneCache& ancrage = GestionnaireSprites::obtenirAncrageFixeLignePersonnage(
+        sheet, cols, ligs, AppConstants::LIGNE_WATER_PRIESTESS_IDLE, AppConstants::NB_PLANS_WATER_PRIESTESS_IDLE
+    );
+    m_pivotFixeX = ancrage.pivotX;
+    m_basPiedsFixeY = ancrage.basPiedsY;
 
     mettreAJourSprite();
     return true;

@@ -1,5 +1,6 @@
 #include "Duelliste.h"
 #include "AppConstants.h"
+#include "GestionnaireSprites.h"
 #include <algorithm>
 #include <cmath>
 
@@ -18,54 +19,6 @@ Duelliste::Duelliste()
 
 float Duelliste::getOffsetBarreVieY() const {
     return AppConstants::OFFSET_BARRE_VIE_GRANDE_TAILLE_Y;
-}
-
-void Duelliste::calculerPivotsCorporels(const std::string& cheminFichier, int nbPlans, std::vector<float>& outPivotsX) const {
-    outPivotsX.clear();
-
-    sf::Image img;
-    if (!img.loadFromFile(cheminFichier) || nbPlans <= 0) {
-        return;
-    }
-
-    unsigned int largeurTotale = img.getSize().x;
-    unsigned int hauteurTotale = img.getSize().y;
-    unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
-
-    // Bande verticale du buste/épaules : ignore l'arc cyan en hauteur et le bas de cape/jambes écartées
-    unsigned int bandeHautY = (hauteurTotale * 34) / 100;
-    unsigned int bandeBasY = (hauteurTotale * 54) / 100;
-
-    for (int i = 0; i < nbPlans; ++i) {
-        unsigned int debutX = static_cast<unsigned int>(i) * largeurCase;
-        unsigned int finX = debutX + largeurCase;
-
-        unsigned int minX = finX;
-        unsigned int maxX = debutX;
-        bool pixelTrouve = false;
-
-        for (unsigned int y = bandeHautY; y < bandeBasY; ++y) {
-            for (unsigned int x = debutX; x < finX; ++x) {
-                sf::Color px = img.getPixel(x, y);
-                bool estEffetCyan = (px.g > 180 && px.b > 190);
-                bool estLameClaire = (px.r > 195 && px.g > 205 && px.b > 220);
-                if (px.a > 15 && !estEffetCyan && !estLameClaire) {
-                    if (x < minX) minX = x;
-                    if (x > maxX) maxX = x;
-                    pixelTrouve = true;
-                }
-            }
-        }
-
-        if (!pixelTrouve) {
-            outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
-            continue;
-        }
-
-        float minLocalX = static_cast<float>(minX - debutX);
-        float maxLocalX = static_cast<float>(maxX - debutX);
-        outPivotsX.push_back((minLocalX + maxLocalX) * 0.50f);
-    }
 }
 
 bool Duelliste::initialiser(const sf::Font& police) {
@@ -101,15 +54,15 @@ bool Duelliste::initialiser(const sf::Font& police) {
 
     m_offsetSolPieds = mesurerOffsetSolDepuisPlanche(AppConstants::CHEMIN_DUELLISTE_IDLE, AppConstants::NB_PLANS_DUELLISTE_IDLE);
 
-    calculerPivotsCorporels(AppConstants::CHEMIN_DUELLISTE_IDLE, AppConstants::NB_PLANS_DUELLISTE_IDLE, m_pivotsIdleX);
-    calculerPivotsCorporels(AppConstants::CHEMIN_DUELLISTE_RUN, AppConstants::NB_PLANS_DUELLISTE_RUN, m_pivotsRunX);
-    calculerPivotsCorporels(AppConstants::CHEMIN_DUELLISTE_JUMP, AppConstants::NB_PLANS_DUELLISTE_JUMP, m_pivotsJumpX);
-    calculerPivotsCorporels(AppConstants::CHEMIN_DUELLISTE_FALL, AppConstants::NB_PLANS_DUELLISTE_FALL, m_pivotsFallX);
-    calculerPivotsCorporels(AppConstants::CHEMIN_DUELLISTE_ATTACK1, AppConstants::NB_PLANS_DUELLISTE_ATTACK1, m_pivotsAttack1X);
-    calculerPivotsCorporels(AppConstants::CHEMIN_DUELLISTE_ATTACK2, AppConstants::NB_PLANS_DUELLISTE_ATTACK2, m_pivotsAttack2X);
-    calculerPivotsCorporels(AppConstants::CHEMIN_DUELLISTE_ATTACK3, AppConstants::NB_PLANS_DUELLISTE_ATTACK3, m_pivotsAttack3X);
-    calculerPivotsCorporels(AppConstants::CHEMIN_DUELLISTE_HURT, AppConstants::NB_PLANS_DUELLISTE_HURT, m_pivotsHurtX);
-    calculerPivotsCorporels(AppConstants::CHEMIN_DUELLISTE_DEATH, AppConstants::NB_PLANS_DUELLISTE_DEATH, m_pivotsDeathX);
+    m_pivotsIdleX = GestionnaireSprites::obtenirPivotsCorporelsDuelliste(AppConstants::CHEMIN_DUELLISTE_IDLE, AppConstants::NB_PLANS_DUELLISTE_IDLE);
+    m_pivotsRunX = GestionnaireSprites::obtenirPivotsCorporelsDuelliste(AppConstants::CHEMIN_DUELLISTE_RUN, AppConstants::NB_PLANS_DUELLISTE_RUN);
+    m_pivotsJumpX = GestionnaireSprites::obtenirPivotsCorporelsDuelliste(AppConstants::CHEMIN_DUELLISTE_JUMP, AppConstants::NB_PLANS_DUELLISTE_JUMP);
+    m_pivotsFallX = GestionnaireSprites::obtenirPivotsCorporelsDuelliste(AppConstants::CHEMIN_DUELLISTE_FALL, AppConstants::NB_PLANS_DUELLISTE_FALL);
+    m_pivotsAttack1X = GestionnaireSprites::obtenirPivotsCorporelsDuelliste(AppConstants::CHEMIN_DUELLISTE_ATTACK1, AppConstants::NB_PLANS_DUELLISTE_ATTACK1);
+    m_pivotsAttack2X = GestionnaireSprites::obtenirPivotsCorporelsDuelliste(AppConstants::CHEMIN_DUELLISTE_ATTACK2, AppConstants::NB_PLANS_DUELLISTE_ATTACK2);
+    m_pivotsAttack3X = GestionnaireSprites::obtenirPivotsCorporelsDuelliste(AppConstants::CHEMIN_DUELLISTE_ATTACK3, AppConstants::NB_PLANS_DUELLISTE_ATTACK3);
+    m_pivotsHurtX = GestionnaireSprites::obtenirPivotsCorporelsDuelliste(AppConstants::CHEMIN_DUELLISTE_HURT, AppConstants::NB_PLANS_DUELLISTE_HURT);
+    m_pivotsDeathX = GestionnaireSprites::obtenirPivotsCorporelsDuelliste(AppConstants::CHEMIN_DUELLISTE_DEATH, AppConstants::NB_PLANS_DUELLISTE_DEATH);
 
     mettreAJourSprite();
     return true;

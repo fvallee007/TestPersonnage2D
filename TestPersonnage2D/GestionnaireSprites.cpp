@@ -880,3 +880,296 @@ const PivotsNecromancienCache& GestionnaireSprites::obtenirPivotsNecromancien() 
 
     return s_cachePivots;
 }
+
+const std::vector<float>& GestionnaireSprites::obtenirPivotsVisiblesPersonnage(const std::string& cheminFichier, int nbPlans) {
+    static std::unordered_map<std::string, std::vector<float>> s_cachePivots;
+
+    const std::string cle = cheminFichier + "|" + std::to_string(nbPlans);
+    auto it = s_cachePivots.find(cle);
+    if (it != s_cachePivots.end()) {
+        return it->second;
+    }
+
+    std::vector<float> pivotsX;
+    sf::Image img;
+    if (img.loadFromFile(cheminFichier) && nbPlans > 0) {
+        unsigned int largeurTotale = img.getSize().x;
+        unsigned int hauteurTotale = img.getSize().y;
+        unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
+
+        for (int i = 0; i < nbPlans; ++i) {
+            unsigned int debutX = static_cast<unsigned int>(i) * largeurCase;
+            unsigned int finX = debutX + largeurCase;
+
+            unsigned int minX = finX;
+            unsigned int maxX = debutX;
+            bool pixelTrouve = false;
+
+            for (unsigned int y = 0; y < hauteurTotale; ++y) {
+                for (unsigned int x = debutX; x < finX; ++x) {
+                    if (img.getPixel(x, y).a > 15) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        pixelTrouve = true;
+                    }
+                }
+            }
+
+            if (!pixelTrouve) {
+                pivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
+                continue;
+            }
+
+            float minLocalX = static_cast<float>(minX - debutX);
+            float maxLocalX = static_cast<float>(maxX - debutX);
+            float largeurCorporelle = std::min(maxLocalX - minLocalX, 34.0f);
+            pivotsX.push_back(minLocalX + largeurCorporelle * 0.50f);
+        }
+    }
+
+    auto res = s_cachePivots.emplace(cle, std::move(pivotsX));
+    return res.first->second;
+}
+
+float GestionnaireSprites::obtenirOffsetSolDepuisPlanche(const std::string& cheminFichier, int nbPlans, float echelleSprite) {
+    static std::unordered_map<std::string, float> s_cacheMargesPx;
+
+    const std::string cle = cheminFichier + "|" + std::to_string(nbPlans);
+    auto it = s_cacheMargesPx.find(cle);
+    if (it != s_cacheMargesPx.end()) {
+        return it->second * echelleSprite;
+    }
+
+    float margeTransparenteBasPx = 0.0f;
+    sf::Image img;
+    if (img.loadFromFile(cheminFichier) && nbPlans > 0) {
+        unsigned int largeurTotale = img.getSize().x;
+        unsigned int hauteurTotale = img.getSize().y;
+        unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
+
+        unsigned int maxYGlobal = 0;
+        bool pixelTrouve = false;
+
+        for (unsigned int y = 0; y < hauteurTotale; ++y) {
+            for (unsigned int x = 0; x < largeurCase; ++x) {
+                if (img.getPixel(x, y).a > 15) {
+                    if (y > maxYGlobal) {
+                        maxYGlobal = y;
+                    }
+                    pixelTrouve = true;
+                }
+            }
+        }
+
+        if (pixelTrouve && hauteurTotale > 0) {
+            margeTransparenteBasPx = static_cast<float>((hauteurTotale - 1) - maxYGlobal);
+        }
+    }
+
+    s_cacheMargesPx.emplace(cle, margeTransparenteBasPx);
+    return margeTransparenteBasPx * echelleSprite;
+}
+
+const std::vector<float>& GestionnaireSprites::obtenirPivotsCorporelsDuelliste(const std::string& cheminFichier, int nbPlans) {
+    static std::unordered_map<std::string, std::vector<float>> s_cachePivots;
+
+    const std::string cle = cheminFichier + "|" + std::to_string(nbPlans);
+    auto it = s_cachePivots.find(cle);
+    if (it != s_cachePivots.end()) {
+        return it->second;
+    }
+
+    std::vector<float> outPivotsX;
+    sf::Image img;
+    if (img.loadFromFile(cheminFichier) && nbPlans > 0) {
+        unsigned int largeurTotale = img.getSize().x;
+        unsigned int hauteurTotale = img.getSize().y;
+        unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
+
+        // Bande verticale du buste/épaules : ignore l'arc cyan en hauteur et le bas de cape/jambes écartées
+        unsigned int bandeHautY = (hauteurTotale * 34) / 100;
+        unsigned int bandeBasY = (hauteurTotale * 54) / 100;
+
+        for (int i = 0; i < nbPlans; ++i) {
+            unsigned int debutX = static_cast<unsigned int>(i) * largeurCase;
+            unsigned int finX = debutX + largeurCase;
+
+            unsigned int minX = finX;
+            unsigned int maxX = debutX;
+            bool pixelTrouve = false;
+
+            for (unsigned int y = bandeHautY; y < bandeBasY; ++y) {
+                for (unsigned int x = debutX; x < finX; ++x) {
+                    sf::Color px = img.getPixel(x, y);
+                    bool estEffetCyan = (px.g > 180 && px.b > 190);
+                    bool estLameClaire = (px.r > 195 && px.g > 205 && px.b > 220);
+                    if (px.a > 15 && !estEffetCyan && !estLameClaire) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        pixelTrouve = true;
+                    }
+                }
+            }
+
+            if (!pixelTrouve) {
+                outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
+                continue;
+            }
+
+            float minLocalX = static_cast<float>(minX - debutX);
+            float maxLocalX = static_cast<float>(maxX - debutX);
+            outPivotsX.push_back((minLocalX + maxLocalX) * 0.50f);
+        }
+    }
+
+    auto res = s_cachePivots.emplace(cle, std::move(outPivotsX));
+    return res.first->second;
+}
+
+const std::vector<float>& GestionnaireSprites::obtenirPivotsCorporelsGuerrier(const std::string& cheminFichier, int nbPlans, bool ignorerPixelsBlancs) {
+    static std::unordered_map<std::string, std::vector<float>> s_cachePivots;
+
+    const std::string cle = cheminFichier + "|" + std::to_string(nbPlans) + "|" + (ignorerPixelsBlancs ? "1" : "0");
+    auto it = s_cachePivots.find(cle);
+    if (it != s_cachePivots.end()) {
+        return it->second;
+    }
+
+    std::vector<float> outPivotsX;
+    sf::Image img;
+    if (img.loadFromFile(cheminFichier) && nbPlans > 0) {
+        unsigned int largeurTotale = img.getSize().x;
+        unsigned int hauteurTotale = img.getSize().y;
+        unsigned int largeurCase = largeurTotale / static_cast<unsigned int>(nbPlans);
+
+        unsigned int bandeHautY = (hauteurTotale * 34) / 100;
+        unsigned int bandeBasY = (hauteurTotale * 66) / 100;
+
+        for (int i = 0; i < nbPlans; ++i) {
+            unsigned int debutX = static_cast<unsigned int>(i) * largeurCase;
+            unsigned int finX = debutX + largeurCase;
+
+            unsigned int minX = finX;
+            unsigned int maxX = debutX;
+            bool pixelTrouve = false;
+
+            for (unsigned int y = bandeHautY; y < bandeBasY; ++y) {
+                for (unsigned int x = debutX; x < finX; ++x) {
+                    sf::Color px = img.getPixel(x, y);
+                    bool estEffetLame = ignorerPixelsBlancs && (px.r > 215 && px.g > 215 && px.b > 215);
+                    if (px.a > 15 && !estEffetLame) {
+                        if (x < minX) minX = x;
+                        if (x > maxX) maxX = x;
+                        pixelTrouve = true;
+                    }
+                }
+            }
+
+            if (!pixelTrouve) {
+                outPivotsX.push_back(static_cast<float>(largeurCase) / 2.0f);
+                continue;
+            }
+
+            float minLocalX = static_cast<float>(minX - debutX);
+            float maxLocalX = static_cast<float>(maxX - debutX);
+            outPivotsX.push_back((minLocalX + maxLocalX) * 0.50f);
+        }
+    }
+
+    auto res = s_cachePivots.emplace(cle, std::move(outPivotsX));
+    return res.first->second;
+}
+
+const AncrageFixeLigneCache& GestionnaireSprites::obtenirAncrageFixeLignePersonnage(
+    const std::string& cheminFichier,
+    int colonnes,
+    int lignes,
+    int ligneCible,
+    int nbPlansLigne)
+{
+    static std::unordered_map<std::string, AncrageFixeLigneCache> s_cacheAncrages;
+
+    const std::string cle = cheminFichier + "|" + std::to_string(colonnes) + "|" + std::to_string(lignes) + "|" + std::to_string(ligneCible) + "|" + std::to_string(nbPlansLigne);
+    auto it = s_cacheAncrages.find(cle);
+    if (it != s_cacheAncrages.end()) {
+        return it->second;
+    }
+
+    AncrageFixeLigneCache ancrage;
+    sf::Image img;
+    if (img.loadFromFile(cheminFichier) && colonnes > 0 && lignes > 0 && nbPlansLigne > 0) {
+        unsigned int largeurCase = img.getSize().x / static_cast<unsigned int>(colonnes);
+        unsigned int hauteurCase = img.getSize().y / static_cast<unsigned int>(lignes);
+        unsigned int debutY = static_cast<unsigned int>(ligneCible) * hauteurCase;
+        unsigned int finY = debutY + hauteurCase;
+
+        std::vector<float> pivotsMesuresX;
+        std::vector<float> basMesuresY;
+        pivotsMesuresX.reserve(nbPlansLigne);
+        basMesuresY.reserve(nbPlansLigne);
+
+        for (int col = 0; col < nbPlansLigne; ++col) {
+            unsigned int debutX = static_cast<unsigned int>(col) * largeurCase;
+            unsigned int finX = debutX + largeurCase;
+
+            unsigned int minY = finY;
+            unsigned int maxY = debutY;
+            bool pixelTrouve = false;
+
+            for (unsigned int y = debutY; y < finY; ++y) {
+                for (unsigned int x = debutX; x < finX; ++x) {
+                    if (img.getPixel(x, y).a > 15) {
+                        if (y < minY) minY = y;
+                        if (y > maxY) maxY = y;
+                        pixelTrouve = true;
+                    }
+                }
+            }
+
+            if (!pixelTrouve) {
+                continue;
+            }
+
+            float basLocalY = static_cast<float>((maxY - debutY) + 1);
+            unsigned int hauteurVisible = (maxY >= minY) ? (maxY - minY + 1) : 1;
+            unsigned int debutBandeBasseY = (maxY > debutY + static_cast<unsigned int>(hauteurVisible * 0.42f))
+                ? (maxY - static_cast<unsigned int>(hauteurVisible * 0.42f))
+                : minY;
+
+            unsigned int minBandeX = finX;
+            unsigned int maxBandeX = debutX;
+            bool pixelBandeTrouve = false;
+
+            for (unsigned int y = debutBandeBasseY; y <= maxY; ++y) {
+                for (unsigned int x = debutX; x < finX; ++x) {
+                    if (img.getPixel(x, y).a > 15) {
+                        if (x < minBandeX) minBandeX = x;
+                        if (x > maxBandeX) maxBandeX = x;
+                        pixelBandeTrouve = true;
+                    }
+                }
+            }
+
+            if (pixelBandeTrouve) {
+                float minLocalX = static_cast<float>(minBandeX - debutX);
+                float maxLocalX = static_cast<float>(maxBandeX - debutX);
+                pivotsMesuresX.push_back((minLocalX + maxLocalX) * 0.5f);
+            }
+            basMesuresY.push_back(basLocalY);
+        }
+
+        ancrage.pivotX = static_cast<float>(largeurCase) * 0.5f;
+        if (!pivotsMesuresX.empty()) {
+            std::sort(pivotsMesuresX.begin(), pivotsMesuresX.end());
+            ancrage.pivotX = pivotsMesuresX[pivotsMesuresX.size() / 2];
+        }
+
+        ancrage.basPiedsY = static_cast<float>(hauteurCase);
+        if (!basMesuresY.empty()) {
+            ancrage.basPiedsY = *std::max_element(basMesuresY.begin(), basMesuresY.end());
+        }
+    }
+
+    auto res = s_cacheAncrages.emplace(cle, ancrage);
+    return res.first->second;
+}

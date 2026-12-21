@@ -122,6 +122,11 @@ struct PivotsNecromancienCache {
     std::vector<float> basDeathY;
 };
 
+struct AncrageFixeLigneCache {
+    float pivotX = 144.0f;
+    float basPiedsY = 128.0f;
+};
+
 class GestionnaireSprites {
 public:
     GestionnaireSprites() = default;
@@ -152,6 +157,19 @@ public:
 
     // Cache de pivots et bas de pieds précalculés pour Necromancien (évite les scans sf::Image à chaque initialisation)
     static const PivotsNecromancienCache& obtenirPivotsNecromancien();
+
+    // Caches génériques pour tous les héros (Personnage et sous-classes)
+    static const std::vector<float>& obtenirPivotsVisiblesPersonnage(const std::string& cheminFichier, int nbPlans);
+    static float obtenirOffsetSolDepuisPlanche(const std::string& cheminFichier, int nbPlans, float echelleSprite);
+    static const std::vector<float>& obtenirPivotsCorporelsDuelliste(const std::string& cheminFichier, int nbPlans);
+    static const std::vector<float>& obtenirPivotsCorporelsGuerrier(const std::string& cheminFichier, int nbPlans, bool ignorerPixelsBlancs);
+    static const AncrageFixeLigneCache& obtenirAncrageFixeLignePersonnage(
+        const std::string& cheminFichier,
+        int colonnes,
+        int lignes,
+        int ligneCible,
+        int nbPlansLigne
+    );
 
     std::size_t getNombreTexturesEnCache() const { return m_cacheTextures.size(); }
 

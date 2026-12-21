@@ -29,7 +29,6 @@ protected:
     void mettreAJourSprite() override;
 
 private:
-    void calculerPivotsCorporels(const std::string& cheminFichier, int nbPlans, std::vector<float>& outPivotsX) const;
     float getDecalageCorpsX() const;
 
 private:

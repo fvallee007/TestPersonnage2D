@@ -39,9 +39,6 @@ protected:
     void mettreAJourSprite() override;
 
 private:
-    void calculerAncrageFixeLigne(int ligneCible, int nbPlansLigne, float& outPivotX, float& outBasPiedsY) const;
-
-private:
     float m_pivotFixeX;
     float m_basPiedsFixeY;
 
