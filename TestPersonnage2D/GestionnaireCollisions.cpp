@@ -20,6 +20,7 @@ bool GestionnaireCollisions::resoudre(
     auto& squelettes = minions.getSquelettes();
     auto& undeads = minions.getUndeads();
     auto& fireDemons = minions.getFireDemons();
+    auto& littleWorms = minions.getLittleWorms();
 
     if (hero.estEnRoulade()) {
         sf::FloatRect hurtboxHero = hero.getHurtbox();
@@ -40,6 +41,7 @@ bool GestionnaireCollisions::resoudre(
         for (auto& squelette : squelettes) { if (squelette) bousculerMinionEnRoulade(*squelette); }
         for (auto& undead : undeads) { if (undead) bousculerMinionEnRoulade(*undead); }
         for (auto& fd : fireDemons) { if (fd) bousculerMinionEnRoulade(*fd); }
+        for (auto& lw : littleWorms) { if (lw) bousculerMinionEnRoulade(*lw); }
     }
 
     if (hero.peutEtourdirParRoulade() && !adversaire.estMort()) {
@@ -245,6 +247,26 @@ bool GestionnaireCollisions::resoudre(
                 }
                 else if (onMinionElimine) {
                     onMinionElimine(CategorieTrophee::FireDemon, posFdAvantMort);
+                }
+                coupConsomme = true;
+                break;
+            }
+        }
+
+        for (auto& lw : littleWorms) {
+            if (!lw || !lw->estVivant()) {
+                continue;
+            }
+            sf::FloatRect zoneToucheeLw;
+            if (hitboxEpee.intersects(lw->getHurtbox(), zoneToucheeLw)) {
+                sf::Vector2f pointImpact(zoneToucheeLw.left + zoneToucheeLw.width / 2.0f, zoneToucheeLw.top + zoneToucheeLw.height / 2.0f);
+                int dirImpact = (pointImpact.x >= hero.getPositionX()) ? 1 : -1;
+
+                particules.emettre(pointImpact, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
+                audio.jouerSon(IdSon::ImpactEpeeChair, 1.24f);
+                lw->subirDegats(degats, &audio);
+                if (lw->estVivant()) {
+                    lw->appliquerReculHorizontal(static_cast<float>(dirImpact) * reculMinion, plateformesArene);
                 }
                 coupConsomme = true;
                 break;
@@ -467,6 +489,28 @@ bool GestionnaireCollisions::resoudre(
             }
         }
 
+        if (!aTouche || proj.getType() == TypeProjectile::VoleeFlechesLeafRanger) {
+            for (auto& lw : littleWorms) {
+                if (lw && lw->estVivant()) {
+                    sf::FloatRect hbLw = lw->getHurtbox();
+                    if (hbProj.intersects(hbLw)) {
+                        sf::Vector2f pos = lw->getPosition();
+                        particules.emettre(pos, TypeImpactParticule::EpeeVersEnnemi, dirImpact);
+                        lw->subirDegats(proj.getDegats(), &audio);
+                        if (lw->estVivant()) {
+                            lw->appliquerReculHorizontal(static_cast<float>(dirImpact) * reculFleche, plateformesArene);
+                        }
+                        if (!aCentreHorizontalCible) {
+                            centreHorizontalCible = hbLw.left + hbLw.width * 0.5f;
+                            aCentreHorizontalCible = true;
+                        }
+                        aTouche = true;
+                        if (proj.getType() != TypeProjectile::VoleeFlechesLeafRanger) break;
+                    }
+                }
+            }
+        }
+
         if (aTouche) {
             if (proj.getType() == TypeProjectile::FlecheLeafRanger && aCentreHorizontalCible) {
                 proj.setPositionX(centreHorizontalCible);
@@ -641,6 +685,34 @@ bool GestionnaireCollisions::resoudre(
                 if (hero.recevoirImpactProjectile(vientDeLaDroite, AppConstants::DEGATS_ATTAQUE_FIRE_DEMON)) {
                     particules.emettre(pointImpact, TypeImpactParticule::FeuVersHero, vientDeLaDroite ? -1 : 1);
                     audio.jouerSon(IdSon::BlessureHero, 0.98f);
+                    vieModifiee = true;
+                }
+                else {
+                    particules.emettre(pointImpact, TypeImpactParticule::ParadeBouclier, vientDeLaDroite ? 1 : -1);
+                    audio.jouerSon(IdSon::ParadeBouclier);
+                }
+            }
+        }
+
+        // Explosion toxique du LittleWorm (active pendant EtatLittleWorm::Explosion, donc sans tester estVivant())
+        for (auto& lw : littleWorms) {
+            if (!lw || !lw->aUneAttaqueActive()) {
+                continue;
+            }
+            sf::FloatRect zoneImpact;
+            if (lw->getHitboxAttaque().intersects(hero.getHurtbox(), zoneImpact)) {
+                lw->marquerAttaqueCommeTouchee();
+                int degats = lw->getDegatsExplosion();
+                if (degats <= 0) {
+                    continue;
+                }
+
+                sf::Vector2f pointImpact(zoneImpact.left + zoneImpact.width / 2.0f, zoneImpact.top + zoneImpact.height / 2.0f);
+                bool vientDeLaDroite = (lw->getPosition().x >= hero.getPositionX());
+
+                if (hero.recevoirImpactProjectile(vientDeLaDroite, degats)) {
+                    particules.emettreInvocationSlime(pointImpact, 1.0f);
+                    audio.jouerSon(IdSon::BlessureHero, 1.08f);
                     vieModifiee = true;
                 }
                 else {

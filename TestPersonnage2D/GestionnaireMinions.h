@@ -11,6 +11,7 @@
 #include "Squelette.h"
 #include "Undead.h"
 #include "FireDemon.h"
+#include "LittleWorm.h"
 #include "GestionnaireConfig.h"
 #include "GestionnaireAudio.h"
 #include "GestionnaireParticules.h"
@@ -77,6 +78,7 @@ public:
     std::vector<std::unique_ptr<Squelette>>& getSquelettes() { return m_squelettes; }
     std::vector<std::unique_ptr<Undead>>& getUndeads() { return m_undeads; }
     std::vector<std::unique_ptr<FireDemon>>& getFireDemons() { return m_fireDemons; }
+    std::vector<std::unique_ptr<LittleWorm>>& getLittleWorms() { return m_littleWorms; }
 
     const std::vector<std::unique_ptr<Slime>>& getSlimes() const { return m_slimes; }
     const std::vector<std::unique_ptr<Rat>>& getRats() const { return m_rats; }
@@ -84,6 +86,7 @@ public:
     const std::vector<std::unique_ptr<Squelette>>& getSquelettes() const { return m_squelettes; }
     const std::vector<std::unique_ptr<Undead>>& getUndeads() const { return m_undeads; }
     const std::vector<std::unique_ptr<FireDemon>>& getFireDemons() const { return m_fireDemons; }
+    const std::vector<std::unique_ptr<LittleWorm>>& getLittleWorms() const { return m_littleWorms; }
 
 private:
     ChauveSouris m_chauveSouris;
@@ -93,4 +96,5 @@ private:
     std::vector<std::unique_ptr<Squelette>> m_squelettes;
     std::vector<std::unique_ptr<Undead>> m_undeads;
     std::vector<std::unique_ptr<FireDemon>> m_fireDemons;
+    std::vector<std::unique_ptr<LittleWorm>> m_littleWorms;
 };

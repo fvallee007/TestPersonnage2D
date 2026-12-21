@@ -185,7 +185,8 @@ void GestionnaireMatch::resoudreAttributionMinionManche(
             TypeMinionAssignation::Rat,
             TypeMinionAssignation::Mimic,
             TypeMinionAssignation::Undead,
-            TypeMinionAssignation::FireDemon
+            TypeMinionAssignation::FireDemon,
+            TypeMinionAssignation::LittleWorm
         };
         std::uniform_int_distribution<std::size_t> dist(0, candidats.size() - 1);
         m_minionAssignationManche = candidats[dist(generateur)];
@@ -203,7 +204,8 @@ void GestionnaireMatch::tirerMinionsDistinctsEnLigne(
         TypeMinionAssignation::Rat,
         TypeMinionAssignation::Mimic,
         TypeMinionAssignation::Undead,
-        TypeMinionAssignation::FireDemon
+        TypeMinionAssignation::FireDemon,
+        TypeMinionAssignation::LittleWorm
     };
     std::shuffle(pool.begin(), pool.end(), generateur);
     outMinionHote = pool[0];

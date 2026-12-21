@@ -183,6 +183,7 @@
     <ClInclude Include="InterfacePixel.h" />
     <ClInclude Include="Jeu.h" />
     <ClInclude Include="LeafRanger.h" />
+    <ClInclude Include="LittleWorm.h" />
     <ClInclude Include="MenuAccueil.h" />
     <ClInclude Include="MenuPause.h" />
     <ClInclude Include="MenuSalonEnLigne.h" />
@@ -240,6 +241,7 @@
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>
     <ClCompile Include="LeafRanger.cpp" />
+    <ClCompile Include="LittleWorm.cpp" />
     <ClCompile Include="main.cpp" />
     <ClCompile Include="MenuAccueil.cpp" />
     <ClCompile Include="MenuPause.cpp" />

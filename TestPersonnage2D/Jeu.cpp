@@ -265,6 +265,7 @@ std::string Jeu::getLibelleMinionCourt(TypeMinionAssignation type) {
     case TypeMinionAssignation::Squelette:    return "SQUELETTE";
     case TypeMinionAssignation::Undead:       return "UNDEAD";
     case TypeMinionAssignation::FireDemon:    return "FIRE DEMON";
+    case TypeMinionAssignation::LittleWorm:    return "LITTLE WORM";
     case TypeMinionAssignation::Slime:
     default:                                  return "SLIME";
     }
@@ -905,6 +906,11 @@ void Jeu::gererFinDeMancheSiNecessaire() {
         for (auto& undead : m_minions.getUndeads()) {
             if (undead) {
                 undead->tuerInstantane(&m_audio);
+            }
+        }
+        for (auto& lw : m_minions.getLittleWorms()) {
+            if (lw) {
+                lw->tuerInstantane(&m_audio);
             }
         }
         for (auto& fd : m_minions.getFireDemons()) {
