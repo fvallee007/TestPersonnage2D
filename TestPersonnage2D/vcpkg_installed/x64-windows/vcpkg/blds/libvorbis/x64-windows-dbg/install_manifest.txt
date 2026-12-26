@@ -1,0 +1,16 @@
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/lib/pkgconfig/vorbis.pc
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/lib/pkgconfig/vorbisenc.pc
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/lib/pkgconfig/vorbisfile.pc
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/include/vorbis/codec.h
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/include/vorbis/vorbisenc.h
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/include/vorbis/vorbisfile.h
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/lib/vorbis.lib
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/bin/vorbis.dll
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/lib/vorbisenc.lib
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/bin/vorbisenc.dll
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/lib/vorbisfile.lib
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/bin/vorbisfile.dll
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/lib/cmake/Vorbis/VorbisTargets.cmake
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/lib/cmake/Vorbis/VorbisTargets-debug.cmake
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/lib/cmake/Vorbis/VorbisConfig.cmake
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libvorbis_x64-windows/debug/lib/cmake/Vorbis/VorbisConfigVersion.cmake

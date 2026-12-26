@@ -3,5 +3,5 @@ Version: 1.6.50
 Depends: vcpkg-cmake, vcpkg-cmake-config, zlib
 Architecture: x64-windows
 Multi-Arch: same
-Abi: c17c192f7b2d77b32d1d16ac0d7b8fd398f35b0a824a6c3e392e01d7badb8ab6
+Abi: 954db93b763e46e766c5d3b264ab9c125480443388e5447164f0c97fbb9020ee
 Description: libpng is a library implementing an interface for reading and writing PNG (Portable Network Graphics) format files

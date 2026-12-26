@@ -1,0 +1,13 @@
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/libvorbis/x64-windows-rel/CMakeFiles/edit_cache.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/libvorbis/x64-windows-rel/CMakeFiles/rebuild_cache.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/libvorbis/x64-windows-rel/CMakeFiles/list_install_components.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/libvorbis/x64-windows-rel/CMakeFiles/install.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/libvorbis/x64-windows-rel/CMakeFiles/install/local.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/libvorbis/x64-windows-rel/lib/CMakeFiles/vorbis.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/libvorbis/x64-windows-rel/lib/CMakeFiles/vorbisenc.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/libvorbis/x64-windows-rel/lib/CMakeFiles/vorbisfile.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/libvorbis/x64-windows-rel/lib/CMakeFiles/edit_cache.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/libvorbis/x64-windows-rel/lib/CMakeFiles/rebuild_cache.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/libvorbis/x64-windows-rel/lib/CMakeFiles/list_install_components.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/libvorbis/x64-windows-rel/lib/CMakeFiles/install.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/libvorbis/x64-windows-rel/lib/CMakeFiles/install/local.dir

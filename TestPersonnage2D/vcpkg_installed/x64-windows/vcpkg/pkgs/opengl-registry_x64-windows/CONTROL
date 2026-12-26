@@ -4,5 +4,5 @@ Port-Version: 1
 Depends: egl-registry
 Architecture: x64-windows
 Multi-Arch: same
-Abi: 14d4fb8296aa9ee2e0202542e8511f82cd1d016f00261361479c929a0eac4c37
+Abi: 39c1db91e1a619bb181da82a6df5664d5f51166ac757bace6172771deb483871
 Description: OpenGL, OpenGL ES, and OpenGL ES-SC API and Extension Registry

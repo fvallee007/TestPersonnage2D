@@ -1,0 +1,1301 @@
+{
+  "couches": {
+    "collisions": [
+      {
+        "gx": 0,
+        "gy": 18,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 1,
+        "gy": 18,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 2,
+        "gy": 18,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 3,
+        "gy": 18,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 4,
+        "gy": 18,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 5,
+        "gy": 18,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 6,
+        "gy": 18,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 7,
+        "gy": 18,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 8,
+        "gy": 18,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 9,
+        "gy": 18,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 0,
+        "gy": 19,
+        "idTuile": 2,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 1,
+        "gy": 19,
+        "idTuile": 2,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 2,
+        "gy": 19,
+        "idTuile": 2,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 10,
+        "gy": 19,
+        "idTuile": 6,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 11,
+        "gy": 19,
+        "idTuile": 6,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 12,
+        "gy": 19,
+        "idTuile": 6,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 10,
+        "gy": 15,
+        "idTuile": 3,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 11,
+        "gy": 15,
+        "idTuile": 4,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 12,
+        "gy": 15,
+        "idTuile": 5,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 13,
+        "gy": 18,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 14,
+        "gy": 18,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 15,
+        "gy": 18,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 16,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 17,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 18,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 19,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 20,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 4,
+        "gy": 13,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 3,
+        "gy": 14,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 2,
+        "gy": 14,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 1,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 0,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 14,
+        "gy": 1,
+        "idTuile": 40,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 15,
+        "gy": 1,
+        "idTuile": 42,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 16,
+        "gy": 1,
+        "idTuile": 41,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 20,
+        "gy": 1,
+        "idTuile": 20,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 21,
+        "gy": 1,
+        "idTuile": 26,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 22,
+        "gy": 1,
+        "idTuile": 44,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 23,
+        "gy": 1,
+        "idTuile": 43,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 26,
+        "gy": 11,
+        "idTuile": 45,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 42,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 42,
+        "gy": 14,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 43,
+        "gy": 14,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 44,
+        "gy": 14,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 44,
+        "gy": 13,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 45,
+        "gy": 13,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 46,
+        "gy": 13,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 47,
+        "gy": 13,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 48,
+        "gy": 13,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 49,
+        "gy": 13,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 50,
+        "gy": 13,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 50,
+        "gy": 14,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 51,
+        "gy": 14,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 51,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 52,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 53,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 54,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 55,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 56,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 57,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 58,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 58,
+        "gy": 16,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 59,
+        "gy": 16,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 59,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 60,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 61,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 62,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 63,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 64,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 65,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 66,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 67,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 68,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 69,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 70,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 71,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 72,
+        "gy": 17,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 72,
+        "gy": 16,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 73,
+        "gy": 16,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 74,
+        "gy": 16,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 74,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 75,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 76,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 77,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 77,
+        "gy": 14,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 78,
+        "gy": 14,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 79,
+        "gy": 14,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 33,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 34,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 36,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 35,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 37,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 38,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 39,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 40,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 41,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 42,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 43,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 44,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 45,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 46,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 47,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 48,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 49,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 50,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 51,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 52,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 53,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 54,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 55,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 56,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 57,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 58,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 59,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 60,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 61,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 62,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 63,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 64,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 65,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 66,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 67,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 68,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 69,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 70,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 71,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 72,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 73,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 74,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 75,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 76,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 77,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 78,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 79,
+        "gy": 0,
+        "idTuile": 21,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 28,
+        "gy": 8,
+        "idTuile": 3,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 29,
+        "gy": 8,
+        "idTuile": 4,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 30,
+        "gy": 8,
+        "idTuile": 4,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 31,
+        "gy": 8,
+        "idTuile": 4,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 32,
+        "gy": 8,
+        "idTuile": 5,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 34,
+        "gy": 14,
+        "idTuile": 50,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 34,
+        "gy": 13,
+        "idTuile": 51,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 35,
+        "gy": 13,
+        "idTuile": 52,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 35,
+        "gy": 14,
+        "idTuile": 54,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 41,
+        "gy": 1,
+        "idTuile": 55,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 41,
+        "gy": 2,
+        "idTuile": 55,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 41,
+        "gy": 3,
+        "idTuile": 55,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 41,
+        "gy": 4,
+        "idTuile": 56,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 41,
+        "gy": 5,
+        "idTuile": 57,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 28,
+        "gy": 7,
+        "idTuile": 58,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 57,
+        "gy": 11,
+        "idTuile": 59,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 56,
+        "gy": 11,
+        "idTuile": 60,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 55,
+        "gy": 11,
+        "idTuile": 60,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 54,
+        "gy": 11,
+        "idTuile": 60,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 53,
+        "gy": 11,
+        "idTuile": 60,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 52,
+        "gy": 11,
+        "idTuile": 61,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 21,
+        "gy": 16,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 22,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 23,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 24,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 25,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 26,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 27,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 28,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 29,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 30,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 31,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 32,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 33,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 34,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 35,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 36,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 37,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 38,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 39,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 40,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 41,
+        "gy": 15,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 32,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 31,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 30,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 29,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 28,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 27,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 26,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 25,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 24,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 23,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 22,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 21,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 20,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 19,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 18,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 17,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 16,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 15,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 14,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 13,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 12,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 11,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 10,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 9,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 8,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 7,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 6,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 5,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 4,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 3,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 2,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 1,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 0,
+        "gy": 0,
+        "idTuile": 1,
+        "tileset": "dungeon_main"
+      }
+    ],
+    "fond": [
+      {
+        "gx": 4,
+        "gy": 17,
+        "idTuile": 7,
+        "tileset": "dungeon_main"
+      },
+      {
+        "gx": 18,
+        "gy": 16,
+        "idTuile": 8,
+        "tileset": "dungeon_main"
+      }
+    ],
+    "premierPlan": []
+  },
+  "hauteurTuiles": 23,
+  "id": "test_dungeon_01",
+  "largeurTuiles": 80,
+  "limiteChuteY": 820.0,
+  "nomAffichage": "Test Donjon Scroll",
+  "objets": [
+    {
+      "type": "spawn_hero",
+      "x": 96.0,
+      "y": 540.0
+    },
+    {
+      "espece": "Slime",
+      "quantite": 2,
+      "rayonActivation": 350.0,
+      "type": "zone_spawn_minion",
+      "x": 544.0,
+      "y": 510.0
+    }
+  ],
+  "parallaxe": [],
+  "tailleTuileRendu": 32,
+  "tilesets": [
+    "assets/Decor/Dungeon/tileset_dungeon.json",
+    "assets/tilesets/mainlev_build.json"
+  ]
+}

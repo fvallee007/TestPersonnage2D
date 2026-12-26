@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/egl-registry-x64-windows-2024-01-25-063c7695-de80-4688-ada1-e486f2715a67",
-  "name": "egl-registry:x64-windows@2024-01-25 3059a7b90dca20a0b22dcb53d801cb2e512a23528f158ae034630bd7b1f7392c",
+  "documentNamespace": "https://spdx.org/spdxdocs/egl-registry-x64-windows-2024-01-25-08e8d871-fccc-4bd9-bdcf-fc3d581b8b56",
+  "name": "egl-registry:x64-windows@2024-01-25 6a4ff1c0d5fd08f4fe9f3ccae82e052ee575a5e69e96fc05de9e5e91fe8a3c99",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2026-09-26-51bf87ca6e9bf3e622d84ff323bd202ab1ca0c0b"
     ],
-    "created": "2026-11-29T07:20:43Z"
+    "created": "2026-12-21T22:03:56Z"
   },
   "relationships": [
     {
@@ -106,7 +106,7 @@
     {
       "name": "egl-registry:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "3059a7b90dca20a0b22dcb53d801cb2e512a23528f158ae034630bd7b1f7392c",
+      "versionInfo": "6a4ff1c0d5fd08f4fe9f3ccae82e052ee575a5e69e96fc05de9e5e91fe8a3c99",
       "downloadLocation": "NONE",
       "licenseConcluded": "NOASSERTION",
       "licenseDeclared": "NOASSERTION",

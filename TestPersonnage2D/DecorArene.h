@@ -38,9 +38,9 @@ struct DefinitionNiveau {
 class DecorArene {
 public:
     DecorArene();
-    ~DecorArene();
+    virtual ~DecorArene();
 
-    bool initialiser();
+    virtual bool initialiser();
     bool chargerArene(TypeArene typeArene);
     bool chargerNiveau(const DefinitionNiveau& definition);
 
@@ -51,7 +51,7 @@ public:
     static DefinitionNiveau creerDefinitionNiveauGouffreRocheux();
     static DefinitionNiveau creerDefinitionNiveauCaverneFantastique();
 
-    void mettreAJour(float dt);
+    virtual void mettreAJour(float dt);
 
     const std::vector<sf::FloatRect>& getPlateformes() const { return m_plateformes; }
     sf::FloatRect getHitboxPlateformeRepli() const;
@@ -59,9 +59,9 @@ public:
     TypeArene getTypeAreneActive() const { return m_definitionCourante.typeArene; }
     const std::string& getNomAreneActive() const { return m_definitionCourante.nomAffichage; }
 
-    void dessiner(sf::RenderTarget& cible, bool afficherHitboxes = false) const;
+    virtual void dessiner(sf::RenderTarget& cible, bool afficherHitboxes = false) const;
 
-private:
+protected:
     enum class TypeEclairageDecor {
         LanterneSuspendue,
         TorcheMuraleGauche,
@@ -83,6 +83,11 @@ private:
         float dureeVie = 1.5f;
     };
 
+    // Point d'extension pour les sous-classes Arene001..Arene006
+    virtual bool construireArene(float largeurMonde, float hauteurSol);
+
+    // Outils communs réutilisables par toutes les sous-classes
+    void reinitialiserCouches();
     const sf::Texture* chargerTextureDecor(const std::string& chemin);
     void construireCielDegradeSecours(float largeurMonde, float hauteurSol, sf::Color haut, sf::Color milieu, sf::Color horizon);
     void assemblerCouchesArrierePlan(
@@ -94,12 +99,16 @@ private:
         const sf::Texture* tex04,
         const sf::Texture* tex05
     );
+    bool chargerEclairageInterieur(float hauteurSol, bool modeCaverne);
+    bool construireSolEtPlateformesTuiles(float largeurMonde, float hauteurSol);
+
+    // Constructeurs historiques conservés en protected le temps de migrer vers les 6 sous-classes
     void construireFondCrypteDonjon(float largeurMonde, float hauteurSol);
     void construireFondForetSombre(float largeurMonde, float hauteurSol);
     bool construireAreneGouffreRocheux(float largeurMonde, float hauteurSol);
     bool construireAreneCaverneFantastique(float largeurMonde, float hauteurSol);
 
-private:
+protected:
     DefinitionNiveau m_definitionCourante;
     std::unique_ptr<GestionnaireSprites> m_cacheSprites;
 

@@ -57,6 +57,9 @@ public:
         m_position.x = x;
         m_sprite.setPosition(x, m_sprite.getPosition().y);
     }
+
+    void setPositionY(float y) { m_position.y = y; m_sprite.setPosition(m_position); }
+
 protected:
     struct TexteDegatFlottant {
         sf::Text texte;

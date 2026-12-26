@@ -3,7 +3,7 @@ Version: 2.6.2
 Depends: vcpkg-cmake, vcpkg-cmake-config
 Architecture: x64-windows
 Multi-Arch: same
-Abi: e2133b8cd643810f33d96380c1b68e09cdc21fb83c599bf76304e3131af8d18c
+Abi: e6429981e0fb748ddce035108584a9bc29038106a0cbafe169872a5da76df6a4
 Description: Simple and fast multimedia library
 Default-Features: audio, graphics, network, window
 

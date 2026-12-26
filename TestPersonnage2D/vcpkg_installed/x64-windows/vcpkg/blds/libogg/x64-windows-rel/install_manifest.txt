@@ -1,0 +1,10 @@
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libogg_x64-windows/lib/ogg.lib
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libogg_x64-windows/bin/ogg.dll
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libogg_x64-windows/include/ogg/config_types.h
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libogg_x64-windows/include/ogg/ogg.h
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libogg_x64-windows/include/ogg/os_types.h
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libogg_x64-windows/lib/cmake/Ogg/OggTargets.cmake
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libogg_x64-windows/lib/cmake/Ogg/OggTargets-release.cmake
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libogg_x64-windows/lib/cmake/Ogg/OggConfig.cmake
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libogg_x64-windows/lib/cmake/Ogg/OggConfigVersion.cmake
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/pkgs/libogg_x64-windows/lib/pkgconfig/ogg.pc

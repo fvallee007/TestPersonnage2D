@@ -1,0 +1,629 @@
+{
+  "cheminImage": "assets/Decor/Dungeon/Dungeon Tile Set.png",
+  "espacement": 0,
+  "id": "dungeon_main",
+  "marge": 0,
+  "tailleTuile": 16,
+  "tuiles": {
+    "1": {
+      "nom": "tuile_1",
+      "rect": [
+        32,
+        16,
+        16,
+        16
+      ],
+      "type": "solide"
+    },
+    "10": {
+      "nom": "tuile_10",
+      "rect": [
+        80,
+        16,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "11": {
+      "nom": "tuile_11",
+      "rect": [
+        192,
+        16,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "12": {
+      "nom": "tuile_12",
+      "rect": [
+        208,
+        32,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "13": {
+      "nom": "tuile_13",
+      "rect": [
+        144,
+        16,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "14": {
+      "nom": "tuile_14",
+      "rect": [
+        96,
+        80,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "15": {
+      "nom": "tuile_15",
+      "rect": [
+        80,
+        80,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "16": {
+      "nom": "tuile_16",
+      "rect": [
+        80,
+        176,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "17": {
+      "nom": "tuile_17",
+      "rect": [
+        80,
+        160,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "18": {
+      "nom": "tuile_18",
+      "rect": [
+        80,
+        128,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "19": {
+      "nom": "tuile_19",
+      "rect": [
+        80,
+        144,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "2": {
+      "nom": "sol_brique_remplissage",
+      "rect": [
+        32,
+        32,
+        16,
+        16
+      ],
+      "type": "solide"
+    },
+    "20": {
+      "nom": "tuile_20",
+      "rect": [
+        160,
+        224,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "21": {
+      "nom": "tuile_21",
+      "rect": [
+        32,
+        48,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "22": {
+      "nom": "tuile_22",
+      "rect": [
+        48,
+        48,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "23": {
+      "nom": "tuile_23",
+      "rect": [
+        48,
+        32,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "24": {
+      "nom": "tuile_24",
+      "rect": [
+        144,
+        48,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "25": {
+      "nom": "tuile_25",
+      "rect": [
+        80,
+        192,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "26": {
+      "nom": "tuile_26",
+      "rect": [
+        176,
+        224,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "27": {
+      "nom": "tuile_27",
+      "rect": [
+        160,
+        176,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "28": {
+      "nom": "tuile_28",
+      "rect": [
+        64,
+        144,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "29": {
+      "nom": "tuile_29",
+      "rect": [
+        16,
+        112,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "3": {
+      "nom": "plateforme_poutre_gauche",
+      "rect": [
+        16,
+        144,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "30": {
+      "nom": "tuile_30",
+      "rect": [
+        0,
+        128,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "31": {
+      "nom": "tuile_31",
+      "rect": [
+        32,
+        112,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "32": {
+      "nom": "tuile_32",
+      "rect": [
+        16,
+        80,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "33": {
+      "nom": "tuile_33",
+      "rect": [
+        32,
+        64,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "34": {
+      "nom": "tuile_34",
+      "rect": [
+        32,
+        80,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "35": {
+      "nom": "tuile_35",
+      "rect": [
+        32,
+        0,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "36": {
+      "nom": "tuile_36",
+      "rect": [
+        176,
+        192,
+        16,
+        16
+      ],
+      "type": "solide"
+    },
+    "37": {
+      "nom": "tuile_37",
+      "rect": [
+        160,
+        208,
+        16,
+        16
+      ],
+      "type": "solide"
+    },
+    "38": {
+      "nom": "tuile_38",
+      "rect": [
+        208,
+        208,
+        16,
+        16
+      ],
+      "type": "solide"
+    },
+    "39": {
+      "nom": "tuile_39",
+      "rect": [
+        208,
+        160,
+        16,
+        16
+      ],
+      "type": "solide"
+    },
+    "4": {
+      "nom": "plateforme_poutre_milieu",
+      "rect": [
+        32,
+        144,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "40": {
+      "nom": "tuile_40",
+      "rect": [
+        112,
+        240,
+        16,
+        16
+      ],
+      "type": "solide"
+    },
+    "41": {
+      "nom": "tuile_41",
+      "rect": [
+        144,
+        240,
+        16,
+        16
+      ],
+      "type": "solide"
+    },
+    "42": {
+      "nom": "tuile_42",
+      "rect": [
+        128,
+        240,
+        16,
+        16
+      ],
+      "type": "solide"
+    },
+    "43": {
+      "nom": "tuile_43",
+      "rect": [
+        208,
+        224,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "44": {
+      "nom": "tuile_44",
+      "rect": [
+        192,
+        224,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "45": {
+      "nom": "tuile_45",
+      "rect": [
+        160,
+        160,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "46": {
+      "nom": "tuile_46",
+      "rect": [
+        16,
+        176,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "47": {
+      "nom": "tuile_47",
+      "rect": [
+        48,
+        176,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "48": {
+      "nom": "tuile_48",
+      "rect": [
+        32,
+        176,
+        16,
+        16
+      ],
+      "type": "solide"
+    },
+    "49": {
+      "nom": "tuile_49",
+      "rect": [
+        192,
+        192,
+        16,
+        16
+      ],
+      "type": "solide"
+    },
+    "5": {
+      "nom": "plateforme_poutre_droite",
+      "rect": [
+        48,
+        144,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "50": {
+      "nom": "tuile_50",
+      "rect": [
+        160,
+        64,
+        16,
+        16
+      ],
+      "type": "decor"
+    },
+    "51": {
+      "nom": "tuile_51",
+      "rect": [
+        160,
+        48,
+        16,
+        16
+      ],
+      "type": "decor"
+    },
+    "52": {
+      "nom": "tuile_52",
+      "rect": [
+        176,
+        48,
+        16,
+        16
+      ],
+      "type": "decor"
+    },
+    "53": {
+      "nom": "tuile_53",
+      "rect": [
+        192,
+        64,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "54": {
+      "nom": "tuile_54",
+      "rect": [
+        176,
+        64,
+        16,
+        16
+      ],
+      "type": "decor"
+    },
+    "55": {
+      "nom": "tuile_55",
+      "rect": [
+        32,
+        192,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "56": {
+      "nom": "tuile_56",
+      "rect": [
+        128,
+        192,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "57": {
+      "nom": "tuile_57",
+      "rect": [
+        128,
+        208,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "58": {
+      "nom": "tuile_58",
+      "rect": [
+        176,
+        144,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "59": {
+      "nom": "tuile_59",
+      "rect": [
+        128,
+        160,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "6": {
+      "nom": "pics_mortels",
+      "rect": [
+        48,
+        224,
+        16,
+        16
+      ],
+      "type": "mortel"
+    },
+    "60": {
+      "nom": "tuile_60",
+      "rect": [
+        112,
+        144,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "61": {
+      "nom": "tuile_61",
+      "rect": [
+        112,
+        160,
+        16,
+        16
+      ],
+      "type": "plateforme"
+    },
+    "62": {
+      "nom": "tuile_62",
+      "rect": [
+        48,
+        16,
+        16,
+        16
+      ],
+      "type": "solide"
+    },
+    "7": {
+      "nom": "decor_tonneau",
+      "rect": [
+        160,
+        192,
+        16,
+        16
+      ],
+      "type": "decor"
+    },
+    "8": {
+      "nom": "decor_coffre_ferme",
+      "rect": [
+        192,
+        144,
+        16,
+        16
+      ],
+      "type": "decor"
+    },
+    "9": {
+      "nom": "tuile_9",
+      "rect": [
+        32,
+        160,
+        16,
+        16
+      ],
+      "type": "solide"
+    }
+  }
+}

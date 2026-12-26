@@ -7,7 +7,7 @@ events:
       - "C:/Users/fvall/AppData/Local/vcpkg/downloads/tools/cmake-4.4.3-windows/cmake-4.4.3-windows-x86_64/share/cmake-4.4/Modules/CMakeDetermineSystem.cmake:218 (message)"
       - "CMakeLists.txt:2 (project)"
     message: |
-      The system is: Windows - 10.0.26200 - AMD64
+      The system is: Windows - 10.0.26300 - AMD64
   -
     kind: "find-v1"
     backtrace:

@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/opengl-x64-windows-2022-12-04#3-d77f3294-952a-4372-b4d3-e5638181ff3b",
-  "name": "opengl:x64-windows@2022-12-04#3 9b5a7d2455fb53d7966af06c2d4585105bb2fdbb2183a9f83b53552bf640cf8c",
+  "documentNamespace": "https://spdx.org/spdxdocs/opengl-x64-windows-2022-12-04#3-4906f6e2-8cd1-4687-b196-6b42be316f98",
+  "name": "opengl:x64-windows@2022-12-04#3 c4b87b063d55e6d9d550a62d0cee5b579093e5923972c43502abe9611bb0d832",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2026-09-26-51bf87ca6e9bf3e622d84ff323bd202ab1ca0c0b"
     ],
-    "created": "2026-11-29T07:21:11Z"
+    "created": "2026-12-21T22:03:59Z"
   },
   "relationships": [
     {
@@ -140,7 +140,7 @@
     {
       "name": "opengl:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "9b5a7d2455fb53d7966af06c2d4585105bb2fdbb2183a9f83b53552bf640cf8c",
+      "versionInfo": "c4b87b063d55e6d9d550a62d0cee5b579093e5923972c43502abe9611bb0d832",
       "downloadLocation": "NONE",
       "licenseConcluded": "LicenseRef-vcpkg-null",
       "licenseDeclared": "NOASSERTION",

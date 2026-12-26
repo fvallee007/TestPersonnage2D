@@ -7,7 +7,7 @@ events:
       - "C:/Users/fvall/AppData/Local/vcpkg/downloads/tools/cmake-4.4.3-windows/cmake-4.4.3-windows-x86_64/share/cmake-4.4/Modules/CMakeDetermineSystem.cmake:218 (message)"
       - "CMakeLists.txt:31 (project)"
     message: |
-      The system is: Windows - 10.0.26200 - AMD64
+      The system is: Windows - 10.0.26300 - AMD64
   -
     kind: "find-v1"
     backtrace:
@@ -3681,8 +3681,8 @@ events:
     checks:
       - "Detecting C compiler ABI info"
     directories:
-      source: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-t8deu0"
-      binary: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-t8deu0"
+      source: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-05np0r"
+      binary: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-05np0r"
     cmakeVariables:
       CMAKE_CXX_STDLIB_MODULES_JSON: ""
       CMAKE_C_FLAGS: " /nologo /DWIN32 /D_WINDOWS /utf-8 /MP "
@@ -3714,11 +3714,11 @@ events:
       variable: "CMAKE_C_ABI_COMPILED"
       cached: false
       stdout: |
-        Change Dir: 'C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-t8deu0'
+        Change Dir: 'C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-05np0r'
         
-        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_63207
-        [1/2] "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe"  /nologo -D_MBCS  /nologo /DWIN32 /D_WINDOWS /utf-8 /MP   /MDd /Z7 /Ob0 /Od /RTC1 /showIncludes /FoCMakeFiles\\cmTC_63207.dir\\CMakeCCompilerABI.c.obj /FdCMakeFiles\\cmTC_63207.dir\\ /FS -c C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\share\\cmake-4.4\\Modules\\CMakeCCompilerABI.c
-        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_63207.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_63207.dir\\CMakeCCompilerABI.c.obj  /out:cmTC_63207.exe /implib:cmTC_63207.lib /pdb:cmTC_63207.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_395bb
+        [1/2] "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe"  /nologo -D_MBCS  /nologo /DWIN32 /D_WINDOWS /utf-8 /MP   /MDd /Z7 /Ob0 /Od /RTC1 /showIncludes /FoCMakeFiles\\cmTC_395bb.dir\\CMakeCCompilerABI.c.obj /FdCMakeFiles\\cmTC_395bb.dir\\ /FS -c C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\share\\cmake-4.4\\Modules\\CMakeCCompilerABI.c
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_395bb.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_395bb.dir\\CMakeCCompilerABI.c.obj  /out:cmTC_395bb.exe /implib:cmTC_395bb.lib /pdb:cmTC_395bb.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
         
       exitCode: 0
   -
@@ -3731,7 +3731,7 @@ events:
       Parsed C implicit link information:
         link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|link\\.exe|lld-link(\\.exe)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
         linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|link\\.exe|lld-link(\\.exe)?))("|,| |$)]
-        link line: [[2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_63207.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_63207.dir\\CMakeCCompilerABI.c.obj  /out:cmTC_63207.exe /implib:cmTC_63207.lib /pdb:cmTC_63207.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."] ==> linker [C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe]
+        link line: [[2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_395bb.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_395bb.dir\\CMakeCCompilerABI.c.obj  /out:cmTC_395bb.exe /implib:cmTC_395bb.lib /pdb:cmTC_395bb.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."] ==> linker [C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe]
         linker tool for 'C': C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/link.exe 
         implicit libs: []
         implicit objs: []
@@ -3748,7 +3748,7 @@ events:
       - "CMakeLists.txt:31 (project)"
     message: |
       Running the C compiler's linker: "C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/link.exe" "-v"
-      Microsoft (R) Incremental Linker Version 14.52.37029.0
+      Microsoft (R) Incremental Linker Version 14.52.37032.0
       Copyright (C) Microsoft Corporation.  All rights reserved.
   -
     kind: "try_compile-v1"
@@ -3759,8 +3759,8 @@ events:
     checks:
       - "Detecting CXX compiler ABI info"
     directories:
-      source: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-4bcb1x"
-      binary: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-4bcb1x"
+      source: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-31wfub"
+      binary: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-31wfub"
     cmakeVariables:
       CMAKE_CXX_FLAGS: " /nologo /DWIN32 /D_WINDOWS /utf-8 /GR /EHsc /MP "
       CMAKE_CXX_FLAGS_DEBUG: "/MDd /Z7 /Ob0 /Od /RTC1 "
@@ -3793,11 +3793,11 @@ events:
       variable: "CMAKE_CXX_ABI_COMPILED"
       cached: false
       stdout: |
-        Change Dir: 'C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-4bcb1x'
+        Change Dir: 'C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-31wfub'
         
-        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_9a2f5
-        [1/2] "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe"  /nologo /TP -D_MBCS  /nologo /DWIN32 /D_WINDOWS /utf-8 /GR /EHsc /MP   /MDd /Z7 /Ob0 /Od /RTC1 /showIncludes /FoCMakeFiles\\cmTC_9a2f5.dir\\CMakeCXXCompilerABI.cpp.obj /FdCMakeFiles\\cmTC_9a2f5.dir\\ /FS -c C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\share\\cmake-4.4\\Modules\\CMakeCXXCompilerABI.cpp
-        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_9a2f5.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_9a2f5.dir\\CMakeCXXCompilerABI.cpp.obj  /out:cmTC_9a2f5.exe /implib:cmTC_9a2f5.lib /pdb:cmTC_9a2f5.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_162a0
+        [1/2] "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe"  /nologo /TP -D_MBCS  /nologo /DWIN32 /D_WINDOWS /utf-8 /GR /EHsc /MP   /MDd /Z7 /Ob0 /Od /RTC1 /showIncludes /FoCMakeFiles\\cmTC_162a0.dir\\CMakeCXXCompilerABI.cpp.obj /FdCMakeFiles\\cmTC_162a0.dir\\ /FS -c C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\share\\cmake-4.4\\Modules\\CMakeCXXCompilerABI.cpp
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_162a0.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_162a0.dir\\CMakeCXXCompilerABI.cpp.obj  /out:cmTC_162a0.exe /implib:cmTC_162a0.lib /pdb:cmTC_162a0.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
         
       exitCode: 0
   -
@@ -3810,7 +3810,7 @@ events:
       Parsed CXX implicit link information:
         link line regex: [^( *|.*[/\\])(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|link\\.exe|lld-link(\\.exe)?|CMAKE_LINK_STARTFILE-NOTFOUND|([^/\\]+-)?ld|collect2)[^/\\]*( |$)]
         linker tool regex: [^[ 	]*(->|"|[0-9]+>[ 	-]*Build:[ 	0-9]+ ms[ 	]*)?[ 	]*(([^"]*[/\\])?(ld[0-9]*(|\\.[a-rt-z][a-z]*|\\.s[a-np-z][a-z]*|\\.so[a-z]+)|link\\.exe|lld-link(\\.exe)?))("|,| |$)]
-        link line: [[2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_9a2f5.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_9a2f5.dir\\CMakeCXXCompilerABI.cpp.obj  /out:cmTC_9a2f5.exe /implib:cmTC_9a2f5.lib /pdb:cmTC_9a2f5.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."] ==> linker [C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe]
+        link line: [[2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_162a0.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_162a0.dir\\CMakeCXXCompilerABI.cpp.obj  /out:cmTC_162a0.exe /implib:cmTC_162a0.lib /pdb:cmTC_162a0.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."] ==> linker [C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe]
         linker tool for 'CXX': C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/link.exe 
         implicit libs: []
         implicit objs: []
@@ -3827,7 +3827,7 @@ events:
       - "CMakeLists.txt:31 (project)"
     message: |
       Running the CXX compiler's linker: "C:/Program Files/Microsoft Visual Studio/18/Community/VC/Tools/MSVC/14.52.37025/bin/Hostx64/x64/link.exe" "-v"
-      Microsoft (R) Incremental Linker Version 14.52.37029.0
+      Microsoft (R) Incremental Linker Version 14.52.37032.0
       Copyright (C) Microsoft Corporation.  All rights reserved.
   -
     kind: "try_compile-v1"
@@ -3839,8 +3839,8 @@ events:
     checks:
       - "Looking for sys/types.h"
     directories:
-      source: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-2g90cz"
-      binary: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-2g90cz"
+      source: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-osmu1g"
+      binary: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-osmu1g"
     cmakeVariables:
       CMAKE_CXX_STDLIB_MODULES_JSON: ""
       CMAKE_C_FLAGS: " /nologo /DWIN32 /D_WINDOWS /utf-8 /MP "
@@ -3872,11 +3872,11 @@ events:
       variable: "HAVE_SYS_TYPES_H"
       cached: true
       stdout: |
-        Change Dir: 'C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-2g90cz'
+        Change Dir: 'C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-osmu1g'
         
-        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_8f8c2
-        [1/2] "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe"  /nologo -D_MBCS  /nologo /DWIN32 /D_WINDOWS /utf-8 /MP   /MDd /Z7 /Ob0 /Od /RTC1 /showIncludes /FoCMakeFiles\\cmTC_8f8c2.dir\\CheckIncludeFile.c.obj /FdCMakeFiles\\cmTC_8f8c2.dir\\ /FS -c C:\\TestPersonnage2D\\TestPersonnage2D\\vcpkg_installed\\x64-windows\\vcpkg\\blds\\sfml\\x64-windows-rel\\CMakeFiles\\CMakeScratch\\TryCompile-2g90cz\\CheckIncludeFile.c
-        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_8f8c2.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_8f8c2.dir\\CheckIncludeFile.c.obj  /out:cmTC_8f8c2.exe /implib:cmTC_8f8c2.lib /pdb:cmTC_8f8c2.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_91afc
+        [1/2] "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe"  /nologo -D_MBCS  /nologo /DWIN32 /D_WINDOWS /utf-8 /MP   /MDd /Z7 /Ob0 /Od /RTC1 /showIncludes /FoCMakeFiles\\cmTC_91afc.dir\\CheckIncludeFile.c.obj /FdCMakeFiles\\cmTC_91afc.dir\\ /FS -c C:\\TestPersonnage2D\\TestPersonnage2D\\vcpkg_installed\\x64-windows\\vcpkg\\blds\\sfml\\x64-windows-rel\\CMakeFiles\\CMakeScratch\\TryCompile-osmu1g\\CheckIncludeFile.c
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_91afc.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_91afc.dir\\CheckIncludeFile.c.obj  /out:cmTC_91afc.exe /implib:cmTC_91afc.lib /pdb:cmTC_91afc.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
         
       exitCode: 0
   -
@@ -3889,8 +3889,8 @@ events:
     checks:
       - "Looking for stdint.h"
     directories:
-      source: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-q5odfr"
-      binary: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-q5odfr"
+      source: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-nfyx4m"
+      binary: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-nfyx4m"
     cmakeVariables:
       CMAKE_CXX_STDLIB_MODULES_JSON: ""
       CMAKE_C_FLAGS: " /nologo /DWIN32 /D_WINDOWS /utf-8 /MP "
@@ -3922,11 +3922,11 @@ events:
       variable: "HAVE_STDINT_H"
       cached: true
       stdout: |
-        Change Dir: 'C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-q5odfr'
+        Change Dir: 'C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-nfyx4m'
         
-        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_96ff5
-        [1/2] "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe"  /nologo -D_MBCS  /nologo /DWIN32 /D_WINDOWS /utf-8 /MP   /MDd /Z7 /Ob0 /Od /RTC1 /showIncludes /FoCMakeFiles\\cmTC_96ff5.dir\\CheckIncludeFile.c.obj /FdCMakeFiles\\cmTC_96ff5.dir\\ /FS -c C:\\TestPersonnage2D\\TestPersonnage2D\\vcpkg_installed\\x64-windows\\vcpkg\\blds\\sfml\\x64-windows-rel\\CMakeFiles\\CMakeScratch\\TryCompile-q5odfr\\CheckIncludeFile.c
-        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_96ff5.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_96ff5.dir\\CheckIncludeFile.c.obj  /out:cmTC_96ff5.exe /implib:cmTC_96ff5.lib /pdb:cmTC_96ff5.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_f042e
+        [1/2] "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe"  /nologo -D_MBCS  /nologo /DWIN32 /D_WINDOWS /utf-8 /MP   /MDd /Z7 /Ob0 /Od /RTC1 /showIncludes /FoCMakeFiles\\cmTC_f042e.dir\\CheckIncludeFile.c.obj /FdCMakeFiles\\cmTC_f042e.dir\\ /FS -c C:\\TestPersonnage2D\\TestPersonnage2D\\vcpkg_installed\\x64-windows\\vcpkg\\blds\\sfml\\x64-windows-rel\\CMakeFiles\\CMakeScratch\\TryCompile-nfyx4m\\CheckIncludeFile.c
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_f042e.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_f042e.dir\\CheckIncludeFile.c.obj  /out:cmTC_f042e.exe /implib:cmTC_f042e.lib /pdb:cmTC_f042e.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
         
       exitCode: 0
   -
@@ -3939,8 +3939,8 @@ events:
     checks:
       - "Looking for stddef.h"
     directories:
-      source: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-jj1paa"
-      binary: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-jj1paa"
+      source: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-w11voz"
+      binary: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-w11voz"
     cmakeVariables:
       CMAKE_CXX_STDLIB_MODULES_JSON: ""
       CMAKE_C_FLAGS: " /nologo /DWIN32 /D_WINDOWS /utf-8 /MP "
@@ -3972,11 +3972,11 @@ events:
       variable: "HAVE_STDDEF_H"
       cached: true
       stdout: |
-        Change Dir: 'C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-jj1paa'
+        Change Dir: 'C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-w11voz'
         
-        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_ff4f8
-        [1/2] "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe"  /nologo -D_MBCS  /nologo /DWIN32 /D_WINDOWS /utf-8 /MP   /MDd /Z7 /Ob0 /Od /RTC1 /showIncludes /FoCMakeFiles\\cmTC_ff4f8.dir\\CheckIncludeFile.c.obj /FdCMakeFiles\\cmTC_ff4f8.dir\\ /FS -c C:\\TestPersonnage2D\\TestPersonnage2D\\vcpkg_installed\\x64-windows\\vcpkg\\blds\\sfml\\x64-windows-rel\\CMakeFiles\\CMakeScratch\\TryCompile-jj1paa\\CheckIncludeFile.c
-        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_ff4f8.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_ff4f8.dir\\CheckIncludeFile.c.obj  /out:cmTC_ff4f8.exe /implib:cmTC_ff4f8.lib /pdb:cmTC_ff4f8.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_4aab0
+        [1/2] "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe"  /nologo -D_MBCS  /nologo /DWIN32 /D_WINDOWS /utf-8 /MP   /MDd /Z7 /Ob0 /Od /RTC1 /showIncludes /FoCMakeFiles\\cmTC_4aab0.dir\\CheckIncludeFile.c.obj /FdCMakeFiles\\cmTC_4aab0.dir\\ /FS -c C:\\TestPersonnage2D\\TestPersonnage2D\\vcpkg_installed\\x64-windows\\vcpkg\\blds\\sfml\\x64-windows-rel\\CMakeFiles\\CMakeScratch\\TryCompile-w11voz\\CheckIncludeFile.c
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_4aab0.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_4aab0.dir\\CheckIncludeFile.c.obj  /out:cmTC_4aab0.exe /implib:cmTC_4aab0.lib /pdb:cmTC_4aab0.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
         
       exitCode: 0
   -
@@ -3989,8 +3989,8 @@ events:
     checks:
       - "Check size of void*"
     directories:
-      source: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-as45kr"
-      binary: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-as45kr"
+      source: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-rsn0pf"
+      binary: "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-rsn0pf"
     cmakeVariables:
       CMAKE_CXX_STDLIB_MODULES_JSON: ""
       CMAKE_C_FLAGS: " /nologo /DWIN32 /D_WINDOWS /utf-8 /MP "
@@ -4022,11 +4022,11 @@ events:
       variable: "HAVE_SIZEOF_VOID_PTR"
       cached: true
       stdout: |
-        Change Dir: 'C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-as45kr'
+        Change Dir: 'C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CMakeFiles/CMakeScratch/TryCompile-rsn0pf'
         
-        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_67bc8
-        [1/2] "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe"  /nologo -D_MBCS  /nologo /DWIN32 /D_WINDOWS /utf-8 /MP   /MDd /Z7 /Ob0 /Od /RTC1 /showIncludes /FoCMakeFiles\\cmTC_67bc8.dir\\SIZEOF_VOID_PTR.c.obj /FdCMakeFiles\\cmTC_67bc8.dir\\ /FS -c C:\\TestPersonnage2D\\TestPersonnage2D\\vcpkg_installed\\x64-windows\\vcpkg\\blds\\sfml\\x64-windows-rel\\CMakeFiles\\CMakeScratch\\TryCompile-as45kr\\SIZEOF_VOID_PTR.c
-        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_67bc8.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_67bc8.dir\\SIZEOF_VOID_PTR.c.obj  /out:cmTC_67bc8.exe /implib:cmTC_67bc8.lib /pdb:cmTC_67bc8.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
+        Run Build Command(s): "C:/Program Files/Microsoft Visual Studio/18/Community/Common7/IDE/CommonExtensions/Microsoft/CMake/Ninja/ninja.exe" -v cmTC_b074c
+        [1/2] "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\cl.exe"  /nologo -D_MBCS  /nologo /DWIN32 /D_WINDOWS /utf-8 /MP   /MDd /Z7 /Ob0 /Od /RTC1 /showIncludes /FoCMakeFiles\\cmTC_b074c.dir\\SIZEOF_VOID_PTR.c.obj /FdCMakeFiles\\cmTC_b074c.dir\\ /FS -c C:\\TestPersonnage2D\\TestPersonnage2D\\vcpkg_installed\\x64-windows\\vcpkg\\blds\\sfml\\x64-windows-rel\\CMakeFiles\\CMakeScratch\\TryCompile-rsn0pf\\SIZEOF_VOID_PTR.c
+        [2/2] C:\\WINDOWS\\system32\\cmd.exe /C "cd . && C:\\Users\\fvall\\AppData\\Local\\vcpkg\\downloads\\tools\\cmake-4.4.3-windows\\cmake-4.4.3-windows-x86_64\\bin\\cmake.exe -E vs_link_exe --msvc-ver=1952 --intdir=CMakeFiles\\cmTC_b074c.dir --rc="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\rc.exe" --mt="C:\\Program Files (x86)\\Windows Kits\\10\\bin\\10.0.26100.0\\x64\\mt.exe" --manifests  -- "C:\\Program Files\\Microsoft Visual Studio\\18\\Community\\VC\\Tools\\MSVC\\14.52.37025\\bin\\Hostx64\\x64\\link.exe" /nologo CMakeFiles\\cmTC_b074c.dir\\SIZEOF_VOID_PTR.c.obj  /out:cmTC_b074c.exe /implib:cmTC_b074c.lib /pdb:cmTC_b074c.pdb /version:0.0 /machine:x64 /nologo /debug /INCREMENTAL /subsystem:console  kernel32.lib user32.lib gdi32.lib winspool.lib shell32.lib ole32.lib oleaut32.lib uuid.lib comdlg32.lib advapi32.lib && cd ."
         
       exitCode: 0
   -

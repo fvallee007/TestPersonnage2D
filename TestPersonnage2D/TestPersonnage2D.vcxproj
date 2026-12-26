@@ -149,6 +149,7 @@
     <ClInclude Include="Animation.h" />
     <ClInclude Include="ApercuCombattant.h" />
     <ClInclude Include="AppConstants.h" />
+    <ClInclude Include="CarteNiveau.h" />
     <ClInclude Include="ChauveSouris.h" />
     <ClInclude Include="CommandesCombat.h" />
     <ClInclude Include="ControleurSalonEnLigne.h" />
@@ -156,6 +157,7 @@
     <ClInclude Include="Duelliste.h" />
     <ClInclude Include="EcransMatch.h" />
     <ClInclude Include="EcranSortie.h" />
+    <ClInclude Include="EditeurNiveau.h" />
     <ClInclude Include="Ennemi.h" />
     <ClInclude Include="Entite.h" />
     <ClInclude Include="EvilWizard.h" />
@@ -184,6 +186,7 @@
     <ClInclude Include="Guerrier.h" />
     <ClInclude Include="HeroKnight.h" />
     <ClInclude Include="InterfacePixel.h" />
+    <ClInclude Include="InterpreteurTileset.h" />
     <ClInclude Include="Jeu.h" />
     <ClInclude Include="LeafRanger.h" />
     <ClInclude Include="LittleWorm.h" />
@@ -212,12 +215,14 @@
   <ItemGroup>
     <ClCompile Include="Animation.cpp" />
     <ClCompile Include="ApercuCombattant.cpp" />
+    <ClCompile Include="CarteNiveau.cpp" />
     <ClCompile Include="ChauveSouris.cpp" />
     <ClCompile Include="ControleurSalonEnLigne.cpp" />
     <ClCompile Include="DecorArene.cpp" />
     <ClCompile Include="Duelliste.cpp" />
     <ClCompile Include="EcransMatch.cpp" />
     <ClCompile Include="EcranSortie.cpp" />
+    <ClCompile Include="EditeurNiveau.cpp" />
     <ClCompile Include="Ennemi.cpp" />
     <ClCompile Include="Entite.cpp" />
     <ClCompile Include="EvilWizard.cpp" />
@@ -244,6 +249,7 @@
     <ClCompile Include="Guerrier.cpp" />
     <ClCompile Include="HeroKnight.cpp" />
     <ClCompile Include="InterfacePixel.cpp" />
+    <ClCompile Include="InterpreteurTileset.cpp" />
     <ClCompile Include="Jeu.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Debug|x64'">false</ExcludedFromBuild>
     </ClCompile>

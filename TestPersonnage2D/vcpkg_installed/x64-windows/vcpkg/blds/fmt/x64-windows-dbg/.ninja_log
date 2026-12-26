@@ -1,0 +1,6 @@
+# ninja log v7
+16	729	8195938795465499	CMakeFiles/fmt.dir/src/os.cc.obj	442011b2463c712f
+11	1013	8195938795307761	CMakeFiles/fmt.dir/src/format.cc.obj	d3ca568132fabd47
+1013	1357	8195938808571855	bin/fmtd.dll	307badcb4ea5ef69
+1013	1357	8195938808571855	fmtd.lib	307badcb4ea5ef69
+1358	1469	8195938808733149	CMakeFiles/install.util	ddfcc03a6dd3fa98

@@ -11,7 +11,8 @@
         "audio",
         "network"
       ]
-    }
+    },
+    "nlohmann-json"
   ],
   "overrides": [
     {

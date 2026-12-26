@@ -1,0 +1,9 @@
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/brotli/x64-windows-rel/CMakeFiles/brotlicommon.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/brotli/x64-windows-rel/CMakeFiles/brotlidec.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/brotli/x64-windows-rel/CMakeFiles/brotlienc.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/brotli/x64-windows-rel/CMakeFiles/brotli.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/brotli/x64-windows-rel/CMakeFiles/edit_cache.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/brotli/x64-windows-rel/CMakeFiles/rebuild_cache.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/brotli/x64-windows-rel/CMakeFiles/list_install_components.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/brotli/x64-windows-rel/CMakeFiles/install.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/brotli/x64-windows-rel/CMakeFiles/install/local.dir

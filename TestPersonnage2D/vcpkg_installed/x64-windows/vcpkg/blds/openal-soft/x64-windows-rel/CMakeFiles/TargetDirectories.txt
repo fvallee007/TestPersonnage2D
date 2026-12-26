@@ -1,0 +1,10 @@
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/openal-soft/x64-windows-rel/CMakeFiles/alsoft.common.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/openal-soft/x64-windows-rel/CMakeFiles/clang-tidy-check.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/openal-soft/x64-windows-rel/CMakeFiles/OpenAL.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/openal-soft/x64-windows-rel/CMakeFiles/alsoft.excommon.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/openal-soft/x64-windows-rel/CMakeFiles/test.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/openal-soft/x64-windows-rel/CMakeFiles/edit_cache.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/openal-soft/x64-windows-rel/CMakeFiles/rebuild_cache.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/openal-soft/x64-windows-rel/CMakeFiles/list_install_components.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/openal-soft/x64-windows-rel/CMakeFiles/install.dir
+C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/openal-soft/x64-windows-rel/CMakeFiles/install/local.dir

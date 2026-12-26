@@ -35,14 +35,14 @@ set(CPACK_INSTALL_PREFIX "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x
 set(CPACK_MODULE_PATH "")
 set(CPACK_MONOLITHIC_INSTALL "ON")
 set(CPACK_NSIS_CONTACT "team@sfml-dev.org")
-set(CPACK_NSIS_DISPLAY_NAME "SFML 2.6.2 (MSVC 19.52.37029.0)")
+set(CPACK_NSIS_DISPLAY_NAME "SFML 2.6.2 (MSVC 19.52.37032.0)")
 set(CPACK_NSIS_DISPLAY_NAME_SET "TRUE")
 set(CPACK_NSIS_INSTALLER_ICON_CODE "")
 set(CPACK_NSIS_INSTALLER_MUI_ICON_CODE "!define MUI_WELCOMEFINISHPAGE_BITMAP \"C:\\TestPersonnage2D\\TestPersonnage2D\\vcpkg_installed\\x64-windows\\vcpkg\\blds\\sfml\\src\\2.6.2-8c34997038.clean\\tools\\nsis\\sidebar.bmp\"
 !define MUI_HEADERIMAGE_BITMAP \"C:\\TestPersonnage2D\\TestPersonnage2D\\vcpkg_installed\\x64-windows\\vcpkg\\blds\\sfml\\src\\2.6.2-8c34997038.clean\\tools\\nsis\\header.bmp\"
 !define MUI_ICON \"C:\\TestPersonnage2D\\TestPersonnage2D\\vcpkg_installed\\x64-windows\\vcpkg\\blds\\sfml\\src\\2.6.2-8c34997038.clean\\tools\\nsis\\sfml.ico\"")
 set(CPACK_NSIS_INSTALL_ROOT "$PROGRAMFILES64")
-set(CPACK_NSIS_PACKAGE_NAME "SFML 2.6.2 (MSVC 19.52.37029.0)")
+set(CPACK_NSIS_PACKAGE_NAME "SFML 2.6.2 (MSVC 19.52.37032.0)")
 set(CPACK_NSIS_UNINSTALL_NAME "Uninstall")
 set(CPACK_OUTPUT_CONFIG_FILE "C:/TestPersonnage2D/TestPersonnage2D/vcpkg_installed/x64-windows/vcpkg/blds/sfml/x64-windows-rel/CPackConfig.cmake")
 set(CPACK_PACKAGE_DEFAULT_LOCATION "/")

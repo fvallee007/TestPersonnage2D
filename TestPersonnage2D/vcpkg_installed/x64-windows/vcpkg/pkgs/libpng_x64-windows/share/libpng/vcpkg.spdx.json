@@ -3,13 +3,13 @@
   "spdxVersion": "SPDX-2.3",
   "dataLicense": "CC0-1.0",
   "SPDXID": "SPDXRef-DOCUMENT",
-  "documentNamespace": "https://spdx.org/spdxdocs/libpng-x64-windows-1.6.50-c2818512-adc5-4dd6-89ac-f4ca46ef469a",
-  "name": "libpng:x64-windows@1.6.50 c17c192f7b2d77b32d1d16ac0d7b8fd398f35b0a824a6c3e392e01d7badb8ab6",
+  "documentNamespace": "https://spdx.org/spdxdocs/libpng-x64-windows-1.6.50-1e04e2e2-c052-419e-b027-21f8b872082f",
+  "name": "libpng:x64-windows@1.6.50 954db93b763e46e766c5d3b264ab9c125480443388e5447164f0c97fbb9020ee",
   "creationInfo": {
     "creators": [
       "Tool: vcpkg-2026-09-26-51bf87ca6e9bf3e622d84ff323bd202ab1ca0c0b"
     ],
-    "created": "2026-11-29T07:21:26Z"
+    "created": "2026-12-21T22:04:12Z"
   },
   "relationships": [
     {
@@ -231,7 +231,7 @@
     {
       "name": "libpng:x64-windows",
       "SPDXID": "SPDXRef-binary",
-      "versionInfo": "c17c192f7b2d77b32d1d16ac0d7b8fd398f35b0a824a6c3e392e01d7badb8ab6",
+      "versionInfo": "954db93b763e46e766c5d3b264ab9c125480443388e5447164f0c97fbb9020ee",
       "downloadLocation": "NONE",
       "licenseConcluded": "libpng-2.0",
       "licenseDeclared": "NOASSERTION",
@@ -332,7 +332,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "790db4ed0a9e5767b7496564c86347773eeb03762c295fb709820b5757233a62"
+          "checksumValue": "6538ad05508518d047a44ce8e1adc32c0c01ec0a6d5014965ace03ea6732478e"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -344,7 +344,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "2234d61078f2fc09f3bbfd88e21f4742509e60c617c5075b7a88d13fb5eb1e09"
+          "checksumValue": "e9d3bff8a7ec1aa5cbfab53989ef28aee69c1c7c4944b4415393c4dd76d5242c"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -368,7 +368,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "3937e0e80ae872f3045544cbb01006ad23023fae65172a3546a406dfe0843c5e"
+          "checksumValue": "62dc5bc1182904e6eee252fcad2c0afa55be8cbf7b4dfbd6c5dea1f71b40fad4"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -380,7 +380,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "b37e19288ca71977b02dccb64779d6b45eb4259822f05fc65aaa5fa24b6f3e83"
+          "checksumValue": "6ac3cc3ec174d6835083d6947b32efa2d625de7b2c9b30c3fea904f17567a590"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -392,7 +392,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "56f04eeccdbaabf693d3f09d572636307717ef96f76c2011a8096fe6cebdb396"
+          "checksumValue": "c1fff9965e6ecde01e72d3779274b47473e3eac10a4e19e4cec6c38ebb418acf"
         }
       ],
       "licenseConcluded": "NOASSERTION",
@@ -500,7 +500,7 @@
       "checksums": [
         {
           "algorithm": "SHA256",
-          "checksumValue": "8ed03edcc4bf908cc6d1f249ecfef4fb8d1034004a2954912a3a3b42e5f23beb"
+          "checksumValue": "2c4972bc01142dace21ced61617d3535c8aa91ccc845326e7b07bf7660d925dd"
         }
       ],
       "licenseConcluded": "NOASSERTION",
